@@ -26049,6 +26049,30 @@ void set_register_slow(int32_t arg, int32_t value)
 			} \
 		} \
 		
+		#define	SET_NPCDATA_VAR_SIGNED_INT(member, str) \
+		{ \
+			if( (unsigned) ri->npcdataref > (MAXNPCS-1) ) \
+			{ \
+				Z_scripterrlog("Invalid NPC ID passed to npcdata->%s: %d\n", str, (ri->npcdataref*10000)); \
+			} \
+			else \
+			{ \
+				guysbuf[ri->npcdataref].member = vbound((value / 10000),-214747,214747); \
+			} \
+		} \
+		
+		#define	SET_NPCDATA_VAR_TILE(member, str) \
+		{ \
+			if( (unsigned) ri->npcdataref > (MAXNPCS-1) ) \
+			{ \
+				Z_scripterrlog("Invalid NPC ID passed to npcdata->%s: %d\n", str, (ri->npcdataref*10000)); \
+			} \
+			else \
+			{ \
+				guysbuf[ri->npcdataref].member = vbound((value / 10000),0,NEWMAXTILES-1); \
+			} \
+		} \
+		
 		#define	SET_NPCDATA_VAR_DWORD(member, str) \
 		{ \
 			if( (unsigned) ri->npcdataref > (MAXNPCS-1) ) \
@@ -26124,15 +26148,15 @@ void set_register_slow(int32_t arg, int32_t value)
 			} \
 		} \
 		
-		case NPCDATATILE: SET_NPCDATA_VAR_BYTE(tile, "Tile"); break;
+		case NPCDATATILE: SET_NPCDATA_VAR_TILE(tile, "Tile"); break;
 		case NPCDATAWIDTH: SET_NPCDATA_VAR_BYTE(width, "Width"); break;
 		case NPCDATAHEIGHT: SET_NPCDATA_VAR_BYTE(height, "Height"); break;
 		case NPCDATAFLAGS: SET_NPCDATA_VAR_DWORD(flags, "Flags"); break; //16 b its
 		case NPCDATAFLAGS2: SET_NPCDATA_VAR_DWORD(flags2, "Flags2"); break; //16 bits
-		case NPCDATASTILE: SET_NPCDATA_VAR_BYTE(s_tile, "STile"); break;
+		case NPCDATASTILE: SET_NPCDATA_VAR_TILE(s_tile, "STile"); break;
 		case NPCDATASWIDTH: SET_NPCDATA_VAR_BYTE(s_width, "SWidth"); break;
 		case NPCDATASHEIGHT: SET_NPCDATA_VAR_BYTE(s_height, "SHeight"); break;
-		case NPCDATAETILE: SET_NPCDATA_VAR_INT(e_tile, "ExTile"); break;
+		case NPCDATAETILE: SET_NPCDATA_VAR_TILE(e_tile, "ExTile"); break;
 		case NPCDATAEWIDTH: SET_NPCDATA_VAR_BYTE(e_width, "ExWidth"); break;
 		case NPCDATASCRIPT: SET_NPCDATA_VAR_BYTE(script, "Script"); break;
 		case NPCDATAEHEIGHT: SET_NPCDATA_VAR_BYTE(e_height, "ExHeight"); break;
@@ -26155,11 +26179,11 @@ void set_register_slow(int32_t arg, int32_t value)
 		case NPCDATABGSFX: SET_NPCDATA_VAR_DWORD(bgsfx, "BGSFX"); break;
 		case NPCDATADEATHSFX: SET_NPCDATA_VAR_BYTE(deadsfx, "DeathSFX"); break;
 		case NPCDATAHITSFX: SET_NPCDATA_VAR_BYTE(hitsfx, "HitSFX"); break;
-		case NPCDATAXOFS: SET_NPCDATA_VAR_INT(xofs, "DrawXOffset"); break;
-		case NPCDATAYOFS: SET_NPCDATA_VAR_INT(yofs, "DrawYOffset"); break;
-		case NPCDATAZOFS: SET_NPCDATA_VAR_INT(zofs, "DrawZOffset"); break;
-		case NPCDATAHXOFS: SET_NPCDATA_VAR_INT(hxofs, "HitXOffset"); break;
-		case NPCDATAHYOFS: SET_NPCDATA_VAR_INT(hyofs, "HitYOffset"); break;
+		case NPCDATAXOFS: SET_NPCDATA_VAR_SIGNED_INT(xofs, "DrawXOffset"); break;
+		case NPCDATAYOFS: SET_NPCDATA_VAR_SIGNED_INT(yofs, "DrawYOffset"); break;
+		case NPCDATAZOFS: SET_NPCDATA_VAR_SIGNED_INT(zofs, "DrawZOffset"); break;
+		case NPCDATAHXOFS: SET_NPCDATA_VAR_SIGNED_INT(hxofs, "HitXOffset"); break;
+		case NPCDATAHYOFS: SET_NPCDATA_VAR_SIGNED_INT(hyofs, "HitYOffset"); break;
 		case NPCDATAHITWIDTH: SET_NPCDATA_VAR_INT(hxsz, "HitWidth"); break;
 		case NPCDATAHITHEIGHT: SET_NPCDATA_VAR_INT(hysz, "HitHeight"); break;
 		case NPCDATAHITZ: SET_NPCDATA_VAR_INT(hzsz, "HitZHeight"); break;
@@ -26204,7 +26228,7 @@ void set_register_slow(int32_t arg, int32_t value)
 		}
 		case NPCDATASIZEFLAG: SET_NPCDATA_VAR_INT(SIZEflags, "SizeFlags"); break;
 
-		case NPCDATAFROZENTILE: SET_NPCDATA_VAR_INT(frozentile, "FrozenTile"); break;
+		case NPCDATAFROZENTILE: SET_NPCDATA_VAR_TILE(frozentile, "FrozenTile"); break;
 		case NPCDATAFROZENCSET: SET_NPCDATA_VAR_INT(frozencset, "FrozenCSet"); break;
 
 		case NPCDATAATTRIBUTE: 
