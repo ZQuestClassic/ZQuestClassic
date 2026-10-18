@@ -313,6 +313,9 @@ public:
 	// Which ref register the object is resolved from - nullopt for singletons
 	// (Game, Hero), which need no ref. Only meaningful if resolvesObject().
 	virtual std::optional<int> getRefRegister() const { return std::nullopt; }
+	// Whether the first index is 1 instead of 0.
+	virtual bool isOneIndexed() const { return false; }
+	int firstIndex() const { return isOneIndexed() ? 1 : 0; }
 
 	// Note: Do not use for new arrays.
 	void compatSetDefaultValue(int defaultValue) { m_defaultValue = defaultValue; }
@@ -475,8 +478,9 @@ inline std::vector<int> IScriptingArray::getAll(int ref) const
 	std::vector<int> values;
 
 	int size = getSize(ref);
+	int first = firstIndex();
 	values.reserve(size);
-	for (int i = 0; i < size; i++)
+	for (int i = first; i < first + size; i++)
 		values.push_back(getElement(ref, i));
 
 	return values;
@@ -632,6 +636,13 @@ public:
 	// before it is checked, so the functions only ever get an index of 1 to the size.
 	void compatZeroIndexedGetter() { m_zeroIndexedGetter = true; }
 	void compatZeroIndexedSetter() { m_zeroIndexedSetter = true; }
+
+	// Based on the getter. For old quests' Screen-> layer arrays, only the setter is
+	// 0-indexed, so the debugger writes those one element off.
+	bool isOneIndexed() const override
+	{
+		return !(m_zeroIndexedGetter && quest_format[vFFScript] < 11);
+	}
 
 	int getElement(int ref, int index) const override
 	{
@@ -848,9 +859,10 @@ public:
 
 		size_t size = m_sizeFunc(obj);
 
+		int first = firstIndex();
 		std::vector<int> values;
 		values.reserve(size);
-		for (int i = 0; i < size; i++)
+		for (int i = first; i < first + (int)size; i++)
 		{
 			T_Element result = m_getFunc(obj, i);
 			if constexpr (std::is_same<T_Element, bool>::value)
@@ -910,12 +922,17 @@ public:
 	}
 
 	void skipIndexCheck() { m_skipIndexCheck = true; }
+	// Like skipIndexCheck, for an array whose indices start at 1.
+	void skipIndexCheckOneIndexed() { m_skipIndexCheck = m_oneIndexed = true; }
+
+	bool isOneIndexed() const override { return m_oneIndexed; }
 
 private:
 	SizeFunc m_sizeFunc;
 	GetFunc m_getFunc;
 	SetFunc m_setFunc;
 	bool m_skipIndexCheck;
+	bool m_oneIndexed = false;
 };
 
 template<typename T_Object, auto T_MemberPtr, size_t N>

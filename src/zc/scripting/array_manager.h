@@ -34,6 +34,8 @@ public:
 	int32_t get(int32_t indx) const;
 	void set(int32_t indx, int32_t val, script_object_type is_object = script_object_type::none);
 	int32_t normalize_index(int32_t indx) const;
+	// 1 for internal arrays that are 1-indexed, else 0.
+	int32_t first_index() const;
 	int32_t size() const;
 	std::vector<int32_t> data() const;
 	const struct script_array* script_array() const;

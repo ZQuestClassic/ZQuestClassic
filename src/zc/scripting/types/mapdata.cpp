@@ -1665,7 +1665,7 @@ static ArrayRegistrar MAPDATALAYEROPACITY_registrar(MAPDATALAYEROPACITY, []{
 // mapdata ffc arrays.
 
 // The size of all these arrays is based on the highest valid FFC, but writing beyond that is
-// allowed and is a way to initialize an FFC. Therefore "skipIndexCheck" is used.
+// allowed and is a way to initialize an FFC. Therefore "skipIndexCheckOneIndexed" is used.
 
 // Applies negative-index support to an internal FFC array index. Returns false (after
 // logging) if the index is out of range.
@@ -1740,7 +1740,7 @@ static ArrayRegistrar MAPDATAFFCPOSSTATE_registrar(MAPDATAFFCPOSSTATE, []{
 		}
 	);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1760,7 +1760,7 @@ static ArrayRegistrar MAPDATAFFCSET_registrar(MAPDATAFFCSET, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1780,7 +1780,7 @@ static ArrayRegistrar MAPDATAFFDATA_registrar(MAPDATAFFDATA, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	impl.setValueTransform(transforms::validate<MAXCOMBOS>);
 	return &impl;
 }());
@@ -1801,7 +1801,7 @@ static ArrayRegistrar MAPDATAFFDELAY_registrar(MAPDATAFFDELAY, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1821,7 +1821,7 @@ static ArrayRegistrar MAPDATAFFEFFECTWIDTH_registrar(MAPDATAFFEFFECTWIDTH, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1841,7 +1841,7 @@ static ArrayRegistrar MAPDATAFFEFFECTHEIGHT_registrar(MAPDATAFFEFFECTHEIGHT, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	impl.setValueTransform(transforms::validate<0, 10000>);
 	return &impl;
 }());
@@ -1862,7 +1862,7 @@ static ArrayRegistrar MAPDATAFFWIDTH_registrar(MAPDATAFFWIDTH, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	impl.setValueTransform(transforms::validate<0, 10000>);
 	return &impl;
 }());
@@ -1883,7 +1883,7 @@ static ArrayRegistrar MAPDATAFFHEIGHT_registrar(MAPDATAFFHEIGHT, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	impl.setValueTransform(transforms::validate<0, 4>);
 	return &impl;
 }());
@@ -1904,7 +1904,7 @@ static ArrayRegistrar MAPDATAFFX_registrar(MAPDATAFFX, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1924,7 +1924,7 @@ static ArrayRegistrar MAPDATAFFY_registrar(MAPDATAFFY, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1944,7 +1944,7 @@ static ArrayRegistrar MAPDATAFFXDELTA_registrar(MAPDATAFFXDELTA, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1964,7 +1964,7 @@ static ArrayRegistrar MAPDATAFFYDELTA_registrar(MAPDATAFFYDELTA, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -1984,7 +1984,7 @@ static ArrayRegistrar MAPDATAFFXDELTA2_registrar(MAPDATAFFXDELTA2, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -2004,7 +2004,7 @@ static ArrayRegistrar MAPDATAFFYDELTA2_registrar(MAPDATAFFYDELTA2, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -2027,7 +2027,7 @@ static ArrayRegistrar MAPDATAFFFLAGS_registrar(MAPDATAFFFLAGS, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());
 
@@ -2047,7 +2047,7 @@ static ArrayRegistrar MAPDATAFFLINK_registrar(MAPDATAFFLINK, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	// Link is a 1-indexed same-screen ffc number, so MAXFFCS itself is valid.
 	impl.setValueTransform(transforms::validate<0, MAXFFCS + 1>);
 	return &impl;
@@ -2069,7 +2069,7 @@ static ArrayRegistrar MAPDATAFFSCRIPT_registrar(MAPDATAFFSCRIPT, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	// TODO: Not sure this makes sense...
 	impl.setValueTransform(transforms::validate<0, MAXFFCS>);
 	return &impl;
@@ -2090,6 +2090,6 @@ static ArrayRegistrar MAPDATAFFINITIALISED_registrar(MAPDATAFFINITIALISED, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.skipIndexCheck();
+	impl.skipIndexCheckOneIndexed();
 	return &impl;
 }());

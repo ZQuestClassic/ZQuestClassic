@@ -267,19 +267,30 @@ std::optional<std::vector<DebugValue>> VM::readArray(DebugValue array)
 	return result;
 }
 
+// Resolves a (possibly negative) index into one the array accepts, or nullopt if it is out
+// of range.
+static std::optional<int> resolve_array_index(const ArrayManager& am, int index)
+{
+	int first = am.first_index();
+	if (index >= am.size() + first) return std::nullopt;
+
+	if (index < 0)
+		index = am.normalize_index(index);
+	if (index < first) return std::nullopt;
+
+	return index;
+}
+
 std::optional<DebugValue> VM::readArrayElement(DebugValue array, int index)
 {
 	InDebuggerScopeGuard scope_guard(suppress_errors_in_sandbox);
 
 	ArrayManager am(array.raw_value);
 	if (am.invalid()) return std::nullopt;
-	if (am.size() <= index) return std::nullopt;
-
-	if (index < 0)
-	{
-		index = am.normalize_index(index);
-		if (index < 0) return std::nullopt;
-	}
+	if (auto resolved = resolve_array_index(am, index))
+		index = *resolved;
+	else
+		return std::nullopt;
 
 	int value = am.get(index);
 
@@ -423,13 +434,10 @@ bool VM::writeArrayElement(DebugValue array, int32_t index, DebugValue value)
 
 	ArrayManager am(array.raw_value);
 	if (am.invalid()) return false;
-	if (am.size() <= index) return false;
-
-	if (index < 0)
-	{
-		index = am.normalize_index(index);
-		if (index < 0) return false;
-	}
+	if (auto resolved = resolve_array_index(am, index))
+		index = *resolved;
+	else
+		return false;
 
 	am.set(index, value.raw_value, getEngineTypeForValue(value));
 

@@ -579,6 +579,37 @@ static TestTask run_scopes_replay_coroutine()
 	verify_expression(debugger, "Screen->Music", "null (-1)");
 	verify_expression(debugger, "Audio->PanStyle", "1.0000");
 
+	// 1-indexed internal arrays.
+	verify_expression(debugger, "Screen->LayerOpacity[6] = 100", "100.0000");
+	verify_expression(debugger, "Screen->LayerOpacity", "{255.0000, 255.0000, 255.0000, 255.0000, 255.0000, 100.0000}");
+	verify_expression(debugger, "Screen->LayerOpacity[6]", "100.0000");
+	verify_expression(debugger, "Screen->LayerOpacity[-1]", "100.0000");
+	verify_expression(debugger, "Screen->LayerOpacity[-6]", "255.0000");
+	verify_expression_invalid(debugger, "Screen->LayerOpacity[0]", "Invalid index for array");
+	verify_expression_invalid(debugger, "Screen->LayerOpacity[7]", "Invalid index for array");
+	verify_expression(debugger, "Screen->LayerOpacity[6] = 255", "255.0000");
+	// Their elements are named by the index scripts use, as watches evaluate the name.
+	{
+		debugger->RemoveWatches();
+		debugger->AddWatchExpression("Screen->LayerOpacity");
+		debugger->UpdateVariables();
+		assertSize(debugger->watch_variables, 1);
+		Variable& var = debugger->watch_variables[0];
+		debugger->FetchChildren(var);
+		assertSize(var.children, 6);
+		assertEqual(var.children[0].name, "[1]"s);
+		assertEqual(var.children[5].name, "[6]"s);
+		debugger->RemoveWatches();
+	}
+	verify_expression(debugger, "Screen->LoadFFC(2)->Data = 5", "5.0000");
+	verify_expression(debugger, "Game->LoadTempScreen(0)->FFCData", "{0.0000, 5.0000}");
+	verify_expression(debugger, "Game->LoadTempScreen(0)->FFCData[2]", "5.0000");
+	verify_expression(debugger, "Game->LoadTempScreen(0)->FFCData[-1]", "5.0000");
+	verify_expression_invalid(debugger, "Game->LoadTempScreen(0)->FFCData[0]", "Invalid index for array");
+	verify_expression(debugger, "Game->LoadTempScreen(0)->FFCData[2] = 7", "7.0000");
+	verify_expression(debugger, "Screen->LoadFFC(2)->Data", "7.0000");
+	verify_expression(debugger, "Screen->LoadFFC(2)->Data = 0", "0.0000");
+
 	// Select a different script.
 	debugger->SetSelectedScriptIndex(0);
 	select_script(debugger, "TestRunner (DMAP)");

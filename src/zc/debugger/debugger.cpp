@@ -1049,9 +1049,12 @@ void Debugger::FetchChildren(Variable& var)
 
 		if (auto values = vm.readArray(var.value))
 		{
+			// Named by the index scripts use, which starts at 1 for 1-indexed internal arrays:
+			// the name is also what watches and value breakpoints evaluate.
+			int first = ArrayManager(var.value.raw_value).first_index();
 			for (int i = 0; i < values->size(); i++)
 			{
-				Variable child = CreateVariableFromValue(fmt::format("[{}]", i), values->at(i));
+				Variable child = CreateVariableFromValue(fmt::format("[{}]", i + first), values->at(i));
 				child.color = var.color;
 				var.children.push_back(std::move(child));
 			}

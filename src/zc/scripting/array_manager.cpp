@@ -432,9 +432,18 @@ int32_t ArrayManager::normalize_index(int32_t indx) const
 
 	int32_t sz = size();
 	if (sz >= 0 && negAccess && indx < 0)
-		return indx + sz;
+		return indx + sz + first_index();
 
 	return indx;
+}
+
+int32_t ArrayManager::first_index() const
+{
+	if (!internal() || !ZScriptVersion::gc_arrays())
+		return 0;
+
+	auto impl = zasm_array_get(internal_array_id.zasm_var);
+	return impl ? impl->firstIndex() : 0;
 }
 
 int32_t ArrayManager::size() const
