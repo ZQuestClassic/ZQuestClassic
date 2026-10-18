@@ -21,7 +21,7 @@ int32_t shopdata_get_register(int32_t reg)
 		{
 			int32_t ref = ri->shopdataref(); 
 			if ( ref > NUMINFOSHOPS || ref < 0 ) ret = 0;
-			else ret = ( ( ref <= NUMSHOPS ) ? 10000 : 20000 ); 
+			else ret = ( ( ref < NUMSHOPS ) ? 10000 : 20000 ); 
 			break;
 		}
 
@@ -40,7 +40,8 @@ void shopdata_set_register([[maybe_unused]] int32_t reg, [[maybe_unused]] int32_
 // shopdata arrays.
 
 // A shopdata pointer is a shop (0 to NUMSHOPS-1) or an info shop (NUMSHOPS to NUMINFOSHOPS). Its
-// arrays have no elements for any other value, so their getters and setters never see one.
+// arrays have no elements for any other value, so their getters and setters never see one, and
+// `ref >= NUMSHOPS` is enough to tell an info shop.
 static size_t shopdata_array_size(int ref)
 {
 	if (ref < 0 || ref > NUMINFOSHOPS)
@@ -55,7 +56,7 @@ static ArrayRegistrar SHOPDATAHASITEM_registrar(SHOPDATAHASITEM, []{
 	static ScriptingArray_GlobalComputed<bool> impl(
 		shopdata_array_size,
 		[](int ref, int index) -> bool {
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS ); 
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 			{ 
 				scripting_log_error_with_context("Attempted to load 'hasitem' from an infoshop, using shop ID: {}", ref); 
@@ -65,7 +66,7 @@ static ArrayRegistrar SHOPDATAHASITEM_registrar(SHOPDATAHASITEM, []{
 				return QMisc.shop[ref].hasitem[index];
 		},
 		[](int ref, int index, bool value){
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS );
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 			{
 				scripting_log_error_with_context("Attempted to write 'hasitem' to an infoshop, using shop ID: {}", ref);
@@ -86,7 +87,7 @@ static ArrayRegistrar SHOPDATAITEM_registrar(SHOPDATAITEM, []{
 	static ScriptingArray_GlobalComputed<int> impl(
 		shopdata_array_size,
 		[](int ref, int index) -> int {
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS ); 
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 			{ 
 				scripting_log_error_with_context("Attempted to load 'item' from an infoshop, using shop ID: {}", ref); 
@@ -96,7 +97,7 @@ static ArrayRegistrar SHOPDATAITEM_registrar(SHOPDATAITEM, []{
 				return (int)QMisc.shop[ref].item[index];
 		},
 		[](int ref, int index, int value){
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS );
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 			{
 				scripting_log_error_with_context("Attempted to write 'item' to an infoshop, using shop ID: {}", ref);
@@ -118,14 +119,14 @@ static ArrayRegistrar SHOPDATAPRICE_registrar(SHOPDATAPRICE, []{
 	static ScriptingArray_GlobalComputed<int> impl(
 		shopdata_array_size,
 		[](int ref, int index) -> int {
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS ); 
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 				return QMisc.info[ref - NUMSHOPS].price[index];
 			else 
 				return QMisc.shop[ref].price[index];
 		},
 		[](int ref, int index, int value){
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS );
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 				QMisc.info[ref - NUMSHOPS].price[index] = value;
 			else 
@@ -143,14 +144,14 @@ static ArrayRegistrar SHOPDATASTRING_registrar(SHOPDATASTRING, []{
 	static ScriptingArray_GlobalComputed<int> impl(
 		shopdata_array_size,
 		[](int ref, int index) -> int {
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS ); 
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 				return QMisc.info[ref - NUMSHOPS].str[index];
 			else 
 				return QMisc.shop[ref].str[index];
 		},
 		[](int ref, int index, int value){
-			bool isInfo = ( ref >= NUMSHOPS && ref <= NUMINFOSHOPS );
+			bool isInfo = ref >= NUMSHOPS;
 			if (isInfo)
 				QMisc.info[ref - NUMSHOPS].str[index] = value;
 			else 

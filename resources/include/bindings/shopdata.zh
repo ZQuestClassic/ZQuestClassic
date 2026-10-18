@@ -6,7 +6,8 @@ class shopdata {
 	internal shopdata();
 
 	// Returns the type of the shop, where:
-	// TODO document values
+	// - 1 is an item shop, from [Game->LoadShopData]
+	// - 2 is an info shop, from [Game->LoadInfoShopData]
 	//
 	// @zasm_var SHOPDATATYPE
 	internal const int Type;
