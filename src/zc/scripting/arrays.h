@@ -926,6 +926,8 @@ public:
 	std::optional<int> getRefRegister() const override { return ref_register_for<T_Object>(); }
 	using MemberType = field_type<T_MemberPtr>::type;
 
+	static_assert(N <= sizeof(MemberType) * 8, "More flags than the member has bits");
+
 	size_t getSize(int) const override { return N; }
 
 	int getElement(int ref, int index) const override
@@ -977,6 +979,8 @@ public:
 	bool resolvesObject() const override { return true; }
 	std::optional<int> getRefRegister() const override { return ref_register_for<T_Object>(); }
 	using MemberType = field_type<T_SubMemberPtr>::type;
+
+	static_assert(N <= sizeof(MemberType) * 8, "More flags than the member has bits");
 
 	size_t getSize(int) const override { return N; }
 
