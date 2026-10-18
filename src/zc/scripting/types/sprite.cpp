@@ -777,7 +777,7 @@ void sprite_set_register(int32_t reg, int32_t value)
 					{
 						e->fakefall = -zslongToFix(value) * 100;
 						if (enemy_has_hero(s))
-							Hero.setFall(e->fakefall);
+							Hero.setFakeFall(e->fakefall);
 					}
 					break;
 				}
