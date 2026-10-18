@@ -342,7 +342,9 @@ void screendata_set_register(int32_t reg, int32_t value)
 	switch (reg)
 	{
 		case SCREENDATANUMFF:
-			return;
+		case PUSHBLOCKX:
+		case PUSHBLOCKY:
+			return; //read-only
 		case WAVY:
 			wavy = value/10000;
 			return;

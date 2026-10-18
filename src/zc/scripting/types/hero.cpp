@@ -881,6 +881,8 @@ void hero_set_register(int32_t reg, int32_t value)
 		case INPUTMOUSEZ:
 			position_mouse_z(value/10000);
 			break;
+		case INPUTMOUSEB:
+			break; //read-only
 		case INPUTPRESSA:
 			button_press[4]=(value?true:false);
 			break;

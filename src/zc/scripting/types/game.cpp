@@ -687,6 +687,8 @@ void game_set_register(int32_t reg, int32_t value)
 		case SKIPF6:
 			set_qr(qr_NOCONTINUE,((value/10000)?1:0));
 			break;
+		case GAMESTANDALONE:
+			break; //read-only
 		
 		case GAMECONTSCR:
 			game->set_continue_scrn(value/10000);

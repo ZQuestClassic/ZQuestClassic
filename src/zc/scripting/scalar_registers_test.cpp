@@ -12,7 +12,10 @@
 #include "gamedata.h"
 #include "test_runner/test_runner.h"
 #include "zc/ffscript.h"
+#include "zc/scripting/types/game.h"
+#include "zc/scripting/types/screendata.h"
 #include "zc/scripting/types/itemsprite.h"
+#include "zc/scripting/types/npc.h"
 #include "zc/scripting/types/npcdata.h"
 #include "zc/scripting/types/hero.h"
 #include "zc/zelda.h"
@@ -111,6 +114,17 @@ void test_item_shadow_offsets(Checker& c)
 	delete itm;
 }
 
+// These are read-only now, but older scripts could write them. That used to crash.
+void test_readonly_writes(Checker& c)
+{
+	game_set_register(GAMESTANDALONE, 10000);
+	hero_set_register(INPUTMOUSEB, 10000);
+	npc_set_register(NPCMFLAGS, 10000);
+	screendata_set_register(PUSHBLOCKX, 10000);
+	screendata_set_register(PUSHBLOCKY, 10000);
+	c.expect_eq(true, true, "writing read-only registers");
+}
+
 } // end namespace
 
 TestResults test_scalar_registers([[maybe_unused]] bool verbose)
@@ -124,6 +138,7 @@ TestResults test_scalar_registers([[maybe_unused]] bool verbose)
 	test_npcdata_flags(c);
 	test_set_item_slot(c);
 	test_item_shadow_offsets(c);
+	test_readonly_writes(c);
 
 	ri = old_ri;
 

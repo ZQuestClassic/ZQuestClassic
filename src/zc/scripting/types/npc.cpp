@@ -1902,6 +1902,7 @@ void npc_set_register(int32_t reg, int32_t value)
 			}
 			break;
 		case NPCSWHOOKED:
+		case NPCMFLAGS:
 			break; //read-only
 		case NPCCANFLICKER:
 			if (npc)
