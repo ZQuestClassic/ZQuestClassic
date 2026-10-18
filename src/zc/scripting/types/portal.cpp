@@ -104,14 +104,14 @@ int32_t portal_get_register(int32_t reg)
 		{
 			ret = 0;
 			if (p)
-				ret = p->wsfx ? 0 : 10000;
+				ret = p->wsfx * 10000;
 			break;
 		}
 		case PORTALWARPVFX:
 		{
 			ret = 0;
 			if (p)
-				ret = p->weffect ? 0 : 10000;
+				ret = p->weffect * 10000;
 			break;
 		}
 		case PORTALX:
