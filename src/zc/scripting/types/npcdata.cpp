@@ -362,7 +362,6 @@ static ArrayRegistrar NPCDATAINITD_registrar(NPCDATAINITD, []{
 	static ScriptingArray_ObjectSubMemberContainer<guydata, &guydata::scrconfig, &script_config::run_args> impl;
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.setValueTransform(transforms::vbound<0, 214747>);
 	return &impl;
 }());
 
@@ -370,7 +369,6 @@ static ArrayRegistrar NPCDATAWEAPONINITD_registrar(NPCDATAWEAPONINITD, []{
 	static ScriptingArray_ObjectSubSubMemberContainer<guydata, &guydata::weap_data, &weapon_data::scrconfig, &script_config::run_args> impl;
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.setValueTransform(transforms::vbound<0, 214747>);
 	return &impl;
 }());
 
