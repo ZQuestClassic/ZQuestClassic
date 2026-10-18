@@ -571,7 +571,7 @@ void messagedata_set_register(int32_t reg, int32_t value)
 			if(BC::checkMessage(ID) != SH::_NoError)
 				break;
 			else
-				MsgStrings[ID].portrait.tile = vbound((value/10000), 0, (NEWMAXTILES));
+				MsgStrings[ID].portrait.tile = vbound((value/10000), 0, NEWMAXTILES-1);
 			break;
 		}
 		case MESSAGEDATAPORTWID: //BYTE
@@ -621,7 +621,7 @@ void messagedata_set_register(int32_t reg, int32_t value)
 			if(BC::checkMessage(ID) != SH::_NoError)
 				break;
 			else
-				MsgStrings[ID].tile = vbound((value/10000), 0, (NEWMAXTILES));
+				MsgStrings[ID].tile = vbound((value/10000), 0, NEWMAXTILES-1);
 			break;
 		}	
 		case MESSAGEDATATRANS: //BOOL
