@@ -4762,6 +4762,7 @@ std::optional<int> get_register_ref_dependency(int reg)
 		case SHOPDATAITEM:
 		case SHOPDATAPRICE:
 		case SHOPDATASTRING:
+		case SHOPDATATYPE:
 			return REFSHOPDATA;
 
 		case SPRITE_CSET:
