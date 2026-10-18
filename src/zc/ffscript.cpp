@@ -24927,7 +24927,7 @@ void set_register_slow(int32_t arg, int32_t value)
 			if(BC::checkMessage(ID, "messagedata->Tile") != SH::_NoError)
 				break;
 			else 
-				MsgStrings[ID].tile = vbound((value/10000), 0, (NEWMAXTILES));
+				MsgStrings[ID].tile = vbound((value/10000), 0, NEWMAXTILES-1);
 			break;
 		}	
 
@@ -25074,7 +25074,7 @@ void set_register_slow(int32_t arg, int32_t value)
 			if(BC::checkMessage(ID, "messagedata->PortraitTile") != SH::_NoError)
 				break;
 			else
-				MsgStrings[ID].portrait_tile = vbound((value/10000), 0, (NEWMAXTILES));
+				MsgStrings[ID].portrait_tile = vbound((value/10000), 0, NEWMAXTILES-1);
 			break;
 		}
 		case MESSAGEDATAPORTCSET: //BYTE
