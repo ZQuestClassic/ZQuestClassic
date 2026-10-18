@@ -11,7 +11,9 @@
 #include "core/zdefs.h"
 #include "test_runner/test_runner.h"
 #include "zc/ffscript.h"
+#include "zc/scripting/types/itemsprite.h"
 #include "zc/scripting/types/npcdata.h"
+#include "items.h"
 #include <fmt/format.h>
 #include <string>
 #include <vector>
@@ -55,6 +57,21 @@ void test_npcdata_flags(Checker& c)
 	guysbuf[id].flags = old_flags;
 }
 
+// ITEMSHADOWXOFS/ITEMSHADOWYOFS getters returned each other's value.
+void test_item_shadow_offsets(Checker& c)
+{
+	// An invalid item id skips loading anything from the item editor data.
+	item* itm = new item(0_zf, 0_zf, 0_zf, -1, 0, 0, false);
+	ri->itemref() = itm->getUID();
+
+	itemsprite_set_register(ITEMSHADOWXOFS, 3 * 10000);
+	itemsprite_set_register(ITEMSHADOWYOFS, 5 * 10000);
+	c.expect_eq(itemsprite_get_register(ITEMSHADOWXOFS), 3 * 10000, "itemsprite ShadowXOffset");
+	c.expect_eq(itemsprite_get_register(ITEMSHADOWYOFS), 5 * 10000, "itemsprite ShadowYOffset");
+
+	delete itm;
+}
+
 } // end namespace
 
 TestResults test_scalar_registers([[maybe_unused]] bool verbose)
@@ -66,6 +83,7 @@ TestResults test_scalar_registers([[maybe_unused]] bool verbose)
 	ri = &test_ri;
 
 	test_npcdata_flags(c);
+	test_item_shadow_offsets(c);
 
 	ri = old_ri;
 

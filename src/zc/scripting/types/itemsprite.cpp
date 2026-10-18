@@ -379,14 +379,14 @@ int32_t itemsprite_get_register(int32_t reg)
 		case ITEMSHADOWXOFS:
 			if (s)
 			{
-				ret=((int32_t)(s->shadowyofs))*10000;
+				ret=((int32_t)(s->shadowxofs))*10000;
 			}
 			break;
 			
 		case ITEMSHADOWYOFS:
 			if (s)
 			{
-				ret=((int32_t)(s->shadowxofs))*10000;
+				ret=((int32_t)(s->shadowyofs))*10000;
 			}
 			break;
 			
