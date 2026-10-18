@@ -1725,8 +1725,8 @@ static ArrayRegistrar MAPDATAFFCPOSSTATE_registrar(MAPDATAFFCPOSSTATE, []{
 			int mi = mapind(ffc_handle.scr);
 			if (mi < 0)
 				return 0;
-			index = (index - 1) % MAXFFCS;
-			return game->ffcpos_states.get(mi).get(index);
+			// Not `index`, which may be negative: the handle has the FFC's resolved index.
+			return game->ffcpos_states.get(mi).get(ffc_handle.i);
 		},
 		[](mapdata* mapdata, int index, int value){
 			auto ffc_handle = resolve_ffc_handle_for_scripting_index(mapdata, index);
@@ -1736,11 +1736,11 @@ static ArrayRegistrar MAPDATAFFCPOSSTATE_registrar(MAPDATAFFCPOSSTATE, []{
 			int mi = mapind(ffc_handle.scr);
 			if (mi < 0)
 				return;
-			index = (index - 1) % MAXFFCS;
-			game->ffcpos_states[mi][index] = value;
+			game->ffcpos_states[mi][ffc_handle.i] = value;
 		}
 	);
 	impl.setMul10000(true);
+	impl.skipIndexCheck();
 	return &impl;
 }());
 
