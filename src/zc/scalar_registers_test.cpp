@@ -59,6 +59,13 @@ void test_set_item_slot(Checker& c)
 	set_register(SETITEMSLOT, 1 * 10000);
 	c.expect_eq<int>(game->forced_awpn, -1, "SetItemSlot with force 1 needs the item");
 
+	// The Y button's item went on the X button.
+	ri->d[rINDEX2] = 3 * 10000;
+	directItemX = directItemY = -1;
+	set_register(SETITEMSLOT, 0);
+	c.expect_eq<int>(directItemY, itm, "SetItemSlot sets the Y button");
+	c.expect_eq<int>(directItemX, -1, "SetItemSlot for Y leaves X alone");
+
 	Bwpn = old_bwpn; Awpn = old_awpn; Xwpn = old_xwpn; Ywpn = old_ywpn;
 	directItemB = old_direct_b; directItemA = old_direct_a; directItemX = old_direct_x; directItemY = old_direct_y;
 	game = old_game;

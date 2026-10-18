@@ -16592,7 +16592,7 @@ void set_register_slow(int32_t arg, int32_t value)
 						game->items_off[itm] = 0;
 						game->ywpn = 255;
 						game->forced_ywpn = itm;
-						directItemX = itm;
+						directItemY = itm;
 						break;
 				}
 			}
