@@ -1423,33 +1423,32 @@ static ArrayRegistrar DMAPMIDID_registrar(DMAPMIDID, []{
 	static ScriptingArray_GlobalComputed<int> impl(
 		[](int){ return MAXDMAPS; },
 		[](int, int index) -> int {
-			if (auto* amus = checkMusic(DMaps[index].music))
+			int midi = 0;
+			if (auto* amus = checkMusic(DMaps[index].music, true))
+				midi = amus->midi;
+
+			// Convert from the old dmap midi id (see convert_to_old_midi_id) to what this
+			// array has always used.
+			switch (int old_midi = convert_to_old_midi_id(midi))
 			{
-				// some weird hardcodes...
-				switch (amus->midi)
-				{
-					case -1: return -6; // Dungeon
-					case 0: return -3; // Level 9
-					case -2: return -2; // Overworld
-					case -3: return 0; // None
-					default: return amus->midi;
-				}
+				case -1: return -6; // Dungeon
+				case 0: return -3; // Level 9
+				case -3: return 0; // None
+				default: return old_midi; // Overworld (-2) and MIDI numbers are the same
 			}
-			return 0;
 		},
 		[](int, int index, int value){
-			if (auto* amus = checkMusic(DMaps[index].music))
+			int old_midi;
+			switch (value)
 			{
-				// some weird hardcodes...
-				switch (value)
-				{
-					case -6: amus->midi = -1; // Dungeon
-					case -3: amus->midi = 0; // Level 9
-					case -2: amus->midi = -2; // Overworld
-					case 0: amus->midi = -3; // None
-					default: amus->midi = value;
-				}
+				case -6: old_midi = -1; break; // Dungeon
+				case -3: old_midi = 0; break; // Level 9
+				case 0: old_midi = -3; break; // None
+				default: old_midi = value; break; // Overworld (-2) and MIDI numbers are the same
 			}
+
+			if (auto* amus = checkMusic(find_or_make_dmap_music(index)))
+				amus->midi = convert_from_old_midi_id(old_midi);
 			return true;
 		}
 	);
