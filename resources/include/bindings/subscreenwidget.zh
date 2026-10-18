@@ -210,10 +210,13 @@ class subscreenwidget {
 	// @zasm_var SUBWIDGREQ_DMAP
 	internal bool RequiredDMaps[];
 	
-	// The current map's index must be true in this array (or every index of
-	// this array must be false) for the widget to be active/visible.
+	// The current map (see [Game->CurMap]) must be true in this array (or
+	// every index of this array must be false) for the widget to be
+	// active/visible.
 	//
-	// @length [Game->MapCount]
+	// Indexed by map number, which starts at 1, so index 0 is unused.
+	//
+	// @length 256
 	//
 	// @versionadded 3.0
 	// @zasm_var SUBWIDGREQ_MAP

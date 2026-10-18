@@ -2813,12 +2813,13 @@ static ArrayRegistrar SUBWIDGREQ_DMAP_registrar(SUBWIDGREQ_DMAP, []{
 	impl.setMul10000(true);
 	return &impl;
 }());
-static ArrayRegistrar SUBWIDGREQ_SCREEN_registrar(SUBWIDGREQ_SCREEN, []{
-	static ScriptingArray_ObjectMemberSet<SubscrWidget, &SubscrWidget::req_maps, MAXMAPS> impl;
+static ArrayRegistrar SUBWIDGREQ_MAP_registrar(SUBWIDGREQ_MAP, []{
+	// Indexed by map number, which starts at 1.
+	static ScriptingArray_ObjectMemberSet<SubscrWidget, &SubscrWidget::req_maps, MAXMAPS + 1> impl;
 	impl.setMul10000(true);
 	return &impl;
 }());
-static ArrayRegistrar SUBWIDGREQ_MAP_registrar(SUBWIDGREQ_MAP, []{
+static ArrayRegistrar SUBWIDGREQ_SCREEN_registrar(SUBWIDGREQ_SCREEN, []{
 	static ScriptingArray_ObjectMemberSet<SubscrWidget, &SubscrWidget::req_screens, MAPSCRSNORMAL> impl;
 	impl.setMul10000(true);
 	return &impl;

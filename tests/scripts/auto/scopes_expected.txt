@@ -4576,36 +4576,36 @@ RETURNFUNC; Func[int subscreenpage::SelectorMove(int, int, int)] Body End       
 POP REFSUBSCREENPAGE; Func[void subscreenpage::Delete()] Body Start             | 4547 resources/include/bindings/subscreenpage.zh:91
 SUBPAGE_DELETE                                                                  | 4548 resources/include/bindings/subscreenpage.zh:91
 RETURNFUNC; Func[void subscreenpage::Delete()] Body End                         | 4549 resources/include/bindings/subscreenpage.zh:91
-POP D2; Func[void subscreenwidget::GetSelTextOverride(char32[])] Body Start     | 4550 resources/include/bindings/subscreenwidget.zh:1024
-POP REFSUBSCREENWIDG                                                            | 4551 resources/include/bindings/subscreenwidget.zh:1024
-SUBWIDG_GET_SELTEXT_OVERRIDE D2                                                 | 4552 resources/include/bindings/subscreenwidget.zh:1024
-RETURNFUNC; Func[void subscreenwidget::GetSelTextOverride(char32[])] Body End   | 4553 resources/include/bindings/subscreenwidget.zh:1024
-POP D2; Func[void subscreenwidget::SetSelTextOverride(char32[])] Body Start     | 4554 resources/include/bindings/subscreenwidget.zh:1034
-POP REFSUBSCREENWIDG                                                            | 4555 resources/include/bindings/subscreenwidget.zh:1034
-SUBWIDG_SET_SELTEXT_OVERRIDE D2                                                 | 4556 resources/include/bindings/subscreenwidget.zh:1034
-RETURNFUNC; Func[void subscreenwidget::SetSelTextOverride(char32[])] Body End   | 4557 resources/include/bindings/subscreenwidget.zh:1034
-POP D2; Func[void subscreenwidget::GetLabel(char32[])] Body Start               | 4558 resources/include/bindings/subscreenwidget.zh:1045
-POP REFSUBSCREENWIDG                                                            | 4559 resources/include/bindings/subscreenwidget.zh:1045
-SUBWIDG_GET_LABEL D2                                                            | 4560 resources/include/bindings/subscreenwidget.zh:1045
-RETURNFUNC; Func[void subscreenwidget::GetLabel(char32[])] Body End             | 4561 resources/include/bindings/subscreenwidget.zh:1045
-POP D2; Func[void subscreenwidget::SetLabel(char32[])] Body Start               | 4562 resources/include/bindings/subscreenwidget.zh:1053
-POP REFSUBSCREENWIDG                                                            | 4563 resources/include/bindings/subscreenwidget.zh:1053
-SUBWIDG_SET_LABEL D2                                                            | 4564 resources/include/bindings/subscreenwidget.zh:1053
-RETURNFUNC; Func[void subscreenwidget::SetLabel(char32[])] Body End             | 4565 resources/include/bindings/subscreenwidget.zh:1053
-POP D2; Func[void subscreenwidget::GetText(char32[])] Body Start                | 4566 resources/include/bindings/subscreenwidget.zh:1068
-POP REFSUBSCREENWIDG                                                            | 4567 resources/include/bindings/subscreenwidget.zh:1068
-SUBWIDG_TY_GETTEXT D2                                                           | 4568 resources/include/bindings/subscreenwidget.zh:1068
-RETURNFUNC; Func[void subscreenwidget::GetText(char32[])] Body End              | 4569 resources/include/bindings/subscreenwidget.zh:1068
-POP D2; Func[void subscreenwidget::SetText(char32[])] Body Start                | 4570 resources/include/bindings/subscreenwidget.zh:1079
-POP REFSUBSCREENWIDG                                                            | 4571 resources/include/bindings/subscreenwidget.zh:1079
-SUBWIDG_TY_SETTEXT D2                                                           | 4572 resources/include/bindings/subscreenwidget.zh:1079
-RETURNFUNC; Func[void subscreenwidget::SetText(char32[])] Body End              | 4573 resources/include/bindings/subscreenwidget.zh:1079
-POP REFSUBSCREENWIDG; Func[bool subscreenwidget::CheckConditions()] Body Start  | 4574 resources/include/bindings/subscreenwidget.zh:1088
-SUBWIDG_CHECK_CONDITIONS D2                                                     | 4575 resources/include/bindings/subscreenwidget.zh:1088
-RETURNFUNC; Func[bool subscreenwidget::CheckConditions()] Body End              | 4576 resources/include/bindings/subscreenwidget.zh:1088
-POP REFSUBSCREENWIDG; Func[bool subscreenwidget::CheckVisible()] Body Start     | 4577 resources/include/bindings/subscreenwidget.zh:1096
-SUBWIDG_CHECK_VISIBLE D2                                                        | 4578 resources/include/bindings/subscreenwidget.zh:1096
-RETURNFUNC; Func[bool subscreenwidget::CheckVisible()] Body End                 | 4579 resources/include/bindings/subscreenwidget.zh:1096
+POP D2; Func[void subscreenwidget::GetSelTextOverride(char32[])] Body Start     | 4550 resources/include/bindings/subscreenwidget.zh:1027
+POP REFSUBSCREENWIDG                                                            | 4551 resources/include/bindings/subscreenwidget.zh:1027
+SUBWIDG_GET_SELTEXT_OVERRIDE D2                                                 | 4552 resources/include/bindings/subscreenwidget.zh:1027
+RETURNFUNC; Func[void subscreenwidget::GetSelTextOverride(char32[])] Body End   | 4553 resources/include/bindings/subscreenwidget.zh:1027
+POP D2; Func[void subscreenwidget::SetSelTextOverride(char32[])] Body Start     | 4554 resources/include/bindings/subscreenwidget.zh:1037
+POP REFSUBSCREENWIDG                                                            | 4555 resources/include/bindings/subscreenwidget.zh:1037
+SUBWIDG_SET_SELTEXT_OVERRIDE D2                                                 | 4556 resources/include/bindings/subscreenwidget.zh:1037
+RETURNFUNC; Func[void subscreenwidget::SetSelTextOverride(char32[])] Body End   | 4557 resources/include/bindings/subscreenwidget.zh:1037
+POP D2; Func[void subscreenwidget::GetLabel(char32[])] Body Start               | 4558 resources/include/bindings/subscreenwidget.zh:1048
+POP REFSUBSCREENWIDG                                                            | 4559 resources/include/bindings/subscreenwidget.zh:1048
+SUBWIDG_GET_LABEL D2                                                            | 4560 resources/include/bindings/subscreenwidget.zh:1048
+RETURNFUNC; Func[void subscreenwidget::GetLabel(char32[])] Body End             | 4561 resources/include/bindings/subscreenwidget.zh:1048
+POP D2; Func[void subscreenwidget::SetLabel(char32[])] Body Start               | 4562 resources/include/bindings/subscreenwidget.zh:1056
+POP REFSUBSCREENWIDG                                                            | 4563 resources/include/bindings/subscreenwidget.zh:1056
+SUBWIDG_SET_LABEL D2                                                            | 4564 resources/include/bindings/subscreenwidget.zh:1056
+RETURNFUNC; Func[void subscreenwidget::SetLabel(char32[])] Body End             | 4565 resources/include/bindings/subscreenwidget.zh:1056
+POP D2; Func[void subscreenwidget::GetText(char32[])] Body Start                | 4566 resources/include/bindings/subscreenwidget.zh:1071
+POP REFSUBSCREENWIDG                                                            | 4567 resources/include/bindings/subscreenwidget.zh:1071
+SUBWIDG_TY_GETTEXT D2                                                           | 4568 resources/include/bindings/subscreenwidget.zh:1071
+RETURNFUNC; Func[void subscreenwidget::GetText(char32[])] Body End              | 4569 resources/include/bindings/subscreenwidget.zh:1071
+POP D2; Func[void subscreenwidget::SetText(char32[])] Body Start                | 4570 resources/include/bindings/subscreenwidget.zh:1082
+POP REFSUBSCREENWIDG                                                            | 4571 resources/include/bindings/subscreenwidget.zh:1082
+SUBWIDG_TY_SETTEXT D2                                                           | 4572 resources/include/bindings/subscreenwidget.zh:1082
+RETURNFUNC; Func[void subscreenwidget::SetText(char32[])] Body End              | 4573 resources/include/bindings/subscreenwidget.zh:1082
+POP REFSUBSCREENWIDG; Func[bool subscreenwidget::CheckConditions()] Body Start  | 4574 resources/include/bindings/subscreenwidget.zh:1091
+SUBWIDG_CHECK_CONDITIONS D2                                                     | 4575 resources/include/bindings/subscreenwidget.zh:1091
+RETURNFUNC; Func[bool subscreenwidget::CheckConditions()] Body End              | 4576 resources/include/bindings/subscreenwidget.zh:1091
+POP REFSUBSCREENWIDG; Func[bool subscreenwidget::CheckVisible()] Body Start     | 4577 resources/include/bindings/subscreenwidget.zh:1099
+SUBWIDG_CHECK_VISIBLE D2                                                        | 4578 resources/include/bindings/subscreenwidget.zh:1099
+RETURNFUNC; Func[bool subscreenwidget::CheckVisible()] Body End                 | 4579 resources/include/bindings/subscreenwidget.zh:1099
 CREATEWEAPDATA; Func[weapondata weapondata::weapondata()] Body Start            | 4580 resources/include/bindings/weapondata.zh:24
 RETURNFUNC; Func[weapondata weapondata::weapondata()] Body End                  | 4581 resources/include/bindings/weapondata.zh:24
 POP D2; Func[void weapondata::CopyTo(weapondata)] Body Start                    | 4582 resources/include/bindings/weapondata.zh:234
