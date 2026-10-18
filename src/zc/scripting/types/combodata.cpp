@@ -100,8 +100,11 @@ int32_t combodata_get_register(int32_t reg)
 			}
 			else
 			{
-				bool neg = combobuf[GET_REF(combodataref)].csets&0x8;
-				ret = ((combobuf[GET_REF(combodataref)].csets&0x7) * (neg ? -10000 : 10000));
+				// The low nibble is a signed (two's complement) offset, -8 to 7.
+				int v = combobuf[GET_REF(combodataref)].csets & 0xF;
+				if (v & 0x8)
+					v -= 0x10;
+				ret = v * 10000;
 			}
 			break;
 		}
@@ -808,9 +811,9 @@ void combodata_set_register(int32_t reg, int32_t value)
 			if (!checkComboRef()) break;
 
 			screen_combo_modify_pre(GET_REF(combodataref));
-			int8_t v = vbound(value, -8, 7);
-			combobuf[GET_REF(combodataref)].csets &= ~0xF;
-			combobuf[GET_REF(combodataref)].csets |= v;
+			int v = vbound(value / 10000, -8, 7);
+			auto& csets = combobuf[GET_REF(combodataref)].csets;
+			csets = (csets & ~0xF) | (v & 0xF);
 			screen_combo_modify_post(GET_REF(combodataref));
 			break;
 		}
@@ -820,8 +823,8 @@ void combodata_set_register(int32_t reg, int32_t value)
 			if (!checkComboRef()) break;
 
 			screen_combo_modify_pre(GET_REF(combodataref));
-			combobuf[GET_REF(combodataref)].csets &= 0xF;
-			combobuf[GET_REF(combodataref)].csets |= (value&0xF)<<4;
+			auto& csets = combobuf[GET_REF(combodataref)].csets;
+			csets = (csets & 0xF) | (((value / 10000) & 0xF) << 4);
 			screen_combo_modify_post(GET_REF(combodataref));
 			break;
 		}

@@ -3738,10 +3738,10 @@ POP D2; Func[void bottleshopdata::SetName(char32[])] Body Start                 
 POP REFBOTTLESHOP                                                               | 3709 resources/include/bindings/bottleshopdata.zh:50
 BSHOPNAMESET D2                                                                 | 3710 resources/include/bindings/bottleshopdata.zh:50
 RETURNFUNC; Func[void bottleshopdata::SetName(char32[])] Body End               | 3711 resources/include/bindings/bottleshopdata.zh:50
-POP D2; Func[combotrigger combodata::GetTrigger(char32[])] Body Start           | 3712 resources/include/bindings/combodata.zh:431
-POP REFCOMBOTRIGGER                                                             | 3713 resources/include/bindings/combodata.zh:431
-COMBOD_GET_TRIGGER D2                                                           | 3714 resources/include/bindings/combodata.zh:431
-RETURNFUNC; Func[combotrigger combodata::GetTrigger(char32[])] Body End         | 3715 resources/include/bindings/combodata.zh:431
+POP D2; Func[combotrigger combodata::GetTrigger(char32[])] Body Start           | 3712 resources/include/bindings/combodata.zh:430
+POP REFCOMBOTRIGGER                                                             | 3713 resources/include/bindings/combodata.zh:430
+COMBOD_GET_TRIGGER D2                                                           | 3714 resources/include/bindings/combodata.zh:430
+RETURNFUNC; Func[combotrigger combodata::GetTrigger(char32[])] Body End         | 3715 resources/include/bindings/combodata.zh:430
 PEEKATV REFCOMBOTRIGGER 0.0002; Func[int combotrigger::GetReqExDoor(int, int)] Body Start | 3716 resources/include/bindings/combotrigger.zh:724
 SETR D2 CMBTRIG_REQ_SCREXDOOR                                                   | 3717 resources/include/bindings/combotrigger.zh:724
 POPARGS D5 0.0003                                                               | 3718 resources/include/bindings/combotrigger.zh:724

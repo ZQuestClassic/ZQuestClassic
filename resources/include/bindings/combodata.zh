@@ -181,7 +181,6 @@ class combodata {
 	internal int CSet2FlashDuration;
 
 	// Bitwise access to the 4 corners of the cset2 square.
-	// TODO: Untested!
 	//
 	// @zasm_var COMBODCSET2FLAGS
 	internal int CSet2Flags;
