@@ -13816,14 +13816,14 @@ int32_t get_register_slow(const int32_t arg)
 		{
 			ret = 0;
 			if(portal* p = checkPortal(ri->portalref, "WarpSFX"))
-				ret = p->wsfx ? 0 : 10000;
+				ret = p->wsfx * 10000;
 			break;
 		}
 		case PORTALWARPVFX:
 		{
 			ret = 0;
 			if(portal* p = checkPortal(ri->portalref, "WarpEffect"))
-				ret = p->weffect ? 0 : 10000;
+				ret = p->weffect * 10000;
 			break;
 		}
 		case SAVEDPORTALX:
