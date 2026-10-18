@@ -1620,6 +1620,6 @@ static ArrayRegistrar LINKHITBY_registrar(LINKHITBY, []{
 		}
 	);
 	impl.setMul10000(false);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());

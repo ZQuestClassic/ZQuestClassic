@@ -1261,7 +1261,7 @@ static ArrayRegistrar GAMEMISCSPR_registrar(GAMEMISCSPR, []{
 static ArrayRegistrar GAMESCROLLING_registrar(GAMESCROLLING, []{
 	static ScriptingArray_GlobalCArray impl(FFCore.ScrollingData, comptime_array_size(FFCore.ScrollingData));
 	impl.setMul10000(true);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -1280,7 +1280,7 @@ static ArrayRegistrar GAMETRIGGROUPS_registrar(GAMETRIGGROUPS, []{
 		[](int, int, int) { return false; }
 	);
 	impl.setMul10000(true);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -1296,7 +1296,7 @@ static ArrayRegistrar DMAPMAP_registrar(DMAPMAP, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -1312,7 +1312,7 @@ static ArrayRegistrar DMAPOFFSET_registrar(DMAPOFFSET, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 

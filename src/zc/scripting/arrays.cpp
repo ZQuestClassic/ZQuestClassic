@@ -136,7 +136,7 @@ public:
 
 		if (auto impl = m_arrays[zasm_var])
 		{
-			if (impl->readOnly())
+			if (impl->isReadOnly())
 			{
 				scripting_log_error_with_context("Cannot modify read-only array");
 				return false;

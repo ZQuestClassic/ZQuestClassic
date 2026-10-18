@@ -762,7 +762,7 @@ static ArrayRegistrar COMBODATAD_registrar(COMBODATAD, []{
 	);
 	impl.compatSetDefaultValue(-1);
 	impl.setMul10000(false);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -837,7 +837,7 @@ static ArrayRegistrar SCREENEFLAGSD_registrar(SCREENEFLAGSD, []{
 	);
 	impl.setMul10000(true);
 	impl.compatBoundIndex();
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -849,7 +849,7 @@ static ArrayRegistrar SCREENFLAGSD_registrar(SCREENFLAGSD, []{
 	);
 	impl.setMul10000(true);
 	impl.compatBoundIndex();
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 

@@ -324,7 +324,7 @@ public:
 	void setMul10000(bool v) { m_mul10000 = v; }
 
 	void setReadOnly() { m_readOnly = true; }
-	bool readOnly() { return m_readOnly; }
+	[[nodiscard]] bool isReadOnly() const { return m_readOnly; }
 
 	// For untyped arrays whose storage can't hold an object pointer (the compiler
 	// rejects storing objects in them, see `@no_objects`).
@@ -358,13 +358,13 @@ public:
 	void setValueTransform(std::function<std::optional<int>(int)> valueTransform) { m_valueTransform = std::move(valueTransform); }
 
 private:
-	int m_defaultValue;
+	int m_defaultValue = 0;
 
 protected:
 	bool m_mul10000 = true;
-	bool m_readOnly;
-	bool m_boundGetterIndex;
-	bool m_boundSetterIndex;
+	bool m_readOnly = false;
+	bool m_boundGetterIndex = false;
+	bool m_boundSetterIndex = false;
 	std::function<std::optional<int>(int)> m_valueTransform;
 	ObjectSlotsFunc m_objectSlots;
 	bool m_noObjects = false;

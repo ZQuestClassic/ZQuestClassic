@@ -969,8 +969,7 @@ static ArrayRegistrar MAPDATACOMBODATAD_registrar(MAPDATACOMBODATAD, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.setValueTransform(transforms::validate<MAXCOMBOS>);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -1496,7 +1495,7 @@ static ArrayRegistrar MAPDATASCREENEFLAGSD_registrar(MAPDATASCREENEFLAGSD, []{
 	);
 	impl.setMul10000(true);
 	impl.compatBoundIndex();
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -1508,7 +1507,7 @@ static ArrayRegistrar MAPDATASCREENFLAGSD_registrar(MAPDATASCREENFLAGSD, []{
 	);
 	impl.setMul10000(true);
 	impl.compatBoundIndex();
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 

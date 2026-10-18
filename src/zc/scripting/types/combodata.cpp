@@ -1554,7 +1554,7 @@ static ArrayRegistrar COMBODTRIGGERS_registrar(COMBODTRIGGERS, []{
 	);
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(false);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 

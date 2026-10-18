@@ -93,6 +93,6 @@ static ArrayRegistrar SUBPGWIDGETS_registrar(SUBPGWIDGETS, []{
 		[](int, int, int){ return false; }
 	);
 	impl.setMul10000(false);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());

@@ -67,7 +67,7 @@ static ArrayRegistrar IS8BITTILE_registrar(IS8BITTILE, []{
 		}
 	);
 	impl.setMul10000(true);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
 
@@ -82,6 +82,6 @@ static ArrayRegistrar ISBLANKTILE_registrar(ISBLANKTILE, []{
 		}
 	);
 	impl.setMul10000(true);
-	impl.readOnly();
+	impl.setReadOnly();
 	return &impl;
 }());
