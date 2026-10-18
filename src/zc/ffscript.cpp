@@ -4744,14 +4744,14 @@ int32_t get_register_slow(const int32_t arg)
 		case ITEMSHADOWXOFS:
 			if(auto s=checkItem(ri->itemref))
 			{
-				ret=((int32_t)(((item*)(s))->shadowyofs))*10000;
+				ret=((int32_t)(((item*)(s))->shadowxofs))*10000;
 			}
 			break;
 			
 		case ITEMSHADOWYOFS:
 			if(auto s=checkItem(ri->itemref))
 			{
-				ret=((int32_t)(((item*)(s))->shadowxofs))*10000;
+				ret=((int32_t)(((item*)(s))->shadowyofs))*10000;
 			}
 			break;
 			
