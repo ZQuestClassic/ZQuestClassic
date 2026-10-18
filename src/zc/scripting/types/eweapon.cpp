@@ -235,7 +235,7 @@ int32_t eweapon_get_register(int32_t reg)
 		case EWPNTOTALDYOFFS:
 			ret = ((int32_t)(s->yofs-(get_qr(qr_OLD_DRAWOFFSET)?playing_field_offset:original_playing_field_offset))
 					+ ((s->switch_hooked && Hero.switchhookstyle == swRISE)
-						? -(8-(abs(Hero.switchhookclk-32)/4)) : 0) * 10000);
+						? -(8-(abs(Hero.switchhookclk-32)/4)) : 0)) * 10000;
 			break;
 		case EWPNTXSZ:
 			ret=(s->txsz)*10000;
