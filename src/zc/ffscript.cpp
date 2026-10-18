@@ -2621,7 +2621,7 @@ bottleshoptype *checkBottleShopData(int32_t ref, bool skipError)
 
 item_drop_object *checkDropSetData(int32_t ref)
 {
-	if(ref > 0 && ref < MAXITEMDROPSETS)
+	if(ref >= 0 && ref < MAXITEMDROPSETS)
 		return &item_drop_sets[ref];
 
 	scripting_log_error_with_context("Invalid {} using UID = {}", "dropsetdata", ref);
