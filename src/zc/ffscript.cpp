@@ -12217,8 +12217,11 @@ int32_t get_register_slow(const int32_t arg)
 			}
 			else
 			{
-				bool neg = combobuf[ri->combosref].csets&0x8;
-				ret = ((combobuf[ri->combosref].csets&0x7) * (neg ? -10000 : 10000));
+				// The low nibble is a signed (two's complement) offset, -8 to 7.
+				int v = combobuf[ri->combosref].csets & 0xF;
+				if (v & 0x8)
+					v -= 0x10;
+				ret = v * 10000;
 			}
 			break;
 		}
@@ -25442,9 +25445,9 @@ void set_register_slow(int32_t arg, int32_t value)
 			}
 			else
 			{
-				int8_t v = vbound(value, -8, 7);
-				combobuf[ri->combosref].csets &= ~0xF;
-				combobuf[ri->combosref].csets |= v;
+				int v = vbound(value / 10000, -8, 7);
+				auto& csets = combobuf[ri->combosref].csets;
+				csets = (csets & ~0xF) | (v & 0xF);
 			}
 			break;
 		}
@@ -25456,8 +25459,8 @@ void set_register_slow(int32_t arg, int32_t value)
 			}
 			else
 			{
-				combobuf[ri->combosref].csets &= 0xF;
-				combobuf[ri->combosref].csets |= (value&0xF)<<4;
+				auto& csets = combobuf[ri->combosref].csets;
+				csets = (csets & 0xF) | (((value / 10000) & 0xF) << 4);
 			}
 			break;
 		}
