@@ -986,8 +986,8 @@ std::optional<int32_t> game_run_command(word command)
 			if(vec)
 			{
 				auto& v = *vec;
-				int p1 = SH::read_stack(ri->sp+1);
-				int p2 = SH::read_stack(ri->sp+0);
+				int p1 = SH::read_stack(ri->sp+1) / 10000;
+				int p2 = SH::read_stack(ri->sp+0) / 10000;
 				if(unsigned(p1) >= v.size())
 					scripting_log_error_with_context("Invalid susbcr index '{}'", p1);
 				else if(unsigned(p2) >= v.size())
