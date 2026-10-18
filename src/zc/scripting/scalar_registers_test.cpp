@@ -9,16 +9,20 @@
 
 #include "components/zasm/defines.h"
 #include "core/zdefs.h"
+#include "gamedata.h"
 #include "test_runner/test_runner.h"
 #include "zc/ffscript.h"
 #include "zc/scripting/types/itemsprite.h"
 #include "zc/scripting/types/npcdata.h"
+#include "zc/scripting/types/hero.h"
+#include "zc/zelda.h"
 #include "items.h"
 #include <fmt/format.h>
 #include <string>
 #include <vector>
 
 extern refInfo *ri;
+extern int32_t directItemA, directItemB, directItemX, directItemY;
 
 namespace {
 
@@ -57,6 +61,34 @@ void test_npcdata_flags(Checker& c)
 	guysbuf[id].flags = old_flags;
 }
 
+// Hero->SetItemSlot(item, slot, force) is read-only now (it was a function). force is the
+// value being set, and was read from a register nothing set.
+void test_set_item_slot(Checker& c)
+{
+	gamedata test_game;
+	gamedata* old_game = game;
+	game = &test_game;
+	auto old_bwpn = Bwpn, old_awpn = Awpn, old_xwpn = Xwpn, old_ywpn = Ywpn;
+	auto old_direct_b = directItemB, old_direct_a = directItemA, old_direct_x = directItemX, old_direct_y = directItemY;
+
+	const int itm = 5;
+	ri->d[rINDEX] = itm * 10000;
+	ri->d[rINDEX2] = 0; // the B button
+	// Junk in the register force used to be read from: "requires inventory", which the
+	// hero doesn't have.
+	ri->d[rEXP1] = 1 * 10000;
+	hero_set_register(SETITEMSLOT, 0);
+	c.expect_eq<int>(game->forced_bwpn, itm, "SetItemSlot with force 0 sets the slot");
+
+	ri->d[rINDEX2] = 1 * 10000; // the A button
+	hero_set_register(SETITEMSLOT, 1 * 10000);
+	c.expect_eq<int>(game->forced_awpn, -1, "SetItemSlot with force 1 needs the item");
+
+	Bwpn = old_bwpn; Awpn = old_awpn; Xwpn = old_xwpn; Ywpn = old_ywpn;
+	directItemB = old_direct_b; directItemA = old_direct_a; directItemX = old_direct_x; directItemY = old_direct_y;
+	game = old_game;
+}
+
 // ITEMSHADOWXOFS/ITEMSHADOWYOFS getters returned each other's value.
 void test_item_shadow_offsets(Checker& c)
 {
@@ -83,6 +115,7 @@ TestResults test_scalar_registers([[maybe_unused]] bool verbose)
 	ri = &test_ri;
 
 	test_npcdata_flags(c);
+	test_set_item_slot(c);
 	test_item_shadow_offsets(c);
 
 	ri = old_ri;

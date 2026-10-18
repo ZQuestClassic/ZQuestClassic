@@ -1276,13 +1276,13 @@ void hero_set_register(int32_t reg, int32_t value)
 			break;
 		case SETITEMSLOT:
 		{
-			//value = third arg
-			//int32_t item, int32_t slot, int32_t force
+			// SetItemSlot(item, slot, force): item and slot are in rINDEX and rINDEX2,
+			// and force is the value being set.
 			int32_t itm = GET_D(rINDEX)/10000;
 			itm = vbound(itm, -1, MAXITEMS-1);
 
 			int32_t slot = GET_D(rINDEX2)/10000;
-			int32_t force = GET_D(rEXP1)/10000;
+			int32_t force = value/10000;
 
 			//If we add more item buttons, slot should be an int32_t
 			//and force shuld be an int32_t
