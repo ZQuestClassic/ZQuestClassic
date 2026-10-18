@@ -9581,6 +9581,8 @@ void bmp_do_drawtriangle3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffs
 		clear_bitmap(tex);
 	}
 	
+	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
+
 	bool tex_is_bitmap = ( sdci[9] != 0 );
 	BITMAP *bmptexture=NULL;
 	if ( tex_is_bitmap ) 
