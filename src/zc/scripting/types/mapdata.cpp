@@ -759,16 +759,7 @@ void mapdata_set_register(int32_t reg, int32_t value)
 		case MAPDATAOCEANSFX:
 		{
 			if (mapscr *m = ResolveMapdataScr(GET_REF(mapdataref)))
-			{
-				int32_t v = vbound(value/10000, 0, MAX_SFX);
-				if(m == hero_scr && m->oceansfx != v)
-				{
-					stop_sfx(m->oceansfx);
-					m->oceansfx = v;
-					cont_sfx(m->oceansfx);
-				}
-				else m->oceansfx = v;
-			}
+				set_screen_ocean_sfx(m, value/10000);
 			break;
 		}
 		case MAPDATAPATTERN: 		SET_MAPDATA_VAR_BYTE(pattern); break;	//b

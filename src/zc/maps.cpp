@@ -7967,6 +7967,18 @@ bool solpush_walkflag(int32_t x, int32_t y, solid_object const* ign)
 	return _walkflag(x,y,1);
 }
 
+void set_screen_ocean_sfx(mapscr* scr, int32_t sfx)
+{
+	sfx = vbound(sfx, 0, MAX_SFX);
+	if (scr == hero_scr && scr->oceansfx != sfx)
+	{
+		stop_sfx(scr->oceansfx);
+		scr->oceansfx = sfx;
+		cont_sfx(scr->oceansfx);
+	}
+	else scr->oceansfx = sfx;
+}
+
 void map_bkgsfx(bool on)
 {
 	if(on)

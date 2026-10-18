@@ -4,6 +4,7 @@
 #include "components/zasm/defines.h"
 #include "zc/ffscript.h"
 #include "zc/guys.h"
+#include "zc/maps.h"
 #include "zc/rendertarget.h"
 #include "zc/scripting/arrays.h"
 #include "zc/scripting/types/musicdata.h"
@@ -484,16 +485,8 @@ void screendata_set_register(int32_t reg, int32_t value)
 		case SCREENDATANOCARRY: 		SET_SCREENDATA_VAR_INT32(nocarry, "NoCarry"); break;	//W
 		case SCREENDATANORESET: 		SET_SCREENDATA_VAR_INT32(noreset, "NoReset"); break;	//W
 		case SCREENDATAOCEANSFX:
-		{
-			int32_t v = vbound(value/10000, 0, MAX_SFX);
-			if (scr == hero_scr && scr->oceansfx != v)
-			{
-				stop_sfx(scr->oceansfx);
-				scr->oceansfx = v;
-				cont_sfx(scr->oceansfx);
-			}
+			set_screen_ocean_sfx(scr, value/10000);
 			break;
-		}
 		case SCREENDATAPATTERN: 		SET_SCREENDATA_VAR_BYTE(pattern, "Pattern"); break;	//b
 		case SCREENDATAROOM: 		SET_SCREENDATA_VAR_BYTE(room, "RoomType");	break;		//b
 		case SCREENDATASCREENMIDI:

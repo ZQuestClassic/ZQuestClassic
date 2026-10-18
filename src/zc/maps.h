@@ -548,6 +548,9 @@ bool water_walkflag(int32_t x,int32_t y);
 bool hit_walkflag(int32_t x,int32_t y,int32_t cnt);
 bool solpush_walkflag(int32_t x, int32_t y, solid_object const* ign = nullptr);
 void map_bkgsfx(bool on);
+// Sets a screen's ocean sound, restarting it if the screen is the hero's (the one whose ocean
+// sound plays).
+void set_screen_ocean_sfx(mapscr* scr, int32_t sfx);
 void toggle_switches(dword flags, bool entry);
 void toggle_switches(dword flags, bool entry, const screen_handles_t& screen_handles);
 void toggle_gswitches(int32_t state, bool entry);
