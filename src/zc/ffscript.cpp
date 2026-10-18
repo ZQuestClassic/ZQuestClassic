@@ -16541,15 +16541,13 @@ void set_register_slow(int32_t arg, int32_t value)
 		  
 		case SETITEMSLOT:
 		{
-			//ri->d[rINDEX2] = 1st arg
-			//ri->d[rINDEX] = 2nd arg
-			//value = third arg
-			//int32_t item, int32_t slot, int32_t force
+			// SetItemSlot(item, slot, force): item and slot are in rINDEX and rINDEX2,
+			// and force is the value being set.
 			int32_t itm = ri->d[rINDEX]/10000;
 			itm = vbound(itm, -1, 255);
 			
 			int32_t slot = ri->d[rINDEX2]/10000;
-			int32_t force = ri->d[rEXP1]/10000;
+			int32_t force = value/10000;
 			
 			//If we add more item buttons, slot should be an int32_t
 			//and force shuld be an int32_t
