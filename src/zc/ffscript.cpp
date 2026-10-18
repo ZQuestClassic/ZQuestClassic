@@ -7694,7 +7694,7 @@ int32_t get_register_slow(const int32_t arg)
 			if(auto s=checkEWpn(ri->ewpn,"TotalDYOffset"))
 				ret = ((int32_t)(((weapon*)(s))->yofs-(get_qr(qr_OLD_DRAWOFFSET)?playing_field_offset:original_playing_field_offset))
 					+ ((((weapon*)(s))->switch_hooked && Hero.switchhookstyle == swRISE)
-						? -(8-(abs(Hero.switchhookclk-32)/4)) : 0) * 10000);
+						? -(8-(abs(Hero.switchhookclk-32)/4)) : 0)) * 10000;
 			break;
 			
 		case EWPNZOFS:
