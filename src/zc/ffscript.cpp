@@ -19905,7 +19905,7 @@ void set_register_slow(int32_t arg, int32_t value)
 				}
 				((weapon*)s)->angular = true;
 				((weapon*)s)->angle=zc::math::ArcTan2(vy, vx);
-				((weapon*)s)->step=FFCore.Distance(0, 0, vx, vy)/10000;
+				((weapon*)s)->step=FFCore.Distance(0, 0, vx, vy)/10000.0;
 				((weapon*)(s))->doAutoRotate();
 			}
 				
@@ -19940,7 +19940,7 @@ void set_register_slow(int32_t arg, int32_t value)
 				}
 				((weapon*)s)->angular = true;
 				((weapon*)s)->angle=zc::math::ArcTan2(vy, vx);
-				((weapon*)s)->step=FFCore.Distance(0, 0, vx, vy)/10000;
+				((weapon*)s)->step=FFCore.Distance(0, 0, vx, vy)/10000.0;
 				((weapon*)(s))->doAutoRotate();
 			}
 				
