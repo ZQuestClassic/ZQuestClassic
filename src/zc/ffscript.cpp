@@ -7884,7 +7884,7 @@ static void do_drawing_command(int32_t script_command, bool is_screen_draw)
 			int32_t* col = &v->at(15);
 			int32_t* size = &v->at(18);
 			
-			ArrayH::getValues(script_drawing_commands[j][2], pos, 8);
+			ArrayH::getValues(script_drawing_commands[j][2], pos, 9);
 			ArrayH::getValues(script_drawing_commands[j][3], uv, 6);
 			ArrayH::getValues(script_drawing_commands[j][4], col, 3);
 			ArrayH::getValues(script_drawing_commands[j][5], size, 2);
@@ -8110,7 +8110,7 @@ static void do_drawing_command(int32_t script_command, bool is_screen_draw)
 			int32_t* size = &v->at(18);
 			
 			
-			ArrayH::getValues(script_drawing_commands[j][2], pos, 8);
+			ArrayH::getValues(script_drawing_commands[j][2], pos, 9);
 			ArrayH::getValues(script_drawing_commands[j][3], uv, 6);
 			ArrayH::getValues(script_drawing_commands[j][4], col, 3);
 			ArrayH::getValues(script_drawing_commands[j][5], size, 2);
