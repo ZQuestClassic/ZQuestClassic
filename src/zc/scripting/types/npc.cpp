@@ -1851,6 +1851,7 @@ void npc_set_register(int32_t reg, int32_t value)
 			{
 				npc->drownCombo = vbound(value/10000,0,MAXCOMBOS-1);
 			}
+			break;
 		case NPCFAKEZ:
 			{
 				if (npc)
