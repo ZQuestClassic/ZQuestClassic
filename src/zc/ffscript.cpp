@@ -2630,7 +2630,7 @@ item_drop_object *checkDropSetData(int32_t ref)
 
 sprite_data *checkSpriteData(int32_t ref)
 {
-	if(ref > 0 && ref < MAXSPRITES)
+	if(ref >= 0 && ref < MAXSPRITES)
 		return &sprite_data_buf[ref];
 
 	scripting_log_error_with_context("Invalid {} using UID = {}", "spritedata", ref);

@@ -17,13 +17,10 @@ int32_t spritedata_get_register(int32_t reg)
 
 	#define GET_SPRITEDATA_VAR_INT(member) \
 	{ \
-		if(unsigned(GET_REF(spritedataref)) > (MAXSPRITES-1) )    \
-		{ \
-			ret = -10000; \
-			scripting_log_error_with_context("Invalid Sprite ID: {}", GET_REF(spritedataref)*10000); \
-		} \
+		if (auto sd = checkSpriteData(GET_REF(spritedataref))) \
+			ret = sd->member * 10000; \
 		else \
-			ret = (sprite_data_buf.get(GET_REF(spritedataref)).member * 10000); \
+			ret = -10000; \
 	}
 
 	switch (reg)
@@ -71,63 +68,37 @@ int32_t spritedata_get_register(int32_t reg)
 
 void spritedata_set_register(int32_t reg, int32_t value)
 {
-	#define	SET_SPRITEDATA_VAR_INT(member, str) \
+	#define	SET_SPRITEDATA_VAR(member, max) \
 	{ \
-		if(unsigned(GET_REF(spritedataref)) > (MAXSPRITES-1) ) \
-		{ \
-			Z_scripterrlog("Invalid Sprite ID passed to spritedata->%s: %d\n", str, GET_REF(spritedataref)); \
-		} \
-		else \
-		{ \
-			sprite_data_buf[GET_REF(spritedataref)].member = vbound((value / 10000),0,214747); \
-		} \
-	} \
-
-	#define	SET_SPRITEDATA_VAR_BYTE(member, str) \
-	{ \
-		if(unsigned(GET_REF(spritedataref)) > (MAXSPRITES-1) ) \
-		{ \
-			Z_scripterrlog("Invalid Sprite ID passed to spritedata->%s: %d\n", str, GET_REF(spritedataref)); \
-		} \
-		else \
-		{ \
-			sprite_data_buf[GET_REF(spritedataref)].member = vbound((value / 10000),0,255); \
-		} \
+		if (auto sd = checkSpriteData(GET_REF(spritedataref))) \
+			sd->member = vbound((value / 10000), 0, max); \
 	} \
 
 	switch (reg)
 	{
 		case SPRITEDATACSETS:
 		{
-			if(unsigned(GET_REF(spritedataref)) > (MAXSPRITES-1) )
+			if (auto sd = checkSpriteData(GET_REF(spritedataref)))
 			{
-				Z_scripterrlog("Invalid Sprite ID passed to spritedata->CSet: %d\n", GET_REF(spritedataref));
-			}
-			else
-			{
-				sprite_data_buf[GET_REF(spritedataref)].csets &= 0xF0;
-				sprite_data_buf[GET_REF(spritedataref)].csets |= vbound((value / 10000),0,15);
+				sd->csets &= 0xF0;
+				sd->csets |= vbound((value / 10000),0,15);
 			}
 			break;
 		}
 		case SPRITEDATAFLCSET:
 		{
-			if(unsigned(GET_REF(spritedataref)) > (MAXSPRITES-1) )
+			if (auto sd = checkSpriteData(GET_REF(spritedataref)))
 			{
-				Z_scripterrlog("Invalid Sprite ID passed to spritedata->FlashCSet: %d\n", GET_REF(spritedataref));
-			}
-			else
-			{
-				sprite_data_buf[GET_REF(spritedataref)].csets &= 0x0F;
-				sprite_data_buf[GET_REF(spritedataref)].csets |= vbound((value / 10000),0,15)<<4;
+				sd->csets &= 0x0F;
+				sd->csets |= vbound((value / 10000),0,15)<<4;
 			}
 			break;
 		}
-		case SPRITEDATAFRAMES: SET_SPRITEDATA_VAR_BYTE(frames, "Frames"); break;
-		case SPRITEDATAMISC: SET_SPRITEDATA_VAR_BYTE(misc, "Misc"); break;
-		case SPRITEDATASPEED: SET_SPRITEDATA_VAR_BYTE(speed, "Speed"); break;
-		case SPRITEDATATILE: SET_SPRITEDATA_VAR_INT(tile, "Tile"); break;
-		case SPRITEDATATYPE: SET_SPRITEDATA_VAR_BYTE(type, "Type"); break;
+		case SPRITEDATAFRAMES: SET_SPRITEDATA_VAR(frames, 255); break;
+		case SPRITEDATAMISC: SET_SPRITEDATA_VAR(misc, 255); break;
+		case SPRITEDATASPEED: SET_SPRITEDATA_VAR(speed, 255); break;
+		case SPRITEDATATILE: SET_SPRITEDATA_VAR(tile, 214747); break;
+		case SPRITEDATATYPE: SET_SPRITEDATA_VAR(type, 255); break;
 
 		default:
 			ZASM_NOTREACHED();
