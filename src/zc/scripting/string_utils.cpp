@@ -225,11 +225,18 @@ std::string zs_sprintf(const char* format, int32_t num_args, std::function<int32
 			else if(format[0] == '%')
 			{
 				++format;
+				if(format[0] == '\0') // A lone '%' ends the format string
+				{
+					if(!is_old_args)
+						Z_scripterrlog("Error: '%%' at the end of the format string is not a valid printf argument.\n");
+					oss << buf;
+					return oss.str();
+				}
 				int32_t min_digits = 0;
 				dword formatter_flags = 0;
 				if(format[0] >= '0' && format[0] <= '9' && !is_old_args)
 				{
-					char argbuf[4] = {0};
+					char argbuf[5] = {0}; // up to 4 digits, plus the null terminator
 					int32_t q = 0;
 					if(format[0] == '0') //Leading 0 means to 0-fill, and gets eaten
 						formatter_flags |= FORMATTER_FLAG_0FILL;
@@ -253,6 +260,12 @@ std::string zs_sprintf(const char* format, int32_t num_args, std::function<int32
 						}
 					}
 					++format;
+					if(format[0] == '\0') // 4 digits, then the end of the format string
+					{
+						Z_scripterrlog("Cannot use minimum digits flag with no argument\n");
+						oss << buf;
+						return oss.str();
+					}
 					min_digits = atoi(argbuf);
 					if(!min_digits)
 					{
