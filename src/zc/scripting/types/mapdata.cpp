@@ -2026,14 +2026,15 @@ static ArrayRegistrar MAPDATAFFSCRIPT_registrar(MAPDATAFFSCRIPT, []{
 static ArrayRegistrar MAPDATAFFINITIALISED_registrar(MAPDATAFFINITIALISED, []{
 	static ScriptingArray_ObjectComputed<mapdata, bool> impl(
 		[](mapdata* mapdata){ return mapdata->scr->numFFC(); },
+		// Script engine data is by the FFC's id in the region, not its index in its screen.
 		[](mapdata* mapdata, int index) -> bool {
-			if (auto ffc = mapdata->resolve_ffc_for_read(index))
-				return get_ffc_script_engine_data(ffc->index).initialized;
+			if (auto ffc_handle = mapdata->resolve_ffc_handle_for_read(index))
+				return get_ffc_script_engine_data(ffc_handle.ffc_id).initialized;
 			return false;
 		},
 		[](mapdata* mapdata, int index, bool value){
-			if (auto ffc = mapdata->resolve_ffc(index))
-				get_ffc_script_engine_data(ffc->index).initialized = value;
+			if (auto ffc_handle = mapdata->resolve_ffc_handle(index))
+				get_ffc_script_engine_data(ffc_handle.ffc_id).initialized = value;
 		}
 	);
 	impl.compatSetDefaultValue(-10000);

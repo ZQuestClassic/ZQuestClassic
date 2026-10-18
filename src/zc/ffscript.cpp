@@ -3307,7 +3307,8 @@ void do_set(int reg, int value)
 		case ScriptType::FFC:
 			if (reg == FFSCRIPT)
 			{
-				if (auto ffc = ResolveFFC(GET_REF(ffcref)); ffc && ffc->index == whichUID)
+				// whichUID is the running ffc's id in the region, not its index in its screen.
+				if (auto ffc = ResolveFFC(GET_REF(ffcref)); ffc && get_ffc_id(ffc) == whichUID)
 					allowed = false;
 			}
 			break;

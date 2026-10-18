@@ -39,7 +39,7 @@ int32_t ffc_get_register(int32_t reg)
 			ret = ffc->hit_height * 10000;
 			break;
 		case FFCID:
-			ret = (get_region_screen_offset(ffc->screen_spawned) * MAXFFCS + ffc->index + 1) * 10000;
+			ret = (get_ffc_id(ffc) + 1) * 10000;
 			break;
 		case FFCINDEX:
 			ret = ffc->index * 10000;
@@ -139,7 +139,8 @@ void ffc_set_register(int32_t reg, int32_t value)
 			if (get_qr(qr_CLEARINITDONSCRIPTCHANGE))
 				ffc->scrconfig.run_args.fill(0);
 			ffc->scrconfig.inst_init.clear();
-			on_reassign_script_engine_data(ScriptType::FFC, ffc->index);
+			// Script engine data is keyed by the ffc's id in the region, not its index in its screen.
+			on_reassign_script_engine_data(ScriptType::FFC, get_ffc_id(ffc));
 			break;
 		}
 		case FFTHEIGHT:
