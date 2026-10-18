@@ -1,6 +1,7 @@
-695 / 839 (82%) passed
+694 / 839 (82%) passed
 
 Failures:
+	00022-fairy-mouse/script.zs
 	00026-deku-leaf/script.zs
 	00044-animation-zh/script.zs
 	00055-enemy-stun-and-death-animations/script.zs
@@ -145,6 +146,22 @@ Failures:
 	00628-converted-global-script-pack/GlobalGeneric_DarkSoulsStatuses.zs
 	00628-converted-global-script-pack/GlobalGeneric_DekuLeaf.zs
 	00628-converted-global-script-pack/Obsoleted/GlobalGeneric_EmptyBottles.zs
+
+=== 00022-fairy-mouse/script.zs
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+script.zs Line 128 - Error C036: Variable Link->InputMouseB is constant and cannot be changed.
+
+126    if(Link->InputMouseX >= lowx && Link->InputMouseX <= hix && Link->InputMouseY >= lowy && Link->InputMouseY <= hiy && Link->InputMouseB){
+127        Screen->Message(m);
+128        Link->InputMouseB = 0;
+           ^~~~~~~~~~~~~~~~~~~~~
+
+
+Failure!
+Compile finished with exit code '36' (compiled with errors)
 
 === 00026-deku-leaf/script.zs
 Pass 1: Parsing

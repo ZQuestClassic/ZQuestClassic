@@ -590,7 +590,7 @@ class Game {
 	// True if the game is running in `Standalone` mode.
 	//
 	// @zasm_var GAMESTANDALONE
-	internal bool Standalone;
+	internal const bool Standalone;
 
 	// True if running in test mode ('Quest->Test' from the editor).
 	//

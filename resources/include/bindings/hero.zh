@@ -1104,7 +1104,7 @@ class hero {
 	// @value [enum MouseButtonBitflags]
 
 	// @zasm_var INPUTMOUSEB
-	internal int InputMouseB;
+	internal const int InputMouseB;
 
 	// @deprecated_future Use [Input->Button] instead!
 	// @zasm_var INPUTAXISUP

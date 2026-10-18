@@ -402,7 +402,7 @@ class npc {
 	// @deprecated Use [Flags] instead.
 	// @value [enum NPCMiscBitflags]
 	// @zasm_var NPCMFLAGS
-	internal int MiscFlags;
+	internal const int MiscFlags;
 	
 	// The flags of the enemy.
 	// @index [enum NPCFlags]

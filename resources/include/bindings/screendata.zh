@@ -635,10 +635,10 @@ class screendata {
 	internal int RoomType;
 
 	// @zasm_var PUSHBLOCKX
-	internal int MovingBlockX;
+	internal const int MovingBlockX;
 
 	// @zasm_var PUSHBLOCKY
-	internal int MovingBlockY;
+	internal const int MovingBlockY;
 
 	// The layer of a currently moving pushblock.
 	// Is -1 and ignores writes if there is no pushblock currently moving.
