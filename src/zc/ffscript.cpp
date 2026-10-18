@@ -41503,7 +41503,7 @@ void FFScript::do_file_readchars()
 		if(count < 0 || unsigned(count) > sz-pos) count = sz-pos;
 		int32_t limit = pos+count;
 		int32_t c;
-		word q;
+		int32_t q;
 		ri->d[rEXP1] = 0;
 		for(q = pos; q < limit; ++q)
 		{
