@@ -158,21 +158,21 @@ int32_t combotrigger_get_register(int32_t reg)
 		case CMBTRIGGERDESTHEROX:
 		{
 			if (trig)
-				ret = trig->dest_player_x;
+				ret = trig->dest_player_x.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGERDESTHEROY:
 		{
 			if (trig)
-				ret = trig->dest_player_y;
+				ret = trig->dest_player_y.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGERDESTHEROZ:
 		{
 			if (trig)
-				ret = trig->dest_player_z;
+				ret = trig->dest_player_z.getZLong();
 			else ret = -10000;
 			break;
 		}
@@ -214,21 +214,21 @@ int32_t combotrigger_get_register(int32_t reg)
 		case CMBTRIGGERICEVX:
 		{
 			if (trig)
-				ret = trig->force_ice_vx;
+				ret = trig->force_ice_vx.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGERICEVY:
 		{
 			if (trig)
-				ret = trig->force_ice_vy;
+				ret = trig->force_ice_vy.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGERPLAYERBOUNCE:
 		{
 			if (trig)
-				ret = trig->player_bounce;
+				ret = trig->player_bounce.getZLong();
 			else ret = -10000;
 			break;
 		}
@@ -263,28 +263,28 @@ int32_t combotrigger_get_register(int32_t reg)
 		case CMBTRIGGERREQPLAYERJUMP:
 		{
 			if (trig)
-				ret = trig->req_player_jump;
+				ret = trig->req_player_jump.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGERREQPLAYERX:
 		{
 			if (trig)
-				ret = trig->req_player_x;
+				ret = trig->req_player_x.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGERREQPLAYERY:
 		{
 			if (trig)
-				ret = trig->req_player_y;
+				ret = trig->req_player_y.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGERREQPLAYERZ:
 		{
 			if (trig)
-				ret = trig->req_player_z;
+				ret = trig->req_player_z.getZLong();
 			else ret = -10000;
 			break;
 		}
@@ -298,14 +298,14 @@ int32_t combotrigger_get_register(int32_t reg)
 		case CMBTRIGGER_GRAVITY:
 		{
 			if (trig)
-				ret = trig->trig_gravity;
+				ret = trig->trig_gravity.getZLong();
 			else ret = -10000;
 			break;
 		}
 		case CMBTRIGGER_TERMINAL_VELOCITY:
 		{
 			if (trig)
-				ret = trig->trig_terminal_v;
+				ret = trig->trig_terminal_v.getZLong();
 			else ret = -10000;
 			break;
 		}
