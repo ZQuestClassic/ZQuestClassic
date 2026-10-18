@@ -540,7 +540,7 @@ class subscreenwidget {
 	// - [SUBWIDG_SELECTEDTEXT]
 	// - [SUBWIDG_ITEMCOOLDOWNTEXT]
 	//
-	// @value [enum Font]
+	// @value [enum FontType]
 
 	// @zasm_var SUBWIDGTY_FONT
 	internal int Font;

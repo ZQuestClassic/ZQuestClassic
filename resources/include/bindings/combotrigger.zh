@@ -164,11 +164,11 @@ enum ComboTriggerFlag
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SCREEN_LOAD,
-	// Unsets the [ExState] when triggered.
+	// Unsets the [combotrigger::ExState] when triggered.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_UNSET_EXSTATE,
-	// Unsets the [ExDoorDir] when triggered.
+	// Unsets the [combotrigger::ExDoorDir] when triggered.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_UNSET_EXDOOR,
@@ -180,7 +180,7 @@ enum ComboTriggerFlag
 	//
 	// @versionadded 3.0
 	TRIGFLAG_REQ_HERO_NOT_STANDING,
-	// Inverts the condition of [ReqPlayerZ]
+	// Inverts the condition of [combotrigger::ReqHeroZ]
 	//
 	// @versionadded 3.0
 	TRIGFLAG_INVERT_HERO_Z,
@@ -188,11 +188,11 @@ enum ComboTriggerFlag
 	//
 	// @versionadded 3.0
 	TRIGFLAG_COUNTER_GRADUAL,
-	// Makes [combotrigger->CounterAmount] a percentage instead of an amount.
+	// Makes [combotrigger::CounterAmount] a percentage instead of an amount.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_COUNTER_PERCENT,
-	// Makes [combotrigger->Copycat] not trigger this combo; it will only be used as an effect when another cause triggers this combo.
+	// Makes [combotrigger::Copycat] not trigger this combo; it will only be used as an effect when another cause triggers this combo.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_NO_COPYCAT_CAUSE,
@@ -204,23 +204,23 @@ enum ComboTriggerFlag
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_LAND_ANYWHERE,
-	// When triggered, sets [Hero->X] to [combotrigger->DestHeroX].
+	// When triggered, sets [Hero->X] to [combotrigger::DestHeroX].
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SET_HERO_X_ABSOLUTE,
-	// When triggered, sets [Hero->X] to [combotrigger->DestHeroX] plus this combo's X position.
+	// When triggered, sets [Hero->X] to [combotrigger::DestHeroX] plus this combo's X position.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SET_HERO_X_RELATIVE_CMB,
-	// When triggered, sets [Hero->X] to [combotrigger->DestHeroY].
+	// When triggered, sets [Hero->X] to [combotrigger::DestHeroY].
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SET_HERO_Y_ABSOLUTE,
-	// When triggered, sets [Hero->X] to [combotrigger->DestHeroY] plus this combo's Y position.
+	// When triggered, sets [Hero->X] to [combotrigger::DestHeroY] plus this combo's Y position.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SET_HERO_Y_RELATIVE_CMB,
-	// When triggered, sets [Hero->X] to [combotrigger->DestHeroZ].
+	// When triggered, sets [Hero->X] to [combotrigger::DestHeroZ].
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SET_HERO_Z_ABSOLUTE,
@@ -228,43 +228,43 @@ enum ComboTriggerFlag
 	//
 	// @versionadded 3.0
 	TRIGFLAG_CTYPE_CAUSES,
-	// Requires that [Hero->Jump] is >= [combotrigger->ReqHeroJump] to trigger.
+	// Requires that [Hero->Jump] is >= [combotrigger::ReqHeroJump] to trigger.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_JUMP_GE,
-	// Requires that [Hero->Jump] is <= [combotrigger->ReqHeroJump] to trigger.
+	// Requires that [Hero->Jump] is <= [combotrigger::ReqHeroJump] to trigger.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_JUMP_LE,
-	// Requires that [Hero->X] is >= [combotrigger->ReqHeroX] to trigger.
+	// Requires that [Hero->X] is >= [combotrigger::ReqHeroX] to trigger.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_X_GE,
-	// Requires that [Hero->X] is <= [combotrigger->ReqHeroX] to trigger.
+	// Requires that [Hero->X] is <= [combotrigger::ReqHeroX] to trigger.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_X_LE,
-	// [TRIGFLAG_HERO_X_GE] / [TRIGFLAG_HERO_X_LE] use '[combotrigger->ReqHeroX]' relative to the combo's position. For FFCs, uses a position based on the center of the hitbox.
+	// [TRIGFLAG_HERO_X_GE] / [TRIGFLAG_HERO_X_LE] use '[combotrigger::ReqHeroX]' relative to the combo's position. For FFCs, uses a position based on the center of the hitbox.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_X_RELATIVE,
-	// Requires that [Hero->Y] is >= [combotrigger->ReqHeroY] to trigger.
+	// Requires that [Hero->Y] is >= [combotrigger::ReqHeroY] to trigger.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_Y_GE,
-	// Requires that [Hero->Y] is <= [combotrigger->ReqHeroY] to trigger.
+	// Requires that [Hero->Y] is <= [combotrigger::ReqHeroY] to trigger.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_Y_LE,
-	// [TRIGFLAG_HERO_Y_GE] / [TRIGFLAG_HERO_Y_LE] use '[combotrigger->ReqHeroY]' relative to the combo's position. For FFCs, uses a position based on the center of the hitbox.
+	// [TRIGFLAG_HERO_Y_GE] / [TRIGFLAG_HERO_Y_LE] use '[combotrigger::ReqHeroY]' relative to the combo's position. For FFCs, uses a position based on the center of the hitbox.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_Y_RELATIVE,
-	// When triggered, sets [Hero->IceVx] to [combotrigger->ForceIceVx].
+	// When triggered, sets [Hero->IceVx] to [combotrigger::ForceIceVx].
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_FORCE_VX,
-	// When triggered, sets [Hero->IceVy] to [combotrigger->ForceIceVy].
+	// When triggered, sets [Hero->IceVy] to [combotrigger::ForceIceVy].
 	//
 	// @versionadded 3.0
 	TRIGFLAG_HERO_FORCE_VY,
@@ -276,7 +276,7 @@ enum ComboTriggerFlag
 	//
 	// @versionadded 3.0
 	TRIGFLAG_CANCEL_TRIGGER,
-	// When triggered, sets [Screen->GravityStrength] and [Screen->TerminalVelocity] to [combotrigger->GravityStrength] and [combotrigger->TerminalVelocity] respectively.
+	// When triggered, sets [Screen->GravityStrength] and [Screen->TerminalVelocity] to [combotrigger::GravityStrength] and [combotrigger::TerminalVelocity] respectively.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SET_GRAVITY,
@@ -293,34 +293,34 @@ enum ComboTriggerFlag
 	// @versionadded 3.0
 	TRIGFLAG_BLOCK_TRIGGER_ANY_LAYER,
 	// If true, the trigger will only trigger if some part of the combo is
-	// inside the [combotrigger->ViewportRange] from the edge of the viewport.
+	// inside the [combotrigger::ViewportRange] from the edge of the viewport.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_VIEWPORT_REQ_ONSCREEN,
 	// If true, the trigger will only trigger if all of the combo is
-	// outside the [combotrigger->ViewportRange] from the edge of the viewport.
+	// outside the [combotrigger::ViewportRange] from the edge of the viewport.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_VIEWPORT_REQ_OFFSCREEN,
-	// If true, the [combotrigger->SFX] will loop until stopped.
+	// If true, the [combotrigger::SFX] will loop until stopped.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SFX_LOOP,
-	// If true, the [combotrigger->SFX] will not be restarted if it was already playing.
-	// This allows changing the [combotrigger->SFXFrequency], [combotrigger->SFXPan], etc
+	// If true, the [combotrigger::SFX] will not be restarted if it was already playing.
+	// This allows changing the [combotrigger::SFXFrequency], [combotrigger::SFXPan], etc
 	// of an already-playing SFX.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SFX_NO_RESTART,
-	// If true, the [combotrigger->SFX] will be stopped instead of being played.
+	// If true, the [combotrigger::SFX] will be stopped instead of being played.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_SFX_KILL,
-	// If true, the [combotrigger->ComboChange] will be an exact combo ID to change to, instead of a relative value.
+	// If true, the [combotrigger::ComboChange] will be an exact combo ID to change to, instead of a relative value.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_CMB_CHANGE_ABSOLUTE,
-	// If true, the [combotrigger->CSetChange] will be an exact combo ID to change to, instead of a relative value.
+	// If true, the [combotrigger::CSetChange] will be an exact combo ID to change to, instead of a relative value.
 	//
 	// @versionadded 3.0
 	TRIGFLAG_CSET_CHANGE_ABSOLUTE,
@@ -588,7 +588,7 @@ class combotrigger {
 	// @zasm_var CMBTRIGEXDOORDIR
 	internal int ExDoorDir;
 
-	// If [TrigExDoorDir] is > -1, the index of that direction of ExDoor that
+	// If [ExDoorDir] is > -1, the index of that direction of ExDoor that
 	// the combo is linked to.
 	//
 	// @zasm_var CMBTRIGEXDOORIND
@@ -954,6 +954,7 @@ class combotrigger {
 	// If any index is true, the [Hero->Dir] must match a true index for the combo to trigger.
 	//
 	// @index [enum Direction]
+	// @length 4
 	// @zasm_var CMBTRIGGERREQPLAYERDIR
 	internal bool ReqHeroDir[];
 	

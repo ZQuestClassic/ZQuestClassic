@@ -197,7 +197,7 @@ class lweapon {
 	// The default defense value for this weapon.
 	//
 	// If set greater than 0, then when this weapon collides with an npc, if
-	// that npc has its Defense[n] value set to NONE for this weapon's type, it
+	// that npc has its [npc::Defense] value set to NONE for this weapon's type, it
 	// will resolve using this Defense value (e.g. Stun).
 	//
 	// @zasm_var LWPNUSEDEFENCE

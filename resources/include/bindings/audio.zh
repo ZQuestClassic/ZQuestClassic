@@ -307,7 +307,7 @@ class Audio {
 	//   SETENHMUSICLOOP D2 D3
 	internal void SetMusicLoop(int start, int end);
 
-	// Plays the quest SFX [sfx] but with different properties.
+	// Plays the quest SFX [id] but with different properties.
 	//
 	// @zasm
 	//   PLAYSOUNDEX

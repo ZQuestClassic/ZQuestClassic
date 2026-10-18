@@ -948,7 +948,8 @@ class itemdata {
 	
 	// The [itemsprite]'s default movement flags.
 	//
-	// @value [enum MoveFlag]
+	// @index [enum MoveFlag]
+	// @length 11
 	// @versionadded 3.0
 	// @zasm_var IDATAMOVEFLAGS
 	internal bool MoveFlags[];
@@ -956,7 +957,8 @@ class itemdata {
 	// The fired [lweapon]'s default movement flags.
 	// Does not apply to some weapon types (ex. Sword, Hammer, Wand)
 	//
-	// @value [enum MoveFlag]
+	// @index [enum MoveFlag]
+	// @length 11
 	// @deprecated use [WeaponData] / [weapondata::MoveFlags] instead!
 	// @versionadded 3.0
 	// @zasm_var IDATAWMOVEFLAGS

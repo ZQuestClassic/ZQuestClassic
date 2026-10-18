@@ -13,7 +13,7 @@ enum RealTimeClockCategory
 	RTC_LAST                       = 9,
 };
 
-// Bitflags for [SaveSRAM] and [LoadSRAM].
+// Bitflags for the removed `SaveSRAM` and `LoadSRAM` functions.
 @Bitflags("int")
 enum StoredMemoryBitflags
 {

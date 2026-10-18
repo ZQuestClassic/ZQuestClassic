@@ -115,7 +115,7 @@ class musicdata {
 	internal void Play();
 }
 // Special [musicdata] pointer.
-// Can be used on [combotrigger::Music] as a value indicating "don't play music".
+// Can be used on [combotrigger::PlayMusic] as a value indicating "don't play music".
 // [musicdata::ID] will read '-2'.
 // Should otherwise not be used.
 //
@@ -123,7 +123,7 @@ class musicdata {
 const musicdata MUSIC_TRIGGER_NONE = <musicdata>(-2L);
 // Special [musicdata] pointer.
 // Can be used on [Screen->Music] or [mapdata::Music] to use the dmap's music.
-// Can be used on [combotrigger::Music] to play the current screen's music.
+// Can be used on [combotrigger::PlayMusic] to play the current screen's music.
 // Can call [MUSIC_INHERIT->Play()] to play the current screen's music.
 // [musicdata::ID] will read '-1'.
 // Should otherwise not be used.
@@ -131,11 +131,11 @@ const musicdata MUSIC_TRIGGER_NONE = <musicdata>(-2L);
 // @versionadded 3.0
 const musicdata MUSIC_INHERIT = <musicdata>(-1L);
 // Special [musicdata] pointer. Uninitialized musicdata pointers are equivalent to this pointer.
-// Can be used on [Screen->Music], [mapdata::Music], [dmapdata::Music], or [combotrigger::Music] to stop all music.
+// Can be used on [Screen->Music], [mapdata::Music], [dmapdata::Music], or [combotrigger::PlayMusic] to stop all music.
 // Can call [MUSIC_SILENCE->Play()] to stop all music.
 // [musicdata::ID] will read '-1'.
-// All variables can be read from, and will return `0` ([GetPath] will give an empty string)
-// Should otherwise not be used; writing to any variables (or calling [SetPath]) is an error.
+// All variables can be read from, and will return `0` ([musicdata::GetPath] will give an empty string)
+// Should otherwise not be used; writing to any variables (or calling [musicdata::SetPath]) is an error.
 //
 // @versionadded 3.0
 const musicdata MUSIC_SILENCE = <musicdata>NULL;

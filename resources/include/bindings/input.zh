@@ -242,6 +242,7 @@ class Input {
 	// For each button, the keyboard key that is bound to that button.
 	//
 	// @index [enum Button]
+	// @length 14
 	// @value [enum KeyCode]
 
 	// @zasm_var KEYBINDINGS

@@ -17,7 +17,6 @@ INFO: Use NumEWeapons instead!
 Pass 5: Checking code paths
 Pass 6: Generating object code
 Pass 7: Assembling
-Debug: could not resolve symbol "int"
 Success!
 Compile finished with exit code '0' (success)
 

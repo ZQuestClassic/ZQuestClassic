@@ -106,7 +106,7 @@ enum GenericIndex
 	GEN_MP_PER_BLOCK       = 8, //How much MP makes a 'block'
 	GEN_HERO_DMG_MULT      = 9, //Damage multiplier for damage by Link
 	GEN_ENEM_DMG_MULT      = 10, //Damage multiplier for damage by enemies
-	GEN_DITHER_TYPE        = 11, //Type of dithering used with dark rooms ([ditherType] (`DITH_`) constants)
+	GEN_DITHER_TYPE        = 11, //Type of dithering used with dark rooms ([enum DitherType] constants)
 	GEN_DITHER_ARG         = 12, //Dithering argument used with dark rooms
 	GEN_DITHER_PERCENT     = 13, //Percent of light circles taken up by dithering
 	GEN_DEFAULT_LIGHT_RAD  = 14, //Default light radius initialized to enemies
@@ -1321,7 +1321,7 @@ class Game {
 	//   SETR D2 REFSHOPDATA
 	internal shopdata LoadShopData(int shop);
 
-	// Loads a Shop Editor table ref for an info shop with an ID of [id] to a
+	// Loads a Shop Editor table ref for an info shop with an ID of [shop] to a
 	// 'shopdata' typed pointer.
 	//
 	// @zasm

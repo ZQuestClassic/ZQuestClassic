@@ -17,10 +17,6 @@ INFO: Use [Music] / [musicdata::MIDI] instead!
 Pass 5: Checking code paths
 Pass 6: Generating object code
 Pass 7: Assembling
-Debug: could not resolve symbol "combotrigger::Music"
-Debug: could not resolve symbol "combotrigger::Music"
-Debug: could not resolve symbol "GetPath"
-Debug: could not resolve symbol "SetPath"
 Success!
 Compile finished with exit code '0' (success)
 

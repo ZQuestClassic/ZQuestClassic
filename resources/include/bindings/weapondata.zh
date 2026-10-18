@@ -2,7 +2,7 @@
 // @versionadded 3.0
 enum WeapDataFlag
 {
-	// If the [weapondata::LightRadius] and [weapondata::LightOffset] first values
+	// If the [weapondata::BurnLightRadius] and [weapondata::BurnLightOffset] first values
 	// should be applied, even if [WFLAG_UPDATE_BURNSPR] is not set for the weapon.
 	WDATA_GLOW_RAD,
 	// If the [weapondata::Step] should be applied.
@@ -39,6 +39,7 @@ class weapondata {
 	// Flags related to movement.
 	//
 	// @index [enum MoveFlag]
+	// @length 11
 	// @zasm_var WEAPDATA_MOVE_FLAGS
 	internal bool MoveFlags[];
 	

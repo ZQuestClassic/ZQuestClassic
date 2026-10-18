@@ -3722,14 +3722,14 @@ RETURNFUNC; Func[void bitmap::DrawLayerComboFlags(int, int, int, int, int, int, 
 BMPDRAWLAYERCIFLAGR; Func[void bitmap::DrawLayerComboIFlags(int, int, int, int, int, int, int, bool, int)] Body Start | 3693 resources/include/bindings/bitmap.zh:683
 POPARGS D5 0.0010                                                               | 3694 resources/include/bindings/bitmap.zh:683
 RETURNFUNC; Func[void bitmap::DrawLayerComboIFlags(int, int, int, int, int, int, int, bool, int)] Body End | 3695 resources/include/bindings/bitmap.zh:683
-POP D2; Func[void bottledata::GetName(char32[])] Body Start                     | 3696 resources/include/bindings/bottledata.zh:60
-POP REFBOTTLETYPE                                                               | 3697 resources/include/bindings/bottledata.zh:60
-BOTTLENAMEGET D2                                                                | 3698 resources/include/bindings/bottledata.zh:60
-RETURNFUNC; Func[void bottledata::GetName(char32[])] Body End                   | 3699 resources/include/bindings/bottledata.zh:60
-POP D2; Func[void bottledata::SetName(char32[])] Body Start                     | 3700 resources/include/bindings/bottledata.zh:68
-POP REFBOTTLETYPE                                                               | 3701 resources/include/bindings/bottledata.zh:68
-BOTTLENAMESET D2                                                                | 3702 resources/include/bindings/bottledata.zh:68
-RETURNFUNC; Func[void bottledata::SetName(char32[])] Body End                   | 3703 resources/include/bindings/bottledata.zh:68
+POP D2; Func[void bottledata::GetName(char32[])] Body Start                     | 3696 resources/include/bindings/bottledata.zh:58
+POP REFBOTTLETYPE                                                               | 3697 resources/include/bindings/bottledata.zh:58
+BOTTLENAMEGET D2                                                                | 3698 resources/include/bindings/bottledata.zh:58
+RETURNFUNC; Func[void bottledata::GetName(char32[])] Body End                   | 3699 resources/include/bindings/bottledata.zh:58
+POP D2; Func[void bottledata::SetName(char32[])] Body Start                     | 3700 resources/include/bindings/bottledata.zh:66
+POP REFBOTTLETYPE                                                               | 3701 resources/include/bindings/bottledata.zh:66
+BOTTLENAMESET D2                                                                | 3702 resources/include/bindings/bottledata.zh:66
+RETURNFUNC; Func[void bottledata::SetName(char32[])] Body End                   | 3703 resources/include/bindings/bottledata.zh:66
 POP D2; Func[void bottleshopdata::GetName(char32[])] Body Start                 | 3704 resources/include/bindings/bottleshopdata.zh:42
 POP REFBOTTLESHOP                                                               | 3705 resources/include/bindings/bottleshopdata.zh:42
 BSHOPNAMEGET D2                                                                 | 3706 resources/include/bindings/bottleshopdata.zh:42
@@ -3760,14 +3760,14 @@ PEEKATV REFCOMBOTRIGGER 0.0002                                                  
 SETR CMBTRIG_UNREQ_SCREXDOOR D2                                                 | 3731 resources/include/bindings/combotrigger.zh:750
 POPARGS D5 0.0003                                                               | 3732 resources/include/bindings/combotrigger.zh:750
 RETURNFUNC; Func[void combotrigger::SetUnreqExDoor(int, int, bool)] Body End    | 3733 resources/include/bindings/combotrigger.zh:750
-POP D2; Func[void combotrigger::GetLabel(char32[])] Body Start                  | 3734 resources/include/bindings/combotrigger.zh:1015
-POP REFCOMBOTRIGGER                                                             | 3735 resources/include/bindings/combotrigger.zh:1015
-CMBTRIG_GET_LABEL D2                                                            | 3736 resources/include/bindings/combotrigger.zh:1015
-RETURNFUNC; Func[void combotrigger::GetLabel(char32[])] Body End                | 3737 resources/include/bindings/combotrigger.zh:1015
-POP D2; Func[void combotrigger::SetLabel(char32[])] Body Start                  | 3738 resources/include/bindings/combotrigger.zh:1023
-POP REFCOMBOTRIGGER                                                             | 3739 resources/include/bindings/combotrigger.zh:1023
-CMBTRIG_SET_LABEL D2                                                            | 3740 resources/include/bindings/combotrigger.zh:1023
-RETURNFUNC; Func[void combotrigger::SetLabel(char32[])] Body End                | 3741 resources/include/bindings/combotrigger.zh:1023
+POP D2; Func[void combotrigger::GetLabel(char32[])] Body Start                  | 3734 resources/include/bindings/combotrigger.zh:1016
+POP REFCOMBOTRIGGER                                                             | 3735 resources/include/bindings/combotrigger.zh:1016
+CMBTRIG_GET_LABEL D2                                                            | 3736 resources/include/bindings/combotrigger.zh:1016
+RETURNFUNC; Func[void combotrigger::GetLabel(char32[])] Body End                | 3737 resources/include/bindings/combotrigger.zh:1016
+POP D2; Func[void combotrigger::SetLabel(char32[])] Body Start                  | 3738 resources/include/bindings/combotrigger.zh:1024
+POP REFCOMBOTRIGGER                                                             | 3739 resources/include/bindings/combotrigger.zh:1024
+CMBTRIG_SET_LABEL D2                                                            | 3740 resources/include/bindings/combotrigger.zh:1024
+RETURNFUNC; Func[void combotrigger::SetLabel(char32[])] Body End                | 3741 resources/include/bindings/combotrigger.zh:1024
 POP D2; Func[directory directory::directory(char32[])] Body Start               | 3742 resources/include/bindings/directory.zh:9
 LOADDIRECTORYR D2                                                               | 3743 resources/include/bindings/directory.zh:9
 RETURNFUNC; Func[directory directory::directory(char32[])] Body End             | 3744 resources/include/bindings/directory.zh:9
@@ -4035,26 +4035,26 @@ POP D1; Func[int hero::GetOriginalTile(int, int)] Body Start                    
 POP D0                                                                          | 4006 resources/include/bindings/hero.zh:981
 SETR D2 LINKOTILE                                                               | 4007 resources/include/bindings/hero.zh:981
 RETURNFUNC; Func[int hero::GetOriginalTile(int, int)] Body End                  | 4008 resources/include/bindings/hero.zh:981
-POP D2; Func[void itemdata::GetName(char32[])] Body Start                       | 4009 resources/include/bindings/itemdata.zh:974
-POP REFITEMDATA                                                                 | 4010 resources/include/bindings/itemdata.zh:974
-ITEMNAME D2                                                                     | 4011 resources/include/bindings/itemdata.zh:974
-RETURNFUNC; Func[void itemdata::GetName(char32[])] Body End                     | 4012 resources/include/bindings/itemdata.zh:974
-POP D2; Func[void itemdata::GetDisplayName(char32[])] Body Start                | 4013 resources/include/bindings/itemdata.zh:985
-POP REFITEMDATA                                                                 | 4014 resources/include/bindings/itemdata.zh:985
-ITEMGETDISPLAYNAME D2                                                           | 4015 resources/include/bindings/itemdata.zh:985
-RETURNFUNC; Func[void itemdata::GetDisplayName(char32[])] Body End              | 4016 resources/include/bindings/itemdata.zh:985
-POP D2; Func[void itemdata::SetDisplayName(char32[])] Body Start                | 4017 resources/include/bindings/itemdata.zh:993
-POP REFITEMDATA                                                                 | 4018 resources/include/bindings/itemdata.zh:993
-ITEMSETDISPLAYNAME D2                                                           | 4019 resources/include/bindings/itemdata.zh:993
-RETURNFUNC; Func[void itemdata::SetDisplayName(char32[])] Body End              | 4020 resources/include/bindings/itemdata.zh:993
-POP D2; Func[void itemdata::GetShownName(char32[])] Body Start                  | 4021 resources/include/bindings/itemdata.zh:1006
-POP REFITEMDATA                                                                 | 4022 resources/include/bindings/itemdata.zh:1006
-ITEMGETSHOWNNAME D2                                                             | 4023 resources/include/bindings/itemdata.zh:1006
-RETURNFUNC; Func[void itemdata::GetShownName(char32[])] Body End                | 4024 resources/include/bindings/itemdata.zh:1006
-POP D2; Func[void itemdata::RunScript(int)] Body Start                          | 4025 resources/include/bindings/itemdata.zh:1015
-POP REFITEMDATA                                                                 | 4026 resources/include/bindings/itemdata.zh:1015
-RUNITEMSCRIPT D2                                                                | 4027 resources/include/bindings/itemdata.zh:1015
-RETURNFUNC; Func[void itemdata::RunScript(int)] Body End                        | 4028 resources/include/bindings/itemdata.zh:1015
+POP D2; Func[void itemdata::GetName(char32[])] Body Start                       | 4009 resources/include/bindings/itemdata.zh:976
+POP REFITEMDATA                                                                 | 4010 resources/include/bindings/itemdata.zh:976
+ITEMNAME D2                                                                     | 4011 resources/include/bindings/itemdata.zh:976
+RETURNFUNC; Func[void itemdata::GetName(char32[])] Body End                     | 4012 resources/include/bindings/itemdata.zh:976
+POP D2; Func[void itemdata::GetDisplayName(char32[])] Body Start                | 4013 resources/include/bindings/itemdata.zh:987
+POP REFITEMDATA                                                                 | 4014 resources/include/bindings/itemdata.zh:987
+ITEMGETDISPLAYNAME D2                                                           | 4015 resources/include/bindings/itemdata.zh:987
+RETURNFUNC; Func[void itemdata::GetDisplayName(char32[])] Body End              | 4016 resources/include/bindings/itemdata.zh:987
+POP D2; Func[void itemdata::SetDisplayName(char32[])] Body Start                | 4017 resources/include/bindings/itemdata.zh:995
+POP REFITEMDATA                                                                 | 4018 resources/include/bindings/itemdata.zh:995
+ITEMSETDISPLAYNAME D2                                                           | 4019 resources/include/bindings/itemdata.zh:995
+RETURNFUNC; Func[void itemdata::SetDisplayName(char32[])] Body End              | 4020 resources/include/bindings/itemdata.zh:995
+POP D2; Func[void itemdata::GetShownName(char32[])] Body Start                  | 4021 resources/include/bindings/itemdata.zh:1008
+POP REFITEMDATA                                                                 | 4022 resources/include/bindings/itemdata.zh:1008
+ITEMGETSHOWNNAME D2                                                             | 4023 resources/include/bindings/itemdata.zh:1008
+RETURNFUNC; Func[void itemdata::GetShownName(char32[])] Body End                | 4024 resources/include/bindings/itemdata.zh:1008
+POP D2; Func[void itemdata::RunScript(int)] Body Start                          | 4025 resources/include/bindings/itemdata.zh:1017
+POP REFITEMDATA                                                                 | 4026 resources/include/bindings/itemdata.zh:1017
+RUNITEMSCRIPT D2                                                                | 4027 resources/include/bindings/itemdata.zh:1017
+RETURNFUNC; Func[void itemdata::RunScript(int)] Body End                        | 4028 resources/include/bindings/itemdata.zh:1017
 POP D2; Func[void itemsprite::Max(int)] Body Start                              | 4029 resources/include/bindings/itemsprite.zh:145
 POP REFITEM                                                                     | 4030 resources/include/bindings/itemsprite.zh:145
 SETR SPRITEMAXITEM D2                                                           | 4031 resources/include/bindings/itemsprite.zh:145
@@ -4336,10 +4336,10 @@ POP D2; Func[npc npc::SummonMinionFromLayer(int)] Body Start                    
 POP REFNPC                                                                      | 4307 resources/include/bindings/npc.zh:1118
 NPC_SUMMON_MINION_LAYER D2                                                      | 4308 resources/include/bindings/npc.zh:1118
 RETURNFUNC; Func[npc npc::SummonMinionFromLayer(int)] Body End                  | 4309 resources/include/bindings/npc.zh:1118
-POP D2; Func[void npcdata::GetName(char32[])] Body Start                        | 4310 resources/include/bindings/npcdata.zh:566
-POP REFNPCDATA                                                                  | 4311 resources/include/bindings/npcdata.zh:566
-NPCDATAGETNAME D2                                                               | 4312 resources/include/bindings/npcdata.zh:566
-RETURNFUNC; Func[void npcdata::GetName(char32[])] Body End                      | 4313 resources/include/bindings/npcdata.zh:566
+POP D2; Func[void npcdata::GetName(char32[])] Body Start                        | 4310 resources/include/bindings/npcdata.zh:567
+POP REFNPCDATA                                                                  | 4311 resources/include/bindings/npcdata.zh:567
+NPCDATAGETNAME D2                                                               | 4312 resources/include/bindings/npcdata.zh:567
+RETURNFUNC; Func[void npcdata::GetName(char32[])] Body End                      | 4313 resources/include/bindings/npcdata.zh:567
 CREATEPALDATA; Func[paldata paldata::paldata()] Body Start                      | 4314 resources/include/bindings/paldata.zh:12
 RETURNFUNC; Func[paldata paldata::paldata()] Body End                           | 4315 resources/include/bindings/paldata.zh:12
 POP D2; Func[paldata paldata::paldata(rgb)] Body Start                          | 4316 resources/include/bindings/paldata.zh:17
@@ -4608,18 +4608,18 @@ SUBWIDG_CHECK_VISIBLE D2                                                        
 RETURNFUNC; Func[bool subscreenwidget::CheckVisible()] Body End                 | 4579 resources/include/bindings/subscreenwidget.zh:1099
 CREATEWEAPDATA; Func[weapondata weapondata::weapondata()] Body Start            | 4580 resources/include/bindings/weapondata.zh:24
 RETURNFUNC; Func[weapondata weapondata::weapondata()] Body End                  | 4581 resources/include/bindings/weapondata.zh:24
-POP D2; Func[void weapondata::CopyTo(weapondata)] Body Start                    | 4582 resources/include/bindings/weapondata.zh:234
-POP REFWEAPDATA                                                                 | 4583 resources/include/bindings/weapondata.zh:234
-WEAPDATA_COPY D2                                                                | 4584 resources/include/bindings/weapondata.zh:234
-RETURNFUNC; Func[void weapondata::CopyTo(weapondata)] Body End                  | 4585 resources/include/bindings/weapondata.zh:234
-POP D2; Func[void weapondata::ApplyTo(lweapon)] Body Start                      | 4586 resources/include/bindings/weapondata.zh:242
-POP REFWEAPDATA                                                                 | 4587 resources/include/bindings/weapondata.zh:242
-WEAPDATA_APPLY D2                                                               | 4588 resources/include/bindings/weapondata.zh:242
-RETURNFUNC; Func[void weapondata::ApplyTo(lweapon)] Body End                    | 4589 resources/include/bindings/weapondata.zh:242
-POP D2; Func[void weapondata::ApplyTo(eweapon)] Body Start                      | 4590 resources/include/bindings/weapondata.zh:250
-POP REFWEAPDATA                                                                 | 4591 resources/include/bindings/weapondata.zh:250
-WEAPDATA_APPLY D2                                                               | 4592 resources/include/bindings/weapondata.zh:250
-RETURNFUNC; Func[void weapondata::ApplyTo(eweapon)] Body End                    | 4593 resources/include/bindings/weapondata.zh:250
+POP D2; Func[void weapondata::CopyTo(weapondata)] Body Start                    | 4582 resources/include/bindings/weapondata.zh:235
+POP REFWEAPDATA                                                                 | 4583 resources/include/bindings/weapondata.zh:235
+WEAPDATA_COPY D2                                                                | 4584 resources/include/bindings/weapondata.zh:235
+RETURNFUNC; Func[void weapondata::CopyTo(weapondata)] Body End                  | 4585 resources/include/bindings/weapondata.zh:235
+POP D2; Func[void weapondata::ApplyTo(lweapon)] Body Start                      | 4586 resources/include/bindings/weapondata.zh:243
+POP REFWEAPDATA                                                                 | 4587 resources/include/bindings/weapondata.zh:243
+WEAPDATA_APPLY D2                                                               | 4588 resources/include/bindings/weapondata.zh:243
+RETURNFUNC; Func[void weapondata::ApplyTo(lweapon)] Body End                    | 4589 resources/include/bindings/weapondata.zh:243
+POP D2; Func[void weapondata::ApplyTo(eweapon)] Body Start                      | 4590 resources/include/bindings/weapondata.zh:251
+POP REFWEAPDATA                                                                 | 4591 resources/include/bindings/weapondata.zh:251
+WEAPDATA_APPLY D2                                                               | 4592 resources/include/bindings/weapondata.zh:251
+RETURNFUNC; Func[void weapondata::ApplyTo(eweapon)] Body End                    | 4593 resources/include/bindings/weapondata.zh:251
 POP D2; Func[websocket websocket::websocket(char32[])] Body Start               | 4594 resources/include/bindings/websocket.zh:24
 WEBSOCKET_LOAD D2                                                               | 4595 resources/include/bindings/websocket.zh:24
 RETURNFUNC; Func[websocket websocket::websocket(char32[])] Body End             | 4596 resources/include/bindings/websocket.zh:24

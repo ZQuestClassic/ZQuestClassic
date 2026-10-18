@@ -541,14 +541,15 @@ class npcdata {
 	
 	// The [npc]'s default movement flags.
 	//
-	// @value [enum MoveFlag]
+	// @index [enum MoveFlag]
 	// @versionadded 3.0
 	// @zasm_var NPCDATAMOVEFLAGS
 	internal bool MoveFlags[];
 	
 	// The fired [eweapon]'s default movement flags.
 	//
-	// @value [enum MoveFlag]
+	// @index [enum MoveFlag]
+	// @length 11
 	// @deprecated use [WeaponData] / [weapondata::MoveFlags] instead!
 	// @versionadded 3.0
 	// @zasm_var NPCDATAWMOVEFLAGS

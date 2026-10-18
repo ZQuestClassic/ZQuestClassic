@@ -1616,7 +1616,7 @@ class screendata {
 
 	// Returns a pointer to the nth [lweapon] on the screen.
 	//
-	// @param [int] n - Between 1 and [NumLWeapons] (inclusive).
+	// @param n - Between 1 and [NumLWeapons] (inclusive).
 	// @zasm
 	//   POP D2
 	//   SUBV D2 1
@@ -1635,7 +1635,7 @@ class screendata {
 
 	// Returns a pointer to the nth [eweapon] on the screen.
 	//
-	// @param [int] n - Between 1 and [NumEWeapons] (inclusive).
+	// @param n - Between 1 and [NumEWeapons] (inclusive).
 	// @zasm
 	//   POP D2
 	//   SUBV D2 1
@@ -1781,7 +1781,7 @@ class screendata {
 
 	// Returns a pointer to the nth [portal] on the screen.
 	//
-	// @param [int] n - Between 1 and [NumPortals] (inclusive).
+	// @param n - Between 1 and [NumPortals] (inclusive).
 	// @zasm
 	//   POP D2
 	//   LOADPORTAL D2

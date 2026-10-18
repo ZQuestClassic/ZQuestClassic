@@ -627,7 +627,7 @@ class npc {
 	// @zasm_var NPCPARENTUID
 	internal npc Parent;
 
-	// @deprecated - use [Parent] or [Parent->UID] instead.
+	// @deprecated - use [Parent] or `Parent->UID` instead.
 	// @zasm_var NPCPARENTUID
 	internal int ParentUID;
 
