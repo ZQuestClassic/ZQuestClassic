@@ -137,7 +137,8 @@ void spritedata_set_register(int32_t reg, int32_t value)
 // spritedata arrays.
 
 static ArrayRegistrar SPRITEDATAFLAGS_registrar(SPRITEDATAFLAGS, []{
-	static ScriptingArray_ObjectMemberBitwiseFlags<sprite_data, &sprite_data::misc, 4> impl;
+	// WF_AUTOFLASH through WF_BEHIND.
+	static ScriptingArray_ObjectMemberBitwiseFlags<sprite_data, &sprite_data::misc, 5> impl;
 	impl.setMul10000(true);
 	return &impl;
 }());
