@@ -21201,6 +21201,7 @@ void set_register_slow(int32_t arg, int32_t value)
 			{
 				GuyH::getNPC()->drownCombo = vbound(value/10000,0,MAXCOMBOS-1);
 			}
+			break;
 		case NPCFAKEZ:
 			{
 				if(GuyH::loadNPC(ri->guyref, "npc->FakeZ") == SH::_NoError)
