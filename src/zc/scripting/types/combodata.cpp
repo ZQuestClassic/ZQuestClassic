@@ -1454,17 +1454,17 @@ static ArrayRegistrar COMBOD_LARGECOMBO_DIRS_registrar(COMBOD_LARGECOMBO_DIRS, [
 }());
 
 static ArrayRegistrar COMBODLIFTFLAGS_registrar(COMBODLIFTFLAGS, []{
-	static ScriptingArray_ObjectComputed<newcombo, int> impl(
+	static ScriptingArray_ObjectComputed<newcombo, bool> impl(
 		[](newcombo*){
 			return 8;
 		},
-		[](newcombo* cmb, int index) -> int {
+		[](newcombo* cmb, int index) -> bool {
 			auto bit = 1 << index;
 			if(bit == LF_BREAKONSOLID)
 				return cmb->lift_weap_data.get().wflags & WFLAG_BREAK_ON_SOLID;
 			return cmb->liftflags & (1 << index);
 		},
-		[](newcombo* cmb, int index, int value){
+		[](newcombo* cmb, int index, bool value){
 			auto bit = lift_flags(1 << index);
 			if(bit == LF_BREAKONSOLID)
 				SETFLAG(cmb->lift_weap_data.mut().wflags, WFLAG_BREAK_ON_SOLID, value);
