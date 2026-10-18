@@ -844,7 +844,7 @@ void do_linesr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32_t y
     int32_t* pos = &v[0];
     int32_t sz = v.size();
     
-    for ( int32_t q = 0; q < sz; q+=10 )
+    for ( int32_t q = 0; q + 10 <= sz; q+=10 )
     {
 	
 	    int32_t x1 = v.at(q);
@@ -1116,7 +1116,7 @@ void do_putpixelsr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32
 	int32_t x1 = 0;
 	int32_t y1 = 0;
     
-    for ( int32_t q = 0; q < sz; q+=4 )
+    for ( int32_t q = 0; q + 4 <= sz; q+=4 )
     {
 	    //Z_scripterrlog("Vector q: %d\n", q);
 	    //if ( q > sz-1 ) break;
@@ -1591,7 +1591,7 @@ void do_fasttilesr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32
     int32_t* pos = &v[0];
     int32_t sz = v.size();
     
-    for ( int32_t q = 0; q < sz; q+=5 )
+    for ( int32_t q = 0; q + 5 <= sz; q+=5 )
     {
 	    
 	    if(v.at(q+4) < 128)
@@ -1663,7 +1663,7 @@ void do_fastcombosr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int3
 	int32_t* pos = &v[0];
 	int32_t sz = v.size();
 	
-	for ( int32_t q = 0; q < sz; q+=5 )
+	for ( int32_t q = 0; q + 5 <= sz; q+=5 )
 	{
 		if((unsigned)(v.at(q+2)) >= MAXCOMBOS)
 		{
