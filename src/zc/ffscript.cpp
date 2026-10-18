@@ -49297,6 +49297,10 @@ string zs_sprintf(char const* format, int32_t num_args, std::function<int32_t(in
 						else
 						{
 							Z_scripterrlog("Error: '%%%c' is not a valid printf argument.\n",format[0]);
+							// Nothing was written to buf[q], so reuse it for the next
+							// character - otherwise the null left there would cut off
+							// the rest of this chunk.
+							--q;
 						}
 						break;
 					}
