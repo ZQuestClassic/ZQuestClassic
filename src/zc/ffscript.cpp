@@ -38048,8 +38048,8 @@ j_command:
 				if(vec)
 				{
 					auto& v = *vec;
-					int p1 = SH::read_stack(ri->sp+1);
-					int p2 = SH::read_stack(ri->sp+0);
+					int p1 = SH::read_stack(ri->sp+1) / 10000;
+					int p2 = SH::read_stack(ri->sp+0) / 10000;
 					if(unsigned(p1) >= v.size())
 						Z_scripterrlog("Invalid susbcr index '%d' passed to subscreendata->Swap*Pages()\n", p1);
 					else if(unsigned(p2) >= v.size())
