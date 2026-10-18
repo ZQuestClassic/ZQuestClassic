@@ -411,13 +411,13 @@ int32_t sprite_get_register(int32_t reg)
 		case SPRITE_SHADOW_XOFS:
 		{
 			if (s)
-				return s->shadowxofs * 10000;
+				return int(s->shadowxofs) * 10000;
 			return 0;
 		}
 		case SPRITE_SHADOW_YOFS:
 		{
 			if (s)
-				return s->shadowyofs * 10000;
+				return int(s->shadowyofs) * 10000;
 			return 0;
 		}
 		case SPRITE_VIEWPORT_SUSPEND_RANGE:
