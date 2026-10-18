@@ -563,7 +563,7 @@ int32_t combotrigger_get_register(int32_t reg)
 		{
 			if (trig)
 			{
-				ret = trig->trigtint[2] * 10000;
+				ret = scripting_read_pal_color(trig->trigtint[2]) * 10000;
 			}
 			else ret = -10000;
 			break;
@@ -572,7 +572,7 @@ int32_t combotrigger_get_register(int32_t reg)
 		{
 			if (trig)
 			{
-				ret = trig->trigtint[1] * 10000;
+				ret = scripting_read_pal_color(trig->trigtint[1]) * 10000;
 			}
 			else ret = -10000;
 			break;
@@ -581,7 +581,7 @@ int32_t combotrigger_get_register(int32_t reg)
 		{
 			if (trig)
 			{
-				ret = trig->trigtint[0] * 10000;
+				ret = scripting_read_pal_color(trig->trigtint[0]) * 10000;
 			}
 			else ret = -10000;
 			break;

@@ -612,7 +612,7 @@ int32_t combodata_get_register(int32_t reg)
 			if (!checkComboRef()) break;
 
 			if(auto* trig = get_first_combo_trigger())
-				ret = trig->trigtint[2] * 10000;
+				ret = scripting_read_pal_color(trig->trigtint[2]) * 10000;
 			break;
 		}
 		case COMBODTRIGTINTG:
@@ -620,7 +620,7 @@ int32_t combodata_get_register(int32_t reg)
 			if (!checkComboRef()) break;
 
 			if(auto* trig = get_first_combo_trigger())
-				ret = trig->trigtint[1] * 10000;
+				ret = scripting_read_pal_color(trig->trigtint[1]) * 10000;
 			break;
 		}
 		case COMBODTRIGTINTR:
@@ -628,7 +628,7 @@ int32_t combodata_get_register(int32_t reg)
 			if (!checkComboRef()) break;
 
 			if(auto* trig = get_first_combo_trigger())
-				ret = trig->trigtint[0] * 10000;
+				ret = scripting_read_pal_color(trig->trigtint[0]) * 10000;
 			break;
 		}
 		case COMBODTRIGWAVYTIME:
