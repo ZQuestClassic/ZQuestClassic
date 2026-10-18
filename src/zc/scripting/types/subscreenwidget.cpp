@@ -2763,7 +2763,6 @@ static ArrayRegistrar SUBWIDGTRANSPGARGS_registrar(SUBWIDGTRANSPGARGS, []{
 		}
 	);
 	impl.setMul10000(false);
-	impl.setValueTransform(transforms::vboundByte);
 	return &impl;
 }());
 
