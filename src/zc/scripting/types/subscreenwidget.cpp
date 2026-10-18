@@ -2957,6 +2957,9 @@ static ArrayRegistrar SUBWIDGTY_COUNTERS_registrar(SUBWIDGTY_COUNTERS, []{
 				case widgMISCGAUGE:
 					((SW_MiscGaugePiece*)widg)->counter = value;
 					break;
+				case widgCOUNTERPERCBAR:
+					((SW_CounterPercentBar*)widg)->counter = value;
+					break;
 				default: ZASM_NOTREACHED();
 			}
 		}
