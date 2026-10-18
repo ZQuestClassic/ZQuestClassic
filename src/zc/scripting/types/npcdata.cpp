@@ -215,11 +215,6 @@ void npcdata_set_register(int32_t reg, int32_t value)
 		nd->member = vbound((value / 10000),0,32767); \
 	} \
 
-	#define	SET_NPCDATA_VAR_ENUM(member, str) \
-	{ \
-		nd->member = (decltype(nd->member))vbound((value / 10000),0,32767); \
-	} \
-
 	#define	SET_NPCDATA_VAR_BYTE(member, str) \
 	{ \
 		nd->member = vbound((value / 10000),0,255); \
@@ -249,8 +244,15 @@ void npcdata_set_register(int32_t reg, int32_t value)
 		case NPCDATAEWIDTH: SET_NPCDATA_VAR_BYTE(e_width, "ExWidth"); break;
 		case NPCDATAFIRESFX: SET_NPCDATA_VAR_BYTE(firesfx, "WeaponSFX"); break;
 		case NPCDATAFIRESFXSECONDARY: SET_NPCDATA_VAR_BYTE(firesfx_secondary, "WeaponSecondarySFX"); break;
-		case NPCDATAFLAGS1: SET_NPCDATA_VAR_ENUM(flags, "Flags (deprecated)"); break;
-		case NPCDATAFLAGS2: SET_NPCDATA_VAR_ENUM(flags, "Flags2 (deprecated)"); break;
+		// The old 'flags' and 'flags2' are now the low and high 32 bits of 'flags'.
+		case NPCDATAFLAGS1:
+		case NPCDATAFLAGS2:
+		{
+			int shift = reg == NPCDATAFLAGS2 ? 32 : 0;
+			uint64_t v = vbound(value / 10000, 0, 32767);
+			nd->flags = guy_flags((uint64_t(nd->flags) & ~(0xFFFFFFFFULL << shift)) | (v << shift));
+			break;
+		}
 		case NPCDATAFRAMERATE: SET_NPCDATA_VAR_WORD(frate, "Framerate"); break;
 		case NPCDATAFROZENCSET: SET_NPCDATA_VAR_INT(frozencset, "FrozenCSet"); break;
 		case NPCDATAFROZENTILE: SET_NPCDATA_VAR_TILE(frozentile); break;

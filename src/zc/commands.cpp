@@ -107,6 +107,9 @@ void zplayer_handle_commands()
 		extern TestResults test_zcmusic(bool);
 		if (!run_tests(test_zcmusic, "test_zcmusic", verbose)) success = false;
 
+		extern TestResults test_scalar_registers(bool);
+		if (!run_tests(test_scalar_registers, "test_scalar_registers", verbose)) success = false;
+
 #ifndef __EMSCRIPTEN__
 		extern TestResults test_debugger(bool);
 		if (!run_tests(test_debugger, "test_debugger", verbose)) success = false;
