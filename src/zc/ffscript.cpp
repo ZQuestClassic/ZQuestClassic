@@ -26207,7 +26207,7 @@ void set_register_slow(int32_t arg, int32_t value)
 			}
 			else
 			{
-				guysbuf[ri->npcdataref].weap_initiald[indx] = vbound(value,0,214747);
+				guysbuf[ri->npcdataref].weap_initiald[indx] = value;
 			}
 			break;
 		}
@@ -26224,7 +26224,7 @@ void set_register_slow(int32_t arg, int32_t value)
 			}
 			else
 			{
-				guysbuf[ri->npcdataref].initD[indx] = vbound(value,0,214747);
+				guysbuf[ri->npcdataref].initD[indx] = value;
 			}
 			break;
 		}
