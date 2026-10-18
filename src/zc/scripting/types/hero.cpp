@@ -1331,7 +1331,7 @@ void hero_set_register(int32_t reg, int32_t value)
 							game->items_off.set(itm, false);
 						game->ywpn = 255;
 						game->forced_ywpn = itm;
-						directItemX = itm;
+						directItemY = itm;
 						break;
 				}
 			}
