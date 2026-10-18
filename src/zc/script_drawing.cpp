@@ -9424,7 +9424,6 @@ void bmp_do_drawquad3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, 
 	int32_t tile = sdci[7]/10000;
 	int32_t polytype = sdci[8]/10000;
 	int32_t quad_render_source = sdci[9]-10;
-	Z_scripterrlog("Quad3D texture is %d\n", quad_render_source);
 	
 	polytype = vbound(polytype, 0, 14);
 	
@@ -9436,8 +9435,6 @@ void bmp_do_drawquad3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, 
 	
 	
 	bool tex_is_bitmap = ( sdci[9] != 0 );
-	//Z_scripterrlog("sdci[9] is %d\n", quad_render_source);
-	//Z_scripterrlog("sdci[DRAWCMD_BMP_TARGET] is %d\n", sdci[DRAWCMD_BMP_TARGET]-10);
 	BITMAP *bmptexture;
 	
 	if ( tex_is_bitmap ) bmptexture = FFCore.GetScriptBitmap(quad_render_source);
@@ -9502,11 +9499,7 @@ void bmp_do_drawquad3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, 
 	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]),  static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
 	V3D_f V4 = { static_cast<float>(pos[9]+xoffset), static_cast<float>(pos[10]+yoffset), static_cast<float>(pos[11]), static_cast<float>(uv[6]), static_cast<float>(uv[7]), col[3] };
 		
-	BITMAP *foo = create_bitmap_ex(8, 256, 176);
-		
-	//quad3d_f(refbmp, polytype, foo, &V1, &V2, &V3, &V4);	
 	quad3d_f(refbmp, polytype, bmptexture, &V1, &V2, &V3, &V4); 
-	destroy_bitmap(foo);
 		
 	}
 	
