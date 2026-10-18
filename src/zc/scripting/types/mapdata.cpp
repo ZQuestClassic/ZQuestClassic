@@ -820,7 +820,11 @@ void mapdata_set_register(int32_t reg, int32_t value)
 						result.scr->scrconfig.run_args.fill(0);
 					result.scr->scrconfig.inst_init.clear();
 
-					on_reassign_script_engine_data(ScriptType::Screen, ri->screenref());
+					// Only a base screen (layer 0) runs a screen script. Restart the one for the
+					// screen this mapdata is for, which isn't necessarily the screen of the
+					// running script.
+					if (result.layer == 0)
+						on_reassign_script_engine_data(ScriptType::Screen, result.screen);
 				}
 
 				result.scr->scrconfig.script = vbound(value/10000, 0, NUMSCRIPTSCREEN-1);
