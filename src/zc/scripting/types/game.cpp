@@ -1231,10 +1231,10 @@ static ArrayRegistrar GAMEMISC_registrar(GAMEMISC, []{
 	static ScriptingArray_GlobalComputed<int> impl(
 		[](int) { return comptime_array_size(QMisc.questmisc); },
 		[](int, int index) -> int {
-			return game->get_maxcounter(index) * (get_qr(qr_OLDQUESTMISC) ? 10000 : 1);
+			return QMisc.questmisc[index] * (get_qr(qr_OLDQUESTMISC) ? 10000 : 1);
 		},
 		[](int, int index, int value) {
-			game->set_maxcounter(value / (get_qr(qr_OLDQUESTMISC) ? 10000 : 1), index);
+			QMisc.questmisc[index] = value / (get_qr(qr_OLDQUESTMISC) ? 10000 : 1);
 			return true;
 		}
 	);
