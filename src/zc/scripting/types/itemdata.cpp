@@ -1081,7 +1081,7 @@ void itemdata_set_register(int32_t reg, int32_t value)
 			FFScript::deallocateAllScriptOwned(ScriptType::Item, new_ref);
 
 			auto& itm = itemsbuf[id];
-			itm.collect_scrconfig.script = vbound(value/10000, 0, NUMSCRIPTITEM);
+			itm.collect_scrconfig.script = vbound(value/10000, 0, NUMSCRIPTITEM-1);
 			itm.collect_scrconfig.inst_init.clear();
 			if (itm.collect_scrconfig.script && !script_engine_data_exists(ScriptType::Item, new_ref))
 			{
@@ -1120,7 +1120,7 @@ void itemdata_set_register(int32_t reg, int32_t value)
 			}
 			FFScript::deallocateAllScriptOwned(ScriptType::Item, id);
 			auto& itm = itemsbuf[id];
-			itm.scrconfig.script = vbound(value/10000, 0, NUMSCRIPTITEM);
+			itm.scrconfig.script = vbound(value/10000, 0, NUMSCRIPTITEM-1);
 			itm.scrconfig.inst_init.clear();
 			if (itm.scrconfig.script && !script_engine_data_exists(ScriptType::Item, id))
 			{
@@ -1146,7 +1146,7 @@ void itemdata_set_register(int32_t reg, int32_t value)
 				break;
 			}
 			auto& itm = itemsbuf[GET_REF(itemdataref)];
-			itm.sprite_scrconfig.script=vbound(value/10000,0,NUMSCRIPTSITEMSPRITE);
+			itm.sprite_scrconfig.script=vbound(value/10000,0,NUMSCRIPTSITEMSPRITE-1);
 			itm.sprite_scrconfig.inst_init.clear();
 			break;
 		}
@@ -1293,7 +1293,7 @@ void itemdata_set_register(int32_t reg, int32_t value)
 				scripting_log_error_with_context("Invalid itemdata access: {}", GET_REF(itemdataref));
 				break;
 			}
-			(itemsbuf[GET_REF(itemdataref)].weap_data.scrconfig.script)=vbound(value/10000, 0, 255);
+			(itemsbuf[GET_REF(itemdataref)].weap_data.scrconfig.script)=vbound(value/10000, 0, NUMSCRIPTWEAPONS-1);
 			break;
 		case IDATAWEAPXOFS:
 			if(invalid_item_id(GET_REF(itemdataref)))

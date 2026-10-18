@@ -15773,7 +15773,7 @@ bool FFScript::itemScriptEngine()
 	for (int32_t q = 0; q < itemsbuf.capacity(); ++q)
 	{
 		auto const& itm = itemsbuf.get(q);
-		if ( itm.scrconfig.script <= 0 || itm.scrconfig.script > NUMSCRIPTITEM ) continue; // > NUMSCRIPTITEM as someone could force an invaid script slot!
+		if ( itm.scrconfig.script <= 0 || itm.scrconfig.script >= NUMSCRIPTITEM ) continue; // someone could force an invalid script slot!
 		
 		auto& data = get_script_engine_data(ScriptType::Item, q);
 		if ( data.doscript < 1 ) continue;
@@ -15855,7 +15855,7 @@ bool FFScript::itemScriptEngineOnWaitdraw()
 	for (int32_t q = 0; q < itemsbuf.capacity(); ++q)
 	{
 		auto const& itm = itemsbuf.get(q);
-		if ( itm.scrconfig.script <= 0 || itm.scrconfig.script > NUMSCRIPTITEM ) continue; // > NUMSCRIPTITEM as someone could force an invaid script slot!
+		if ( itm.scrconfig.script <= 0 || itm.scrconfig.script >= NUMSCRIPTITEM ) continue; // someone could force an invalid script slot!
 		
 		auto& data = get_script_engine_data(ScriptType::Item, q);
 
