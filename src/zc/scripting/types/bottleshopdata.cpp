@@ -7,7 +7,7 @@ static ArrayRegistrar BSHOPCOMBO_registrar(BSHOPCOMBO, []{
 	static ScriptingArray_ObjectMemberCArray<bottleshoptype, &bottleshoptype::comb> impl;
 	impl.compatSetDefaultValue(-10000);
 	impl.setMul10000(true);
-	impl.setValueTransform(transforms::vbound<-1, MAX_COUNTERS - 1>);
+	impl.setValueTransform(transforms::vbound<0, MAXCOMBOS - 1>);
 	return &impl;
 }());
 
