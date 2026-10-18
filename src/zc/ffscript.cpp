@@ -11204,7 +11204,7 @@ int32_t get_register_slow(const int32_t arg)
 		{
 			int32_t ref = ri->shopsref; 
 			if ( ref > NUMINFOSHOPS || ref < 0 ) ret = 0;
-			else ret = ( ( ref <= NUMSHOPS ) ? 10000 : 20000 ); 
+			else ret = ( ( ref < NUMSHOPS ) ? 10000 : 20000 ); 
 			break;
 		}
 		case SHOPDATAITEM:
