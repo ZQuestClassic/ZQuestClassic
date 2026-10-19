@@ -1674,13 +1674,15 @@ static bool resolve_ffc_scripting_index(mapdata* mapdata, int& index)
 	bool supports_neg_indices = !get_qr(qr_OLD_SCRIPTS_INTERNAL_ARRAYS_BOUND_INDEX);
 	if (supports_neg_indices && index < 0)
 	{
+		// These arrays are 1-indexed (valid 1..size), so -1 is the last FFC and -size the first.
 		size_t size = mapdata->scr->numFFC();
-		index += size;
-		if (index < 0)
+		int resolved_index = index + (int)size + 1;
+		if (resolved_index < 1)
 		{
-			scripting_log_error_with_context("Invalid array index {} for internal array of size {}", index, size);
+			scripting_log_error_with_context("Invalid array index {} for 1-indexed internal array of size {}", index, size);
 			return false;
 		}
+		index = resolved_index;
 	}
 
 	return true;

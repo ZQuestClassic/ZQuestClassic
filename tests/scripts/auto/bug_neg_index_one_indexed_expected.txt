@@ -17,9 +17,9 @@ stdout:
   "success": true,
   "diagnostics": [],
   "metadata": {
-    "currentFileSymbols": 2,
-    "symbols": 8,
-    "identifiers": 21,
+    "currentFileSymbols": 4,
+    "symbols": 17,
+    "identifiers": 73,
     "elided": true
   }
 }
@@ -81,16 +81,17 @@ SETR D2 GENDATARUNNING
 COMPAREV D2 0
 GOTOCMP 60 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0161; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0359; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
 GOTO 49; while() End
-CALLFUNC 0.0132; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0330; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
-SETR D4 SP2; void run() Body Start
+PUSHARGSV 0 0.0002; void run() Body Start
+SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0110; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0308; UsrFunc[void Init(int)] Call
 POP D4
 SETV D2 50
 PUSHR D2
@@ -122,7 +123,7 @@ SETV D2 6
 PUSHR D2
 POP D0
 PUSHR SCREENDATALAYEROPACITY; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0139; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 SETV D2 -6; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHR D2
@@ -132,9 +133,206 @@ SETV D2 1
 PUSHR D2
 POP D0
 PUSHR SCREENDATALAYEROPACITY; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0139; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
-CALLFUNC 0.0132; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+SETV D2 0; InlineFunc[mapdata Game::LoadTempScreen(int)] Params
+LOADTMPSCR D2; InlineFunc[mapdata Game::LoadTempScreen(int)] Body
+STORE D2 0.0001
+SETV D2 11
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFDATA D2
+SETV D2 22
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 2
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFDATA D2
+PUSHR D4
+LOAD D2 0.0001; InlineFunc[int SizeOfArray(untyped[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+POP REFMAPDATA
+LOAD_INTERNAL_ARRAY_REF D2 @MAPDATAFFDATA REFMAPDATA; InlineFunc[int SizeOfArray(untyped[])] Params End
+ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
+PUSHR D2
+PUSHV 2; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 -1
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFDATA
+PUSHV 22; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 -2
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFDATA
+PUSHV 11; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+SETV D2 33
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 -1
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFDATA D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 2
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFDATA
+PUSHV 33; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 1
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFDATA
+PUSHV 11; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+PUSHV 1; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start
+SETV D1 16; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+SETR D2 LOADMAPDATA; InlineFunc[mapdata Game::LoadMapData(int, int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFDATA D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 2
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFDATA D2
+SETV D2 4
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFCPOSSTATE D2
+SETV D2 3
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 2
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFCPOSSTATE D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 -1
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFCPOSSTATE
+PUSHV 3; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 -2
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFCPOSSTATE
+PUSHV 4; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+SETV D2 5
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 -1
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAFFCPOSSTATE D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 2
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFCPOSSTATE
+PUSHV 5; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+SETV D2 1
+PUSHR D2
+POP D0
+POP REFMAPDATA
+PUSHR MAPDATAFFCPOSSTATE
+PUSHV 4; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0337; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+CALLFUNC 0.0330; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void Init(int)] Body Start
 ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
@@ -148,7 +346,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 129 ==; Test 'if'
+GOTOCMP 327 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -172,7 +370,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 158 ==; Test 'if'
+GOTOCMP 356 ==; Test 'if'
 ALLOCATEMEMV D2 49 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d\n"
 PUSHR D2
@@ -189,7 +387,7 @@ RETURNFUNC; Func[void AssertEqual(int, int)] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 194 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 392 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -206,7 +404,7 @@ DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
 SETR D2 GD2; if() Test
 COMPAREV D2 0
-GOTOCMP 193 ==; Test 'if'
+GOTOCMP 391 ==; Test 'if'
 PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
 PUSHV 2
 PUSHV 10
