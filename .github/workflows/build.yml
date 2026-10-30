@@ -166,7 +166,6 @@ jobs:
           --release-tag "${{ inputs.release-tag }}"
           --repo "${{ github.repository }}"
           ${{ inputs.official && '--official' || '' }}
-          ${{ inputs.sentry && '--sentry' || '' }}
           ${{ !inputs.cache && '--no-cache' || '' }}
           ${{ inputs.versiontype && format('--versiontype {0}', inputs.versiontype) || '' }}
           ${{ inputs.number && format('--number {0}', inputs.number) || '' }}

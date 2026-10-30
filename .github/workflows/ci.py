@@ -452,7 +452,6 @@ def merge_mac_binaries(primary_dir: Path, secondary_dir: Path):
 @command("build", help="Configure and build the project")
 @argument("--no-cache", dest="cache", action="store_false", help="Disable ccache")
 @argument("--official", action="store_true", help="Mark as an official build")
-@argument("--sentry", action="store_true", help="Link Sentry crash reporting")
 # The following are for releases only.
 @argument("--versiontype", help="Release type; makes this a release build")
 @argument("--number", help="Version number (the x in 2.55.x)")
@@ -498,7 +497,6 @@ def build(ctx: CiContext, args):
         configure_signatures(ctx, args)
 
     is_official = str(args.official).lower()
-    wants_sentry = str(args.sentry).lower()
     # A mac universal build compiles the host architecture into `build`, the
     # other architecture into `build-<arch>`, and lipo-merges the second into
     # the first. A single configure with both archs in CMAKE_OSX_ARCHITECTURES
@@ -531,7 +529,11 @@ def build(ctx: CiContext, args):
             f"-DRELEASE_PLATFORM={ctx.platform_label}",
             "-DRELEASE_CHANNEL=2.55",
             f"-DREPO={ctx.repo}",
-            f"-DWANT_SENTRY={wants_sentry}",
+            # Every build links Sentry, like the releases, so CI covers it. It never starts
+            # on CI, and only release builds upload debug info (build.yml's `sentry` input).
+            # Prerelease packages run outside CI and have no uploaded debug info, so they
+            # leave it out.
+            f"-DWANT_SENTRY={str(not args.prerelease).lower()}",
         ]
         cmake_config_cmd.extend(extra_config_args)
         if ctx.is_mac:
