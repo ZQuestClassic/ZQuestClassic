@@ -2,6 +2,7 @@
 #include "base/zc_alleg.h"
 #include "zconfig.h"
 #include "base/zsys.h"
+#include "base/crash_backtrace.h"
 #include "base/win_encoding.h"
 #include <fmt/format.h>
 #include <filesystem>
@@ -198,6 +199,11 @@ void common_main_setup(App id, int argc_, char **argv_)
 #ifdef ALLEGRO_SDL
 	SDL_LogSetAllPriority(SDL_LOG_PRIORITY_DEBUG);
 #endif
+
+	// Sentry is off on CI, and on Windows there's no debugger for scripts/run_target.py to re-run
+	// a crashed program under, so this is the only way to know where it crashed.
+	if (is_ci())
+		install_crash_backtrace_handler();
 
 	// The updater has to move some actively used files to a temporary location, but cannot delete them itself.
 	auto update_active_files = fs::path(".updater-active-files");

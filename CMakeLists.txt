@@ -690,6 +690,7 @@ set(zcbase_sources
 	src/base/containers.cpp
 	src/base/cpool.cpp
 	src/base/cpos_info.cpp
+	src/base/crash_backtrace.cpp
 	src/base/dmap.cpp
 	src/base/files.cpp
 	src/base/fonts.cpp
