@@ -131,6 +131,9 @@ void zplayer_handle_commands()
 
 		extern TestResults test_title_standalone(bool);
 		if (!run_tests(test_title_standalone, "test_title_standalone", verbose)) success = false;
+
+		extern TestResults test_title_standalone_quest_path(bool);
+		if (!run_tests(test_title_standalone_quest_path, "test_title_standalone_quest_path", verbose)) success = false;
 #endif
 
 		if (success)

@@ -184,3 +184,85 @@ TestResults test_title_standalone([[maybe_unused]] bool verbose)
 	cleanup();
 	return tr;
 }
+
+// Standalone mode plays the quest given on the command line, even when its save file
+// recorded a different path for that quest - because the quest was moved, or because a
+// sandbox like Flatpak handed the quest over through a different path last time (its
+// document portal gives a file a path of its own, which keeps resolving).
+TestResults test_title_standalone_quest_path([[maybe_unused]] bool verbose)
+{
+	TestResults tr{};
+
+	int test_zc_arg = zapp_check_switch("-test-zc", {"test_dir"});
+	std::string test_dir = zapp_get_arg_string(test_zc_arg + 1);
+
+	init_zplayer_for_test();
+	zc_set_config("zeldadx", "replay_upload_prompt", 1);
+
+	// The save is created from one copy of the quest, which still exists when the other copy
+	// is played - so nothing triggers the search for a missing quest.
+	std::filesystem::path quest = std::filesystem::absolute(test_dir + "/replays/playground/playground.qst");
+	std::filesystem::path old_dir = std::filesystem::temp_directory_path() / "zc-test-standalone-quest-path";
+	std::filesystem::path old_quest = old_dir / "playground.qst";
+	std::filesystem::create_directories(old_dir);
+	std::filesystem::copy_file(quest, old_quest, std::filesystem::copy_options::overwrite_existing);
+
+	standalone_mode = true;
+	standalone_save_path = "test-title-standalone-quest-path.sav";
+	std::filesystem::path save_path = std::filesystem::path(zc_get_config("zeldadx", "save_folder", "saves")) / standalone_save_path;
+	std::filesystem::remove(save_path);
+
+	bool prev_disable_save_to_disk = disable_save_to_disk;
+	disable_save_to_disk = false;
+
+	auto cleanup = [&] {
+		saves_unselect();
+		disable_save_to_disk = prev_disable_save_to_disk;
+		std::filesystem::remove(save_path);
+		std::filesystem::remove_all(old_dir);
+		standalone_mode = false;
+		standalone_quest.clear();
+		standalone_save_path.clear();
+		Quit = 0;
+	};
+
+	auto launch = [&] (const std::filesystem::path& qst, const char* what) {
+		standalone_quest = qst;
+		saves_unselect();
+		std::string err;
+		tr.total++;
+		if (!saves_load(err))
+		{
+			fmt::println("failed: {}: saves_load: {}", what, err);
+			tr.failed++;
+			return false;
+		}
+
+		Quit = qQUIT;
+		titlescreen(0);
+		tr.total++;
+		if (Quit != 0 || !GameLoaded)
+		{
+			fmt::println("failed: {} did not load the standalone save (Quit={}, GameLoaded={})", what, Quit, GameLoaded);
+			tr.failed++;
+			return false;
+		}
+
+		tr.total++;
+		if (std::filesystem::path(qstpath) != qst)
+		{
+			fmt::println("failed: {} loaded {}, expected {}", what, qstpath, qst.string());
+			tr.failed++;
+			return false;
+		}
+
+		return true;
+	};
+
+	// First launch creates the save from the old copy; the next launch plays the other one.
+	if (launch(old_quest, "first launch"))
+		launch(quest, "launch from a new path");
+
+	cleanup();
+	return tr;
+}

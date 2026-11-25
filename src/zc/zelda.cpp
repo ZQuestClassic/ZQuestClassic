@@ -1208,6 +1208,12 @@ int32_t load_quest(gamedata *g, bool report, byte printmetadata)
 	int32_t ret = 0;
 	int32_t qst_num = g->get_quest();
 
+	// In standalone mode, play the quest given on the command line, even if the save
+	// file recorded a different path for it (the quest was moved, or a sandbox like
+	// Flatpak handed it over from a different location last time).
+	if (standalone_mode && !standalone_quest.empty())
+		g->header.qstpath = standalone_quest.string();
+
 	if (g->header.qstpath.empty() && !qst_num)
 	{
 		bool chose = prompt_for_quest_path("");
