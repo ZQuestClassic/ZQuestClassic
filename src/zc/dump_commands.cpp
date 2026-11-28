@@ -176,6 +176,36 @@ void do_dump_screen_command(const char* quest_path, int map, int screen)
 		j["layers"].push_back({{"layer", i + 1}, {"map", scr.layermap[i] - 1}, {"screen", scr.layerscreen[i]}});
 	}
 
+	// Warps. Types are the wtSOMETHING enum in mapscr.h. A warp's "return" picks which
+	// of the *destination* screen's return squares the hero arrives on; a return square
+	// left at 0,0 puts the hero in the top-left corner.
+	j["tile_warps"] = json::array();
+	j["side_warps"] = json::array();
+	for (int i = 0; i < 4; i++)
+	{
+		j["tile_warps"].push_back({
+			{"index", i},
+			{"type", scr.tilewarptype[i]},
+			{"dmap", scr.tilewarpdmap[i]},
+			{"screen", scr.tilewarpscr[i]},
+			{"return", (scr.warpreturnc >> (i * 2)) & 3},
+		});
+		j["side_warps"].push_back({
+			{"index", i},
+			{"type", scr.sidewarptype[i]},
+			{"dmap", scr.sidewarpdmap[i]},
+			{"screen", scr.sidewarpscr[i]},
+			{"return", (scr.warpreturnc >> (8 + i * 2)) & 3},
+		});
+	}
+	j["side_warp_index"] = scr.sidewarpindex;
+	j["warp_returns"] = json::array();
+	for (int i = 0; i < 4; i++)
+		j["warp_returns"].push_back({{"x", scr.warpreturnx[i]}, {"y", scr.warpreturny[i]}});
+	j["warp_arrival"] = {{"x", scr.warparrivalx}, {"y", scr.warparrivaly}};
+	j["timed_warp_tics"] = scr.timedwarptics;
+	j["string"] = scr.str;
+
 	// Only positions with something on them, so a screen is readable at a glance.
 	j["combos"] = json::array();
 	for (int pos = 0; pos < 176; pos++)

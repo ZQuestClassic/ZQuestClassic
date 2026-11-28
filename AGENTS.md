@@ -118,6 +118,11 @@ name (changers included), and both its `effect_width/height` (the editor's "Comb
 the pixel area where its combo type acts) and its drawn `tile_width/height` - a mismatch
 there is the usual cause of "my FFC doesn't hurt / isn't solid".
 
+`tile_warps` / `side_warps` give each warp's type, destination dmap and screen, and which
+of the destination's `warp_returns` squares it arrives on. A destination return square left
+at 0,0 is the usual cause of "the warp puts me in the top-left corner". The warp's screen
+is relative to the dmap: add the dmap's `xoff` (from `-dump-dmaps`) for non-overworld dmaps.
+
 `combo_triggers` holds a readable summary of the triggers on every combo the screen uses
 (positions, FFCs, secret combos), keyed by combo id. A screen that keeps doing something
 on its own (say, replaying the secret sound every frame) is often a trigger that fires
