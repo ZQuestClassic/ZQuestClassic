@@ -67,11 +67,11 @@ PUSHR D4
 CALLFUNC 0.2252; UsrFunc[void Tango_Start()] Call
 POP D4
 PUSHR D4; while(true) Body [Opt:AlwaysOn] Start
-CALLFUNC 0.7308; UsrFunc[void Tango_Update1()] Call
+CALLFUNC 0.7303; UsrFunc[void Tango_Update1()] Call
 POP D4
 WAITDRAW; InlineFunc[void Waitdraw()] Body
 PUSHR D4
-CALLFUNC 0.7471; UsrFunc[void Tango_Update2()] Call
+CALLFUNC 0.7466; UsrFunc[void Tango_Update2()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
 GOTO 41; while() End AND [Opt:NeverRet] AND void run() Body End
@@ -99,7 +99,7 @@ GOTO 78; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0; UsrFunc[void Tango_LogUndefinedVariable(int)] Params Start
 PUSHR D2; UsrFunc[void Tango_LogUndefinedVariable(int)] Params End
-CALLFUNC 0.7178; UsrFunc[void Tango_LogUndefinedVariable(int)] Call
+CALLFUNC 0.7173; UsrFunc[void Tango_LogUndefinedVariable(int)] Call
 POP D4
 SETV D2 0; return Start
 GOTO 79; return End AND if() Else End
@@ -133,7 +133,7 @@ GOTO 110; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0001; UsrFunc[void Tango_LogUndefinedVariable(int)] Params Start
 PUSHR D2; UsrFunc[void Tango_LogUndefinedVariable(int)] Params End
-CALLFUNC 0.7178; UsrFunc[void Tango_LogUndefinedVariable(int)] Call
+CALLFUNC 0.7173; UsrFunc[void Tango_LogUndefinedVariable(int)] Call
 POP D4; if() Else End
 NOP
 POPARGS D5 0.0002
@@ -144,7 +144,7 @@ REF_INC 0
 PUSHR D4
 LOAD D2 0.0001; UsrFunc[void Tango_LogUndefinedFunction(int)] Params Start
 PUSHR D2; UsrFunc[void Tango_LogUndefinedFunction(int)] Params End
-CALLFUNC 0.7169; UsrFunc[void Tango_LogUndefinedFunction(int)] Call
+CALLFUNC 0.7164; UsrFunc[void Tango_LogUndefinedFunction(int)] Call
 POP D4
 SETV D2 0; return Start
 REF_REMOVE 0; return End
@@ -544,7 +544,7 @@ READPODARRAYR D2 D2
 STORE_OBJECT D2 0
 PUSHR D4
 PUSHV 7; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 PUSHR D2
 SETR D2 GD3
@@ -607,7 +607,7 @@ COMPAREV D2 0
 GOTOCMP 585 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 302; UsrFunc[void __Tango_LogError(int)] Params
-CALLFUNC 1.3163; UsrFunc[void __Tango_LogError(int)] Call
+CALLFUNC 1.3158; UsrFunc[void __Tango_LogError(int)] Call
 POP D4
 GOTO 632; return (Void) AND if() Body End
 NOP
@@ -679,7 +679,7 @@ COMPAREV D2 0
 GOTOCMP 657 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 301; UsrFunc[void __Tango_LogError(int)] Params
-CALLFUNC 1.3163; UsrFunc[void __Tango_LogError(int)] Call
+CALLFUNC 1.3158; UsrFunc[void __Tango_LogError(int)] Call
 POP D4
 GOTO 673; return (Void) AND if() Body End
 NOP
@@ -2013,7 +2013,7 @@ ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped, untyped)] Params End
-CALLFUNC 1.3187; UsrFunc[void __Tango_LogError(int, untyped, untyped)] Call
+CALLFUNC 1.3182; UsrFunc[void __Tango_LogError(int, untyped, untyped)] Call
 POP D4
 GOTO 2051; return (Void) AND if() Body End
 NOP
@@ -2280,7 +2280,7 @@ RETURNFUNC; Func[int __Tango_GetMenuChoiceY(int)] Body End
 PUSHV 0; Func[void Tango_Start()] Body Start
 SETR D4 SP2
 PUSHR D4
-CALLFUNC 1.0232; UsrFunc[void __Tango_ValidateSavedVersion()] Call
+CALLFUNC 1.0227; UsrFunc[void __Tango_ValidateSavedVersion()] Call
 PEEK D4
 CALLFUNC 0.0305; UsrFunc[void Tango_InitializeMenu()] Call
 POP D4
@@ -2313,7 +2313,7 @@ SETR D4 SP2
 PUSHR D4; unless() Test
 LOAD D2 0.0003; UsrFunc[bool __Tango_ValidateSlot(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateSlot(int)] Params End
-CALLFUNC 1.0102; UsrFunc[bool __Tango_ValidateSlot(int)] Call
+CALLFUNC 1.0097; UsrFunc[bool __Tango_ValidateSlot(int)] Call
 POP D4
 COMPAREV D2 0
 GOTOCMP 2572 ==; Test 'unless' AND return (Void) AND unless() Body
@@ -2329,7 +2329,7 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0003; UsrFunc[int Tango_GetSlotStyleAttribute(int, int)] Params Start
 PUSHR D2
 PUSHV 35; UsrFunc[int Tango_GetSlotStyleAttribute(int, int)] Params End
-CALLFUNC 0.4674; UsrFunc[int Tango_GetSlotStyleAttribute(int, int)] Call
+CALLFUNC 0.4669; UsrFunc[int Tango_GetSlotStyleAttribute(int, int)] Call
 POP D4
 STORE D2 0.0002
 LOAD D2 0.0002; if() Test
@@ -2339,7 +2339,7 @@ SETCMP D2 I!=
 COMPAREV D2 0
 GOTOCMP 2316 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 1.1976; UsrFunc[void __Tango_DecScreenFreeze()] Call
+CALLFUNC 1.1971; UsrFunc[void __Tango_DecScreenFreeze()] Call
 POP D4; if() Body End
 NOP; if() Body End
 NOP
@@ -2604,7 +2604,7 @@ SETR D4 SP2
 PUSHR D4; unless() Test
 LOAD D2 0.0002; UsrFunc[bool __Tango_ValidateSlot(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateSlot(int)] Params End
-CALLFUNC 1.0102; UsrFunc[bool __Tango_ValidateSlot(int)] Call
+CALLFUNC 1.0097; UsrFunc[bool __Tango_ValidateSlot(int)] Call
 POP D4
 COMPAREV D2 0
 GOTOCMP 2585 !=; Test 'unless'
@@ -2642,7 +2642,7 @@ SETR D4 SP2; Func[int Tango_GetSlotVar(int, int)] Body Start
 PUSHR D4; if() Test
 LOAD D2 0.0001; UsrFunc[bool __Tango_ValidateSlot(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateSlot(int)] Params End
-CALLFUNC 1.0102; UsrFunc[bool __Tango_ValidateSlot(int)] Call
+CALLFUNC 1.0097; UsrFunc[bool __Tango_ValidateSlot(int)] Call
 POP D4
 COMPAREV D2 0
 GOTOCMP 2632 ==; Test 'if'
@@ -2803,7 +2803,7 @@ SETR D4 SP2
 PUSHR D4; unless() Test
 LOAD D2 0.0008; UsrFunc[bool __Tango_ValidateSlot(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateSlot(int)] Params End
-CALLFUNC 1.0102; UsrFunc[bool __Tango_ValidateSlot(int)] Call
+CALLFUNC 1.0097; UsrFunc[bool __Tango_ValidateSlot(int)] Call
 POP D4
 COMPAREV D2 0
 GOTOCMP 2784 !=; Test 'unless'
@@ -2813,7 +2813,7 @@ NOP
 PUSHR D4
 LOAD D2 0.0008; UsrFunc[void __Tango_SetCurrentSlot(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_SetCurrentSlot(int)] Params End
-CALLFUNC 1.1810; UsrFunc[void __Tango_SetCurrentSlot(int)] Call
+CALLFUNC 1.1805; UsrFunc[void __Tango_SetCurrentSlot(int)] Call
 PEEK D4
 LOAD D2 0.0006; UsrFunc[int __Tango_FindDestStart(bool)] Params Start
 PUSHR D2; UsrFunc[int __Tango_FindDestStart(bool)] Params End
@@ -2823,7 +2823,7 @@ STORE D2 0.0004
 PUSHR D4; unless() Test
 LOAD D2 0.0007; UsrFunc[bool __Tango_ValidateMessage(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateMessage(int)] Params End
-CALLFUNC 1.0210; UsrFunc[bool __Tango_ValidateMessage(int)] Call
+CALLFUNC 1.0205; UsrFunc[bool __Tango_ValidateMessage(int)] Call
 POP D4
 COMPAREV D2 0
 GOTOCMP 2819 !=; Test 'unless'
@@ -2831,7 +2831,7 @@ PUSHR D4; unless() Body Start
 PUSHV 101; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0007
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -3003,11 +3003,11 @@ PUSHR D4
 PUSHV 1; UsrFunc[void __Tango_LogMessage(int, untyped)] Params Start
 LOAD D2 0.0007
 PUSHR D2; UsrFunc[void __Tango_LogMessage(int, untyped)] Params End
-CALLFUNC 1.3159; UsrFunc[void __Tango_LogMessage(int, untyped)] Call
+CALLFUNC 1.3154; UsrFunc[void __Tango_LogMessage(int, untyped)] Call
 PEEK D4
 LOAD D2 0.0007; UsrFunc[int __Tango_GetStringEnd(char32[])] Params Start
 PUSHR D2; UsrFunc[int __Tango_GetStringEnd(char32[])] Params End
-CALLFUNC 0.4616; UsrFunc[int __Tango_GetStringEnd(char32[])] Call
+CALLFUNC 0.4611; UsrFunc[int __Tango_GetStringEnd(char32[])] Call
 POP D4
 STORE D2 0.0004
 ALLOCATEMEMV D2 2 0
@@ -3061,7 +3061,7 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0005; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV 64; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0006
 ADDV D2 2
@@ -3088,7 +3088,7 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0005; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 GOTO 3285; break 1; AND if() Body End
 NOP
@@ -3165,7 +3165,7 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0005; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 GOTO 3285; break 1; AND if() Body End
 NOP
@@ -3259,14 +3259,14 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0005; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -1000; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 PEEK D4
 LOAD D2 0.0005; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 ADDV D2 1
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0005
 ADDV D2 2
@@ -3276,7 +3276,7 @@ PUSHR D4; if() Else Start
 LOAD D2 0.0005; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -1100; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0005
 ADDV D2 1
@@ -3293,7 +3293,7 @@ LOAD D2 0.0005; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
@@ -3332,7 +3332,7 @@ WRITEPODARRAYRR D3 D2 0
 PUSHR D4
 PUSHV 2; UsrFunc[void __Tango_LogMessage(int, untyped)] Params Start
 PUSHV 0; UsrFunc[void __Tango_LogMessage(int, untyped)] Params End
-CALLFUNC 1.3159; UsrFunc[void __Tango_LogMessage(int, untyped)] Call
+CALLFUNC 1.3154; UsrFunc[void __Tango_LogMessage(int, untyped)] Call
 POP D4
 REF_REMOVE 0.0003
 REF_REMOVE 0.0007
@@ -3384,7 +3384,7 @@ LOAD D2 0.0004; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0004
 ADDV D2 1
@@ -3401,7 +3401,7 @@ PUSHR D2
 LOAD D2 0.0005
 ADDV D2 1
 PUSHR D2; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params End
-CALLFUNC 0.4493; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
+CALLFUNC 0.4488; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0006
@@ -3425,7 +3425,7 @@ PUSHR D4; unless() Body Start
 PUSHV 106; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3612; return End AND unless() Body End
@@ -3449,7 +3449,7 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params End
-CALLFUNC 0.4493; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
+CALLFUNC 0.4488; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0006; if() Test
@@ -3466,7 +3466,7 @@ LOAD D2 0.0004; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0005
 ADDV D2 1
@@ -3479,7 +3479,7 @@ PUSHR D4; if() Else Start
 PUSHV 106; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3612; return End AND if() Else End
@@ -3514,7 +3514,7 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params End
-CALLFUNC 0.4493; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
+CALLFUNC 0.4488; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0006; if() Test
@@ -3538,7 +3538,7 @@ ADDV D2 1
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0004
 ADDV D2 2
@@ -3585,7 +3585,7 @@ LOAD D2 0.0002
 PUSHR D2
 LOAD D2 0.0004
 PUSHR D2; UsrFunc[int __Tango_AddPadding(int, int, int)] Params End
-CALLFUNC 0.4514; UsrFunc[int __Tango_AddPadding(int, int, int)] Call
+CALLFUNC 0.4509; UsrFunc[int __Tango_AddPadding(int, int, int)] Call
 POP D4
 STORE D2 0.0004
 GOTO 3572; if() Body End
@@ -3593,7 +3593,7 @@ PUSHR D4; if() Else Start
 PUSHV 104; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3612; return End AND if() Else End
@@ -3603,7 +3603,7 @@ PUSHR D4; if() Else Start
 PUSHV 104; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3612; return End AND if() Else End
@@ -3654,7 +3654,7 @@ LOAD D2 0.0006; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params Start
 PUSHR D2
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params End
-CALLFUNC 0.4493; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
+CALLFUNC 0.4488; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0006
@@ -3678,7 +3678,7 @@ PUSHR D4; if() Body Start
 PUSHV 105; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3850; return End AND if() Body End
@@ -3714,7 +3714,7 @@ PUSHR D4; unless() Body Start
 PUSHV 105; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3850; return End AND unless() Body End
@@ -3745,7 +3745,7 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params End
-CALLFUNC 0.4493; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
+CALLFUNC 0.4488; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0003
@@ -3789,14 +3789,14 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params End
-CALLFUNC 0.4493; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
+CALLFUNC 0.4488; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
 POP D4
 STORE D2 0.0005
 PUSHR D4
 LOAD D2 0.0004; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -100; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
@@ -3808,7 +3808,7 @@ PUSHR D2
 LOAD D2 0
 SUBV2 0 D2
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 SETV D2 0
 STORE D2 0.0001
@@ -3819,7 +3819,7 @@ ADDV D2 1
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4; if() Else End
 NOP
 LOAD D2 0.0004
@@ -3838,7 +3838,7 @@ PUSHR D4; if() Body Start
 PUSHV 105; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3850; return End AND if() Body End
@@ -3853,7 +3853,7 @@ PUSHR D4; if() Else Start
 PUSHV 104; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
 GOTO 3850; return End AND if() Else End
@@ -3905,7 +3905,7 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[int __Tango_EatSpaces(char32[], int)] Params End
-CALLFUNC 0.4493; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
+CALLFUNC 0.4488; UsrFunc[int __Tango_EatSpaces(char32[], int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0006; if() Test
@@ -3934,7 +3934,7 @@ PUSHR D2
 LOAD D2 0
 SUBV2 0 D2
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 GOTO 3920; if() Body End
 PUSHR D4; if() Else Start
@@ -3943,7 +3943,7 @@ ADDV D2 1
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4; if() Else End
 NOP
 LOAD D2 0.0004
@@ -3991,7 +3991,7 @@ LOAD D2 0.0001
 PUSHR D2
 LOAD D2 0.0004
 PUSHR D2; UsrFunc[int __Tango_AddPadding(int, int, int)] Params End
-CALLFUNC 0.4514; UsrFunc[int __Tango_AddPadding(int, int, int)] Call
+CALLFUNC 0.4509; UsrFunc[int __Tango_AddPadding(int, int, int)] Call
 POP D4
 STORE D2 0.0004
 GOTO 4001; if() Body End
@@ -3999,7 +3999,7 @@ PUSHR D4; if() Else Start
 LOAD D2 0.0004; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -200; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0003; if() Test
 COMPAREV D2 0
@@ -4011,7 +4011,7 @@ PUSHR D2
 LOAD D2 0
 SUBV2 0 D2
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 GOTO 3997; if() Body End
 PUSHR D4; if() Else Start
@@ -4020,7 +4020,7 @@ ADDV D2 1
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4; if() Else End
 NOP
 LOAD D2 0.0004
@@ -4254,7 +4254,7 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -600; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 GOTO 4257; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
@@ -4272,14 +4272,14 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -300; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 GOTO 4256; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0001; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -400; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4; if() Else End
 NOP; if() Else End
 NOP
@@ -4310,7 +4310,7 @@ PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -700; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0001; return Start
 ADDV D2 1
@@ -4334,7 +4334,7 @@ PUSHR D4; if() Else Start
 LOAD D2 0.0001; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -500; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0001; return Start
 ADDV D2 1
@@ -4373,7 +4373,7 @@ STORE D2 0.0005
 PUSHR D4
 LOAD D2 0.0003; UsrFunc[int __Tango_GetNumSCCArgs(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_GetNumSCCArgs(int)] Params End
-CALLFUNC 1.3082; UsrFunc[int __Tango_GetNumSCCArgs(int)] Call
+CALLFUNC 1.3077; UsrFunc[int __Tango_GetNumSCCArgs(int)] Call
 POP D4
 STORE D2 0.0002
 STOREV 0 0.0001
@@ -4382,7 +4382,7 @@ LOAD D2 0.0002
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 4475 ==; for() TestFail?
+GOTOCMP 4470 ==; for() TestFail?
 LOAD D2 0.0007; for() Body Start
 PUSHR D2
 LOAD D2 0.0006
@@ -4399,10 +4399,10 @@ PUSHR D4; if() Body Start
 PUSHV 107; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0006
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
-GOTO 4489; return End
+GOTO 4484; return End
 GOTO 4388; if() Body End
 LOAD D2 0.0001; if() Test AND if() Else Start
 COMPAREV D2 0
@@ -4435,7 +4435,7 @@ SETV D2 0
 GOTO 4409
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 4458 ==; Test 'if'
+GOTOCMP 4453 ==; Test 'if'
 LOAD D2 0.0007; if() Body Start
 PUSHR D2
 LOAD D2 0.0006
@@ -4453,10 +4453,10 @@ PUSHV 107; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0006
 ADDV D2 1
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 1; return Start
-GOTO 4489; return End
+GOTO 4484; return End
 GOTO 4442; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 0
@@ -4472,11 +4472,6 @@ LOAD D2 0.0001
 PUSHR D2
 LOAD D2 0
 MULTV D2 254
-SETV D2 254
-PUSHR D2
-LOAD D2 0
-POP D3
-MULTR D2 D3
 POP D3
 ADDR D2 D3
 STORE D2 0.0001
@@ -4530,11 +4525,11 @@ READPODARRAYR D2 D2
 COMPAREV D2 32
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 4510 ==; Test 'while'
+GOTOCMP 4505 ==; Test 'while'
 LOAD D2 0; while() Body Start
 ADDV D2 1
 STORE D2 0; while() Body End
-GOTO 4496; while() End
+GOTO 4491; while() End
 LOAD D2 0; return Start
 REF_REMOVE 0.0001; return End
 POPARGS D5 0.0002
@@ -4546,31 +4541,31 @@ LOAD D2 0.0003; if() Test
 COMPAREV D2 29.0329
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 4525 ==; Test 'if'
+GOTOCMP 4520 ==; Test 'if'
 SETV D2 12; if() Body Start
 STORE D2 0
-GOTO 4551; if() Body End
+GOTO 4546; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 1615.1672
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 4533 ==; Test 'if'
+GOTOCMP 4528 ==; Test 'if'
 SETV D2 8; if() Body Start
 STORE D2 0
-GOTO 4550; if() Body End
+GOTO 4545; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 208.0657
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 4541 ==; Test 'if'
+GOTOCMP 4536 ==; Test 'if'
 SETV D2 9; if() Body Start
 STORE D2 0
-GOTO 4549; if() Body End
+GOTO 4544; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 37.4073
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 4548 ==; Test 'if'
+GOTOCMP 4543 ==; Test 'if'
 SETV D2 16; if() Body Start
 STORE D2 0; if() Body End
 NOP; if() Else End
@@ -4594,12 +4589,12 @@ LOAD D2 0
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 4583 ==; for() TestFail?
+GOTOCMP 4578 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_SetChar(int, int)] Params Start
 PUSHR D2
 PUSHV -1; UsrFunc[void __Tango_SetChar(int, int)] Params End
-CALLFUNC 0.4587; UsrFunc[void __Tango_SetChar(int, int)] Call
+CALLFUNC 0.4582; UsrFunc[void __Tango_SetChar(int, int)] Call
 POP D4
 LOAD D2 0.0001
 ADDV D2 1
@@ -4607,7 +4602,7 @@ STORE D2 0.0001; for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 4564; for() End
+GOTO 4559; for() End
 NOP
 LOAD D2 0.0001; return Start
 POPARGS D5 0.0004; return End
@@ -4623,12 +4618,12 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 4604 ==; Test 'if'
+GOTOCMP 4599 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 103; UsrFunc[void __Tango_LogError(int)] Params
-CALLFUNC 1.3163; UsrFunc[void __Tango_LogError(int)] Call
+CALLFUNC 1.3158; UsrFunc[void __Tango_LogError(int)] Call
 POP D4
-GOTO 4614; return (Void) AND if() Body End
+GOTO 4609; return (Void) AND if() Body End
 NOP
 LOAD D2 0
 PUSHR D2
@@ -4655,7 +4650,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 4647 ==; Test 'while'
+GOTOCMP 4642 ==; Test 'while'
 LOAD D2 0.0002; if() Test AND while() Body Start
 PUSHR D2
 LOAD D2 0
@@ -4664,14 +4659,14 @@ READPODARRAYR D2 D2
 COMPAREV D2 32
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 4642 ==; Test 'if'
+GOTOCMP 4637 ==; Test 'if'
 LOAD D2 0; if() Body Start
 STORE D2 0.0001; if() Body End
 NOP
 LOAD D2 0
 ADDV D2 1
 STORE D2 0; while() Body End
-GOTO 4622; while() End
+GOTO 4617; while() End
 LOAD D2 0.0001; return Start
 REF_REMOVE 0.0002; return End
 POPARGS D5 0.0003
@@ -4680,12 +4675,12 @@ SETR D4 SP2; Func[int Tango_GetStyleAttribute(int, int)] Body Start
 PUSHR D4; unless() Test
 LOAD D2 0.0001; UsrFunc[bool __Tango_ValidateStyle(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateStyle(int)] Params End
-CALLFUNC 1.0144; UsrFunc[bool __Tango_ValidateStyle(int)] Call
+CALLFUNC 1.0139; UsrFunc[bool __Tango_ValidateStyle(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 4661 !=; Test 'unless'
+GOTOCMP 4656 !=; Test 'unless'
 SETV D2 -10; return Start AND unless() Body Start
-GOTO 4672; return End AND unless() Body End
+GOTO 4667; return End AND unless() Body End
 NOP
 SETR D2 GD3; return Start
 PUSHR D2
@@ -4704,12 +4699,12 @@ SETR D4 SP2
 PUSHR D4; unless() Test
 LOAD D2 0.0002; UsrFunc[bool __Tango_ValidateSlot(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateSlot(int)] Params End
-CALLFUNC 1.0102; UsrFunc[bool __Tango_ValidateSlot(int)] Call
+CALLFUNC 1.0097; UsrFunc[bool __Tango_ValidateSlot(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 4685 !=; Test 'unless'
+GOTOCMP 4680 !=; Test 'unless'
 SETV D2 -10; return Start AND unless() Body Start
-GOTO 4703; return End AND unless() Body End
+GOTO 4698; return End AND unless() Body End
 NOP
 SETR D2 GD5
 PUSHR D2
@@ -4745,7 +4740,7 @@ LOAD D2 0.0003; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params Sta
 PUSHR D2
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params End
-CALLFUNC 0.4914; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
+CALLFUNC 0.4909; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
 POP D4
 POP D3
 COMPARER D3 D2
@@ -4768,7 +4763,7 @@ LOAD D2 0.0003; UsrFunc[int __Tango_GetWordWidth(int, int[])] Params Start
 PUSHR D2
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[int __Tango_GetWordWidth(int, int[])] Params End
-CALLFUNC 0.4850; UsrFunc[int __Tango_GetWordWidth(int, int[])] Call
+CALLFUNC 0.4845; UsrFunc[int __Tango_GetWordWidth(int, int[])] Call
 POP D4
 POP D3
 COMPARER D3 D2
@@ -4779,12 +4774,12 @@ RETURNFUNC; Func[bool __Tango_WordWillFit(int, int[], int, int)] Body End
 SETR D4 SP2; Func[int __Tango_GetTargetOffset()] Body Start
 PUSHR D4; return Start
 PUSHV 5; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 PUSHR D2
 PUSHR D4
 PUSHV 4; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Params
-CALLFUNC 1.2197; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
+CALLFUNC 1.2192; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
 POP D4
 POP D3
 SUBR D3 D2
@@ -4792,14 +4787,14 @@ SETR D2 D3
 PUSHR D2
 PUSHR D4
 PUSHV 4; UsrFunc[int __Tango_GetCurrFontData(int)] Params
-CALLFUNC 1.2212; UsrFunc[int __Tango_GetCurrFontData(int)] Call
+CALLFUNC 1.2207; UsrFunc[int __Tango_GetCurrFontData(int)] Call
 POP D4
 POP D3
 ADDR D2 D3
 PUSHR D2
 PUSHR D4
 PUSHV 9; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 POP D3
 SUBR D3 D2
@@ -4822,7 +4817,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 4844 ==; for() TestFail?
+GOTOCMP 4839 ==; for() TestFail?
 LOAD D2 0.0004; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -4833,7 +4828,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 32
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 4840 !=; Test 'if' AND continue 1; AND if() Body
+GOTOCMP 4835 !=; Test 'if' AND continue 1; AND if() Body
 NOP
 LOAD D2 0.0003; if() Test
 PUSHR D2
@@ -4842,7 +4837,7 @@ READPODARRAYV D2 1
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 4828 ==; Test 'if'
+GOTOCMP 4823 ==; Test 'if'
 LOAD D2 0.0002; if() Body Start
 PUSHR D2
 LOAD D2 0.0003
@@ -4852,7 +4847,7 @@ READPODARRAYV D2 6
 POP D3
 ADDR D2 D3
 STORE D2 0.0002
-GOTO 4839; if() Body End
+GOTO 4834; if() Body End
 LOAD D2 0.0002; if() Else Start
 PUSHR D2
 LOAD D2 0.0003
@@ -4868,7 +4863,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 4789; for() End
+GOTO 4784; for() End
 NOP
 LOAD D2 0.0002; return Start
 REF_REMOVE 0.0003; return End
@@ -4889,24 +4884,24 @@ READPODARRAYR D2 D2
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 4873 ==
+GOTOCMP 4868 ==
 LOAD D2 0
 COMPAREV D2 32
-GOTOCMP 4873 ==
+GOTOCMP 4868 ==
 LOAD D2 0
 COMPAREV D2 26
-GOTOCMP 4873 ==
+GOTOCMP 4868 ==
 SETV D2 0
-GOTO 4874
+GOTO 4869
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 4910 !=; Test 'if' AND break 1; AND if() Body
+GOTOCMP 4905 !=; Test 'if' AND break 1; AND if() Body
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 32
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 4894 ==; Test 'if'
+GOTOCMP 4889 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 PUSHR D2
 PUSHR D4
@@ -4914,7 +4909,7 @@ LOAD D2 0; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params Start
 PUSHR D2
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params End
-CALLFUNC 0.4914; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
+CALLFUNC 0.4909; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -4923,10 +4918,10 @@ NOP
 PUSHR D4; if() Test
 LOAD D2 0; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Params End
-CALLFUNC 1.1908; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Call
+CALLFUNC 1.1903; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 4905 ==; Test 'if'
+GOTOCMP 4900 ==; Test 'if'
 LOAD D2 0.0003; if() Body Start
 ADDV D2 1
 STORE D2 0.0003; if() Body End
@@ -4934,7 +4929,7 @@ NOP
 LOAD D2 0.0003
 ADDV D2 1
 STORE D2 0.0003; while(true) Body [Opt:AlwaysOn] End
-GOTO 4856; while() End
+GOTO 4851; while() End
 LOAD D2 0.0001; return Start
 REF_REMOVE 0.0002; return End
 POPARGS D5 0.0004
@@ -4949,20 +4944,20 @@ READPODARRAYV D2 1
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 4931 ==; Test 'if'
+GOTOCMP 4926 ==; Test 'if'
 LOAD D2 0; return Start AND if() Body Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 6
-GOTO 4939; return End
-GOTO 4938; if() Body End
+GOTO 4934; return End
+GOTO 4933; if() Body End
 LOAD D2 0; return Start AND if() Else Start
 PUSHR D2
 LOAD D2 0.0001
 ADDV D2 -26
 POP D0
 READPODARRAYR D2 D2
-GOTO 4939; return End AND if() Else End
+GOTO 4934; return End AND if() Else End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -4984,19 +4979,19 @@ LOAD D2 0.0006; if() Test
 COMPAREV D2 0.2441
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 4976 ==; Test 'if'
+GOTOCMP 4971 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0007; UsrFunc[int __Tango_ReadArgLength(int)] Params Start
 ADDV D2 2
 PUSHR D2; UsrFunc[int __Tango_ReadArgLength(int)] Params End
-CALLFUNC 0.5973; UsrFunc[int __Tango_ReadArgLength(int)] Call
+CALLFUNC 0.5968; UsrFunc[int __Tango_ReadArgLength(int)] Call
 POP D4
 STORE D2 0.0002
 PUSHR D4
 LOAD D2 0.0007; UsrFunc[int __Tango_ReadArg(int)] Params Start
 ADDV D2 2
 PUSHR D2; UsrFunc[int __Tango_ReadArg(int)] Params End
-CALLFUNC 0.6049; UsrFunc[int __Tango_ReadArg(int)] Call
+CALLFUNC 0.6044; UsrFunc[int __Tango_ReadArg(int)] Call
 POP D4
 COMPAREV D2 0
 SETCMP D2 I!=
@@ -5006,14 +5001,14 @@ LOAD D2 0.0006; if() Test
 COMPAREV D2 0.0069
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5037 ==; Test 'if'
+GOTOCMP 5032 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 COMPAREV D2 0
-GOTOCMP 5030 ==; Test 'if'
+GOTOCMP 5025 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 20; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 SETR D2 GD4; if() Test
 PUSHR D2
@@ -5028,7 +5023,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5017 ==; Test 'if'
+GOTOCMP 5012 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0007; UsrFunc[int __Tango_RunFunction(int, bool)] Params Start
 ADDV D2 2
@@ -5038,10 +5033,10 @@ POP D3
 ADDR D2 D3
 PUSHR D2
 PUSHV 0; UsrFunc[int __Tango_RunFunction(int, bool)] Params End
-CALLFUNC 0.5309; UsrFunc[int __Tango_RunFunction(int, bool)] Call
+CALLFUNC 0.5304; UsrFunc[int __Tango_RunFunction(int, bool)] Call
 POP D4
 STORE D2 0.0005
-GOTO 5028; if() Body End
+GOTO 5023; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0007; UsrFunc[void __Tango_RunSetter(int, bool)] Params Start
 ADDV D2 2
@@ -5051,40 +5046,40 @@ POP D3
 ADDR D2 D3
 PUSHR D2
 PUSHV 0; UsrFunc[void __Tango_RunSetter(int, bool)] Params End
-CALLFUNC 0.5238; UsrFunc[void __Tango_RunSetter(int, bool)] Call
+CALLFUNC 0.5233; UsrFunc[void __Tango_RunSetter(int, bool)] Call
 POP D4; if() Else End
 NOP
-GOTO 5035; if() Body End
+GOTO 5030; if() Body End
 PUSHR D4; if() Else Start
 PUSHV 20; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 0; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4; if() Else End
 NOP
-GOTO 5207; if() Body End
+GOTO 5202; if() Body End
 LOAD D2 0.0006; if() Test AND if() Else Start
 COMPAREV D2 11.9678
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5102 ==; Test 'if'
+GOTOCMP 5097 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 COMPAREV D2 0
-GOTOCMP 5053 ==
+GOTOCMP 5048 ==
 PUSHR D4
 PUSHV 20; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 5053 !=
+GOTOCMP 5048 !=
 SETV D2 1
-GOTO 5054
+GOTO 5049
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 5100 ==; Test 'if'
+GOTOCMP 5095 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 20; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 SETR D2 GD4; if() Test
 PUSHR D2
@@ -5099,7 +5094,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5088 ==; Test 'if'
+GOTOCMP 5083 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0007; UsrFunc[int __Tango_RunFunction(int, bool)] Params Start
 ADDV D2 2
@@ -5109,10 +5104,10 @@ POP D3
 ADDR D2 D3
 PUSHR D2
 PUSHV 0; UsrFunc[int __Tango_RunFunction(int, bool)] Params End
-CALLFUNC 0.5309; UsrFunc[int __Tango_RunFunction(int, bool)] Call
+CALLFUNC 0.5304; UsrFunc[int __Tango_RunFunction(int, bool)] Call
 POP D4
 STORE D2 0.0005
-GOTO 5099; if() Body End
+GOTO 5094; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0007; UsrFunc[void __Tango_RunSetter(int, bool)] Params Start
 ADDV D2 2
@@ -5122,24 +5117,24 @@ POP D3
 ADDR D2 D3
 PUSHR D2
 PUSHV 0; UsrFunc[void __Tango_RunSetter(int, bool)] Params End
-CALLFUNC 0.5238; UsrFunc[void __Tango_RunSetter(int, bool)] Call
+CALLFUNC 0.5233; UsrFunc[void __Tango_RunSetter(int, bool)] Call
 POP D4; if() Else End
 NOP; if() Body End
 NOP
-GOTO 5206; if() Body End
+GOTO 5201; if() Body End
 LOAD D2 0.0006; if() Test AND if() Else Start
 COMPAREV D2 0.2441
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5144 ==; Test 'if'
+GOTOCMP 5139 ==; Test 'if'
 PUSHR D4; if() Test AND if() Body Start
 PUSHV 20; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5142 ==; Test 'if'
+GOTOCMP 5137 ==; Test 'if'
 SETR D2 GD4; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0.0007
@@ -5149,34 +5144,34 @@ READPODARRAYR D2 D2
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5134 ==; Test 'if'
+GOTOCMP 5129 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0007; UsrFunc[int __Tango_RunFunction(int, bool)] Params Start
 ADDV D2 2
 PUSHR D2
 PUSHV 0; UsrFunc[int __Tango_RunFunction(int, bool)] Params End
-CALLFUNC 0.5309; UsrFunc[int __Tango_RunFunction(int, bool)] Call
+CALLFUNC 0.5304; UsrFunc[int __Tango_RunFunction(int, bool)] Call
 POP D4
 STORE D2 0.0005
-GOTO 5141; if() Body End
+GOTO 5136; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0007; UsrFunc[void __Tango_RunSetter(int, bool)] Params Start
 ADDV D2 2
 PUSHR D2
 PUSHV 0; UsrFunc[void __Tango_RunSetter(int, bool)] Params End
-CALLFUNC 0.5238; UsrFunc[void __Tango_RunSetter(int, bool)] Call
+CALLFUNC 0.5233; UsrFunc[void __Tango_RunSetter(int, bool)] Call
 POP D4; if() Else End
 NOP; if() Body End
 NOP
-GOTO 5205; if() Body End
+GOTO 5200; if() Body End
 LOAD D2 0.0006; if() Test AND if() Else Start
 COMPAREV D2 5.8497
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5196 ==; Test 'if'
+GOTOCMP 5191 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 COMPAREV D2 0
-GOTOCMP 5194 ==; Test 'if'
+GOTOCMP 5189 ==; Test 'if'
 SETR D2 GD4; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0.0007
@@ -5190,7 +5185,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5178 ==; Test 'if'
+GOTOCMP 5173 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0007; UsrFunc[int __Tango_RunFunction(int, bool)] Params Start
 ADDV D2 2
@@ -5200,9 +5195,9 @@ POP D3
 ADDR D2 D3
 PUSHR D2
 PUSHV 0; UsrFunc[int __Tango_RunFunction(int, bool)] Params End
-CALLFUNC 0.5309; UsrFunc[int __Tango_RunFunction(int, bool)] Call
+CALLFUNC 0.5304; UsrFunc[int __Tango_RunFunction(int, bool)] Call
 POP D4
-GOTO 5189; if() Body End
+GOTO 5184; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0007; UsrFunc[void __Tango_RunSetter(int, bool)] Params Start
 ADDV D2 2
@@ -5212,7 +5207,7 @@ POP D3
 ADDR D2 D3
 PUSHR D2
 PUSHV 0; UsrFunc[void __Tango_RunSetter(int, bool)] Params End
-CALLFUNC 0.5238; UsrFunc[void __Tango_RunSetter(int, bool)] Call
+CALLFUNC 0.5233; UsrFunc[void __Tango_RunSetter(int, bool)] Call
 POP D4; if() Else End
 NOP
 SETV D2 1
@@ -5220,10 +5215,10 @@ STORE D2 0.0005
 SETV D2 0
 STORE D2 0.0003; if() Body End
 NOP
-GOTO 5204; if() Body End
+GOTO 5199; if() Body End
 LOAD D2 0.0001; unless() Test AND if() Else Start
 COMPAREV D2 0
-GOTOCMP 5203 !=; Test 'unless'
+GOTOCMP 5198 !=; Test 'unless'
 SETV D2 1; unless() Body Start
 STORE D2 0.0005
 SETV D2 0
@@ -5235,7 +5230,7 @@ NOP; if() Else End
 NOP
 LOAD D2 0.0003; if() Test
 COMPAREV D2 0
-GOTOCMP 5234 ==; Test 'if'
+GOTOCMP 5229 ==; Test 'if'
 LOAD D2 0.0007; if() Body Start
 ADDV D2 4
 STORE D2 0
@@ -5247,17 +5242,17 @@ READPODARRAYR D2 D2
 COMPAREV D2 -700
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 5227 ==; Test 'while'
+GOTOCMP 5222 ==; Test 'while'
 LOAD D2 0; while() Body Start
 ADDV D2 1
 STORE D2 0; while() Body End
-GOTO 5214; while() End
+GOTO 5209; while() End
 PUSHR D4
 LOAD D2 0.0007; UsrFunc[void __Tango_Delete(int, int)] Params Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_Delete(int, int)] Params End
-CALLFUNC 0.7143; UsrFunc[void __Tango_Delete(int, int)] Call
+CALLFUNC 0.7138; UsrFunc[void __Tango_Delete(int, int)] Call
 POP D4; if() Body End
 NOP
 LOAD D2 0.0005; return Start
@@ -5283,27 +5278,27 @@ PUSHR D4
 LOAD D2 0.0005; UsrFunc[int __Tango_ReadArgLength(int)] Params Start
 ADDV D2 4
 PUSHR D2; UsrFunc[int __Tango_ReadArgLength(int)] Params End
-CALLFUNC 0.5973; UsrFunc[int __Tango_ReadArgLength(int)] Call
+CALLFUNC 0.5968; UsrFunc[int __Tango_ReadArgLength(int)] Call
 POP D4
 STORE D2 0.0001
 PUSHR D4
 LOAD D2 0.0005; UsrFunc[int __Tango_ReadArg(int)] Params Start
 ADDV D2 4
 PUSHR D2; UsrFunc[int __Tango_ReadArg(int)] Params End
-CALLFUNC 0.6049; UsrFunc[int __Tango_ReadArg(int)] Call
+CALLFUNC 0.6044; UsrFunc[int __Tango_ReadArg(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0.0003; if() Test
 COMPAREV D2 0.0542
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5283 ==; Test 'if'
+GOTOCMP 5278 ==; Test 'if'
 LOAD D2 0; if() Body Start
 PUSHR D2
 PUSHR D4
 LOAD D2 0.0002; UsrFunc[int __Tango_GetVar(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_GetVar(int)] Params End
-CALLFUNC 0.6793; UsrFunc[int __Tango_GetVar(int)] Call
+CALLFUNC 0.6788; UsrFunc[int __Tango_GetVar(int)] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -5314,11 +5309,11 @@ LOAD D2 0.0002; UsrFunc[void __Tango_SetVar(int, int)] Params Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetVar(int, int)] Params End
-CALLFUNC 0.6961; UsrFunc[void __Tango_SetVar(int, int)] Call
+CALLFUNC 0.6956; UsrFunc[void __Tango_SetVar(int, int)] Call
 POP D4
 LOAD D2 0.0004; if() Test
 COMPAREV D2 0
-GOTOCMP 5306 ==; Test 'if'
+GOTOCMP 5301 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0005; UsrFunc[void __Tango_Delete(int, int)] Params Start
 PUSHR D2
@@ -5329,7 +5324,7 @@ LOAD D2 0.0001
 POP D3
 ADDR D2 D3
 PUSHR D2; UsrFunc[void __Tango_Delete(int, int)] Params End
-CALLFUNC 0.7143; UsrFunc[void __Tango_Delete(int, int)] Call
+CALLFUNC 0.7138; UsrFunc[void __Tango_Delete(int, int)] Call
 POP D4; if() Body End
 NOP
 POPARGS D5 0.0006
@@ -5357,7 +5352,7 @@ LOAD D2 0.0007; if() Test
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 5338 ==; Test 'if'
+GOTOCMP 5333 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0001
 LOAD D2 0.0007
@@ -5367,7 +5362,7 @@ NOP
 STOREV 0 0; for() setup
 SETV D2 1; for() LoopTest
 COMPAREV D2 0
-GOTOCMP 5403 ==; for() TestFail?
+GOTOCMP 5398 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0009; UsrFunc[int __Tango_ReadArgLength(int)] Params Start
 PUSHR D2
@@ -5375,31 +5370,31 @@ LOAD D2 0.0006
 POP D3
 ADDR D2 D3
 PUSHR D2; UsrFunc[int __Tango_ReadArgLength(int)] Params End
-CALLFUNC 0.5973; UsrFunc[int __Tango_ReadArgLength(int)] Call
+CALLFUNC 0.5968; UsrFunc[int __Tango_ReadArgLength(int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0005; if() Test
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5403 !=; Test 'if' AND break 1; AND if() Body
+GOTOCMP 5398 !=; Test 'if' AND break 1; AND if() Body
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 4
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 5375 ==; Test 'if'
+GOTOCMP 5370 ==; Test 'if'
 LOAD D2 0; if() Test AND if() Body Start
 COMPAREV D2 4
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5373 ==; Test 'if'
+GOTOCMP 5368 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 204; UsrFunc[void __Tango_LogError(int)] Params
-CALLFUNC 1.3163; UsrFunc[void __Tango_LogError(int)] Call
+CALLFUNC 1.3158; UsrFunc[void __Tango_LogError(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 5399; continue 1; AND if() Body End
+GOTO 5394; continue 1; AND if() Body End
 NOP
 PUSHR D4
 LOAD D2 0.0009; UsrFunc[int __Tango_ReadArg(int)] Params Start
@@ -5408,7 +5403,7 @@ LOAD D2 0.0006
 POP D3
 ADDR D2 D3
 PUSHR D2; UsrFunc[int __Tango_ReadArg(int)] Params End
-CALLFUNC 0.6049; UsrFunc[int __Tango_ReadArg(int)] Call
+CALLFUNC 0.6044; UsrFunc[int __Tango_ReadArg(int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0004
@@ -5427,11 +5422,11 @@ STORE D2 0.0006; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 5340; for() End
+GOTO 5335; for() End
 NOP
 LOAD D2 0.0008; if() Test
 COMPAREV D2 0
-GOTOCMP 5418 ==; Test 'if'
+GOTOCMP 5413 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0009; UsrFunc[void __Tango_Delete(int, int)] Params Start
 PUSHR D2
@@ -5441,7 +5436,7 @@ LOAD D2 0.0006
 POP D3
 ADDR D2 D3
 PUSHR D2; UsrFunc[void __Tango_Delete(int, int)] Params End
-CALLFUNC 0.7143; UsrFunc[void __Tango_Delete(int, int)] Call
+CALLFUNC 0.7138; UsrFunc[void __Tango_Delete(int, int)] Call
 POP D4; if() Body End
 NOP
 SETV D2 1
@@ -5450,12 +5445,12 @@ LOAD D2 0.0007; if() Test
 COMPAREV D2 0.4513
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 5571 ==; Test 'if'
+GOTOCMP 5566 ==; Test 'if'
 LOAD D2 0.0007; if() Test AND if() Body Start
 COMPAREV D2 0.0081
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5444 ==; Test 'if'
+GOTOCMP 5439 ==; Test 'if'
 LOAD D2 0.0004; if() Body Start
 PUSHR D2
 POP D0
@@ -5468,64 +5463,64 @@ READPODARRAYV D2 1
 POP D3
 ADDR D2 D3
 STORE D2 0.0003
-GOTO 5569; if() Body End
+GOTO 5564; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.0123
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5470 ==; Test 'if'
+GOTOCMP 5465 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_BoolToInt(bool)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 COMPAREV D2 0
-GOTOCMP 5464 !=
+GOTOCMP 5459 !=
 LOAD D2 0.0004
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
 COMPAREV D2 0
-GOTOCMP 5464 !=
+GOTOCMP 5459 !=
 SETV D2 0
-GOTO 5465
+GOTO 5460
 SETV D2 1
 PUSHR D2; UsrFunc[int __Tango_BoolToInt(bool)] Params End
-CALLFUNC 0.6098; UsrFunc[int __Tango_BoolToInt(bool)] Call
+CALLFUNC 0.6093; UsrFunc[int __Tango_BoolToInt(bool)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5568; if() Body End
+GOTO 5563; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.0151
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5496 ==; Test 'if'
+GOTOCMP 5491 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_BoolToInt(bool)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 COMPAREV D2 0
-GOTOCMP 5490 ==
+GOTOCMP 5485 ==
 LOAD D2 0.0004
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
 COMPAREV D2 0
-GOTOCMP 5490 ==
+GOTOCMP 5485 ==
 SETV D2 1
-GOTO 5491
+GOTO 5486
 SETV D2 0
 PUSHR D2; UsrFunc[int __Tango_BoolToInt(bool)] Params End
-CALLFUNC 0.6098; UsrFunc[int __Tango_BoolToInt(bool)] Call
+CALLFUNC 0.6093; UsrFunc[int __Tango_BoolToInt(bool)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5567; if() Body End
+GOTO 5562; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.0811
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5513 ==; Test 'if'
+GOTOCMP 5508 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_BoolToInt(bool)] Params Start
 PUSHR D2
@@ -5534,29 +5529,29 @@ READPODARRAYV D2 0
 COMPAREV D2 0
 SETCMP D2 I==
 PUSHR D2; UsrFunc[int __Tango_BoolToInt(bool)] Params End
-CALLFUNC 0.6098; UsrFunc[int __Tango_BoolToInt(bool)] Call
+CALLFUNC 0.6093; UsrFunc[int __Tango_BoolToInt(bool)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5566; if() Body End
+GOTO 5561; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.0989
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5527 ==; Test 'if'
+GOTOCMP 5522 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_FuncTab(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_FuncTab(int)] Params End
-CALLFUNC 0.6544; UsrFunc[void __Tango_FuncTab(int)] Call
+CALLFUNC 0.6539; UsrFunc[void __Tango_FuncTab(int)] Call
 POP D4
-GOTO 5565; if() Body End
+GOTO 5560; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.1446
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5545 ==; Test 'if'
+GOTOCMP 5540 ==; Test 'if'
 LOAD D2 0.0004; if() Body Start
 PUSHR D2
 POP D0
@@ -5569,23 +5564,23 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 5564; if() Body End
+GOTO 5559; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.3291
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5561 ==; Test 'if'
+GOTOCMP 5556 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4
 SETV D2 1
 STORE D2 0.0003
-GOTO 5563; if() Body End
+GOTO 5558; if() Body End
 SETV D2 0; if() Else Start
 STORE D2 0.0002; if() Else End
 NOP; if() Else End
@@ -5595,17 +5590,17 @@ NOP; if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP
-GOTO 5947; if() Body End
+GOTO 5942; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 6.1058
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 5707 ==; Test 'if'
+GOTOCMP 5702 ==; Test 'if'
 LOAD D2 0.0007; if() Test AND if() Body Start
 COMPAREV D2 0.4513
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5599 ==; Test 'if'
+GOTOCMP 5594 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_BoolToInt(bool)] Params Start
 PUSHR D2
@@ -5620,15 +5615,15 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 PUSHR D2; UsrFunc[int __Tango_BoolToInt(bool)] Params End
-CALLFUNC 0.6098; UsrFunc[int __Tango_BoolToInt(bool)] Call
+CALLFUNC 0.6093; UsrFunc[int __Tango_BoolToInt(bool)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5705; if() Body End
+GOTO 5700; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.5235
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5614 ==; Test 'if'
+GOTOCMP 5609 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 0.5235; UsrFunc[void __Tango_SetVar(int, int)] Params Start
 LOAD D2 0.0004
@@ -5636,14 +5631,14 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_SetVar(int, int)] Params End
-CALLFUNC 0.6961; UsrFunc[void __Tango_SetVar(int, int)] Call
+CALLFUNC 0.6956; UsrFunc[void __Tango_SetVar(int, int)] Call
 POP D4
-GOTO 5704; if() Body End
+GOTO 5699; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.6325
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5634 ==; Test 'if'
+GOTOCMP 5629 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int Rand(int, int)] Params Start
 PUSHR D2
@@ -5658,24 +5653,24 @@ PUSHR D2; UsrFunc[int Rand(int, int)] Params End
 CALLFUNC 0.0293; UsrFunc[int Rand(int, int)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5703; if() Body End
+GOTO 5698; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 0.7843
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5646 ==; Test 'if'
+GOTOCMP 5641 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_FuncSync(int[])] Params Start
 PUSHR D2; UsrFunc[int __Tango_FuncSync(int[])] Params End
-CALLFUNC 0.6650; UsrFunc[int __Tango_FuncSync(int[])] Call
+CALLFUNC 0.6645; UsrFunc[int __Tango_FuncSync(int[])] Call
 POP D4
 STORE D2 0.0003
-GOTO 5702; if() Body End
+GOTO 5697; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 1.1939
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5663 ==; Test 'if'
+GOTOCMP 5658 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0004
@@ -5683,27 +5678,27 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 SETV D2 1
 STORE D2 0.0003
-GOTO 5701; if() Body End
+GOTO 5696; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 1.2192
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5674 ==; Test 'if'
+GOTOCMP 5669 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 0.6159; UsrFunc[void __Tango_FuncClose()] Call
+CALLFUNC 0.6154; UsrFunc[void __Tango_FuncClose()] Call
 POP D4
 SETV D2 1
 STORE D2 0.0003
-GOTO 5700; if() Body End
+GOTO 5695; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 1.8884
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5697 ==; Test 'if'
+GOTOCMP 5692 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_BoolToInt(bool)] Params Start
 PUSHR D2
@@ -5718,10 +5713,10 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 PUSHR D2; UsrFunc[int __Tango_BoolToInt(bool)] Params End
-CALLFUNC 0.6098; UsrFunc[int __Tango_BoolToInt(bool)] Call
+CALLFUNC 0.6093; UsrFunc[int __Tango_BoolToInt(bool)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5699; if() Body End
+GOTO 5694; if() Body End
 SETV D2 0; if() Else Start
 STORE D2 0.0002; if() Else End
 NOP; if() Else End
@@ -5731,17 +5726,17 @@ NOP; if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP
-GOTO 5946; if() Body End
+GOTO 5941; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 208.0657
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 5847 ==; Test 'if'
+GOTOCMP 5842 ==; Test 'if'
 LOAD D2 0.0007; if() Test AND if() Body Start
 COMPAREV D2 6.1058
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5732 ==; Test 'if'
+GOTOCMP 5727 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0009; UsrFunc[void __Tango_AppendMessage(int, int)] Params Start
 PUSHR D2
@@ -5754,14 +5749,14 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_AppendMessage(int, int)] Params End
-CALLFUNC 0.6110; UsrFunc[void __Tango_AppendMessage(int, int)] Call
+CALLFUNC 0.6105; UsrFunc[void __Tango_AppendMessage(int, int)] Call
 POP D4
-GOTO 5845; if() Body End
+GOTO 5840; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 7.5241
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5748 ==; Test 'if'
+GOTOCMP 5743 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0009; UsrFunc[void __Tango_FuncAddMenuItem(int, int)] Params Start
 PUSHR D2
@@ -5770,14 +5765,14 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_FuncAddMenuItem(int, int)] Params End
-CALLFUNC 0.6577; UsrFunc[void __Tango_FuncAddMenuItem(int, int)] Call
+CALLFUNC 0.6572; UsrFunc[void __Tango_FuncAddMenuItem(int, int)] Call
 POP D4
-GOTO 5844; if() Body End
+GOTO 5839; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 10.8066
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5771 ==; Test 'if'
+GOTOCMP 5766 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0009; UsrFunc[void __Tango_FuncActivateMenu(int, int, int)] Params Start
 PUSHR D2
@@ -5791,16 +5786,16 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 1
 PUSHR D2; UsrFunc[void __Tango_FuncActivateMenu(int, int, int)] Params End
-CALLFUNC 0.6599; UsrFunc[void __Tango_FuncActivateMenu(int, int, int)] Call
+CALLFUNC 0.6594; UsrFunc[void __Tango_FuncActivateMenu(int, int, int)] Call
 POP D4
 SETV D2 1
 STORE D2 0.0003
-GOTO 5843; if() Body End
+GOTO 5838; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 29.0329
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5787 ==; Test 'if'
+GOTOCMP 5782 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_FuncNumber(int, int)] Params Start
 PUSHR D2
@@ -5809,25 +5804,25 @@ READPODARRAYV D2 0
 PUSHR D2
 LOAD D2 0.0009
 PUSHR D2; UsrFunc[void __Tango_FuncNumber(int, int)] Params End
-CALLFUNC 0.6181; UsrFunc[void __Tango_FuncNumber(int, int)] Call
+CALLFUNC 0.6176; UsrFunc[void __Tango_FuncNumber(int, int)] Call
 POP D4
-GOTO 5842; if() Body End
+GOTO 5837; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 31.4910
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5798 ==; Test 'if'
+GOTOCMP 5793 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 0.6638; UsrFunc[void __Tango_FuncPressA()] Call
+CALLFUNC 0.6633; UsrFunc[void __Tango_FuncPressA()] Call
 POP D4
 SETV D2 1
 STORE D2 0.0003
-GOTO 5841; if() Body End
+GOTO 5836; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 37.4073
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5814 ==; Test 'if'
+GOTOCMP 5809 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_FuncString(char32[], int)] Params Start
 PUSHR D2
@@ -5836,14 +5831,14 @@ READPODARRAYV D2 0
 PUSHR D2
 LOAD D2 0.0009
 PUSHR D2; UsrFunc[void __Tango_FuncString(char32[], int)] Params End
-CALLFUNC 0.6475; UsrFunc[void __Tango_FuncString(char32[], int)] Call
+CALLFUNC 0.6470; UsrFunc[void __Tango_FuncString(char32[], int)] Call
 POP D4
-GOTO 5840; if() Body End
+GOTO 5835; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 113.9450
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5837 ==; Test 'if'
+GOTOCMP 5832 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_BoolToInt(bool)] Params Start
 PUSHR D2
@@ -5858,10 +5853,10 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>
 PUSHR D2; UsrFunc[int __Tango_BoolToInt(bool)] Params End
-CALLFUNC 0.6098; UsrFunc[int __Tango_BoolToInt(bool)] Call
+CALLFUNC 0.6093; UsrFunc[int __Tango_BoolToInt(bool)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5839; if() Body End
+GOTO 5834; if() Body End
 SETV D2 0; if() Else Start
 STORE D2 0.0002; if() Else End
 NOP; if() Else End
@@ -5871,12 +5866,12 @@ NOP; if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP
-GOTO 5945; if() Body End
+GOTO 5940; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 208.0657
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5863 ==; Test 'if'
+GOTOCMP 5858 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_FuncOrdinal(int, int)] Params Start
 PUSHR D2
@@ -5885,54 +5880,54 @@ READPODARRAYV D2 0
 PUSHR D2
 LOAD D2 0.0009
 PUSHR D2; UsrFunc[void __Tango_FuncOrdinal(int, int)] Params End
-CALLFUNC 0.6246; UsrFunc[void __Tango_FuncOrdinal(int, int)] Call
+CALLFUNC 0.6241; UsrFunc[void __Tango_FuncOrdinal(int, int)] Call
 POP D4
-GOTO 5944; if() Body End
+GOTO 5939; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 209.6041
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5874 ==; Test 'if'
+GOTOCMP 5869 ==; Test 'if'
 LOAD D2 0.0004; InlineFunc[void Audio::PlaySound(int)] Params Start AND if() Body Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0; InlineFunc[void Audio::PlaySound(int)] Params End
 PLAYSOUNDR D2; InlineFunc[void Audio::PlaySound(int)] Body
-GOTO 5943; if() Body End
+GOTO 5938; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 263.9732
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5890 ==; Test 'if'
+GOTOCMP 5885 ==; Test 'if'
 PUSHR D4; if() Body Start
 SETR D2 GD2; UsrFunc[void Tango_SuspendSlot(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void Tango_SuspendSlot(int)] Params End
-CALLFUNC 0.9923; UsrFunc[void Tango_SuspendSlot(int)] Call
+CALLFUNC 0.9918; UsrFunc[void Tango_SuspendSlot(int)] Call
 POP D4
 SETV D2 1
 STORE D2 0.0003
-GOTO 5942; if() Body End
+GOTO 5937; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 1158.8044
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5903 ==; Test 'if'
+GOTOCMP 5898 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 5; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 SETV D2 1
 STORE D2 0.0003
-GOTO 5941; if() Body End
+GOTO 5936; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 1364.9361
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5926 ==; Test 'if'
+GOTOCMP 5921 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[int __Tango_BoolToInt(bool)] Params Start
 PUSHR D2
@@ -5947,21 +5942,21 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 PUSHR D2; UsrFunc[int __Tango_BoolToInt(bool)] Params End
-CALLFUNC 0.6098; UsrFunc[int __Tango_BoolToInt(bool)] Call
+CALLFUNC 0.6093; UsrFunc[int __Tango_BoolToInt(bool)] Call
 POP D4
 STORE D2 0.0003
-GOTO 5940; if() Body End
+GOTO 5935; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 1615.1672
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 5937 ==; Test 'if'
+GOTOCMP 5932 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0009; UsrFunc[void __Tango_FuncSaveName(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_FuncSaveName(int)] Params End
-CALLFUNC 0.6435; UsrFunc[void __Tango_FuncSaveName(int)] Call
+CALLFUNC 0.6430; UsrFunc[void __Tango_FuncSaveName(int)] Call
 POP D4
-GOTO 5939; if() Body End
+GOTO 5934; if() Body End
 SETV D2 0; if() Else Start
 STORE D2 0.0002; if() Else End
 NOP; if() Else End
@@ -5975,7 +5970,7 @@ NOP; if() Else End
 NOP
 LOAD D2 0.0002; unless() Test
 COMPAREV D2 0
-GOTOCMP 5959 !=; Test 'unless'
+GOTOCMP 5954 !=; Test 'unless'
 PUSHR D4; unless() Body Start
 LOAD D2 0.0007; UsrFunc[int __Tango_RunCustomFunction(int, int[])] Params Start
 PUSHR D2
@@ -5987,14 +5982,14 @@ STORE D2 0.0003; unless() Body End
 NOP
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 5966 ==; Test 'if'
+GOTOCMP 5961 ==; Test 'if'
 LOAD D2 0.0003; if() Body Start
 SUBV2 0 D2
 STORE D2 0.0003; if() Body End
 NOP
 LOAD D2 0.0003; return Start
 REF_REMOVE 0.0004
-GOTO 5971; return End
+GOTO 5966; return End
 REF_REMOVE 0.0004
 POPARGS D5 0.0010
 RETURNFUNC; Func[int __Tango_RunFunction(int, bool)] Body End
@@ -6008,23 +6003,23 @@ READPODARRAYR D2 D2
 STORE D2 0.0003
 LOAD D2 0.0003; if() Test
 COMPAREV D2 -100
-GOTOCMP 5989 ==
+GOTOCMP 5984 ==
 LOAD D2 0.0003
 COMPAREV D2 -200
-GOTOCMP 5989 ==
+GOTOCMP 5984 ==
 SETV D2 0
-GOTO 5990
+GOTO 5985
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 5995 ==; Test 'if'
+GOTOCMP 5990 ==; Test 'if'
 SETV D2 2; return Start AND if() Body Start
-GOTO 6047; return End
-GOTO 6046; if() Body End
+GOTO 6042; return End
+GOTO 6041; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6043 ==; Test 'if'
+GOTOCMP 6038 ==; Test 'if'
 STOREV 0 0.0002; if() Body Start
 STOREV 0 0.0001
 STOREV 0 0
@@ -6042,16 +6037,16 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6022 ==; Test 'if'
+GOTOCMP 6017 ==; Test 'if'
 LOAD D2 0.0002; if() Body Start
 ADDV D2 1
 STORE D2 0.0002
-GOTO 6031; if() Body End
+GOTO 6026; if() Body End
 LOAD D2 0.0001; if() Test AND if() Else Start
 COMPAREV D2 -500
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6030 ==; Test 'if'
+GOTOCMP 6025 ==; Test 'if'
 LOAD D2 0.0002; if() Body Start
 SUBV D2 1
 STORE D2 0.0002; if() Body End
@@ -6064,12 +6059,12 @@ LOAD D2 0.0002; do-while() Test
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 6003 !=; Test 'while'
+GOTOCMP 5998 !=; Test 'while'
 LOAD D2 0; return Start
-GOTO 6047; return End
-GOTO 6045; if() Body End
+GOTO 6042; return End
+GOTO 6040; if() Body End
 SETV D2 0; return Start AND if() Else Start
-GOTO 6047; return End AND if() Else End
+GOTO 6042; return End AND if() Else End
 NOP; if() Else End
 NOP
 POPARGS D5 0.0005
@@ -6086,20 +6081,20 @@ LOAD D2 0; if() Test
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6070 ==; Test 'if'
+GOTOCMP 6065 ==; Test 'if'
 PUSHR D4; return Start AND if() Body Start
 LOAD D2 0.0001; UsrFunc[int __Tango_RunFunction(int, bool)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int __Tango_RunFunction(int, bool)] Params End
-CALLFUNC 0.5309; UsrFunc[int __Tango_RunFunction(int, bool)] Call
+CALLFUNC 0.5304; UsrFunc[int __Tango_RunFunction(int, bool)] Call
 POP D4
-GOTO 6096; return End
-GOTO 6095; if() Body End
+GOTO 6091; return End
+GOTO 6090; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 -200
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6087 ==; Test 'if'
+GOTOCMP 6082 ==; Test 'if'
 PUSHR D4; return Start AND if() Body Start
 SETR D2 GD4; UsrFunc[int __Tango_GetVar(int)] Params Start
 PUSHR D2
@@ -6108,17 +6103,17 @@ ADDV D2 1
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2; UsrFunc[int __Tango_GetVar(int)] Params End
-CALLFUNC 0.6793; UsrFunc[int __Tango_GetVar(int)] Call
+CALLFUNC 0.6788; UsrFunc[int __Tango_GetVar(int)] Call
 POP D4
-GOTO 6096; return End
-GOTO 6094; if() Body End
+GOTO 6091; return End
+GOTO 6089; if() Body End
 SETR D2 GD4; return Start AND if() Else Start
 PUSHR D2
 LOAD D2 0.0001
 ADDV D2 1
 POP D0
 READPODARRAYR D2 D2
-GOTO 6096; return End AND if() Else End
+GOTO 6091; return End AND if() Else End
 NOP; if() Else End
 NOP
 POPARGS D5 0.0002
@@ -6126,12 +6121,12 @@ RETURNFUNC; Func[int __Tango_ReadArg(int)] Body End
 SETR D4 SP2; Func[int __Tango_BoolToInt(bool)] Body Start
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 6105 ==; Test 'if'
+GOTOCMP 6100 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 6108; return End
-GOTO 6107; if() Body End
+GOTO 6103; return End
+GOTO 6102; if() Body End
 SETV D2 0; return Start AND if() Else Start
-GOTO 6108; return End AND if() Else End
+GOTO 6103; return End AND if() Else End
 NOP
 POP D5
 RETURNFUNC; Func[int __Tango_BoolToInt(bool)] Body End
@@ -6144,7 +6139,7 @@ LOAD D2 0.0002
 POP D0
 READPODARRAYR D2 D2
 COMPAREV D2 0
-GOTOCMP 6134 !=
+GOTOCMP 6129 !=
 PUSHR D4
 SETR D2 GD4; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Params Start
 PUSHR D2
@@ -6153,19 +6148,19 @@ SUBV D2 1
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Params End
-CALLFUNC 1.1908; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Call
+CALLFUNC 1.1903; UsrFunc[bool __Tango_IsSpecialDataMarker(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 6134 !=
+GOTOCMP 6129 !=
 SETV D2 1
-GOTO 6135
+GOTO 6130
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 6141 !=; Test 'until'
+GOTOCMP 6136 !=; Test 'until'
 LOAD D2 0.0002; until() Body Start
 ADDV D2 1
 STORE D2 0.0002; until() Body End
-GOTO 6112; until() End
+GOTO 6107; until() End
 ALLOCATEMEMV D2 256 0
 STORE_OBJECT D2 0
 LOAD D2 0.0001; InlineFunc[void Game::GetMessage(int, char32[])] Params Start
@@ -6188,21 +6183,21 @@ PUSHV 0; Func[void __Tango_FuncClose()] Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 35; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 ANDV D2 512
 COMPAREV D2 0
-GOTOCMP 6173 ==; Test 'if'
+GOTOCMP 6168 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 1.1976; UsrFunc[void __Tango_DecScreenFreeze()] Call
+CALLFUNC 1.1971; UsrFunc[void __Tango_DecScreenFreeze()] Call
 POP D4; if() Body End
 NOP
 PUSHR D4
 PUSHV 1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 0; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void __Tango_FuncClose()] Body End
@@ -6219,7 +6214,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6203 ==; Test 'if'
+GOTOCMP 6198 ==; Test 'if'
 LOAD D2 0.0002; InlineFunc[int itoa(char32[], int)] Params Start AND if() Body Start
 PUSHR D2
 LOAD D2 0.0004
@@ -6227,14 +6222,14 @@ SETR D3 D2; InlineFunc[int itoa(char32[], int)] Params End
 POP D2; InlineFunc[int itoa(char32[], int)] Body Start
 ITOA D2 D3; InlineFunc[int itoa(char32[], int)] Body End
 STORE D2 0.0001
-GOTO 6212; if() Body End
+GOTO 6207; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0002; UsrFunc[int __Tango_FloatToASCII(char32[], int, bool)] Params Start
 PUSHR D2
 LOAD D2 0.0004
 PUSHR D2
 PUSHV 0; UsrFunc[int __Tango_FloatToASCII(char32[], int, bool)] Params End
-CALLFUNC 1.2000; UsrFunc[int __Tango_FloatToASCII(char32[], int, bool)] Call
+CALLFUNC 1.1995; UsrFunc[int __Tango_FloatToASCII(char32[], int, bool)] Call
 POP D4
 STORE D2 0.0001; if() Else End
 NOP
@@ -6246,7 +6241,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 6242 ==; for() TestFail?
+GOTOCMP 6237 ==; for() TestFail?
 LOAD D2 0.0002; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -6266,7 +6261,7 @@ STORE D2 0.0003; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 6214; for() End
+GOTO 6209; for() End
 NOP
 REF_REMOVE 0.0002
 POPARGS D5 0.0005
@@ -6290,14 +6285,14 @@ STORE D2 0.0002
 PUSHR D4
 LOAD D2 0.0005; UsrFunc[int __Tango_GetOrdinal(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_GetOrdinal(int)] Params End
-CALLFUNC 0.6401; UsrFunc[int __Tango_GetOrdinal(int)] Call
+CALLFUNC 0.6396; UsrFunc[int __Tango_GetOrdinal(int)] Call
 POP D4
 STORE D2 0.0001
 LOAD D2 0.0001; if() Test
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6293 ==; Test 'if'
+GOTOCMP 6288 ==; Test 'if'
 SETV D2 115; if() Body Start
 PUSHR D2
 LOAD D2 0.0003
@@ -6317,12 +6312,12 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 6364; if() Body End
+GOTO 6359; if() Body End
 LOAD D2 0.0001; if() Test AND if() Else Start
 COMPAREV D2 2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6318 ==; Test 'if'
+GOTOCMP 6313 ==; Test 'if'
 SETV D2 110; if() Body Start
 PUSHR D2
 LOAD D2 0.0003
@@ -6342,12 +6337,12 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 6363; if() Body End
+GOTO 6358; if() Body End
 LOAD D2 0.0001; if() Test AND if() Else Start
 COMPAREV D2 3
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6343 ==; Test 'if'
+GOTOCMP 6338 ==; Test 'if'
 SETV D2 114; if() Body Start
 PUSHR D2
 LOAD D2 0.0003
@@ -6367,7 +6362,7 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 6362; if() Body End
+GOTO 6357; if() Body End
 SETV D2 116; if() Else Start
 PUSHR D2
 LOAD D2 0.0003
@@ -6401,7 +6396,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 6397 ==; for() TestFail?
+GOTOCMP 6392 ==; for() TestFail?
 LOAD D2 0.0003; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -6421,7 +6416,7 @@ STORE D2 0.0004; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 6369; for() End
+GOTO 6364; for() End
 NOP
 REF_REMOVE 0.0003
 POPARGS D5 0.0006
@@ -6431,7 +6426,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 6410 ==; Test 'if'
+GOTOCMP 6405 ==; Test 'if'
 LOAD D2 0; if() Body Start
 SUBV2 0 D2
 STORE D2 0; if() Body End
@@ -6441,20 +6436,20 @@ MODV D2 100
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 11
-GOTOCMP 6425 ==
+GOTOCMP 6420 ==
 LOAD D2 0
 COMPAREV D2 12
-GOTOCMP 6425 ==
+GOTOCMP 6420 ==
 LOAD D2 0
 COMPAREV D2 13
-GOTOCMP 6425 ==
+GOTOCMP 6420 ==
 SETV D2 0
-GOTO 6426
+GOTO 6421
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 6430 ==; Test 'if'
+GOTOCMP 6425 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
-GOTO 6433; return End AND if() Body End
+GOTO 6428; return End AND if() Body End
 NOP
 LOAD D2 0; return Start
 MODV D2 10
@@ -6475,7 +6470,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 6471 ==; for() TestFail?
+GOTOCMP 6466 ==; for() TestFail?
 LOAD D2 0.0001; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -6495,7 +6490,7 @@ STORE D2 0.0002; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 6442; for() End
+GOTO 6437; for() End
 NOP
 REF_REMOVE 0.0001
 POPARGS D5 0.0003
@@ -6507,15 +6502,15 @@ REF_INC 0.0003
 PUSHR D4; unless() Test
 LOAD D2 0.0003; UsrFunc[bool __Tango_ValidateString(char32[])] Params Start
 PUSHR D2; UsrFunc[bool __Tango_ValidateString(char32[])] Params End
-CALLFUNC 1.0186; UsrFunc[bool __Tango_ValidateString(char32[])] Call
+CALLFUNC 1.0181; UsrFunc[bool __Tango_ValidateString(char32[])] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 6502 !=; Test 'unless'
+GOTOCMP 6497 !=; Test 'unless'
 PUSHR D4; unless() Body Start
 PUSHV 205; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0003
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -6526,7 +6521,7 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 6541; return (Void) AND unless() Body End
+GOTO 6536; return (Void) AND unless() Body End
 NOP
 LOAD D2 0.0003; InlineFunc[int strlen(char32[])] Params Start AND InlineFunc[int Min(...int[])] Params Start
 SETR D3 D2; InlineFunc[int strlen(char32[])] Params End
@@ -6543,7 +6538,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 6540 ==; for() TestFail?
+GOTOCMP 6535 ==; for() TestFail?
 LOAD D2 0.0003; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -6564,7 +6559,7 @@ WRITEPODARRAYRR D3 D2 0; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 6511; for() End
+GOTO 6506; for() End
 NOP
 REF_REMOVE 0.0003
 POPARGS D5 0.0004
@@ -6634,7 +6629,7 @@ CALLFUNC 0.0643; UsrFunc[void Tango_ActivateMenu()] Call
 PEEK D4
 PUSHV 1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 5; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 SETV D2 -20000
 PUSHR D2
@@ -6657,22 +6652,22 @@ PUSHR D4
 PUSHV 18; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 PEEK D4
-CALLFUNC 0.9862; UsrFunc[void __Tango_BeginAdvancing()] Call
+CALLFUNC 0.9857; UsrFunc[void __Tango_BeginAdvancing()] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void __Tango_FuncGoto(int)] Body End
 SETR D4 SP2; Func[void __Tango_FuncPressA()] Body Start
 PUSHR D4; InlineFunc[void Audio::PlaySound(int)] Params Start
 PUSHV 14; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4; InlineFunc[void Audio::PlaySound(int)] Params End
 PLAYSOUNDR D2; InlineFunc[void Audio::PlaySound(int)] Body
 PUSHR D4
 PUSHV 1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 8; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 RETURNFUNC; Func[void __Tango_FuncPressA()] Body End
 PUSHARGSV 0 0.0002; Func[int __Tango_FuncSync(int[])] Body Start
@@ -6688,14 +6683,14 @@ READPODARRAYV D2 1
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6679 ==; Test 'if'
+GOTOCMP 6674 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[bool __Tango_FindSyncingStrings(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[bool __Tango_FindSyncingStrings(int)] Params End
-CALLFUNC 0.6723; UsrFunc[bool __Tango_FindSyncingStrings(int)] Call
+CALLFUNC 0.6718; UsrFunc[bool __Tango_FindSyncingStrings(int)] Call
 POP D4
 STORE D2 0.0001
 LOAD D2 0.0002
@@ -6703,21 +6698,21 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 STORE D2 0
-GOTO 6700; if() Body End
+GOTO 6695; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0002; UsrFunc[bool __Tango_FindSyncingStrings(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[bool __Tango_FindSyncingStrings(int)] Params End
-CALLFUNC 0.6723; UsrFunc[bool __Tango_FindSyncingStrings(int)] Call
+CALLFUNC 0.6718; UsrFunc[bool __Tango_FindSyncingStrings(int)] Call
 PEEK D4
 LOAD D2 0.0002; UsrFunc[bool __Tango_FindSyncingStrings(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
 PUSHR D2; UsrFunc[bool __Tango_FindSyncingStrings(int)] Params End
-CALLFUNC 0.6723; UsrFunc[bool __Tango_FindSyncingStrings(int)] Call
+CALLFUNC 0.6718; UsrFunc[bool __Tango_FindSyncingStrings(int)] Call
 POP D4
 STORE D2 0.0001
 LOAD D2 0.0002
@@ -6728,22 +6723,22 @@ STORE D2 0; if() Else End
 NOP
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 6707 ==; Test 'if'
+GOTOCMP 6702 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
-GOTO 6720; return End
-GOTO 6719; if() Body End
+GOTO 6715; return End
+GOTO 6714; if() Body End
 PUSHR D4; if() Else Start
 PUSHV 1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 6; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 PEEK D4
 PUSHV 2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 SETV D2 1; return Start
-GOTO 6720; return End AND if() Else End
+GOTO 6715; return End AND if() Else End
 NOP
 REF_REMOVE 0.0002
 POPARGS D5 0.0003
@@ -6758,7 +6753,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 6789 ==; for() TestFail?
+GOTOCMP 6784 ==; for() TestFail?
 LOAD D2 0; for() Body Start
 MULTV D2 24
 ADDV D2 1
@@ -6771,7 +6766,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 6
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6784 ==; Test 'if'
+GOTOCMP 6779 ==; Test 'if'
 LOAD D2 0; if() Body Start
 MULTV D2 24
 ADDV D2 2
@@ -6787,7 +6782,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6783 ==; Test 'if'
+GOTOCMP 6778 ==; Test 'if'
 SETV D2 1; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -6813,7 +6808,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 6729; for() End
+GOTO 6724; for() End
 NOP
 LOAD D2 0.0001; return Start
 POPARGS D5 0.0005; return End
@@ -6826,7 +6821,7 @@ LOAD D2 0.0002; if() Test
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 6807 ==; Test 'if'
+GOTOCMP 6802 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0
 LOAD D2 0.0002
@@ -6837,127 +6832,127 @@ LOAD D2 0.0002; if() Test
 COMPAREV D2 0.0034
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6819 ==; Test 'if'
+GOTOCMP 6814 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 22; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
-POP D4
-STORE D2 0.0001
-GOTO 6950; if() Body End
-LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 0.0035
-SETCMP D2 I==
-COMPAREV D2 0
-GOTOCMP 6830 ==; Test 'if'
-PUSHR D4; if() Body Start
-PUSHV 23; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
-POP D4
-STORE D2 0.0001
-GOTO 6949; if() Body End
-LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 0.2015
-SETCMP D2 I==
-COMPAREV D2 0
-GOTOCMP 6840 ==; Test 'if'
-PUSHR D4; if() Body Start
-CALLFUNC 1.2263; UsrFunc[int __Tango_GetCurrentCSet()] Call
-POP D4
-STORE D2 0.0001
-GOTO 6948; if() Body End
-LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 1.3059
-SETCMP D2 I==
-COMPAREV D2 0
-GOTOCMP 6850 ==; Test 'if'
-PUSHR D4; if() Body Start
-CALLFUNC 1.2297; UsrFunc[int __Tango_GetCurrentColor()] Call
-POP D4
-STORE D2 0.0001
-GOTO 6947; if() Body End
-LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 5.1391
-SETCMP D2 I==
-COMPAREV D2 0
-GOTOCMP 6860 ==; Test 'if'
-PUSHR D4; if() Body Start
-CALLFUNC 1.2337; UsrFunc[int __Tango_GetCurrentSpeed()] Call
-POP D4
-STORE D2 0.0001
-GOTO 6946; if() Body End
-LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 0.0997
-SETCMP D2 I==
-COMPAREV D2 0
-GOTOCMP 6870 ==; Test 'if'
-PUSHR D4; if() Body Start
-CALLFUNC 1.2367; UsrFunc[int __Tango_GetCurrentSFX()] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0.0001
 GOTO 6945; if() Body End
 LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 5.3793
+COMPAREV D2 0.0035
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6881 ==; Test 'if'
+GOTOCMP 6825 ==; Test 'if'
 PUSHR D4; if() Body Start
-PUSHV 0; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+PUSHV 23; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0.0001
 GOTO 6944; if() Body End
 LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 0.0024
+COMPAREV D2 0.2015
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6892 ==; Test 'if'
+GOTOCMP 6835 ==; Test 'if'
 PUSHR D4; if() Body Start
-PUSHV 6; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2258; UsrFunc[int __Tango_GetCurrentCSet()] Call
 POP D4
 STORE D2 0.0001
 GOTO 6943; if() Body End
 LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 0.0025
+COMPAREV D2 1.3059
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6903 ==; Test 'if'
-PUSHR D4; return Start AND if() Body Start
-PUSHV 7; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+GOTOCMP 6845 ==; Test 'if'
+PUSHR D4; if() Body Start
+CALLFUNC 1.2292; UsrFunc[int __Tango_GetCurrentColor()] Call
 POP D4
-GOTO 6959; return End
+STORE D2 0.0001
 GOTO 6942; if() Body End
 LOAD D2 0.0002; if() Test AND if() Else Start
-COMPAREV D2 0.0024
+COMPAREV D2 5.1391
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6914 ==; Test 'if'
+GOTOCMP 6855 ==; Test 'if'
 PUSHR D4; if() Body Start
-PUSHV 18; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2332; UsrFunc[int __Tango_GetCurrentSpeed()] Call
 POP D4
 STORE D2 0.0001
 GOTO 6941; if() Body End
 LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 0.0997
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 6865 ==; Test 'if'
+PUSHR D4; if() Body Start
+CALLFUNC 1.2362; UsrFunc[int __Tango_GetCurrentSFX()] Call
+POP D4
+STORE D2 0.0001
+GOTO 6940; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 5.3793
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 6876 ==; Test 'if'
+PUSHR D4; if() Body Start
+PUSHV 0; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+POP D4
+STORE D2 0.0001
+GOTO 6939; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 0.0024
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 6887 ==; Test 'if'
+PUSHR D4; if() Body Start
+PUSHV 6; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+POP D4
+STORE D2 0.0001
+GOTO 6938; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 0.0025
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 6898 ==; Test 'if'
+PUSHR D4; return Start AND if() Body Start
+PUSHV 7; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+POP D4
+GOTO 6954; return End
+GOTO 6937; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 0.0024
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 6909 ==; Test 'if'
+PUSHR D4; if() Body Start
+PUSHV 18; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+POP D4
+STORE D2 0.0001
+GOTO 6936; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
 COMPAREV D2 57.0513
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6922 ==; Test 'if'
+GOTOCMP 6917 ==; Test 'if'
 SETV D2 -1; if() Body Start
 STORE D2 0.0001
-GOTO 6940; if() Body End
+GOTO 6935; if() Body End
 LOAD D2 0.0002; if() Test AND if() Else Start
 COMPAREV D2 7.5754
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6933 ==; Test 'if'
+GOTOCMP 6928 ==; Test 'if'
 SETR D2 GD2; if() Body Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 10
 STORE D2 0.0001
-GOTO 6939; if() Body End
+GOTO 6934; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0002; UsrFunc[int Tango_GetCustomVar(int)] Params Start
 PUSHR D2; UsrFunc[int Tango_GetCustomVar(int)] Params End
@@ -6978,7 +6973,7 @@ NOP; if() Else End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 6957 ==; Test 'if'
+GOTOCMP 6952 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 SUBV2 0 D2
 STORE D2 0.0001; if() Body End
@@ -6992,97 +6987,97 @@ LOAD D2 0.0003; if() Test
 COMPAREV D2 0.0034
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6975 ==; Test 'if'
+GOTOCMP 6970 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 22; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7140; if() Body End
+GOTO 7135; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 0.0035
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6987 ==; Test 'if'
+GOTOCMP 6982 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 23; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7139; if() Body End
+GOTO 7134; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 0.2015
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 6999 ==; Test 'if'
+GOTOCMP 6994 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 8; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7138; if() Body End
+GOTO 7133; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 1.3059
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7011 ==; Test 'if'
+GOTOCMP 7006 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 9; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7137; if() Body End
+GOTO 7132; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 5.1391
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7023 ==; Test 'if'
+GOTOCMP 7018 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 13; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7136; if() Body End
+GOTO 7131; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 0.0997
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7035 ==; Test 'if'
+GOTOCMP 7030 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 14; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7135; if() Body End
+GOTO 7130; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 5.3793
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7088 ==; Test 'if'
+GOTOCMP 7083 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 35; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 ANDV D2 512
 COMPAREV D2 0
-GOTOCMP 7052 ==; Test 'if'
+GOTOCMP 7047 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 1.1976; UsrFunc[void __Tango_DecScreenFreeze()] Call
+CALLFUNC 1.1971; UsrFunc[void __Tango_DecScreenFreeze()] Call
 POP D4; if() Body End
 NOP
 PUSHR D4
 PUSHV 0; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 LOAD D2 0.0002
 MULTV D2 48
@@ -7101,54 +7096,54 @@ PUSHR D4
 LOAD D2 0.0002; UsrFunc[int Tango_GetStyleAttribute(int, int)] Params Start
 PUSHR D2
 PUSHV 35; UsrFunc[int Tango_GetStyleAttribute(int, int)] Params End
-CALLFUNC 0.4651; UsrFunc[int Tango_GetStyleAttribute(int, int)] Call
+CALLFUNC 0.4646; UsrFunc[int Tango_GetStyleAttribute(int, int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 ANDV D2 512
 COMPAREV D2 0
-GOTOCMP 7086 ==; Test 'if'
+GOTOCMP 7081 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 1.1952; UsrFunc[void __Tango_IncScreenFreeze()] Call
+CALLFUNC 1.1947; UsrFunc[void __Tango_IncScreenFreeze()] Call
 POP D4; if() Body End
 NOP
-GOTO 7134; if() Body End
+GOTO 7129; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 0.0024
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7100 ==; Test 'if'
+GOTOCMP 7095 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 6; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7133; if() Body End
+GOTO 7128; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 0.0025
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7112 ==; Test 'if'
+GOTOCMP 7107 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 7; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7132; if() Body End
+GOTO 7127; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 0.5235
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7124 ==; Test 'if'
+GOTOCMP 7119 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 18; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
-GOTO 7131; if() Body End
+GOTO 7126; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0003; UsrFunc[void Tango_SetCustomVar(int, int)] Params Start
 PUSHR D2
@@ -7177,7 +7172,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 7166 ==; for() TestFail?
+GOTOCMP 7161 ==; for() TestFail?
 SETV D2 -1; for() Body Start
 PUSHR D2
 SETR D2 GD4
@@ -7190,7 +7185,7 @@ WRITEPODARRAYRR D3 D2 0; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 7144; for() End
+GOTO 7139; for() End
 NOP
 POPARGS D5 0.0002
 RETURNFUNC; Func[void __Tango_Delete(int, int)] Body End
@@ -7199,7 +7194,7 @@ PUSHR D4
 PUSHV 202; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void Tango_LogUndefinedFunction(int)] Body End
@@ -7208,7 +7203,7 @@ PUSHR D4
 PUSHV 203; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void Tango_LogUndefinedVariable(int)] Body End
@@ -7219,30 +7214,30 @@ PUSHR D4
 LOAD D2 0; UsrFunc[int __Tango_GetCurrStyleData(int)] Params Start
 ADDV D2 35
 PUSHR D2; UsrFunc[int __Tango_GetCurrStyleData(int)] Params End
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 PEEK D4
 PUSHV 11; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHR D4
 LOAD D2 0; UsrFunc[int __Tango_GetCurrStyleData(int)] Params Start
 ADDV D2 39
 PUSHR D2; UsrFunc[int __Tango_GetCurrStyleData(int)] Params End
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 PEEK D4
 PUSHV 12; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHR D4
 LOAD D2 0; UsrFunc[int __Tango_GetCurrStyleData(int)] Params Start
 ADDV D2 43
 PUSHR D2; UsrFunc[int __Tango_GetCurrStyleData(int)] Params End
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void __Tango_SetAlternateColor(int)] Body End
@@ -7250,15 +7245,15 @@ SETR D4 SP2; Func[void __Tango_ClearAlternateColor()] Body Start
 PUSHR D4
 PUSHV 10; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV -1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 PEEK D4
 PUSHV 11; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV -1; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 PEEK D4
 PUSHV 12; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 0; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 RETURNFUNC; Func[void __Tango_ClearAlternateColor()] Body End
 PUSHARGSV 0 0.0004; Func[void __Tango_CheckScreenChange()] Body Start
@@ -7280,7 +7275,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7305 ==; Test 'if'
+GOTOCMP 7300 ==; Test 'if'
 LOAD D2 0.0003; if() Body Start
 PUSHR D2
 SETR D2 GD2
@@ -7294,31 +7289,31 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 7304 ==; for() TestFail?
+GOTOCMP 7299 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0; UsrFunc[int __Tango_GetSlotState(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_GetSlotState(int)] Params End
-CALLFUNC 1.2411; UsrFunc[int __Tango_GetSlotState(int)] Call
+CALLFUNC 1.2406; UsrFunc[int __Tango_GetSlotState(int)] Call
 POP D4
 STORE D2 0.0002
 PUSHR D4
 LOAD D2 0; UsrFunc[int __Tango_GetSlotFlags(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_GetSlotFlags(int)] Params End
-CALLFUNC 1.2424; UsrFunc[int __Tango_GetSlotFlags(int)] Call
+CALLFUNC 1.2419; UsrFunc[int __Tango_GetSlotFlags(int)] Call
 POP D4
 STORE D2 0.0001
 LOAD D2 0.0001; if() Test
 ANDV D2 8
 COMPAREV D2 0
-GOTOCMP 7291 ==
+GOTOCMP 7286 ==
 LOAD D2 0.0002
 COMPAREV D2 4
-GOTOCMP 7291 ==
+GOTOCMP 7286 ==
 SETV D2 0
-GOTO 7292
+GOTO 7287
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 7299 ==; Test 'if'
+GOTOCMP 7294 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0; UsrFunc[void Tango_ClearSlot(int)] Params Start
 PUSHR D2; UsrFunc[void Tango_ClearSlot(int)] Params End
@@ -7328,7 +7323,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 7265; for() End
+GOTO 7260; for() End
 NOP; if() Body End
 NOP
 POPARGS D5 0.0004
@@ -7340,13 +7335,13 @@ PUSHV 6; InlineFunc[void screendata::SetRenderTarget(int)] Params
 SETRENDERTARGET; InlineFunc[void screendata::SetRenderTarget(int)] Body Start
 POP D3; InlineFunc[void screendata::SetRenderTarget(int)] Body End
 PUSHR D4
-CALLFUNC 0.7236; UsrFunc[void __Tango_CheckScreenChange()] Call
+CALLFUNC 0.7231; UsrFunc[void __Tango_CheckScreenChange()] Call
 POP D4
 PUSHR D4; if() Test
 CALLFUNC 0.0685; UsrFunc[bool Tango_MenuIsActive()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7327 ==; Test 'if'
+GOTOCMP 7322 ==; Test 'if'
 PUSHR D4; if() Body Start
 CALLFUNC 0.0693; UsrFunc[void __Tango_UpdateMenu()] Call
 POP D4
@@ -7361,16 +7356,16 @@ ANDV D2 8
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7357 ==; Test 'if'
+GOTOCMP 7352 ==; Test 'if'
 PUSHR D4; if() Test AND if() Body Start
 CALLFUNC 0.0202; UsrFunc[bool __Tango_InputMenu()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7346 ==; Test 'if'
+GOTOCMP 7341 ==; Test 'if'
 PUSHR D4; if() Body Start
 CALLFUNC 0.0213; UsrFunc[void __Tango_UnpressMenu()] Call
 POP D4
-GOTO 7356; if() Body End
+GOTO 7351; if() Body End
 SETR D2 GD2; if() Else Start
 PUSHR D2
 POP D0
@@ -7388,18 +7383,18 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 7375 ==; for() TestFail?
+GOTOCMP 7370 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0; UsrFunc[void __Tango_SetCurrentSlot(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_SetCurrentSlot(int)] Params End
-CALLFUNC 1.1810; UsrFunc[void __Tango_SetCurrentSlot(int)] Call
+CALLFUNC 1.1805; UsrFunc[void __Tango_SetCurrentSlot(int)] Call
 PEEK D4
-CALLFUNC 0.7566; UsrFunc[void __Tango_UpdateCurrentSlot()] Call
+CALLFUNC 0.7561; UsrFunc[void __Tango_UpdateCurrentSlot()] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 7359; for() End
+GOTO 7354; for() End
 NOP
 SETR D2 GD2
 PUSHR D2
@@ -7411,16 +7406,16 @@ ANDV D2 1
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7400 ==; Test 'if'
+GOTOCMP 7395 ==; Test 'if'
 PUSHR D4; if() Test AND if() Body Start
 CALLFUNC 0.0163; UsrFunc[bool __Tango_InputSpeedup()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7396 ==; Test 'if'
+GOTOCMP 7391 ==; Test 'if'
 PUSHR D4; if() Body Start
 CALLFUNC 0.0166; UsrFunc[void __Tango_UnpressSpeedup()] Call
 POP D4
-GOTO 7399; if() Body End
+GOTO 7394; if() Body End
 LOAD D2 0; if() Else Start
 ANDV D2 -2
 STORE D2 0; if() Else End
@@ -7431,16 +7426,16 @@ ANDV D2 2
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7420 ==; Test 'if'
+GOTOCMP 7415 ==; Test 'if'
 PUSHR D4; if() Test AND if() Body Start
 CALLFUNC 0.0181; UsrFunc[bool __Tango_InputSuperSpeed()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7416 ==; Test 'if'
+GOTOCMP 7411 ==; Test 'if'
 PUSHR D4; if() Body Start
 CALLFUNC 0.0184; UsrFunc[void __Tango_UnpressSuperSpeed()] Call
 POP D4
-GOTO 7419; if() Body End
+GOTO 7414; if() Body End
 LOAD D2 0; if() Else Start
 ANDV D2 -3
 STORE D2 0; if() Else End
@@ -7451,16 +7446,16 @@ ANDV D2 4
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7440 ==; Test 'if'
+GOTOCMP 7435 ==; Test 'if'
 PUSHR D4; if() Test AND if() Body Start
 CALLFUNC 0.0145; UsrFunc[bool __Tango_InputAdvance()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7436 ==; Test 'if'
+GOTOCMP 7431 ==; Test 'if'
 PUSHR D4; if() Body Start
 CALLFUNC 0.0148; UsrFunc[void __Tango_UnpressAdvance()] Call
 POP D4
-GOTO 7439; if() Body End
+GOTO 7434; if() Body End
 LOAD D2 0; if() Else Start
 ANDV D2 -5
 STORE D2 0; if() Else End
@@ -7469,17 +7464,17 @@ NOP
 LOAD D2 0; if() Test
 ANDV D2 16
 COMPAREV D2 0
-GOTOCMP 7450 !=
+GOTOCMP 7445 !=
 LOAD D2 0.0001
 COMPAREV D2 0
-GOTOCMP 7450 !=
+GOTOCMP 7445 !=
 SETV D2 0
-GOTO 7451
+GOTO 7446
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 7459 ==; Test 'if'
+GOTOCMP 7454 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 0.9960; UsrFunc[void __Tango_UnpressAll()] Call
+CALLFUNC 0.9955; UsrFunc[void __Tango_UnpressAll()] Call
 POP D4
 LOAD D2 0
 ANDV D2 -17
@@ -7507,54 +7502,54 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 7511 ==; for() TestFail?
+GOTOCMP 7506 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0; UsrFunc[void __Tango_SetCurrentSlot(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_SetCurrentSlot(int)] Params End
-CALLFUNC 1.1810; UsrFunc[void __Tango_SetCurrentSlot(int)] Call
+CALLFUNC 1.1805; UsrFunc[void __Tango_SetCurrentSlot(int)] Call
 PEEK D4
 PUSHV 1; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0.0002
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
-GOTOCMP 7500 ==
+GOTOCMP 7495 ==
 LOAD D2 0.0002
 COMPAREV D2 4
-GOTOCMP 7500 ==
+GOTOCMP 7495 ==
 SETV D2 1
-GOTO 7501
+GOTO 7496
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 7506 ==; Test 'if'
+GOTOCMP 7501 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 1.0414; UsrFunc[void __Tango_DrawToScreen()] Call
+CALLFUNC 1.0409; UsrFunc[void __Tango_DrawToScreen()] Call
 POP D4; if() Body End
 NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 7478; for() End
+GOTO 7473; for() End
 NOP
 PUSHR D4; if() Test
 CALLFUNC 0.0685; UsrFunc[bool Tango_MenuIsActive()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7525 ==
+GOTOCMP 7520 ==
 SETR D2 GD2
 PUSHR D2
 POP D0
 READPODARRAYV D2 24
 COMPAREV D2 0
-GOTOCMP 7525 >=
+GOTOCMP 7520 >=
 SETV D2 1
-GOTO 7526
+GOTO 7521
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 7531 ==; Test 'if'
+GOTOCMP 7526 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 1.1596; UsrFunc[void __Tango_DrawMenuCursor()] Call
+CALLFUNC 1.1591; UsrFunc[void __Tango_DrawMenuCursor()] Call
 POP D4; if() Body End
 NOP
 SETR D2 GD2; if() Test
@@ -7564,7 +7559,7 @@ READPODARRAYV D2 13
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 7563 ==; Test 'if'
+GOTOCMP 7558 ==; Test 'if'
 ALLOCATEMEMV D2 22 0; if() Body Start
 WRITEPODSTRING D2 "tango.zh error logged"
 STORE_OBJECT D2 0
@@ -7605,22 +7600,22 @@ READPODARRAYR D2 D2
 STORE D2 0.0004
 LOAD D2 0.0004; if() Test
 COMPAREV D2 0
-GOTOCMP 7586 ==
+GOTOCMP 7581 ==
 LOAD D2 0.0004
 COMPAREV D2 4
-GOTOCMP 7586 ==
+GOTOCMP 7581 ==
 SETV D2 0
-GOTO 7587
+GOTO 7582
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 7591 ==; Test 'if'
-GOTO 7867; return (Void) AND if() Body Start
-GOTO 7611; if() Body End
+GOTOCMP 7586 ==; Test 'if'
+GOTO 7862; return (Void) AND if() Body Start
+GOTO 7606; if() Body End
 LOAD D2 0.0004; if() Test AND if() Else Start
 COMPAREV D2 7
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7610 ==; Test 'if'
+GOTOCMP 7605 ==; Test 'if'
 SETV D2 1; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -7634,12 +7629,12 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 7867; return (Void) AND if() Body End
+GOTO 7862; return (Void) AND if() Body End
 NOP; if() Else End
 NOP
 PUSHR D4
 PUSHV 35; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0.0003
 STOREV 0 0.0002
@@ -7654,7 +7649,7 @@ ANDV D2 1
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7674 ==; Test 'if'
+GOTOCMP 7669 ==; Test 'if'
 SETR D2 GD2; if() Body Start
 PUSHR D2
 POP D0
@@ -7673,12 +7668,12 @@ READPODARRAYR D2 D2
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7665 ==; Test 'if'
+GOTOCMP 7660 ==; Test 'if'
 PUSHR D4; unless() Test AND if() Body Start
 CALLFUNC 0.0163; UsrFunc[bool __Tango_InputSpeedup()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7663 !=; Test 'unless'
+GOTOCMP 7658 !=; Test 'unless'
 SETV D2 0; unless() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -7689,12 +7684,12 @@ POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0; unless() Body End
 NOP
-GOTO 7673; if() Body End
+GOTO 7668; if() Body End
 PUSHR D4; if() Test AND if() Else Start
 CALLFUNC 0.0163; UsrFunc[bool __Tango_InputSpeedup()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7672 ==; Test 'if'
+GOTOCMP 7667 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0002; if() Body End
 NOP; if() Else End
@@ -7705,7 +7700,7 @@ ANDV D2 2
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7725 ==; Test 'if'
+GOTOCMP 7720 ==; Test 'if'
 SETR D2 GD2; if() Body Start
 PUSHR D2
 POP D0
@@ -7724,12 +7719,12 @@ READPODARRAYR D2 D2
 COMPAREV D2 2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7716 ==; Test 'if'
+GOTOCMP 7711 ==; Test 'if'
 PUSHR D4; unless() Test AND if() Body Start
 CALLFUNC 0.0181; UsrFunc[bool __Tango_InputSuperSpeed()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7714 !=; Test 'unless'
+GOTOCMP 7709 !=; Test 'unless'
 SETV D2 0; unless() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -7740,12 +7735,12 @@ POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0; unless() Body End
 NOP
-GOTO 7724; if() Body End
+GOTO 7719; if() Body End
 PUSHR D4; if() Test AND if() Else Start
 CALLFUNC 0.0181; UsrFunc[bool __Tango_InputSuperSpeed()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7723 ==; Test 'if'
+GOTOCMP 7718 ==; Test 'if'
 SETV D2 2; if() Body Start
 STORE D2 0.0002; if() Body End
 NOP; if() Else End
@@ -7756,7 +7751,7 @@ ANDV D2 64
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7734 ==; Test 'if'
+GOTOCMP 7729 ==; Test 'if'
 SETV D2 2; if() Body Start
 STORE D2 0.0002; if() Body End
 NOP
@@ -7765,7 +7760,7 @@ ANDV D2 16
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 7751 ==; Test 'if'
+GOTOCMP 7746 ==; Test 'if'
 SETR D2 GD2; if() Body Start
 PUSHR D2
 POP D0
@@ -7781,10 +7776,10 @@ LOAD D2 0.0004; if() Test
 COMPAREV D2 8
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7829 ==; Test 'if'
+GOTOCMP 7824 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 2; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0
 PUSHR D4; if() Test
@@ -7793,16 +7788,16 @@ PUSHR D2; UsrFunc[bool __Tango_PressAdvance(int)] Params End
 CALLFUNC 0.0131; UsrFunc[bool __Tango_PressAdvance(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7821 ==; Test 'if'
+GOTOCMP 7816 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0004
 PUSHR D4
 PUSHV 2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 PUSHV 0; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 PEEK D4
 PUSHARGSV 1 0.0002; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start AND UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4
 SETR D2 GD2
 PUSHR D2
@@ -7818,7 +7813,7 @@ PUSHR D4; if() Test
 CALLFUNC 0.0160; UsrFunc[bool __Tango_PressSpeedup()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7804 ==; Test 'if'
+GOTOCMP 7799 ==; Test 'if'
 SETV D2 1; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -7828,12 +7823,12 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 7819; if() Body End
+GOTO 7814; if() Body End
 PUSHR D4; if() Test AND if() Else Start
 CALLFUNC 0.0178; UsrFunc[bool __Tango_PressSuperSpeed()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 7818 ==; Test 'if'
+GOTOCMP 7813 ==; Test 'if'
 SETV D2 2; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -7845,13 +7840,13 @@ POP D2
 WRITEPODARRAYRR D3 D2 0; if() Body End
 NOP; if() Else End
 NOP
-GOTO 7828; if() Body End
+GOTO 7823; if() Body End
 PUSHR D4; if() Else Start
 PUSHV 2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params Start
 LOAD D2 0
 ADDV D2 1
 PUSHR D2; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Params End
-CALLFUNC 1.2229; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
+CALLFUNC 1.2224; UsrFunc[void __Tango_SetCurrSlotData(int, int)] Call
 POP D4; if() Else End
 NOP; if() Body End
 NOP
@@ -7859,35 +7854,35 @@ LOAD D2 0.0004; if() Test
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7841 ==; Test 'if'
+GOTOCMP 7836 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[void __Tango_UpdateActiveSlot(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_UpdateActiveSlot(int)] Params End
-CALLFUNC 0.7869; UsrFunc[void __Tango_UpdateActiveSlot(int)] Call
+CALLFUNC 0.7864; UsrFunc[void __Tango_UpdateActiveSlot(int)] Call
 POP D4
-GOTO 7866; if() Body End
+GOTO 7861; if() Body End
 LOAD D2 0.0004; if() Test AND if() Else Start
 COMPAREV D2 3
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7852 ==; Test 'if'
+GOTOCMP 7847 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[void __Tango_UpdateAdvancing(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_UpdateAdvancing(int)] Params End
-CALLFUNC 0.7946; UsrFunc[void __Tango_UpdateAdvancing(int)] Call
+CALLFUNC 0.7941; UsrFunc[void __Tango_UpdateAdvancing(int)] Call
 POP D4
-GOTO 7865; if() Body End
+GOTO 7860; if() Body End
 LOAD D2 0.0004; if() Test AND if() Else Start
 COMPAREV D2 2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 7864 ==; Test 'if'
+GOTOCMP 7859 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0003; UsrFunc[void __Tango_UpdateFinishedSlot(int, int)] Params Start
 PUSHR D2
 LOAD D2 0.0002
 PUSHR D2; UsrFunc[void __Tango_UpdateFinishedSlot(int, int)] Params End
-CALLFUNC 0.8084; UsrFunc[void __Tango_UpdateFinishedSlot(int, int)] Call
+CALLFUNC 0.8079; UsrFunc[void __Tango_UpdateFinishedSlot(int, int)] Call
 POP D4; if() Body End
 NOP; if() Else End
 NOP; if() Else End
@@ -7911,11 +7906,11 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 7905 ==; Test 'if'
+GOTOCMP 7900 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[void __Tango_CountDown(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_CountDown(int)] Params End
-CALLFUNC 0.9480; UsrFunc[void __Tango_CountDown(int)] Call
+CALLFUNC 0.9475; UsrFunc[void __Tango_CountDown(int)] Call
 POP D4
 SETR D2 GD5; if() Test
 PUSHR D2
@@ -7926,7 +7921,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 7904 ==; Test 'if'
+GOTOCMP 7899 ==; Test 'if'
 SETV D2 0; if() Body Start
 STORE D2 0; if() Body End
 NOP; if() Body End
@@ -7940,11 +7935,11 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 7934 ==; Test 'if'
+GOTOCMP 7929 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[bool __Tango_Scroll(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_Scroll(int)] Params End
-CALLFUNC 0.9521; UsrFunc[bool __Tango_Scroll(int)] Call
+CALLFUNC 0.9516; UsrFunc[bool __Tango_Scroll(int)] Call
 POP D4
 SETR D2 GD5; if() Test
 PUSHR D2
@@ -7955,18 +7950,18 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 7933 ==; Test 'if'
+GOTOCMP 7928 ==; Test 'if'
 SETV D2 0; if() Body Start
 STORE D2 0; if() Body End
 NOP; if() Body End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 7943 ==; Test 'if'
+GOTOCMP 7938 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[void __Tango_Process(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_Process(int)] Params End
-CALLFUNC 0.8243; UsrFunc[void __Tango_Process(int)] Call
+CALLFUNC 0.8238; UsrFunc[void __Tango_Process(int)] Call
 POP D4; if() Body End
 NOP
 POPARGS D5 0.0003
@@ -7976,10 +7971,10 @@ SETR D4 SP2
 PUSHR D4; unless() Test AND if(true) [Opt:AlwaysOn]
 LOAD D2 0.0002; UsrFunc[bool __Tango_Scroll(int)] Params Start
 PUSHR D2; UsrFunc[bool __Tango_Scroll(int)] Params End
-CALLFUNC 0.9521; UsrFunc[bool __Tango_Scroll(int)] Call
+CALLFUNC 0.9516; UsrFunc[bool __Tango_Scroll(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 8082 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 8077 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETR D2 GD2
 PUSHR D2
@@ -8018,7 +8013,7 @@ POP D2
 WRITEPODARRAYRR D3 D2 0
 PUSHR D4
 PUSHV 1; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Params
-CALLFUNC 1.2197; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
+CALLFUNC 1.2192; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
 POP D4
 PUSHR D2
 SETR D2 GD5
@@ -8095,7 +8090,7 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_ClearSlotBitmap(int)] Params End
-CALLFUNC 1.1744; UsrFunc[void __Tango_ClearSlotBitmap(int)] Call
+CALLFUNC 1.1739; UsrFunc[void __Tango_ClearSlotBitmap(int)] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -8122,7 +8117,7 @@ ANDV D2 4
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 8131 ==; Test 'if'
+GOTOCMP 8126 ==; Test 'if'
 SETR D2 GD5; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -8132,11 +8127,11 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 8127 ==; Test 'if'
+GOTOCMP 8122 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[void __Tango_CountDown(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_CountDown(int)] Params End
-CALLFUNC 0.9480; UsrFunc[void __Tango_CountDown(int)] Call
+CALLFUNC 0.9475; UsrFunc[void __Tango_CountDown(int)] Call
 POP D4
 SETR D2 GD5; if() Test
 PUSHR D2
@@ -8147,15 +8142,15 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8125 ==; Test 'if'
+GOTOCMP 8120 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0; if() Body End
 NOP
-GOTO 8129; if() Body End
+GOTO 8124; if() Body End
 SETV D2 1; if() Else Start
 STORE D2 0; if() Else End
 NOP
-GOTO 8206; if() Body End
+GOTO 8201; if() Body End
 PUSHR D4; if() Test AND if() Else Start
 SETR D2 GD5; UsrFunc[bool __Tango_PressAdvance(int)] Params Start
 PUSHR D2
@@ -8167,7 +8162,7 @@ PUSHR D2; UsrFunc[bool __Tango_PressAdvance(int)] Params End
 CALLFUNC 0.0131; UsrFunc[bool __Tango_PressAdvance(int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 8189 ==; Test 'if'
+GOTOCMP 8184 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0
 SETR D2 GD2
@@ -8184,7 +8179,7 @@ PUSHR D4; if() Test AND if(true) [Opt:AlwaysOn]
 CALLFUNC 0.0160; UsrFunc[bool __Tango_PressSpeedup()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 8171 ==; Test 'if'
+GOTOCMP 8166 ==; Test 'if'
 SETV D2 1; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -8195,12 +8190,12 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 8187; if() Body End
+GOTO 8182; if() Body End
 PUSHR D4; if() Test AND if() Else Start
 CALLFUNC 0.0178; UsrFunc[bool __Tango_PressSuperSpeed()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 8186 ==; Test 'if'
+GOTOCMP 8181 ==; Test 'if'
 SETV D2 2; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -8213,7 +8208,7 @@ POP D2
 WRITEPODARRAYRR D3 D2 0; if() Body End
 NOP; if() Else End
 NOP
-GOTO 8205; if() Body End
+GOTO 8200; if() Body End
 SETR D2 GD5; if() Else Start
 PUSHR D2
 LOAD D2 0.0001
@@ -8234,7 +8229,7 @@ NOP; if() Else End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 8240 ==; Test 'if'
+GOTOCMP 8235 ==; Test 'if'
 SETR D2 GD5; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -8244,13 +8239,13 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8236 ==; Test 'if'
+GOTOCMP 8231 ==; Test 'if'
 LOAD D2 0.0003; if() Test AND if() Body Start
 ANDV D2 128
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8234 ==; Test 'if'
+GOTOCMP 8229 ==; Test 'if'
 PUSHR D4; if() Body Start
 SETR D2 GD2; UsrFunc[void Tango_ClearSlot(int)] Params Start
 PUSHR D2
@@ -8260,9 +8255,9 @@ PUSHR D2; UsrFunc[void Tango_ClearSlot(int)] Params End
 CALLFUNC 0.2283; UsrFunc[void Tango_ClearSlot(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 8239; if() Body End
+GOTO 8234; if() Body End
 PUSHR D4; if() Else Start
-CALLFUNC 0.9862; UsrFunc[void __Tango_BeginAdvancing()] Call
+CALLFUNC 0.9857; UsrFunc[void __Tango_BeginAdvancing()] Call
 POP D4; if() Else End
 NOP; if() Body End
 NOP
@@ -8333,7 +8328,7 @@ POP D2
 WRITEPODARRAYVR 12 D2 0
 LOAD D2 0.0014; until() Test
 COMPAREV D2 0
-GOTOCMP 8956 !=; Test 'until'
+GOTOCMP 8951 !=; Test 'until'
 SETV D2 0; until() Body Start
 STORE D2 0.0007
 SETV D2 0
@@ -8344,7 +8339,7 @@ LOAD D2 0.0012; if() Test
 COMPAREV D2 32
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 8395 ==; Test 'if'
+GOTOCMP 8390 ==; Test 'if'
 SETR D2 GD5; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0.0016
@@ -8354,7 +8349,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8355 ==; Test 'if'
+GOTOCMP 8350 ==; Test 'if'
 SETV D2 0; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -8392,71 +8387,71 @@ LOAD D2 0.0012
 PUSHR D2
 LOAD D2 0.0010
 PUSHR D2; UsrFunc[void __Tango_PrintNextChar(int, char32, int[])] Params End
-CALLFUNC 0.8977; UsrFunc[void __Tango_PrintNextChar(int, char32, int[])] Call
+CALLFUNC 0.8972; UsrFunc[void __Tango_PrintNextChar(int, char32, int[])] Call
 POP D4
 LOAD D2 0.0012; if() Test
 COMPAREV D2 32
-GOTOCMP 8383 <=
+GOTOCMP 8378 <=
 LOAD D2 0.0005
 COMPAREV D2 0
-GOTOCMP 8383 !=
+GOTOCMP 8378 !=
 LOAD D2 0.0018
 COMPAREV D2 2
-GOTOCMP 8383 ==
+GOTOCMP 8378 ==
 LOAD D2 0.0002
 COMPAREV D2 0
-GOTOCMP 8383 !=
+GOTOCMP 8378 !=
 SETV D2 1
-GOTO 8384
+GOTO 8379
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 8390 ==; Test 'if'
+GOTOCMP 8385 ==; Test 'if'
 PUSHR D4; InlineFunc[void Audio::PlaySound(int)] Params Start AND if() Body Start
-CALLFUNC 1.2367; UsrFunc[int __Tango_GetCurrentSFX()] Call
+CALLFUNC 1.2362; UsrFunc[int __Tango_GetCurrentSFX()] Call
 POP D4; InlineFunc[void Audio::PlaySound(int)] Params End
 PLAYSOUNDR D2; InlineFunc[void Audio::PlaySound(int)] Body AND if() Body End
 NOP
 LOAD D2 0.0013
 ADDV D2 1
 STORE D2 0.0013
-GOTO 8727; if() Body End
+GOTO 8722; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 26
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8406 ==; Test 'if'
+GOTOCMP 8401 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0007
 LOAD D2 0.0013
 ADDV D2 1
 STORE D2 0.0013
-GOTO 8726; if() Body End
+GOTO 8721; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 8422 ==; Test 'if'
+GOTOCMP 8417 ==; Test 'if'
 LOAD D2 0.0013; if() Body Start
 PUSHR D2
 PUSHR D4
 LOAD D2 0.0013; UsrFunc[int __Tango_RunStringControlCode(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_RunStringControlCode(int)] Params End
-CALLFUNC 1.2456; UsrFunc[int __Tango_RunStringControlCode(int)] Call
+CALLFUNC 1.2451; UsrFunc[int __Tango_RunStringControlCode(int)] Call
 POP D4
 POP D3
 ADDR D2 D3
 STORE D2 0.0013
-GOTO 8725; if() Body End
+GOTO 8720; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -300
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8474 ==; Test 'if'
+GOTOCMP 8469 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0013; UsrFunc[void __Tango_RunSetter(int, bool)] Params Start
 PUSHR D2
 PUSHV 1; UsrFunc[void __Tango_RunSetter(int, bool)] Params End
-CALLFUNC 0.5238; UsrFunc[void __Tango_RunSetter(int, bool)] Call
+CALLFUNC 0.5233; UsrFunc[void __Tango_RunSetter(int, bool)] Call
 POP D4
 LOAD D2 0.0013
 ADDV D2 6
@@ -8468,7 +8463,7 @@ READPODARRAYV D2 12
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 8472 ==; Test 'if'
+GOTOCMP 8467 ==; Test 'if'
 SETR D2 GD2; if() Body Start
 PUSHR D2
 POP D0
@@ -8498,12 +8493,12 @@ SETR D0 D2
 POP D2
 WRITEPODARRAYVR 12 D2 0; if() Body End
 NOP
-GOTO 8724; if() Body End
+GOTO 8719; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -1000
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8493 ==; Test 'if'
+GOTOCMP 8488 ==; Test 'if'
 PUSHR D4; if() Body Start
 SETR D2 GD4; UsrFunc[void __Tango_SetAlternateColor(int)] Params Start
 PUSHR D2
@@ -8512,85 +8507,85 @@ ADDV D2 1
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2; UsrFunc[void __Tango_SetAlternateColor(int)] Params End
-CALLFUNC 0.7187; UsrFunc[void __Tango_SetAlternateColor(int)] Call
+CALLFUNC 0.7182; UsrFunc[void __Tango_SetAlternateColor(int)] Call
 POP D4
 LOAD D2 0.0013
 ADDV D2 2
 STORE D2 0.0013
-GOTO 8723; if() Body End
+GOTO 8718; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -1100
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8505 ==; Test 'if'
+GOTOCMP 8500 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 0.7221; UsrFunc[void __Tango_ClearAlternateColor()] Call
+CALLFUNC 0.7216; UsrFunc[void __Tango_ClearAlternateColor()] Call
 POP D4
 LOAD D2 0.0013
 ADDV D2 1
 STORE D2 0.0013
-GOTO 8722; if() Body End
+GOTO 8717; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8532 ==; Test 'if'
+GOTOCMP 8527 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0013; UsrFunc[int __Tango_RunFunction(int, bool)] Params Start
 PUSHR D2
 PUSHV 1; UsrFunc[int __Tango_RunFunction(int, bool)] Params End
-CALLFUNC 0.5309; UsrFunc[int __Tango_RunFunction(int, bool)] Call
+CALLFUNC 0.5304; UsrFunc[int __Tango_RunFunction(int, bool)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 8525 <=
+GOTOCMP 8520 <=
 LOAD D2 0.0005
 COMPAREV D2 0
-GOTOCMP 8525 !=
+GOTOCMP 8520 !=
 SETV D2 1
-GOTO 8526
+GOTO 8521
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 8530 ==; Test 'if'
+GOTOCMP 8525 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0014; if() Body End
 NOP
-GOTO 8721; if() Body End
+GOTO 8716; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -600
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8558 ==; Test 'if'
+GOTOCMP 8553 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0013; UsrFunc[int __Tango_RunFlowControl(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_RunFlowControl(int)] Params End
-CALLFUNC 0.4942; UsrFunc[int __Tango_RunFlowControl(int)] Call
+CALLFUNC 0.4937; UsrFunc[int __Tango_RunFlowControl(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 8551 <=
+GOTOCMP 8546 <=
 LOAD D2 0.0005
 COMPAREV D2 0
-GOTOCMP 8551 !=
+GOTOCMP 8546 !=
 SETV D2 1
-GOTO 8552
+GOTO 8547
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 8556 ==; Test 'if'
+GOTOCMP 8551 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0014; if() Body End
 NOP
-GOTO 8720; if() Body End
+GOTO 8715; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -10000
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8616 ==; Test 'if'
+GOTOCMP 8611 ==; Test 'if'
 LOAD D2 0.0005; unless() Test AND if() Body Start
 COMPAREV D2 0
-GOTOCMP 8573 !=; Test 'unless'
+GOTOCMP 8568 !=; Test 'unless'
 PUSHR D4; unless() Body Start
 LOAD D2 0.0015; UsrFunc[void __Tango_InitializeMenu(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_InitializeMenu(int)] Params End
@@ -8640,18 +8635,18 @@ STORE D2 0.0004
 LOAD D2 0.0013
 ADDV D2 2
 STORE D2 0.0013
-GOTO 8719; if() Body End
+GOTO 8714; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -20000
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8643 ==; Test 'if'
+GOTOCMP 8638 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0016; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Params Start
 PUSHR D2
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Params End
-CALLFUNC 0.9353; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Call
+CALLFUNC 0.9348; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Call
 POP D4
 LOAD D2 0.0013
 ADDV D2 1
@@ -8666,19 +8661,19 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 8956; break 1;
-GOTO 8718; if() Body End
+GOTO 8951; break 1;
+GOTO 8713; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8702 ==; Test 'if'
+GOTOCMP 8697 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0016; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Params Start
 PUSHR D2
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Params End
-CALLFUNC 0.9353; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Call
+CALLFUNC 0.9348; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Call
 POP D4
 SETV D2 2
 PUSHR D2
@@ -8705,15 +8700,15 @@ POP D0
 READPODARRAYR D2 D2
 ANDV D2 4
 COMPAREV D2 0
-GOTOCMP 8686 ==
+GOTOCMP 8681 ==
 LOAD D2 0.0018
 COMPAREV D2 2
-GOTOCMP 8686 ==
+GOTOCMP 8681 ==
 SETV D2 1
-GOTO 8687
+GOTO 8682
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 8699 ==; Test 'if'
+GOTOCMP 8694 ==; Test 'if'
 SETV D2 90; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -8725,18 +8720,18 @@ POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0; if() Body End
 NOP
-GOTO 8956; break 1;
-GOTO 8717; if() Body End
+GOTO 8951; break 1;
+GOTO 8712; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 -1
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 8713 ==; Test 'if'
+GOTOCMP 8708 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 201; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0012
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4; if() Body End
 NOP
 LOAD D2 0.0013
@@ -8761,51 +8756,51 @@ READPODARRAYR D2 D2
 STORE D2 0.0012
 LOAD D2 0.0012; if() Test
 COMPAREV D2 33
-GOTOCMP 8742 >=
+GOTOCMP 8737 >=
 LOAD D2 0.0012
 COMPAREV D2 32
-GOTOCMP 8742 ==
+GOTOCMP 8737 ==
 SETV D2 0
-GOTO 8743
+GOTO 8738
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 8762 ==; Test 'if'
+GOTOCMP 8757 ==; Test 'if'
 LOAD D2 0.0018; if() Test AND if() Body Start
 COMPAREV D2 2
-GOTOCMP 8756 ==
+GOTOCMP 8751 ==
 LOAD D2 0.0005
 COMPAREV D2 0
-GOTOCMP 8756 !=
+GOTOCMP 8751 !=
 LOAD D2 0.0002
 COMPAREV D2 0
-GOTOCMP 8756 !=
+GOTOCMP 8751 !=
 SETV D2 1
-GOTO 8757
+GOTO 8752
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 8761 ==; Test 'if'
+GOTOCMP 8756 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0006; if() Body End
 NOP; if() Body End
 NOP
 LOAD D2 0.0007; unless() Test
 COMPAREV D2 0
-GOTOCMP 8774 !=; Test 'unless'
+GOTOCMP 8769 !=; Test 'unless'
 PUSHR D4; unless() Body Start
 LOAD D2 0.0017; UsrFunc[bool __Tango_NeedsNewLine(int, int)] Params Start
 PUSHR D2
 LOAD D2 0.0013
 PUSHR D2; UsrFunc[bool __Tango_NeedsNewLine(int, int)] Params End
-CALLFUNC 0.9065; UsrFunc[bool __Tango_NeedsNewLine(int, int)] Call
+CALLFUNC 0.9060; UsrFunc[bool __Tango_NeedsNewLine(int, int)] Call
 POP D4
 STORE D2 0.0007; unless() Body End
 NOP
 LOAD D2 0.0007; if() Test
 COMPAREV D2 0
-GOTOCMP 8916 ==; Test 'if'
+GOTOCMP 8911 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 COMPAREV D2 0
-GOTOCMP 8806 ==; Test 'if'
+GOTOCMP 8801 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0016
@@ -8817,7 +8812,7 @@ PUSHR D4
 PUSHV 32; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params Start
 LOAD D2 0.0010
 PUSHR D2; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params End
-CALLFUNC 0.4914; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
+CALLFUNC 0.4909; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
 POP D4
 POP D3
 SUBR D3 D2
@@ -8835,25 +8830,25 @@ NOP
 PUSHR D4
 LOAD D2 0.0005; UsrFunc[int __Tango_StartNewLine(bool)] Params Start
 PUSHR D2; UsrFunc[int __Tango_StartNewLine(bool)] Params End
-CALLFUNC 0.9291; UsrFunc[int __Tango_StartNewLine(bool)] Call
+CALLFUNC 0.9286; UsrFunc[int __Tango_StartNewLine(bool)] Call
 POP D4
 STORE D2 0.0003
 LOAD D2 0.0003; if() Test
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 8909 ==; Test 'if'
+GOTOCMP 8904 ==; Test 'if'
 LOAD D2 0.0005; if() Test AND if() Body Start
 COMPAREV D2 0
-GOTOCMP 8826 !=
+GOTOCMP 8821 !=
 LOAD D2 0.0018
 COMPAREV D2 2
-GOTOCMP 8826 ==
+GOTOCMP 8821 ==
 SETV D2 0
-GOTO 8827
+GOTO 8822
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 8896 ==; Test 'if'
+GOTOCMP 8891 ==; Test 'if'
 SETR D2 GD5; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0.0016
@@ -8871,7 +8866,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 8866 ==; Test 'if'
+GOTOCMP 8861 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0016
@@ -8913,14 +8908,14 @@ POP D2
 WRITEPODARRAYRR D3 D2 0
 LOAD D2 0.0005; if() Test
 COMPAREV D2 0
-GOTOCMP 8894 ==; Test 'if'
+GOTOCMP 8889 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0003; UsrFunc[void __Tango_ShiftMenuUp(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_ShiftMenuUp(int)] Params End
 CALLFUNC 0.1527; UsrFunc[void __Tango_ShiftMenuUp(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 8908; if() Body End
+GOTO 8903; if() Body End
 LOAD D2 0.0003; if() Else Start
 PUSHR D2
 SETR D2 GD5
@@ -8937,14 +8932,14 @@ NOP; if() Body End
 NOP
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
-GOTOCMP 8915 ==; Test 'if'
+GOTOCMP 8910 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0006; if() Body End
 NOP; if() Body End
 NOP
 LOAD D2 0.0006; if() Test
 COMPAREV D2 0
-GOTOCMP 8954 ==; Test 'if'
+GOTOCMP 8949 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0016
@@ -8953,7 +8948,7 @@ POP D0
 READPODARRAYR D2 D2
 PUSHR D2
 PUSHR D4
-CALLFUNC 1.2337; UsrFunc[int __Tango_GetCurrentSpeed()] Call
+CALLFUNC 1.2332; UsrFunc[int __Tango_GetCurrentSpeed()] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -8975,17 +8970,17 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 8953 ==; Test 'if'
+GOTOCMP 8948 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0014; if() Body End
 NOP; if() Body End
 NOP; until() Body End
-GOTO 8306; until() End
+GOTO 8301; until() End
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
-GOTOCMP 8963 ==; Test 'if'
+GOTOCMP 8958 ==; Test 'if'
 PUSHR D4; InlineFunc[void Audio::PlaySound(int)] Params Start AND if() Body Start
-CALLFUNC 1.2367; UsrFunc[int __Tango_GetCurrentSFX()] Call
+CALLFUNC 1.2362; UsrFunc[int __Tango_GetCurrentSFX()] Call
 POP D4; InlineFunc[void Audio::PlaySound(int)] Params End
 PLAYSOUNDR D2; InlineFunc[void Audio::PlaySound(int)] Body AND if() Body End
 NOP
@@ -9008,7 +9003,7 @@ MARK_TYPE_STACK 0.0009 0.0002
 REF_INC 0.0002
 PUSHR D4
 PUSHV 35; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0.0001
 STOREV 0 0
@@ -9017,21 +9012,21 @@ ANDV D2 256
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 9007 ==; Test 'if'
+GOTOCMP 9002 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 4; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Params
-CALLFUNC 1.2197; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
+CALLFUNC 1.2192; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
 POP D4
 PUSHR D2
 PUSHR D4
 PUSHV 6; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Params
-CALLFUNC 1.2197; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
+CALLFUNC 1.2192; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
 POP D4
 POP D3
 ADDR D2 D3
 SUBV D2 16
 STORE D2 0
-GOTO 9014; if() Body End
+GOTO 9009; if() Body End
 SETR D2 GD5; if() Else Start
 PUSHR D2
 LOAD D2 0.0004
@@ -9053,15 +9048,15 @@ PUSHR D2
 LOAD D2 0.0002
 PUSHR D2
 PUSHR D4
-CALLFUNC 1.2263; UsrFunc[int __Tango_GetCurrentCSet()] Call
+CALLFUNC 1.2258; UsrFunc[int __Tango_GetCurrentCSet()] Call
 POP D4
 PUSHR D2
 PUSHR D4
-CALLFUNC 1.2297; UsrFunc[int __Tango_GetCurrentColor()] Call
+CALLFUNC 1.2292; UsrFunc[int __Tango_GetCurrentColor()] Call
 POP D4
 PUSHR D2
 PUSHR D4
-CALLFUNC 1.2331; UsrFunc[int __Tango_GetCurrentTileOffset()] Call
+CALLFUNC 1.2326; UsrFunc[int __Tango_GetCurrentTileOffset()] Call
 POP D4
 PUSHR D2
 SETR D2 GD5
@@ -9074,7 +9069,7 @@ PUSHR D2
 LOAD D2 0
 PUSHR D2
 PUSHV 0; UsrFunc[int __Tango_PutChar(int, int[], int, int, int, int, int, int)] Params End
-CALLFUNC 1.0283; UsrFunc[int __Tango_PutChar(int, int[], int, int, int, int, int, int)] Call
+CALLFUNC 1.0278; UsrFunc[int __Tango_PutChar(int, int[], int, int, int, int, int, int)] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -9145,7 +9140,7 @@ LOAD D2 0.0009; if() Test
 COMPAREV D2 -10000
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9186 ==; Test 'if'
+GOTOCMP 9181 ==; Test 'if'
 SETR D2 GD4; if() Body Start
 PUSHR D2
 LOAD D2 0.0010
@@ -9168,13 +9163,13 @@ LOAD D2 0.0009; if() Test
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9158 ==; Test 'if'
+GOTOCMP 9153 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0010; UsrFunc[int __Tango_RunFunction(int, bool)] Params Start
 ADDV D2 2
 PUSHR D2
 PUSHV 1; UsrFunc[int __Tango_RunFunction(int, bool)] Params End
-CALLFUNC 0.5309; UsrFunc[int __Tango_RunFunction(int, bool)] Call
+CALLFUNC 0.5304; UsrFunc[int __Tango_RunFunction(int, bool)] Call
 POP D4
 SETR D2 GD4
 PUSHR D2
@@ -9188,7 +9183,7 @@ LOAD D2 0.0009; if() Test
 COMPAREV D2 33
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 9181 ==; Test 'if'
+GOTOCMP 9176 ==; Test 'if'
 PUSHR D4; return Start AND if() Body Start
 LOAD D2 0.0010; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Params Start
 ADDV D2 2
@@ -9199,26 +9194,26 @@ LOAD D2 0.0004
 PUSHR D2
 LOAD D2 0.0003
 PUSHR D2; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Params End
-CALLFUNC 0.4728; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Call
+CALLFUNC 0.4723; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Call
 POP D4
 COMPAREV D2 0
 SETCMP D2 I==
 REF_REMOVE 0.0005
-GOTO 9289; return End
-GOTO 9184; if() Body End
+GOTO 9284; return End
+GOTO 9179; if() Body End
 SETV D2 1; return Start AND if() Else Start
 REF_REMOVE 0.0005
-GOTO 9289; return End AND if() Else End
+GOTO 9284; return End AND if() Else End
 NOP
-GOTO 9195; if() Body End
+GOTO 9190; if() Body End
 LOAD D2 0.0009; if() Test AND if() Else Start
 COMPAREV D2 32
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 9194 ==; Test 'if'
+GOTOCMP 9189 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
 REF_REMOVE 0.0005
-GOTO 9289; return End AND if() Body End
+GOTO 9284; return End AND if() Body End
 NOP; if() Else End
 NOP
 PUSHR D4; unless() Test
@@ -9230,13 +9225,13 @@ LOAD D2 0.0004
 PUSHR D2
 LOAD D2 0.0003
 PUSHR D2; UsrFunc[bool __Tango_CharacterWillFit(char32, int[], int, int)] Params End
-CALLFUNC 0.4705; UsrFunc[bool __Tango_CharacterWillFit(char32, int[], int, int)] Call
+CALLFUNC 0.4700; UsrFunc[bool __Tango_CharacterWillFit(char32, int[], int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 9212 !=; Test 'unless'
+GOTOCMP 9207 !=; Test 'unless'
 SETV D2 1; return Start AND unless() Body Start
 REF_REMOVE 0.0005
-GOTO 9289; return End AND unless() Body End
+GOTO 9284; return End AND unless() Body End
 NOP
 STOREV 0 0.0002
 SETR D2 GD2
@@ -9254,7 +9249,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 9265 ==; for() TestFail?
+GOTOCMP 9260 ==; for() TestFail?
 SETR D2 GD4; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -9263,37 +9258,37 @@ READPODARRAYR D2 D2
 STORE D2 0.0009
 LOAD D2 0.0009; if() Test
 COMPAREV D2 32
-GOTOCMP 9244 ==
+GOTOCMP 9239 ==
 LOAD D2 0.0009
 COMPAREV D2 -10000
-GOTOCMP 9244 ==
+GOTOCMP 9239 ==
 SETV D2 0
-GOTO 9245
+GOTO 9240
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 9251 ==; Test 'if'
+GOTOCMP 9246 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0002
-GOTO 9265; break 1;
-GOTO 9260; if() Body End
+GOTO 9260; break 1;
+GOTO 9255; if() Body End
 LOAD D2 0.0009; if() Test AND if() Else Start
 COMPAREV D2 33
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 9259 ==; Test 'if'
+GOTOCMP 9254 ==; Test 'if'
 SETV D2 0; if() Body Start
 STORE D2 0.0002
-GOTO 9265; break 1; AND if() Body End
+GOTO 9260; break 1; AND if() Body End
 NOP; if() Else End
 NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 9222; for() End
+GOTO 9217; for() End
 NOP
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
-GOTOCMP 9284 ==; Test 'if'
+GOTOCMP 9279 ==; Test 'if'
 PUSHR D4; return Start AND if() Body Start
 LOAD D2 0.0010; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Params Start
 PUSHR D2
@@ -9303,16 +9298,16 @@ LOAD D2 0.0004
 PUSHR D2
 LOAD D2 0.0003
 PUSHR D2; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Params End
-CALLFUNC 0.4728; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Call
+CALLFUNC 0.4723; UsrFunc[bool __Tango_WordWillFit(int, int[], int, int)] Call
 POP D4
 COMPAREV D2 0
 SETCMP D2 I==
 REF_REMOVE 0.0005
-GOTO 9289; return End AND if() Body End
+GOTO 9284; return End AND if() Body End
 NOP
 SETV D2 0; return Start
 REF_REMOVE 0.0005
-GOTO 9289; return End
+GOTO 9284; return End
 REF_REMOVE 0.0005
 POPARGS D5 0.0012
 RETURNFUNC; Func[bool __Tango_NeedsNewLine(int, int)] Body End
@@ -9328,10 +9323,10 @@ LOAD D2 0; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Params Start
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Params End
-CALLFUNC 0.9353; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Call
+CALLFUNC 0.9348; UsrFunc[void __Tango_TransferCenteredLine(int, bool)] Call
 PEEK D4
 PUSHV 3; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Params
-CALLFUNC 1.2197; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
+CALLFUNC 1.2192; UsrFunc[int __Tango_GetCurrSlotDefData(int)] Call
 POP D4
 PUSHR D2
 SETR D2 GD5
@@ -9350,7 +9345,7 @@ POP D0
 READPODARRAYR D2 D2
 PUSHR D2
 PUSHR D4
-CALLFUNC 1.2388; UsrFunc[int __Tango_GetLineHeight()] Call
+CALLFUNC 1.2383; UsrFunc[int __Tango_GetLineHeight()] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -9364,7 +9359,7 @@ POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
 PUSHR D4; return Start
-CALLFUNC 0.4751; UsrFunc[int __Tango_GetTargetOffset()] Call
+CALLFUNC 0.4746; UsrFunc[int __Tango_GetTargetOffset()] Call
 POP D4
 PUSHR D2
 SETR D2 GD5
@@ -9382,7 +9377,7 @@ PUSHARGSV 0 0.0006; Func[void __Tango_TransferCenteredLine(int, bool)] Body Star
 SETR D4 SP2
 PUSHR D4
 PUSHV 35; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0.0005
 LOAD D2 0.0005; if() Test
@@ -9390,7 +9385,7 @@ ANDV D2 256
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9478 !=; Test 'if' AND return (Void) AND if() Body
+GOTOCMP 9473 !=; Test 'if' AND return (Void) AND if() Body
 NOP
 SETR D2 GD2
 PUSHR D2
@@ -9423,7 +9418,7 @@ SUBV D2 16
 STORE D2 0.0002
 PUSHR D4
 PUSHV 8; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0.0001
 LOAD D2 0.0001
@@ -9496,7 +9491,7 @@ RECTR; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, 
 POPARGS D5 0.0012; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End
 LOAD D2 0.0006; if() Test
 COMPAREV D2 0
-GOTOCMP 9477 ==; Test 'if'
+GOTOCMP 9472 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0; UsrFunc[void __Tango_ShiftMenuRight(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_ShiftMenuRight(int)] Params End
@@ -9517,7 +9512,7 @@ LOAD D2 0.0002; if() Test
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9496 ==; Test 'if'
+GOTOCMP 9491 ==; Test 'if'
 LOAD D2 0; if() Body Start
 MULTV D2 5
 STORE D2 0; if() Body End
@@ -9557,7 +9552,7 @@ LOAD D2 0.0002; if() Test
 COMPAREV D2 2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9610 ==; Test 'if'
+GOTOCMP 9605 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9582,7 +9577,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9577 ==; Test 'if'
+GOTOCMP 9572 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9633,14 +9628,14 @@ POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
 SETV D2 1; return Start
-GOTO 9860; return End
-GOTO 9859; if() Body End
+GOTO 9855; return End
+GOTO 9854; if() Body End
 STOREV 4 0; if() Else Start
 LOAD D2 0.0002; if() Test
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9619 ==; Test 'if'
+GOTOCMP 9614 ==; Test 'if'
 LOAD D2 0; if() Body Start
 MULTV D2 5
 STORE D2 0; if() Body End
@@ -9657,7 +9652,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 9710 ==; Test 'if'
+GOTOCMP 9705 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9682,7 +9677,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 9677 ==; Test 'if'
+GOTOCMP 9672 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9733,8 +9728,8 @@ POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
 SETV D2 1; return Start
-GOTO 9860; return End
-GOTO 9858; if() Body End
+GOTO 9855; return End
+GOTO 9853; if() Body End
 SETR D2 GD5; if() Test AND if() Else Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9744,7 +9739,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 3
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9778 ==; Test 'if'
+GOTOCMP 9773 ==; Test 'if'
 SETR D2 GD5; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9762,7 +9757,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 9757 ==; Test 'if'
+GOTOCMP 9752 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9802,7 +9797,7 @@ SETR D3 D2
 POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
-GOTO 9835; if() Body End
+GOTO 9830; if() Body End
 SETR D2 GD5; if() Test AND if() Else Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9820,7 +9815,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 9815 ==; Test 'if'
+GOTOCMP 9810 ==; Test 'if'
 SETR D2 GD5; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -9882,7 +9877,7 @@ POP D0
 POP D2
 WRITEPODARRAYRR D3 D2 0
 SETV D2 0; return Start
-GOTO 9860; return End AND if() Else End
+GOTO 9855; return End AND if() Else End
 NOP; if() Else End
 NOP
 POPARGS D5 0.0003
@@ -9906,7 +9901,7 @@ POP D2
 WRITEPODARRAYRR D3 D2 0
 PUSHR D4
 PUSHV 9; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 PUSHR D2
 SETR D2 GD5
@@ -9962,15 +9957,15 @@ READPODARRAYR D2 D2
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 9943 ==
+GOTOCMP 9938 ==
 LOAD D2 0
 COMPAREV D2 4
-GOTOCMP 9943 ==
+GOTOCMP 9938 ==
 SETV D2 0
-GOTO 9944
+GOTO 9939
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 9958 !=; Test 'if' AND return (Void) AND if() Body
+GOTOCMP 9953 !=; Test 'if' AND return (Void) AND if() Body
 NOP
 LOAD D2 0
 MODV D2 100
@@ -10132,15 +10127,15 @@ SETR D4 SP2
 STOREV 1 0
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 10113 <
+GOTOCMP 10108 <
 LOAD D2 0.0001
 COMPAREV D2 1
-GOTOCMP 10113 >
+GOTOCMP 10108 >
 SETV D2 0
-GOTO 10114
+GOTO 10109
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10118 ==; Test 'if'
+GOTOCMP 10113 ==; Test 'if'
 SETV D2 0; if() Body Start
 STORE D2 0; if() Body End
 NOP
@@ -10152,18 +10147,18 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 10130 ==; Test 'if'
+GOTOCMP 10125 ==; Test 'if'
 SETV D2 0; if() Body Start
 STORE D2 0; if() Body End
 NOP
 LOAD D2 0; unless() Test
 COMPAREV D2 0
-GOTOCMP 10140 !=; Test 'unless'
+GOTOCMP 10135 !=; Test 'unless'
 PUSHR D4; unless() Body Start
 PUSHV 403; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4; unless() Body End
 NOP
 LOAD D2 0; return Start
@@ -10174,15 +10169,15 @@ SETR D4 SP2
 STOREV 1 0
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 10155 <
+GOTOCMP 10150 <
 LOAD D2 0.0001
 COMPAREV D2 9
-GOTOCMP 10155 >
+GOTOCMP 10150 >
 SETV D2 0
-GOTO 10156
+GOTO 10151
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10160 ==; Test 'if'
+GOTOCMP 10155 ==; Test 'if'
 SETV D2 0; if() Body Start
 STORE D2 0; if() Body End
 NOP
@@ -10194,18 +10189,18 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 10172 ==; Test 'if'
+GOTOCMP 10167 ==; Test 'if'
 SETV D2 0; if() Body Start
 STORE D2 0; if() Body End
 NOP
 LOAD D2 0; unless() Test
 COMPAREV D2 0
-GOTOCMP 10182 !=; Test 'unless'
+GOTOCMP 10177 !=; Test 'unless'
 PUSHR D4; unless() Body Start
 PUSHV 401; UsrFunc[void __Tango_LogError(int, untyped)] Params Start
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_LogError(int, untyped)] Params End
-CALLFUNC 1.3179; UsrFunc[void __Tango_LogError(int, untyped)] Call
+CALLFUNC 1.3174; UsrFunc[void __Tango_LogError(int, untyped)] Call
 POP D4; unless() Body End
 NOP
 LOAD D2 0; return Start
@@ -10217,18 +10212,18 @@ REF_INC 0
 LOAD D2 0; InlineFunc[bool IsValidArray(char32[])] Params AND unless() Test
 ISVALIDARRAY D2; InlineFunc[bool IsValidArray(char32[])] Body
 COMPAREV D2 0
-GOTOCMP 10196 !=; Test 'unless'
+GOTOCMP 10191 !=; Test 'unless'
 SETV D2 0; return Start AND unless() Body Start
-GOTO 10207; return End
-GOTO 10205; unless() Body End
+GOTO 10202; return End
+GOTO 10200; unless() Body End
 LOAD D2 0; InlineFunc[int SizeOfArray(untyped[])] Params AND if() Test AND unless() Else Start
 ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
 COMPAREV D2 0
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 10204 ==; Test 'if'
+GOTOCMP 10199 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
-GOTO 10207; return End AND if() Body End
+GOTO 10202; return End AND if() Body End
 NOP; unless() Else End
 NOP
 SETV D2 1; return Start
@@ -10238,21 +10233,21 @@ RETURNFUNC; Func[bool __Tango_ValidateString(char32[])] Body End
 SETR D4 SP2; Func[bool __Tango_ValidateMessage(int)] Body Start
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 10223 <=
+GOTOCMP 10218 <=
 LOAD D2 0
 PUSHR D2
 LOAD D2 0
 LSHIFTV D2 0
 POP D3
 COMPARER D3 D2
-GOTOCMP 10223 !=
+GOTOCMP 10218 !=
 SETV D2 0
-GOTO 10224
+GOTO 10219
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10228 ==; Test 'if'
+GOTOCMP 10223 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
-GOTO 10230; return End AND if() Body End
+GOTO 10225; return End AND if() Body End
 NOP
 SETV D2 1; return Start
 POP D5; return End
@@ -10266,14 +10261,14 @@ READPODARRAYV D2 7
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 10249 ==; Test 'if'
+GOTOCMP 10244 ==; Test 'if'
 SETV D2 3; if() Body Start
 PUSHR D2
 SETR D2 GD2
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 7 D2 0
-GOTO 10280; if() Body End
+GOTO 10275; if() Body End
 SETR D2 GD2; if() Test AND if() Else Start
 PUSHR D2
 POP D0
@@ -10281,7 +10276,7 @@ READPODARRAYV D2 7
 COMPAREV D2 3
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 10279 ==; Test 'if'
+GOTOCMP 10274 ==; Test 'if'
 ALLOCATEMEMV D2 81 0; if() Body Start
 WRITEPODSTRING D2 "tango.zh error: The saved data is invalid for the current version of this quest."
 STORE_OBJECT D2 0.0001
@@ -10316,29 +10311,29 @@ LOAD D2 0.0008; if() Test
 COMPAREV D2 32
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 10403 ==; Test 'if'
+GOTOCMP 10398 ==; Test 'if'
 LOAD D2 0.0007; if() Test AND if() Body Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 COMPAREV D2 0
-GOTOCMP 10306 ==
+GOTOCMP 10301 ==
 LOAD D2 0.0007
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 COMPAREV D2 1
-GOTOCMP 10306 ==
+GOTOCMP 10301 ==
 SETV D2 0
-GOTO 10307
+GOTO 10302
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10377 ==; Test 'if'
+GOTOCMP 10372 ==; Test 'if'
 LOAD D2 0.0008; if() Test AND if() Body Start
 COMPAREV D2 255
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 10339 ==; Test 'if'
+GOTOCMP 10334 ==; Test 'if'
 LOAD D2 0.0001; InlineFunc[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Params Start AND if() Body Start
 PUSHR D2
 LOAD D2 0.0003
@@ -10363,7 +10358,7 @@ PUSHR D2
 PUSHV 128; InlineFunc[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Params End
 DRAWCHARR; InlineFunc[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Body Start
 POPARGS D5 0.0010; InlineFunc[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Body End
-GOTO 10375; if() Body End
+GOTO 10370; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 PUSHR D2
 POP D0
@@ -10371,7 +10366,7 @@ READPODARRAYV D2 0
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 10374 ==; Test 'if'
+GOTOCMP 10369 ==; Test 'if'
 LOAD D2 0.0007; if() Body Start
 PUSHR D2
 POP D0
@@ -10401,7 +10396,7 @@ FASTTILER; InlineFunc[void screendata::FastTile(int, int, int, int, int, int)] B
 POPARGS D5 0.0006; InlineFunc[void screendata::FastTile(int, int, int, int, int, int)] Body End AND if() Body End
 NOP; if() Else End
 NOP
-GOTO 10402; if() Body End
+GOTO 10397; if() Body End
 LOAD D2 0.0001; InlineFunc[void screendata::FastTile(int, int, int, int, int, int)] Params Start AND if() Else Start
 PUSHR D2
 LOAD D2 0.0003
@@ -10434,7 +10429,7 @@ LOAD D2 0.0008; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params Sta
 PUSHR D2
 LOAD D2 0.0007
 PUSHR D2; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Params End
-CALLFUNC 0.4914; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
+CALLFUNC 0.4909; UsrFunc[int __Tango_GetCharacterWidth(char32, int[])] Call
 POP D4
 REF_REMOVE 0.0007; return End
 POPARGS D5 0.0009
@@ -10475,7 +10470,7 @@ PUSHR D4
 CALLFUNC 0.0685; UsrFunc[bool Tango_MenuIsActive()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 10465 ==
+GOTOCMP 10460 ==
 SETR D2 GD2
 PUSHR D2
 POP D0
@@ -10487,22 +10482,22 @@ POP D0
 READPODARRAYV D2 24
 POP D3
 COMPARER D3 D2
-GOTOCMP 10465 !=
+GOTOCMP 10460 !=
 SETV D2 1
-GOTO 10466
+GOTO 10461
 SETV D2 0
 STORE D2 0
 LOAD D2 0.0003; if() Test
 COMPAREV D2 1
-GOTOCMP 10475 ==
+GOTOCMP 10470 ==
 LOAD D2 0.0003
 COMPAREV D2 2
-GOTOCMP 10475 ==
+GOTOCMP 10470 ==
 SETV D2 0
-GOTO 10476
+GOTO 10471
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10488 ==; Test 'if'
+GOTOCMP 10483 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_DrawColorBackdrop(int, int, int)] Params Start
 PUSHR D2
@@ -10510,20 +10505,20 @@ LOAD D2 0.0002
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_DrawColorBackdrop(int, int, int)] Params End
-CALLFUNC 1.0587; UsrFunc[void __Tango_DrawColorBackdrop(int, int, int)] Call
+CALLFUNC 1.0582; UsrFunc[void __Tango_DrawColorBackdrop(int, int, int)] Call
 POP D4
-GOTO 10552; if() Body End
+GOTO 10547; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 3
-GOTOCMP 10496 ==
+GOTOCMP 10491 ==
 LOAD D2 0.0003
 COMPAREV D2 4
-GOTOCMP 10496 ==
+GOTOCMP 10491 ==
 SETV D2 0
-GOTO 10497
+GOTO 10492
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10509 ==; Test 'if'
+GOTOCMP 10504 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_DrawTileBackdrop(int, int, int)] Params Start
 PUSHR D2
@@ -10531,20 +10526,20 @@ LOAD D2 0.0002
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_DrawTileBackdrop(int, int, int)] Params End
-CALLFUNC 1.0662; UsrFunc[void __Tango_DrawTileBackdrop(int, int, int)] Call
+CALLFUNC 1.0657; UsrFunc[void __Tango_DrawTileBackdrop(int, int, int)] Call
 POP D4
-GOTO 10551; if() Body End
+GOTO 10546; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 5
-GOTOCMP 10517 ==
+GOTOCMP 10512 ==
 LOAD D2 0.0003
 COMPAREV D2 6
-GOTOCMP 10517 ==
+GOTOCMP 10512 ==
 SETV D2 0
-GOTO 10518
+GOTO 10513
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10530 ==; Test 'if'
+GOTOCMP 10525 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0004; UsrFunc[void __Tango_DrawComboBackdrop(int, int, int)] Params Start
 PUSHR D2
@@ -10552,14 +10547,14 @@ LOAD D2 0.0002
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_DrawComboBackdrop(int, int, int)] Params End
-CALLFUNC 1.0722; UsrFunc[void __Tango_DrawComboBackdrop(int, int, int)] Call
+CALLFUNC 1.0717; UsrFunc[void __Tango_DrawComboBackdrop(int, int, int)] Call
 POP D4
-GOTO 10550; if() Body End
+GOTO 10545; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 7
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 10549 ==; Test 'if'
+GOTOCMP 10544 ==; Test 'if'
 PUSHR D4; if() Body Start
 SETR D2 GD3; UsrFunc[void __Tango_DrawComplexBackdrop(untyped[], int, int)] Params Start
 PUSHR D2
@@ -10572,7 +10567,7 @@ LOAD D2 0.0002
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_DrawComplexBackdrop(untyped[], int, int)] Params End
-CALLFUNC 1.0784; UsrFunc[void __Tango_DrawComplexBackdrop(untyped[], int, int)] Call
+CALLFUNC 1.0779; UsrFunc[void __Tango_DrawComplexBackdrop(untyped[], int, int)] Call
 POP D4; if() Body End
 NOP; if() Else End
 NOP; if() Else End
@@ -10580,9 +10575,9 @@ NOP; if() Else End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 10559 ==; Test 'if'
+GOTOCMP 10554 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 1.1596; UsrFunc[void __Tango_DrawMenuCursor()] Call
+CALLFUNC 1.1591; UsrFunc[void __Tango_DrawMenuCursor()] Call
 POP D4; if() Body End
 NOP
 PUSHR D4
@@ -10594,21 +10589,21 @@ LOAD D2 0.0002
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_TransferText(int, int, int, int)] Params End
-CALLFUNC 1.1239; UsrFunc[void __Tango_TransferText(int, int, int, int)] Call
+CALLFUNC 1.1234; UsrFunc[void __Tango_TransferText(int, int, int, int)] Call
 POP D4
 LOAD D2 0; if() Test
 COMPAREV D2 0
-GOTOCMP 10581 ==; Test 'if'
+GOTOCMP 10576 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0002; UsrFunc[void __Tango_DrawMenuScrollIndicators(int, int)] Params Start
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void __Tango_DrawMenuScrollIndicators(int, int)] Params End
-CALLFUNC 1.1643; UsrFunc[void __Tango_DrawMenuScrollIndicators(int, int)] Call
+CALLFUNC 1.1638; UsrFunc[void __Tango_DrawMenuScrollIndicators(int, int)] Call
 POP D4; if() Body End
 NOP
 PUSHR D4
-CALLFUNC 1.1461; UsrFunc[void __Tango_DrawMoreIcon()] Call
+CALLFUNC 1.1456; UsrFunc[void __Tango_DrawMoreIcon()] Call
 POP D4
 POPARGS D5 0.0006
 RETURNFUNC; Func[void __Tango_DrawToScreen()] Body End
@@ -10623,10 +10618,10 @@ READPODARRAYR D2 D2
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 10602 ==; Test 'if'
+GOTOCMP 10597 ==; Test 'if'
 SETV D2 128; if() Body Start
 STORE D2 0
-GOTO 10604; if() Body End
+GOTO 10599; if() Body End
 SETV D2 64; if() Else Start
 STORE D2 0; if() Else End
 NOP
@@ -10698,10 +10693,10 @@ READPODARRAYR D2 D2
 COMPAREV D2 3
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 10677 ==; Test 'if'
+GOTOCMP 10672 ==; Test 'if'
 SETV D2 128; if() Body Start
 STORE D2 0
-GOTO 10679; if() Body End
+GOTO 10674; if() Body End
 SETV D2 64; if() Else Start
 STORE D2 0; if() Else End
 NOP
@@ -10758,10 +10753,10 @@ READPODARRAYR D2 D2
 COMPAREV D2 5
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 10737 ==; Test 'if'
+GOTOCMP 10732 ==; Test 'if'
 SETV D2 128; if() Body Start
 STORE D2 0
-GOTO 10739; if() Body End
+GOTO 10734; if() Body End
 SETV D2 64; if() Else Start
 STORE D2 0; if() Else End
 NOP
@@ -10823,7 +10818,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 11144 ==; for() TestFail?
+GOTOCMP 11139 ==; for() TestFail?
 LOAD D2 0.0004; if() Test AND for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -10832,29 +10827,29 @@ READPODARRAYR D2 D2
 COMPAREV D2 4
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 10963 ==; Test 'if'
+GOTOCMP 10958 ==; Test 'if'
 LOAD D2 0.0004; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0
 POP D0
 READPODARRAYR D2 D2
 COMPAREV D2 1
-GOTOCMP 10824 ==
+GOTOCMP 10819 ==
 LOAD D2 0.0004
 PUSHR D2
 LOAD D2 0
 POP D0
 READPODARRAYR D2 D2
 COMPAREV D2 3
-GOTOCMP 10824 ==
+GOTOCMP 10819 ==
 SETV D2 0
-GOTO 10825
+GOTO 10820
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 10830 ==; Test 'if'
+GOTOCMP 10825 ==; Test 'if'
 SETV D2 128; if() Body Start
 STORE D2 0.0001
-GOTO 10832; if() Body End
+GOTO 10827; if() Body End
 SETV D2 64; if() Else Start
 STORE D2 0.0001; if() Else End
 NOP
@@ -10866,7 +10861,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 10901 ==; Test 'if'
+GOTOCMP 10896 ==; Test 'if'
 PUSHV 6; InlineFunc[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Params Start AND if() Body Start
 LOAD D2 0.0003
 PUSHR D2
@@ -10925,7 +10920,7 @@ LOAD D2 0.0001
 PUSHR D2; InlineFunc[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Params End
 DRAWTILER; InlineFunc[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start
 POPARGS D5 0.0015; InlineFunc[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body End
-GOTO 10961; if() Body End
+GOTO 10956; if() Body End
 PUSHV 6; InlineFunc[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Params Start AND if() Else Start
 LOAD D2 0.0003
 PUSHR D2
@@ -10987,7 +10982,7 @@ PUSHR D2; InlineFunc[void screendata::DrawCombo(int, int, int, int, int, int, in
 DRAWCOMBOR; InlineFunc[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start
 POPARGS D5 0.0016; InlineFunc[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body End AND if() Else End
 NOP
-GOTO 11139; if() Body End
+GOTO 11134; if() Body End
 LOAD D2 0.0004; if() Test AND if() Else Start
 PUSHR D2
 LOAD D2 0
@@ -10996,7 +10991,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 6
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 11079 ==; Test 'if'
+GOTOCMP 11074 ==; Test 'if'
 LOAD D2 0.0004; if() Test AND if() Body Start
 PUSHR D2
 LOAD D2 0
@@ -11005,10 +11000,10 @@ READPODARRAYR D2 D2
 COMPAREV D2 5
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 10984 ==; Test 'if'
+GOTOCMP 10979 ==; Test 'if'
 SETV D2 128; if() Body Start
 STORE D2 0.0001
-GOTO 10986; if() Body End
+GOTO 10981; if() Body End
 SETV D2 64; if() Else Start
 STORE D2 0.0001; if() Else End
 NOP
@@ -11103,7 +11098,7 @@ LOAD D2 0.0001
 PUSHR D2; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Params End
 RECTR; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start
 POPARGS D5 0.0012; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End
-GOTO 11138; if() Body End
+GOTO 11133; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0004; UsrFunc[void __Tango_DrawFrameText(int, int[], int[], int, int, int, int)] Params Start
 PUSHR D2
@@ -11161,14 +11156,14 @@ READPODARRAYR D2 D2
 POP D3
 ADDR D2 D3
 PUSHR D2; UsrFunc[void __Tango_DrawFrameText(int, int[], int[], int, int, int, int)] Params End
-CALLFUNC 1.1148; UsrFunc[void __Tango_DrawFrameText(int, int[], int[], int, int, int, int)] Call
+CALLFUNC 1.1143; UsrFunc[void __Tango_DrawFrameText(int, int[], int[], int, int, int, int)] Call
 POP D4; if() Else End
 NOP; if() Else End
 NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 7
 STORE D2 0
-GOTO 10790; for() End
+GOTO 10785; for() End
 NOP
 REF_REMOVE 0.0004
 POPARGS D5 0.0005
@@ -11183,7 +11178,7 @@ LOAD D2 0.0007; if() Test
 COMPAREV D2 9
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11173 ==; Test 'if'
+GOTOCMP 11168 ==; Test 'if'
 LOAD D2 0.0002; if() Body Start
 PUSHR D2
 PUSHR D4
@@ -11191,18 +11186,18 @@ LOAD D2 0.0006; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Params Start
 PUSHR D2
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Params End
-CALLFUNC 0.4780; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Call
+CALLFUNC 0.4775; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Call
 POP D4
 POP D3
 SUBR D3 D2
 SETR D2 D3
 STORE D2 0.0002
-GOTO 11193; if() Body End
+GOTO 11188; if() Body End
 LOAD D2 0.0007; if() Test AND if() Else Start
 COMPAREV D2 8
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11192 ==; Test 'if'
+GOTOCMP 11187 ==; Test 'if'
 LOAD D2 0.0002; if() Body Start
 PUSHR D2
 PUSHR D4
@@ -11210,7 +11205,7 @@ LOAD D2 0.0006; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Params Start
 PUSHR D2
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Params End
-CALLFUNC 0.4780; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Call
+CALLFUNC 0.4775; UsrFunc[int Tango_GetStringWidth(char32[], int[])] Call
 POP D4
 MULTV D2 0.5000
 POP D3
@@ -11228,7 +11223,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 11234 ==; for() TestFail?
+GOTOCMP 11229 ==; for() TestFail?
 LOAD D2 0.0002; for() Body Start
 PUSHR D2
 PUSHR D4
@@ -11250,7 +11245,7 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 6; UsrFunc[int __Tango_PutChar(int, int[], int, int, int, int, int, int)] Params End
-CALLFUNC 1.0283; UsrFunc[int __Tango_PutChar(int, int[], int, int, int, int, int, int)] Call
+CALLFUNC 1.0278; UsrFunc[int __Tango_PutChar(int, int[], int, int, int, int, int, int)] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -11258,7 +11253,7 @@ STORE D2 0.0002; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 11195; for() End
+GOTO 11190; for() End
 NOP
 REF_REMOVE 0.0005
 REF_REMOVE 0.0006
@@ -11339,7 +11334,7 @@ READPODARRAYR D2 D2
 COMPAREV D2 3
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11327 ==; Test 'if'
+GOTOCMP 11322 ==; Test 'if'
 LOAD D2 0; if() Body Start
 PUSHR D2
 SETR D2 GD5
@@ -11382,7 +11377,7 @@ POP D0
 READPODARRAYR D2 D2
 ANDV D2 256
 COMPAREV D2 0
-GOTOCMP 11368 ==
+GOTOCMP 11363 ==
 SETR D2 GD5
 PUSHR D2
 LOAD D2 0.0010
@@ -11390,12 +11385,12 @@ ADDV D2 1
 POP D0
 READPODARRAYR D2 D2
 COMPAREV D2 3
-GOTOCMP 11368 ==
+GOTOCMP 11363 ==
 SETV D2 1
-GOTO 11369
+GOTO 11364
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 11458 ==; Test 'if'
+GOTOCMP 11453 ==; Test 'if'
 SETR D2 GD16; if() Body Start
 PUSHR D2
 LOAD D2 0.0006
@@ -11419,7 +11414,7 @@ LOAD D2 0.0001
 PUSHR D2
 PUSHR D4
 PUSHV 4; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0003
@@ -11515,10 +11510,10 @@ READPODARRAYR D2 D2
 COMPAREV D2 8
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11494 ==; Test 'if'
+GOTOCMP 11489 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0006
-GOTO 11525; if() Body End
+GOTO 11520; if() Body End
 SETR D2 GD5; if() Test AND if() Else Start
 PUSHR D2
 LOAD D2 0.0007
@@ -11528,11 +11523,11 @@ READPODARRAYR D2 D2
 COMPAREV D2 2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11524 ==; Test 'if'
+GOTOCMP 11519 ==; Test 'if'
 LOAD D2 0.0004; if() Test AND if() Body Start
 ANDV D2 128
 COMPAREV D2 0
-GOTOCMP 11518 ==
+GOTOCMP 11513 ==
 SETR D2 GD5
 PUSHR D2
 LOAD D2 0.0007
@@ -11540,12 +11535,12 @@ ADDV D2 18
 POP D0
 READPODARRAYR D2 D2
 COMPAREV D2 0
-GOTOCMP 11518 !=
+GOTOCMP 11513 !=
 SETV D2 0
-GOTO 11519
+GOTO 11514
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 11523 ==; Test 'if'
+GOTOCMP 11518 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0006; if() Body End
 NOP; if() Body End
@@ -11553,7 +11548,7 @@ NOP; if() Else End
 NOP
 LOAD D2 0.0006; unless() Test
 COMPAREV D2 0
-GOTOCMP 11594 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 11589 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETR D2 GD3
 PUSHR D2
@@ -11566,7 +11561,7 @@ LOAD D2 0.0003; if() Test
 COMPAREV D2 0
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 11594 !=; Test 'if' AND return (Void) AND if() Body
+GOTOCMP 11589 !=; Test 'if' AND return (Void) AND if() Body
 NOP
 SETR D2 GD3
 PUSHR D2
@@ -11626,7 +11621,7 @@ PUSHR D4; unless() Test
 CALLFUNC 0.1910; UsrFunc[bool __Tango_CursorPosIsValid()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 11642 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 11637 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 PUSHV 6; InlineFunc[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Params Start
 SETR D2 GD2
@@ -11679,7 +11674,7 @@ PUSHR D4; if() Test
 CALLFUNC 0.1787; UsrFunc[bool __Tango_MenuCanScrollUp()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 11695 ==; Test 'if'
+GOTOCMP 11690 ==; Test 'if'
 PUSHV 6; InlineFunc[void screendata::FastCombo(int, int, int, int, int, int)] Params Start AND if() Body Start
 LOAD D2 0.0002
 PUSHR D2
@@ -11725,7 +11720,7 @@ PUSHR D4; if() Test
 CALLFUNC 0.1829; UsrFunc[bool __Tango_MenuCanScrollDown()] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 11741 ==; Test 'if'
+GOTOCMP 11736 ==; Test 'if'
 PUSHV 6; InlineFunc[void screendata::FastCombo(int, int, int, int, int, int)] Params Start AND if() Body Start
 LOAD D2 0.0002
 PUSHR D2
@@ -11911,7 +11906,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -10
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 11899 ==; Test 'if'
+GOTOCMP 11894 ==; Test 'if'
 SETR D2 GD3; if() Body Start
 PUSHR D2
 LOAD D2 0
@@ -11923,7 +11918,7 @@ SETR D2 GD2
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 6 D2 0
-GOTO 11905; if() Body End
+GOTO 11900; if() Body End
 SETV D2 -10; if() Else Start
 PUSHR D2
 SETR D2 GD2
@@ -11938,41 +11933,41 @@ LOAD D2 0; if() Test
 COMPAREV D2 -300
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11916 ==; Test 'if'
+GOTOCMP 11911 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 11950; return End AND if() Body End
+GOTO 11945; return End AND if() Body End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 -400
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11924 ==; Test 'if'
+GOTOCMP 11919 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 11950; return End AND if() Body End
+GOTO 11945; return End AND if() Body End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 -100
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11932 ==; Test 'if'
+GOTOCMP 11927 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 11950; return End AND if() Body End
+GOTO 11945; return End AND if() Body End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 -200
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11940 ==; Test 'if'
+GOTOCMP 11935 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 11950; return End AND if() Body End
+GOTO 11945; return End AND if() Body End
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 -600
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11948 ==; Test 'if'
+GOTOCMP 11943 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 11950; return End AND if() Body End
+GOTO 11945; return End AND if() Body End
 NOP
 SETV D2 0; return Start
 POP D5; return End
@@ -11985,7 +11980,7 @@ READPODARRAYV D2 11
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11964 ==; Test 'if'
+GOTOCMP 11959 ==; Test 'if'
 PUSHR D4; if() Body Start
 CALLFUNC 0.0125; UsrFunc[void __Tango_FreezeScreen()] Call
 POP D4; if() Body End
@@ -12019,7 +12014,7 @@ READPODARRAYV D2 11
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 11998 ==; Test 'if'
+GOTOCMP 11993 ==; Test 'if'
 PUSHR D4; if() Body Start
 CALLFUNC 0.0128; UsrFunc[void __Tango_UnfreezeScreen()] Call
 POP D4; if() Body End
@@ -12038,7 +12033,7 @@ LOAD D2 0.0007; if() Test
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 12025 ==; Test 'if'
+GOTOCMP 12020 ==; Test 'if'
 SETV D2 45; if() Body Start
 PUSHR D2
 LOAD D2 0.0008
@@ -12056,7 +12051,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 10
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 12168 ==; for() TestFail?
+GOTOCMP 12163 ==; for() TestFail?
 LOAD D2 0.0007; for() Body Start
 PUSHR D2
 LOAD D2 0.0004
@@ -12068,26 +12063,26 @@ MODV D2 10
 STORE D2 0.0003
 LOAD D2 0.0004; if() Test
 COMPAREV D2 1
-GOTOCMP 12049 >=
+GOTOCMP 12044 >=
 LOAD D2 0.0006
 COMPAREV D2 0
-GOTOCMP 12049 !=
+GOTOCMP 12044 !=
 SETV D2 0
-GOTO 12050
+GOTO 12045
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 12080 ==; Test 'if'
+GOTOCMP 12075 ==; Test 'if'
 LOAD D2 0.0003; if() Test AND if() Body Start
 COMPAREV D2 0
-GOTOCMP 12060 >
+GOTOCMP 12055 >
 LOAD D2 0.0002
 COMPAREV D2 0
-GOTOCMP 12060 !=
+GOTOCMP 12055 !=
 SETV D2 0
-GOTO 12061
+GOTO 12056
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 12078 ==; Test 'if'
+GOTOCMP 12073 ==; Test 'if'
 LOAD D2 0.0003; if() Body Start
 ADDV D2 48
 PUSHR D2
@@ -12104,22 +12099,22 @@ STORE D2 0.0005
 SETV D2 1
 STORE D2 0.0002; if() Body End
 NOP
-GOTO 12126; if() Body End
+GOTO 12121; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12089 ==; Test 'if'
+GOTOCMP 12084 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 ADDV D2 1
 STORE D2 0.0001
-GOTO 12125; if() Body End
+GOTO 12120; if() Body End
 NOP; for() LoopTest AND if() Else Start
 LOAD D2 0.0001
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 12111 ==; for() TestFail?
+GOTOCMP 12106 ==; for() TestFail?
 SETV D2 48; for() Body Start
 PUSHR D2
 LOAD D2 0.0008
@@ -12135,7 +12130,7 @@ STORE D2 0.0005; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 SUBV D2 1
 STORE D2 0.0001
-GOTO 12089; for() End
+GOTO 12084; for() End
 NOP
 LOAD D2 0.0003
 ADDV D2 48
@@ -12166,15 +12161,15 @@ LOAD D2 0.0004; if() Test
 COMPAREV D2 1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12145 ==; Test 'if'
+GOTOCMP 12140 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0002
-GOTO 12163; if() Body End
+GOTO 12158; if() Body End
 LOAD D2 0.0004; if() Test AND if() Else Start
 COMPAREV D2 0.1000
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12162 ==; Test 'if'
+GOTOCMP 12157 ==; Test 'if'
 SETV D2 46; if() Body Start
 PUSHR D2
 LOAD D2 0.0008
@@ -12192,7 +12187,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 12027; for() End
+GOTO 12022; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -12250,7 +12245,7 @@ LOAD D2 0.0001
 POP D0
 READPODARRAYR D2 D2
 REF_REMOVE 0
-GOTO 12227; return End
+GOTO 12222; return End
 REF_REMOVE 0
 POPARGS D5 0.0002
 RETURNFUNC; Func[int __Tango_GetCurrFontData(int)] Body End
@@ -12292,30 +12287,30 @@ PUSHV 0; Func[int __Tango_GetCurrentCSet()] Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 10; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 12277 ==; Test 'if'
+GOTOCMP 12272 ==; Test 'if'
 LOAD D2 0; return Start AND if() Body Start
-GOTO 12295; return End AND if() Body End
+GOTO 12290; return End AND if() Body End
 NOP
 PUSHR D4
 PUSHV 8; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12293 ==; Test 'if'
+GOTOCMP 12288 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 10; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0; if() Body End
 NOP
@@ -12326,30 +12321,30 @@ PUSHV 0; Func[int __Tango_GetCurrentColor()] Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 11; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 12311 ==; Test 'if'
+GOTOCMP 12306 ==; Test 'if'
 LOAD D2 0; return Start AND if() Body Start
-GOTO 12329; return End AND if() Body End
+GOTO 12324; return End AND if() Body End
 NOP
 PUSHR D4
 PUSHV 9; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12327 ==; Test 'if'
+GOTOCMP 12322 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 11; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0; if() Body End
 NOP
@@ -12359,34 +12354,34 @@ RETURNFUNC; Func[int __Tango_GetCurrentColor()] Body End
 SETR D4 SP2; Func[int __Tango_GetCurrentTileOffset()] Body Start
 PUSHR D4; return Start
 PUSHV 12; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 RETURNFUNC; return End AND Func[int __Tango_GetCurrentTileOffset()] Body End
 PUSHV 0; Func[int __Tango_GetCurrentSpeed()] Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 13; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12355 ==; Test 'if'
+GOTOCMP 12350 ==; Test 'if'
 PUSHR D4; return Start AND if() Body Start
 PUSHV 12; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
-GOTO 12365; return End
-GOTO 12363; if() Body End
+GOTO 12360; return End
+GOTO 12358; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 12362 ==; Test 'if'
+GOTOCMP 12357 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
-GOTO 12365; return End AND if() Body End
+GOTO 12360; return End AND if() Body End
 NOP; if() Else End
 NOP
 LOAD D2 0; return Start
@@ -12396,17 +12391,17 @@ PUSHV 0; Func[int __Tango_GetCurrentSFX()] Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 14; UsrFunc[int __Tango_GetCurrSlotData(int)] Params
-CALLFUNC 1.2182; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
+CALLFUNC 1.2177; UsrFunc[int __Tango_GetCurrSlotData(int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12384 ==; Test 'if'
+GOTOCMP 12379 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 13; UsrFunc[int __Tango_GetCurrStyleData(int)] Params
-CALLFUNC 1.2248; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
+CALLFUNC 1.2243; UsrFunc[int __Tango_GetCurrStyleData(int)] Call
 POP D4
 STORE D2 0; if() Body End
 NOP
@@ -12432,7 +12427,7 @@ READPODARRAYV D2 5
 POP D3
 ADDR D2 D3
 REF_REMOVE 0
-GOTO 12409; return End
+GOTO 12404; return End
 REF_REMOVE 0
 POP D5
 RETURNFUNC; Func[int __Tango_GetLineHeight()] Body End
@@ -12462,9 +12457,9 @@ READPODARRAYR D2 D2
 COMPAREV D2 -10
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12440 ==; Test 'if'
+GOTOCMP 12435 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
-GOTO 12454; return End AND if() Body End
+GOTO 12449; return End AND if() Body End
 NOP
 SETR D2 GD5
 PUSHR D2
@@ -12492,7 +12487,7 @@ STORE D2 0.0003
 PUSHR D4
 LOAD D2 0.0003; UsrFunc[int __Tango_GetNumSCCArgs(int)] Params Start
 PUSHR D2; UsrFunc[int __Tango_GetNumSCCArgs(int)] Params End
-CALLFUNC 1.3082; UsrFunc[int __Tango_GetNumSCCArgs(int)] Call
+CALLFUNC 1.3077; UsrFunc[int __Tango_GetNumSCCArgs(int)] Call
 POP D4
 STORE D2 0.0002
 ALLOCATEMEMV D2 3 0
@@ -12511,7 +12506,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 12507 ==; for() TestFail?
+GOTOCMP 12502 ==; for() TestFail?
 SETR D2 GD4; for() Body Start
 PUSHR D2
 LOAD D2 0.0004
@@ -12531,18 +12526,18 @@ STORE D2 0.0004; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 12479; for() End
+GOTO 12474; for() End
 NOP
 LOAD D2 0.0003; if() Test
 COMPAREV D2 11
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 12767 ==; Test 'if'
+GOTOCMP 12762 ==; Test 'if'
 LOAD D2 0.0003; if() Test AND if() Body Start
 COMPAREV D2 2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12536 ==; Test 'if'
+GOTOCMP 12531 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 0.2015; UsrFunc[void __Tango_SetVar(int, int)] Params Start
 LOAD D2 0.0001
@@ -12550,7 +12545,7 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_SetVar(int, int)] Params End
-CALLFUNC 0.6961; UsrFunc[void __Tango_SetVar(int, int)] Call
+CALLFUNC 0.6956; UsrFunc[void __Tango_SetVar(int, int)] Call
 PEEK D4
 PUSHV 1.3059; UsrFunc[void __Tango_SetVar(int, int)] Params Start
 LOAD D2 0.0001
@@ -12558,14 +12553,14 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 1
 PUSHR D2; UsrFunc[void __Tango_SetVar(int, int)] Params End
-CALLFUNC 0.6961; UsrFunc[void __Tango_SetVar(int, int)] Call
+CALLFUNC 0.6956; UsrFunc[void __Tango_SetVar(int, int)] Call
 POP D4
-GOTO 12765; if() Body End
+GOTO 12760; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 3
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12551 ==; Test 'if'
+GOTOCMP 12546 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 5.1391; UsrFunc[void __Tango_SetVar(int, int)] Params Start
 LOAD D2 0.0001
@@ -12573,14 +12568,14 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[void __Tango_SetVar(int, int)] Params End
-CALLFUNC 0.6961; UsrFunc[void __Tango_SetVar(int, int)] Call
+CALLFUNC 0.6956; UsrFunc[void __Tango_SetVar(int, int)] Call
 POP D4
-GOTO 12764; if() Body End
+GOTO 12759; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 4
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12583 ==; Test 'if'
+GOTOCMP 12578 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 PUSHR D2
 POP D0
@@ -12597,22 +12592,22 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 12581 ==; Test 'if'
+GOTOCMP 12576 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 2
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 12763; if() Body End
+GOTO 12758; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 5
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12608 ==; Test 'if'
+GOTOCMP 12603 ==; Test 'if'
 LOAD D2 0.0001; InlineFunc[int Rand(int)] Params Start AND if() Test AND if() Body Start
 PUSHR D2
 POP D0
@@ -12622,22 +12617,22 @@ RNDR D2 D3; InlineFunc[int Rand(int)] Body
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12606 ==; Test 'if'
+GOTOCMP 12601 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 12762; if() Body End
+GOTO 12757; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 6
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12632 ==; Test 'if'
+GOTOCMP 12627 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 PUSHR D2
 POP D0
@@ -12646,22 +12641,22 @@ PUSHR D2
 POP D0
 SETR D2 LINKITEMD
 COMPAREV D2 0
-GOTOCMP 12630 ==; Test 'if'
+GOTOCMP 12625 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 12761; if() Body End
+GOTO 12756; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 7
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12664 ==; Test 'if'
+GOTOCMP 12659 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 PUSHR D2
 POP D0
@@ -12678,22 +12673,22 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 12662 ==; Test 'if'
+GOTOCMP 12657 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 2
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 12760; if() Body End
+GOTO 12755; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 8
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12708 ==; Test 'if'
+GOTOCMP 12703 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 PUSHR D2
 POP D0
@@ -12722,22 +12717,22 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 12706 ==; Test 'if'
+GOTOCMP 12701 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 2
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 12759; if() Body End
+GOTO 12754; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 9
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12735 ==; Test 'if'
+GOTOCMP 12730 ==; Test 'if'
 LOAD D2 0.0001; if() Test AND if() Body Start
 PUSHR D2
 POP D0
@@ -12749,17 +12744,17 @@ ANDV D2 1
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 12733 ==; Test 'if'
+GOTOCMP 12728 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4; if() Body End
 NOP
-GOTO 12758; if() Body End
+GOTO 12753; if() Body End
 PUSHR D4; if() Test AND if() Else Start
 PUSHV 8; UsrFunc[int NumTriforcePieces(int)] Params
 CALLFUNC 0.0262; UsrFunc[int NumTriforcePieces(int)] Call
@@ -12773,14 +12768,14 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 12757 ==; Test 'if'
+GOTOCMP 12752 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void __Tango_FuncGoto(int)] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
 PUSHR D2; UsrFunc[void __Tango_FuncGoto(int)] Params End
-CALLFUNC 0.6627; UsrFunc[void __Tango_FuncGoto(int)] Call
+CALLFUNC 0.6622; UsrFunc[void __Tango_FuncGoto(int)] Call
 POP D4; if() Body End
 NOP; if() Else End
 NOP; if() Else End
@@ -12791,12 +12786,12 @@ NOP; if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP
-GOTO 13074; if() Body End
+GOTO 13069; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 11
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12805 ==; Test 'if'
+GOTOCMP 12800 ==; Test 'if'
 LOAD D2 0.0001; InlineFunc[int Min(...int[])] Params Start AND if() Body Start
 PUSHR D2
 POP D0
@@ -12829,12 +12824,12 @@ PUSHR D2
 POP D0
 POP D2
 SETR GAMECOUNTERD D2
-GOTO 13073; if() Body End
+GOTO 13068; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 12
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12837 ==; Test 'if'
+GOTOCMP 12832 ==; Test 'if'
 LOAD D2 0.0001; InlineFunc[int Max(...int[])] Params Start AND if() Body Start
 PUSHR D2
 POP D0
@@ -12861,12 +12856,12 @@ PUSHR D2
 POP D0
 POP D2
 SETR GAMECOUNTERD D2
-GOTO 13072; if() Body End
+GOTO 13067; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 13
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12868 ==; Test 'if'
+GOTOCMP 12863 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[int Clamp(int, int, int)] Params Start
 PUSHR D2
@@ -12892,12 +12887,12 @@ PUSHR D2
 POP D0
 POP D2
 SETR GAMECOUNTERD D2
-GOTO 13071; if() Body End
+GOTO 13066; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 14
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12920 ==; Test 'if'
+GOTOCMP 12915 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 PUSHR D2
 POP D0
@@ -12944,12 +12939,12 @@ PUSHR D2
 POP D0
 POP D2
 SETR GAMECOUNTERD D2
-GOTO 13070; if() Body End
+GOTO 13065; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 15
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 12966 ==; Test 'if'
+GOTOCMP 12961 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 PUSHR D2
 POP D0
@@ -12990,12 +12985,12 @@ PUSHR D2
 POP D0
 POP D2
 SETR GAMECOUNTERD D2
-GOTO 13069; if() Body End
+GOTO 13064; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 16
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13011 ==; Test 'if'
+GOTOCMP 13006 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 PUSHR D2
 POP D0
@@ -13035,12 +13030,12 @@ PUSHR D2
 POP D0
 POP D2
 SETR GAMECOUNTERD D2
-GOTO 13068; if() Body End
+GOTO 13063; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 17
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13027 ==; Test 'if'
+GOTOCMP 13022 ==; Test 'if'
 SETV D2 1; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -13051,12 +13046,12 @@ PUSHR D2
 POP D0
 POP D2
 SETR LINKITEMD D2
-GOTO 13067; if() Body End
+GOTO 13062; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 18
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13043 ==; Test 'if'
+GOTOCMP 13038 ==; Test 'if'
 SETV D2 0; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -13067,23 +13062,23 @@ PUSHR D2
 POP D0
 POP D2
 SETR LINKITEMD D2
-GOTO 13066; if() Body End
+GOTO 13061; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 21
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13054 ==; Test 'if'
+GOTOCMP 13049 ==; Test 'if'
 LOAD D2 0.0001; InlineFunc[void Audio::PlaySound(int)] Params Start AND if() Body Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0; InlineFunc[void Audio::PlaySound(int)] Params End
 PLAYSOUNDR D2; InlineFunc[void Audio::PlaySound(int)] Body
-GOTO 13065; if() Body End
+GOTO 13060; if() Body End
 LOAD D2 0.0003; if() Test AND if() Else Start
 COMPAREV D2 22
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13064 ==; Test 'if'
+GOTOCMP 13059 ==; Test 'if'
 LOAD D2 0.0001; InlineFunc[void Audio::PlayMIDI(int)] Params Start AND if() Body Start
 PUSHR D2
 POP D0
@@ -13103,7 +13098,7 @@ NOP
 LOAD D2 0.0002; return Start
 ADDV D2 1
 REF_REMOVE 0.0001
-GOTO 13080; return End
+GOTO 13075; return End
 REF_REMOVE 0.0001
 POPARGS D5 0.0005
 RETURNFUNC; Func[int __Tango_RunStringControlCode(int)] Body End
@@ -13112,74 +13107,74 @@ LOAD D2 0; if() Test
 COMPAREV D2 9
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 13145 ==; Test 'if'
+GOTOCMP 13140 ==; Test 'if'
 LOAD D2 0; if() Test AND if() Body Start
 COMPAREV D2 2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13096 ==; Test 'if'
+GOTOCMP 13091 ==; Test 'if'
 SETV D2 2; return Start AND if() Body Start
-GOTO 13157; return End
-GOTO 13143; if() Body End
+GOTO 13152; return End
+GOTO 13138; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 3
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13104 ==; Test 'if'
+GOTOCMP 13099 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 13157; return End
-GOTO 13142; if() Body End
+GOTO 13152; return End
+GOTO 13137; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 4
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13112 ==; Test 'if'
+GOTOCMP 13107 ==; Test 'if'
 SETV D2 3; return Start AND if() Body Start
-GOTO 13157; return End
-GOTO 13141; if() Body End
+GOTO 13152; return End
+GOTO 13136; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 5
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13120 ==; Test 'if'
+GOTOCMP 13115 ==; Test 'if'
 SETV D2 2; return Start AND if() Body Start
-GOTO 13157; return End
-GOTO 13140; if() Body End
+GOTO 13152; return End
+GOTO 13135; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 6
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13128 ==; Test 'if'
+GOTOCMP 13123 ==; Test 'if'
 SETV D2 2; return Start AND if() Body Start
-GOTO 13157; return End
-GOTO 13139; if() Body End
+GOTO 13152; return End
+GOTO 13134; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 7
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 13136 ==; Test 'if'
+GOTOCMP 13131 ==; Test 'if'
 SETV D2 3; return Start AND if() Body Start
-GOTO 13157; return End
-GOTO 13138; if() Body End
+GOTO 13152; return End
+GOTO 13133; if() Body End
 SETV D2 3; return Start AND if() Else Start
-GOTO 13157; return End AND if() Else End
+GOTO 13152; return End AND if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP; if() Else End
 NOP
-GOTO 13156; if() Body End
+GOTO 13151; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 17
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 13153 ==; Test 'if'
+GOTOCMP 13148 ==; Test 'if'
 SETV D2 2; return Start AND if() Body Start
-GOTO 13157; return End
-GOTO 13155; if() Body End
+GOTO 13152; return End
+GOTO 13150; if() Body End
 SETV D2 1; return Start AND if() Else Start
-GOTO 13157; return End AND if() Else End
+GOTO 13152; return End AND if() Else End
 NOP; if() Else End
 NOP
 POP D5
@@ -13208,7 +13203,7 @@ SETR D4 SP2; Func[void __Tango_LogError(int, untyped)] Body Start
 PUSHR D4
 LOAD D2 0.0001; UsrFunc[void __Tango_LogError(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_LogError(int)] Params End
-CALLFUNC 1.3163; UsrFunc[void __Tango_LogError(int)] Call
+CALLFUNC 1.3158; UsrFunc[void __Tango_LogError(int)] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void __Tango_LogError(int, untyped)] Body End
@@ -13216,7 +13211,7 @@ SETR D4 SP2; Func[void __Tango_LogError(int, untyped, untyped)] Body Start
 PUSHR D4
 LOAD D2 0.0002; UsrFunc[void __Tango_LogError(int)] Params Start
 PUSHR D2; UsrFunc[void __Tango_LogError(int)] Params End
-CALLFUNC 1.3163; UsrFunc[void __Tango_LogError(int)] Call
+CALLFUNC 1.3158; UsrFunc[void __Tango_LogError(int)] Call
 POP D4
 POPARGS D5 0.0003
 RETURNFUNC; Func[void __Tango_LogError(int, untyped, untyped)] Body End

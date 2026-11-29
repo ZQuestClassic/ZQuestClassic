@@ -60,7 +60,7 @@ POP D4
 PUSHR D2
 PUSHR D4
 PUSHR SCR0; UsrFunc[int CenterY(ffc)] Params
-CALLFUNC 0.0812; UsrFunc[int CenterY(ffc)] Call
+CALLFUNC 0.0804; UsrFunc[int CenterY(ffc)] Call
 POP D4
 PUSHR D2
 PUSHR D4
@@ -115,7 +115,7 @@ POP D4
 PUSHR D2
 PUSHR D4
 PUSHR SCR0; UsrFunc[int CenterY(ffc)] Params
-CALLFUNC 0.0812; UsrFunc[int CenterY(ffc)] Call
+CALLFUNC 0.0804; UsrFunc[int CenterY(ffc)] Call
 POP D4
 PUSHR D2
 PUSHR D4
@@ -135,7 +135,7 @@ SETV D2 16
 STORE D2 0.0003; if() Body End
 NOP
 PUSHR D4
-CALLFUNC 0.0860; UsrFunc[void NoAction()] Call
+CALLFUNC 0.0844; UsrFunc[void NoAction()] Call
 POP D4; if() Body End
 NOP
 LOAD D2 0.0004; if() Test
@@ -149,7 +149,7 @@ PUSHR D4
 PUSHV 3; UsrFunc[int VectorX(int, int)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[int VectorX(int, int)] Params End
-CALLFUNC 0.0932; UsrFunc[int VectorX(int, int)] Call
+CALLFUNC 0.0916; UsrFunc[int VectorX(int, int)] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -160,7 +160,7 @@ PUSHR D4
 PUSHV 3; UsrFunc[int VectorY(int, int)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[int VectorY(int, int)] Params End
-CALLFUNC 0.0942; UsrFunc[int VectorY(int, int)] Call
+CALLFUNC 0.0926; UsrFunc[int VectorY(int, int)] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -231,7 +231,7 @@ PUSHR D2
 PUSHR D4
 LOAD D2 0.0001; UsrFunc[int Sign(int)] Params Start
 PUSHR D2; UsrFunc[int Sign(int)] Params End
-CALLFUNC 0.0909; UsrFunc[int Sign(int)] Call
+CALLFUNC 0.0893; UsrFunc[int Sign(int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0002; InlineFunc[int Abs(int)] Params Start
@@ -307,7 +307,7 @@ PUSHR D2
 PUSHR D4
 LOAD D2 0.0001; UsrFunc[int Sign(int)] Params Start
 PUSHR D2; UsrFunc[int Sign(int)] Params End
-CALLFUNC 0.0909; UsrFunc[int Sign(int)] Call
+CALLFUNC 0.0893; UsrFunc[int Sign(int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0002; InlineFunc[int Abs(int)] Params Start
@@ -390,7 +390,7 @@ PUSHR D2
 PUSHR D4
 LOAD D2 0.0002; UsrFunc[int Sign(int)] Params Start
 PUSHR D2; UsrFunc[int Sign(int)] Params End
-CALLFUNC 0.0909; UsrFunc[int Sign(int)] Call
+CALLFUNC 0.0893; UsrFunc[int Sign(int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0001; InlineFunc[int Abs(int)] Params Start
@@ -465,7 +465,7 @@ PUSHR D2
 PUSHR D4
 LOAD D2 0.0002; UsrFunc[int Sign(int)] Params Start
 PUSHR D2; UsrFunc[int Sign(int)] Params End
-CALLFUNC 0.0909; UsrFunc[int Sign(int)] Call
+CALLFUNC 0.0893; UsrFunc[int Sign(int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0001; InlineFunc[int Abs(int)] Params Start
@@ -549,7 +549,7 @@ NOP
 PUSHR D4; switch() Key
 LOAD D2 0.0005; UsrFunc[int DirNormal(int)] Params Start
 PUSHR D2; UsrFunc[int DirNormal(int)] Params End
-CALLFUNC 0.0835; UsrFunc[int DirNormal(int)] Call
+CALLFUNC 0.0819; UsrFunc[int DirNormal(int)] Call
 POP D4
 SETR SWITCHKEY D2; Store key
 GOTOTABLE SWITCHKEY {0,0.0763,0.0527,0.059,0.0643,0.0702}; switch() jump table [0..3]
@@ -826,14 +826,6 @@ PUSHR D2
 POP REFSPRITE
 SETR D2 SPRITE_TILE_W
 MULTV D2 8
-SETV D2 8
-PUSHR D2
-LOAD D2 0
-PUSHR D2
-POP REFSPRITE
-SETR D2 SPRITE_TILE_W
-POP D3
-MULTR D2 D3
 POP D3
 ADDR D2 D3
 POP D5; return End
@@ -849,14 +841,6 @@ PUSHR D2
 POP REFSPRITE
 SETR D2 SPRITE_TILE_H
 MULTV D2 8
-SETV D2 8
-PUSHR D2
-LOAD D2 0
-PUSHR D2
-POP REFSPRITE
-SETR D2 SPRITE_TILE_H
-POP D3
-MULTR D2 D3
 POP D3
 ADDR D2 D3
 POP D5; return End
@@ -864,25 +848,25 @@ RETURNFUNC; Func[int CenterY(ffc)] Body End
 SETR D4 SP2; Func[int DirNormal(int)] Body Start
 LOAD D2 0; switch() Key
 SETR SWITCHKEY D2; Store key
-GOTOTABLE SWITCHKEY {8,0.0855,0.0839,0.0841,0.0843,0.0845,0.0847,0.0849,0.0851,0.0853}; switch() jump table [8..15]
+GOTOTABLE SWITCHKEY {8,0.0839,0.0823,0.0825,0.0827,0.0829,0.0831,0.0833,0.0835,0.0837}; switch() jump table [8..15]
 SETV D2 0; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 SETV D2 5; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 SETV D2 3; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 SETV D2 7; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 SETV D2 1; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 SETV D2 6; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 SETV D2 2; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 SETV D2 4; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 LOAD D2 0; Case block AND return Start
-GOTO 858; return End
+GOTO 842; return End
 NOP
 POP D5
 RETURNFUNC; Func[int DirNormal(int)] Body End
@@ -893,26 +877,26 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 14
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 906 ==; for() TestFail?
+GOTOCMP 890 ==; for() TestFail?
 LOAD D2 0; if() Test AND for() Body Start
 COMPAREV D2 9
-GOTOCMP 874 !=
-GOTO 874
+GOTOCMP 858 !=
+GOTO 858
 SETV D2 1
-GOTO 875
+GOTO 859
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 902 !=; Test 'if' AND continue 1; AND if() Body
+GOTOCMP 886 !=; Test 'if' AND continue 1; AND if() Body
 NOP
 LOAD D2 0; if() Test
 COMPAREV D2 6
-GOTOCMP 884 !=
-GOTO 884
+GOTOCMP 868 !=
+GOTO 868
 SETV D2 1
-GOTO 885
+GOTO 869
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 902 !=; Test 'if' AND continue 1; AND if() Body
+GOTOCMP 886 !=; Test 'if' AND continue 1; AND if() Body
 NOP
 SETV D2 0
 PUSHR D2
@@ -931,7 +915,7 @@ SETR BUTTONPRESS D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 863; for() End
+GOTO 847; for() End
 NOP
 POP D5
 RETURNFUNC; Func[void NoAction()] Body End
@@ -940,20 +924,20 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 918 ==; Test 'if'
+GOTOCMP 902 ==; Test 'if'
 SETV D2 1; return Start AND if() Body Start
-GOTO 930; return End
-GOTO 929; if() Body End
+GOTO 914; return End
+GOTO 913; if() Body End
 LOAD D2 0; if() Test AND if() Else Start
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 926 ==; Test 'if'
+GOTOCMP 910 ==; Test 'if'
 SETV D2 -1; return Start AND if() Body Start
-GOTO 930; return End
-GOTO 928; if() Body End
+GOTO 914; return End
+GOTO 912; if() Body End
 SETV D2 0; return Start AND if() Else Start
-GOTO 930; return End AND if() Else End
+GOTO 914; return End AND if() Else End
 NOP; if() Else End
 NOP
 POP D5

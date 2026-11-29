@@ -3640,7 +3640,7 @@ void BuildOpcodes::caseExprTimes(ASTExprTimes& host, void *param)
 			return;
 		addOpcode(new OMultImmediate(new VarArgument(EXP1), new LiteralArgument(*lval)));
 	}
-	if(rval)
+	else if(rval)
 	{
 		visit(host.left.get(), param);
 		if((*rval)==10000L) // x * 1? Just do x!
@@ -3683,7 +3683,7 @@ void BuildOpcodes::caseExprExpn(ASTExprExpn& host, void *param)
 			visit(host.right.get(), param);
 			addOpcode(new OLPowImmediate2(new LiteralArgument(*lval), new VarArgument(EXP1)));
 		}
-		if(rval)
+		else if(rval)
 		{
 			if((*rval)==0) // x ^ 0? Always '1'. Yes even for 0^0, as we define it.
 			{
@@ -3715,7 +3715,7 @@ void BuildOpcodes::caseExprExpn(ASTExprExpn& host, void *param)
 			visit(host.right.get(), param);
 			addOpcode(new OPowImmediate2(new LiteralArgument(*lval), new VarArgument(EXP1)));
 		}
-		if(rval)
+		else if(rval)
 		{
 			if((*rval)==0) // x ^ 0? Always '1'. Yes even for 0^0, as we define it.
 			{

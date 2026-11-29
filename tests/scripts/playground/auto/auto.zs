@@ -11,6 +11,7 @@
 #include "auto/bug_breath_invalid_weapon.zs"
 #include "auto/bug_combodata_arrays_stale_ref.zs"
 #include "auto/bug_compound_assign_side_effects.zs"
+#include "auto/bug_constant_operand_double_eval.zs"
 #include "auto/bug_convert_rgb.zs"
 #include "auto/bug_deprecated_draw_layer.zs"
 #include "auto/bug_draw_3d_short_arrays.zs"
