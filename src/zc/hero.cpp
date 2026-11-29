@@ -7594,7 +7594,7 @@ bool HeroClass::handle_portal_collide(portal* p)
 				game->set_continue_scrn(tContScr);
 				game->set_continue_dmap(tContDMap);
 				z = tz;
-				FFCore.warp_player(wtIWARP, sourcedmap, sourcescr, tx, ty, weff,
+				FFCore.warp_player(wtIWARP, sourcedmap, sourcescr - DMaps[sourcedmap].xoff, tx, ty, weff,
 					wsfx, 0, -1);
 				handle_portal_prox(&mirror_portal);
 				portals.forEach([&](sprite& p)
@@ -10667,7 +10667,7 @@ void HeroClass::doMirror(int32_t mirrorid)
 		if(destdmap < 0 || destdmap >= MAXDMAPS)
 			return;
 		int32_t destscr = DMaps[destdmap].xoff + offscr;
-		if((offscr%16 != destscr%16) || unsigned(destscr) >= 0x80)
+		if((offscr/16 != destscr/16) || unsigned(destscr) >= 0x80)
 			return;
 		paymagiccost(mirrorid);
 		start_cooldown(mirrorid);
@@ -10683,7 +10683,7 @@ void HeroClass::doMirror(int32_t mirrorid)
 		action = none; FFCore.setHeroAction(none);
 		
 		//Warp to new dmap.
-		FFCore.warp_player(wtIWARP, destdmap, destscr, tx, ty, mirror.misc1,
+		FFCore.warp_player(wtIWARP, destdmap, offscr, tx, ty, mirror.misc1,
 			mirror.usesound, 0, -1);
 		
 		//Check for valid landing location
@@ -10696,7 +10696,7 @@ void HeroClass::doMirror(int32_t mirrorid)
 			game->set_continue_dmap(tContDMap);
 			z = tz;
 			game->saved_mirror_portal.srcdmap = tPortalDMap;
-			FFCore.warp_player(wtIWARP, sourcedmap, sourcescr, tx, ty, mirror.misc1,
+			FFCore.warp_player(wtIWARP, sourcedmap, offscr, tx, ty, mirror.misc1,
 				mirror.usesound, 0, -1);
 		}
 		else if(mirror.flags & item_flag1) //Place portal!

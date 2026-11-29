@@ -1095,13 +1095,19 @@ portal* loadportal(savedportal& p)
 	(void)p;
 	portal* retp = nullptr;
 #ifndef IS_EDITOR
-	if(cur_dmap == p.srcdmap && is_in_current_region(p.srcscr))
+	if (cur_dmap == p.srcdmap)
 	{
-		retp = new portal(p.destdmap, p.destscr+DMaps[p.destdmap].xoff,
-			p.warpfx, p.sfx, p.spr);
-		retp->x = zslongToFix(p.x);
-		retp->y = zslongToFix(p.y);
-		retp->saved_data = p.getUID();
+		int srcscr = p.srcscr + DMaps[p.srcdmap].xoff;
+		if (is_in_current_region(srcscr))
+		{
+			// The destination screen stays DMap-relative: the warp adds the DMap offset.
+			retp = new portal(p.destdmap, p.destscr,
+				p.warpfx, p.sfx, p.spr);
+			auto [offx, offy] = translate_screen_coordinates_to_world(srcscr);
+			retp->x = zslongToFix(p.x) + offx;
+			retp->y = zslongToFix(p.y) + offy;
+			retp->saved_data = p.getUID();
+		}
 	}
 #endif
 	return retp;
