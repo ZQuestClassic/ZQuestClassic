@@ -7,15 +7,26 @@ class portal {
 	// @delete
 	internal portal();
 
+	// The position of the portal. Like other sprites, in a scrolling region this
+	// is relative to the top-left of the region.
+	//
 	// @zasm_var PORTALX
 	internal int X;
 
+	// The position of the portal. Like other sprites, in a scrolling region this
+	// is relative to the top-left of the region.
+	//
 	// @zasm_var PORTALY
 	internal int Y;
 
+	// The DMap the portal warps to.
+	//
 	// @zasm_var PORTALDMAP
 	internal int DMap;
 
+	// The screen the portal warps to. This is relative to [DMap], like the screen
+	// given to [Hero->WarpEx]: it does not include the DMap's map offset.
+	//
 	// @zasm_var PORTALSCREEN
 	internal int Screen;
 

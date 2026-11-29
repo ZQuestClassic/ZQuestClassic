@@ -4404,13 +4404,13 @@ RETURNFUNC; Func[void paldata::Free()] Body End                                 
 POP REFPALDATA; Func[void paldata::Own()] Body Start                            | 4375 resources/include/bindings/paldata.zh:247
 PALDATAOWN                                                                      | 4376 resources/include/bindings/paldata.zh:247
 RETURNFUNC; Func[void paldata::Own()] Body End                                  | 4377 resources/include/bindings/paldata.zh:247
-POP REFPORTAL; Func[void portal::Remove()] Body Start                           | 4378 resources/include/bindings/portal.zh:52
-PORTALREMOVE                                                                    | 4379 resources/include/bindings/portal.zh:52
-RETURNFUNC; Func[void portal::Remove()] Body End                                | 4380 resources/include/bindings/portal.zh:52
-POP D2; Func[void portal::UseSprite(int)] Body Start                            | 4381 resources/include/bindings/portal.zh:58
-POP REFPORTAL                                                                   | 4382 resources/include/bindings/portal.zh:58
-PORTALUSESPRITE D2                                                              | 4383 resources/include/bindings/portal.zh:58
-RETURNFUNC; Func[void portal::UseSprite(int)] Body End                          | 4384 resources/include/bindings/portal.zh:58
+POP REFPORTAL; Func[void portal::Remove()] Body Start                           | 4378 resources/include/bindings/portal.zh:63
+PORTALREMOVE                                                                    | 4379 resources/include/bindings/portal.zh:63
+RETURNFUNC; Func[void portal::Remove()] Body End                                | 4380 resources/include/bindings/portal.zh:63
+POP D2; Func[void portal::UseSprite(int)] Body Start                            | 4381 resources/include/bindings/portal.zh:69
+POP REFPORTAL                                                                   | 4382 resources/include/bindings/portal.zh:69
+PORTALUSESPRITE D2                                                              | 4383 resources/include/bindings/portal.zh:69
+RETURNFUNC; Func[void portal::UseSprite(int)] Body End                          | 4384 resources/include/bindings/portal.zh:69
 POP REFSAVEMENU; Func[int save_menu::Open()] Body Start                         | 4385 resources/include/bindings/save_menu.zh:46
 SAVEMENU_OPEN                                                                   | 4386 resources/include/bindings/save_menu.zh:46
 RETURNFUNC; Func[int save_menu::Open()] Body End                                | 4387 resources/include/bindings/save_menu.zh:46
@@ -4468,12 +4468,12 @@ POP D2                                                                          
 POP REFSAVEMENU                                                                 | 4439 resources/include/bindings/save_menu.zh:317
 SAVEMENU_MISCTEXT_SET_STRING D2 D3                                              | 4440 resources/include/bindings/save_menu.zh:317
 RETURNFUNC; Func[void save_menu::SetMiscTextString(int, char32[])] Body End     | 4441 resources/include/bindings/save_menu.zh:317
-POP REFSAVPORTAL; Func[void savedportal::Remove()] Body Start                   | 4442 resources/include/bindings/savedportal.zh:43
-SAVEDPORTALREMOVE                                                               | 4443 resources/include/bindings/savedportal.zh:43
-RETURNFUNC; Func[void savedportal::Remove()] Body End                           | 4444 resources/include/bindings/savedportal.zh:43
-POP REFSAVPORTAL; Func[portal savedportal::Generate()] Body Start               | 4445 resources/include/bindings/savedportal.zh:48
-SAVEDPORTALGENERATE                                                             | 4446 resources/include/bindings/savedportal.zh:48
-RETURNFUNC; Func[portal savedportal::Generate()] Body End                       | 4447 resources/include/bindings/savedportal.zh:48
+POP REFSAVPORTAL; Func[void savedportal::Remove()] Body Start                   | 4442 resources/include/bindings/savedportal.zh:59
+SAVEDPORTALREMOVE                                                               | 4443 resources/include/bindings/savedportal.zh:59
+RETURNFUNC; Func[void savedportal::Remove()] Body End                           | 4444 resources/include/bindings/savedportal.zh:59
+POP REFSAVPORTAL; Func[portal savedportal::Generate()] Body Start               | 4445 resources/include/bindings/savedportal.zh:64
+SAVEDPORTALGENERATE                                                             | 4446 resources/include/bindings/savedportal.zh:64
+RETURNFUNC; Func[portal savedportal::Generate()] Body End                       | 4447 resources/include/bindings/savedportal.zh:64
 LOADSTACK; Func[stack stack::stack()] Body Start                                | 4448 resources/include/bindings/stack.zh:8
 RETURNFUNC; Func[stack stack::stack()] Body End                                 | 4449 resources/include/bindings/stack.zh:8
 POP REFSTACK; Func[void stack::Free()] Body Start                               | 4450 resources/include/bindings/stack.zh:30

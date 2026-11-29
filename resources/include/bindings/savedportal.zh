@@ -7,21 +7,37 @@ class savedportal {
 	// @delete
 	internal savedportal();
 
+	// The position of the portal, relative to the top-left of [SrcScreen] (even
+	// when that screen is part of a scrolling region).
+	//
 	// @zasm_var SAVEDPORTALX
 	internal int X;
 
+	// The position of the portal, relative to the top-left of [SrcScreen] (even
+	// when that screen is part of a scrolling region).
+	//
 	// @zasm_var SAVEDPORTALY
 	internal int Y;
 
+	// The DMap the portal appears on.
+	//
 	// @zasm_var SAVEDPORTALSRCDMAP
 	internal int SrcDMap;
 
+	// The DMap the portal warps to.
+	//
 	// @zasm_var SAVEDPORTALDESTDMAP
 	internal int DestDMap;
 
+	// The screen the portal appears on. This is relative to [SrcDMap], like the
+	// screen given to [Hero->WarpEx]: it does not include the DMap's map offset.
+	//
 	// @zasm_var SAVEDPORTALSRCSCREEN
 	internal int SrcScreen;
 
+	// The screen the portal warps to. This is relative to [DestDMap], like the
+	// screen given to [Hero->WarpEx]: it does not include the DMap's map offset.
+	//
 	// @zasm_var SAVEDPORTALDSTSCREEN
 	internal int DestScreen;
 
