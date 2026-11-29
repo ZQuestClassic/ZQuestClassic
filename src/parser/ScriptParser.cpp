@@ -652,7 +652,14 @@ unique_ptr<IntermediateData> ScriptParser::generateOCode(FunctionData& fdata)
 
 		OpcodeContext oc(typeStore);
 
-		BuildOpcodes bo(program, scope);
+		// Compile the initializer in the scope the variable was declared in, so
+		// it follows that scope's `#option`s.
+		Scope* variable_scope = &variable.scope;
+		ScopeReverter options_reverter(&variable_scope->lexical_options_scope);
+		if (auto* decl = dynamic_cast<ASTDataDecl*>(&node); decl && decl->options_scope)
+			variable_scope->lexical_options_scope = decl->options_scope;
+
+		BuildOpcodes bo(program, variable_scope);
 		bo.visit(node, &oc);
 		if (bo.hasError()) failure = true;
 		appendElements(rval->globalsInit, oc.initCode);

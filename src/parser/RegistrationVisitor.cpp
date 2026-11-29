@@ -408,7 +408,10 @@ void RegistrationVisitor::caseNamespace(ASTNamespace& host, void* param)
 	// See lookupOption.
 	{
 		ScopeReverter sr(&scope);
-		lexical_options_scope = scope->makeChild();
+		// Registering can take several passes: keep using the same scope.
+		if (!host.options_scope)
+			host.options_scope = scope->makeChild();
+		lexical_options_scope = host.options_scope;
 		scope = lexical_options_scope;
 
 		block_regvisit_vec(host.options, param);
@@ -419,6 +422,8 @@ void RegistrationVisitor::caseNamespace(ASTNamespace& host, void* param)
 	{
 		ScopeReverter sr(&scope);
 		scope = &namesp.getScope();
+		ScopeReverter options_reverter(&scope->lexical_options_scope);
+		scope->lexical_options_scope = host.options_scope;
 
 		block_regvisit_vec(host.dataTypes, param);
 		if (breakRecursion(host, param)) return;
@@ -608,6 +613,8 @@ void RegistrationVisitor::caseDataDeclList(ASTDataDeclList& host, void*)
 
 void RegistrationVisitor::caseDataDecl(ASTDataDecl& host, void*)
 {
+	if (lexical_options_scope)
+		host.options_scope = lexical_options_scope;
 	// First do standard recursing.
 	RecursiveVisitor::caseDataDecl(host, paramRead);
 	if (breakRecursion(host)) return;

@@ -1079,7 +1079,12 @@ void SemanticAnalyzer::caseNamespace(ASTNamespace& host, void*)
 	assert(host.namesp); //Scope must be made during registration
 	Scope* temp = scope;
 	scope = &host.namesp->getScope();
-	RecursiveVisitor::caseNamespace(host);
+	{
+		ScopeReverter options_reverter(&scope->lexical_options_scope);
+		if (host.options_scope)
+			scope->lexical_options_scope = host.options_scope;
+		RecursiveVisitor::caseNamespace(host);
+	}
 	scope = temp;
 }
 

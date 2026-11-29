@@ -945,6 +945,11 @@ namespace ZScript
 		owning_vector<ASTAssert> asserts;
 		
 		Namespace* namesp;
+		// Holds this block's `#option`s: one namespace can span blocks with
+		// different options. Functions keep a link to it; for anything else
+		// declared in the block (like variables), the namespace's own scope
+		// is linked to it while that code is being compiled.
+		Scope* options_scope = nullptr;
 	};
 
 	class ASTImportDecl : public ASTDecl
@@ -1144,6 +1149,10 @@ namespace ZScript
 		void execute(ASTVisitor& visitor, void* param = NULL) /*override*/;
 
 		Type getDeclarationType() const /*override*/ {return TYPE_DATA;}
+
+		// The options scope of the `namespace` block this was declared in, if
+		// any. See ASTNamespace::options_scope.
+		Scope* options_scope = nullptr;
 
 		ASTExpr* getInitializer() {return initializer_.get();}
 		ASTExpr const* getInitializer() const {return initializer_.get();}
