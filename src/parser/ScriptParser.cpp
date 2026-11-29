@@ -421,7 +421,9 @@ unique_ptr<IntermediateData> ScriptParser::generateOCode(FunctionData& fdata)
 
 		OpcodeContext oc(typeStore);
 
-		BuildOpcodes bo(scope);
+		// Compile the initializer in the scope the variable was declared in, so
+		// it follows that scope's `#option`s.
+		BuildOpcodes bo(&variable.scope);
 		node.execute(bo, &oc);
 		if (bo.hasError()) failure = true;
 		appendElements(rval->globalsInit, oc.initCode);

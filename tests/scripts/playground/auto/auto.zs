@@ -19,6 +19,7 @@
 #include "auto/bug_nested_class_constructors.zs"
 #include "auto/bug_nested_script_state.zs"
 #include "auto/bug_npc_shield_write.zs"
+#include "auto/bug_option_variable_scope.zs"
 #include "auto/bug_printf_long_chunk.zs"
 #include "auto/bug_reflected_eweapon_kept_script.zs"
 #include "auto/bug_reflected_eweapon_owned_leak.zs"
