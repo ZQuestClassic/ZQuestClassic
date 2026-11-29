@@ -966,9 +966,10 @@ portal* loadportal(savedportal& p)
 {
 	portal* retp = nullptr;
 #ifndef IS_EDITOR
-	if(currdmap == p.srcdmap && currscr == p.srcscr)
+	if(currdmap == p.srcdmap && currscr == p.srcscr + DMaps[p.srcdmap].xoff)
 	{
-		retp = new portal(p.destdmap, p.destscr+DMaps[p.destdmap].xoff,
+		// The destination screen stays DMap-relative: the warp adds the DMap offset.
+		retp = new portal(p.destdmap, p.destscr,
 			p.warpfx, p.sfx, p.spr);
 		retp->x = zslongToFix(p.x);
 		retp->y = zslongToFix(p.y);
