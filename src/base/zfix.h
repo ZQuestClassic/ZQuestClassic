@@ -11,6 +11,7 @@
 #include <string>
 #include <cstdlib>
 #include <fmt/format.h>
+#include <type_traits>
 
 #define FIX_NAN 0
 //std::numeric_limits<t>::quiet_NaN()
@@ -76,7 +77,7 @@ public:
 	{
 		return val/10000.0;
 	}
-	ZLong getZLong() const
+	constexpr ZLong getZLong() const
 	{
 		return val;
 	}
@@ -205,16 +206,22 @@ public:
 	}
 public:
 	
-	zfix() : val(0)											{}
-	zfix(const zfix &v) : val(v.val)						{}
+	constexpr zfix() : val(0)								{}
+	// Trivially copyable, so values are passed like a plain int32_t. MSVC x86
+	// crashed passing a compile-time literal (e.g. 0.0001_zf) by value when the
+	// copy constructor was user-provided.
+	constexpr zfix(const zfix &v) = default;
 	zfix(const int32_t v) : val(v*10000L)				{}
 	zfix(const uint32_t v) : val(v*10000L)		{}
 	zfix(const float v) : val(int32_t(v*10000L))			{}
 	zfix(const double v) : val(int32_t(v*10000L))			{}
-	explicit zfix(const int32_t ip, const int32_t dp)
-	{
-		val = ip*10000L + dp;
-	}
+	// Computed in 64 bits so a value just past the range (such as the
+	// 214748.3648 in -214748.3648_zf) wraps to INT32_MIN the same way on
+	// every platform. `long` is only 32 bits on Windows, and overflowing it
+	// is an error when a literal is evaluated at compile time.
+	constexpr explicit zfix(const int32_t ip, const int32_t dp)
+		: val(int32_t(int64_t(ip)*10000 + dp))
+	{}
 	
 	zfix copy() const							{ zfix t; t.val = val; return t; }
 	
@@ -224,7 +231,7 @@ public:
 	operator double() const						{ return getFloat(); }
 	operator bool() const						{ return val!=0; }
 	
-	zfix& operator = (const zfix &fx)			{ val = fx.val; return *this; }
+	zfix& operator = (const zfix &fx) = default;
 	zfix& operator = (const int32_t v)				{ val = v*10000L; return *this; }
 	zfix& operator = (const uint32_t v)		{ val = v*10000L; return *this; }
 	zfix& operator = (const float v)			{ val = int32_t(v*10000L); return *this; }
@@ -270,7 +277,7 @@ public:
 	zfix operator ++ (int32_t)				{ zfix t = copy(); val += 10000; return t; }
 	zfix operator -- (int32_t)				{ zfix t = copy(); val -= 10000; return t; }
 	
-	zfix operator - () const			{ zfix t; t.val = -val; return t; }
+	constexpr zfix operator - () const	{ zfix t; t.val = -val; return t; }
 	
 	inline friend zfix operator +  (const zfix fx, const zfix fx2);
 	inline friend zfix operator +  (const zfix fx, const int32_t v);
@@ -405,7 +412,7 @@ template <> struct fmt::formatter<zfix>
 	}
 };
 
-inline zfix atozfix(char const* val)
+constexpr zfix atozfix(char const* val)
 {
 	int ipart = 0;
 	int dpart = 0;
@@ -431,11 +438,16 @@ inline zfix atozfix(char const* val)
 		return -zfix(ipart,dpart);
 	return zfix(ipart,dpart);
 }
+static_assert(std::is_trivially_copyable_v<zfix>);
+
 inline zfix operator ""_zf(unsigned long long int val)
 {
 	return zfix(int32_t(val));
 }
-inline zfix operator ""_zf(const char* val)
+// Decimal literals are parsed at compile time. Parsing them at runtime made
+// GCC 15 (-O3) warn about out-of-bounds reads in loop copies it could not
+// prove unreachable.
+consteval zfix operator ""_zf(const char* val)
 {
 	return atozfix(val);
 }
