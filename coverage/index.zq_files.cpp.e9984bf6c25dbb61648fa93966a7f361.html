@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-19 00:49:48</td>
+      <td>2026-11-30 18:37:25</td>
     </tr>
   </table>
 </div>
@@ -4204,7 +4204,7 @@
         </details>
       </td>
       <td class="linecount partialCoveredLine">36</td>
-      <td class="src partialCoveredLine"><span class="w">		</span><span class="n">path</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="s">"backups"</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">::</span><span class="n">npos</span><span class="w"> </span><span class="o">||</span></td>
+      <td class="src partialCoveredLine"><span class="w">		</span><span class="n">path</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">"backups"</span><span class="p">)</span><span class="w"> </span><span class="o">||</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l581" href="#l581">581</a></td>
@@ -4212,20 +4212,20 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 36 times.</div>
-          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="takenBranch">&check; Branch 1 taken 36 times.</div>
         </div>
         </details>
       </td>
       <td class="linecount partialCoveredLine">36</td>
-      <td class="src partialCoveredLine"><span class="w">		</span><span class="n">path</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="s">".tmp/database"</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">::</span><span class="n">npos</span><span class="w"> </span><span class="o">||</span></td>
+      <td class="src partialCoveredLine"><span class="w">		</span><span class="n">path</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">".tmp/database"</span><span class="p">)</span><span class="w"> </span><span class="o">||</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l582" href="#l582">582</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">36</td>
-      <td class="src coveredLine"><span class="w">		</span><span class="n">path</span><span class="p">.</span><span class="n">find</span><span class="p">(</span><span class="s">".tmp</span><span class="se">\\</span><span class="s">database"</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">::</span><span class="n">npos</span><span class="p">;</span></td>
+      <td class="src coveredLine"><span class="w">		</span><span class="n">path</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="s">".tmp</span><span class="se">\\</span><span class="s">database"</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l583" href="#l583">583</a></td>
@@ -10050,8 +10050,8 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 2 times.</div>
-          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+          <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+          <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
         </div>
         </details>
       </td>
