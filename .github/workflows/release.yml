@@ -105,7 +105,6 @@ jobs:
     needs:
       - create-tag
       - build-release
-    if: ${{ always() }}
     runs-on: ubuntu-22.04
     # Creates the release and its tag.
     permissions:
