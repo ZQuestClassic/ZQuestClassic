@@ -124,7 +124,7 @@ jobs:
     needs:
       - create-tag
       - build-release
-    if: ${{ always() && !inputs.prerelease }}
+    if: ${{ !inputs.prerelease }}
     runs-on: ubuntu-22.04
     # Creates the release and its tag.
     permissions:
