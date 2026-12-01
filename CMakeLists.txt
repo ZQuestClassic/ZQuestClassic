@@ -543,7 +543,7 @@ if(MSVC)
 	add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/MP>")
 
 	# Require for fmt.
-	add_compile_options(/utf-8)
+	add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/utf-8>")
 
 	add_definitions(-D_CRT_SECURE_NO_WARNINGS)
 	
