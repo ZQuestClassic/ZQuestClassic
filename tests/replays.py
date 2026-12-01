@@ -163,6 +163,23 @@ class ReplayTestResults:
                     roundtrip = roundtrip_path.read_text()
                     failing_str += 'roundtrip file:\n'
                     failing_str += roundtrip_path.read_text()
+                # A crashed replay's backtrace (see src/base/crash_backtrace.cpp) is
+                # only in its stderr. No exit code means it never started or timed out.
+                stderr_path = directory / run.directory / 'stderr.txt'
+                if (
+                    run.exit_code not in (0, ASSERT_FAILED_EXIT_CODE)
+                    and stderr_path.exists()
+                ):
+                    lines = stderr_path.read_text(
+                        'utf-8', errors='backslashreplace'
+                    ).splitlines()
+                    if lines:
+                        # Fits a whole backtrace (up to 64 frames).
+                        num_lines = 80
+                        failing_str += '\nstderr:\n'
+                        if len(lines) > num_lines:
+                            failing_str += '[...]\n'
+                        failing_str += '\n'.join(lines[-num_lines:])
                 failing_str += '\n'
                 failing_strs.append(failing_str)
 
