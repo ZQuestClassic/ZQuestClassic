@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.15
 
 # Features
 
+
 Respawn Point Half-Gridlock
   New QR allows the new respawn points to lock the respawn check to the
   nearest half-grid (8px) position. This places you slightly further from
@@ -15,6 +16,7 @@ new qr Rerolled Drops Always Roll 'Nothing'
   instead of requiring them to be rerolled into other drops.
 
 Byrna invincibility
+
 Both invincibility-granting magic items can now prevent knockback
   If knockback is prevented, the player can ex. walk over spikes without being
   stopped / hit back.
@@ -39,6 +41,7 @@ zq: improve tile editor quarter-tile draw modes
 
 zq: show combo label on favorite combo tooltip
 zq: Item Wizard for Stomp Boots
+
 zq: subscreen 'hint' draws
   Some things that would normally be invisible will have a 'hint' draw to
   indicate where and what it is in the editor (ex. Button Items, Text with
@@ -46,6 +49,7 @@ zq: subscreen 'hint' draws
 
 
 # Bug Fixes
+
 
 AltGr key combinations
 ditherblit ignoring clipping rectangles
@@ -106,6 +110,7 @@ prevent out-of-bounds write from invalid favorite combo data
   zero from a zero per-row value).
 
 qr for chests/signs/lockblocks working above layer 2
+
 [mac] size default window using the screen's usable area
   The default window size on macOS subtracted a hardcoded guess for the
   menu bar and ignored the dock, so the window could end up larger than
@@ -116,6 +121,7 @@ qr for chests/signs/lockblocks working above layer 2
 zc: sideview drowning softlocking the player forever sometimes
 zc: Hero->Immortal not clearing on quest load
 zc: per-quest controls resetting wrongly on Continue
+
 zc: pitfalls not resetting attack timer
   this allowed the player to be in the attacking animation instead
   of the falling animation in some situations.
@@ -124,6 +130,7 @@ zc: ffc solid pushing of the player stopping too soon
   incorrect hitbox check was being used
 
 zc: lens hints showing during player death animation
+
 zc: softlock with `No Scrolling Screen While Carrying` QR in NES dungeons
   This QR wasn't preventing the "suck" of bombed doors and walk-through
   walls from trying to scroll. This resulted in softlocking the player
@@ -156,6 +163,7 @@ zc: allow "255"/"0xFF" as transparent for more subscreen colors
   could really use it.
 
 zc: sideview drowning sprites being broken
+
 zc: sideview ground checks ignoring enemies' 'ignore solidity' flag
   The code for "is the enemy standing on a solid" was using entirely
   different code that didn't check this flag. Now it checks it when
@@ -165,18 +173,21 @@ zc: chests not checking all layers for Armos/Chest->Item
   this caused chests placed on layers > 2 to open without giving you anything
 
 zc: enemy bombs disappearing due to negative fuse timer
+
 zc: bombs not resetting Timeout when exploding
   Timeout is meant to function as an alternate fuse for these, but if
   it explodes before the timeout runs out, the timeout was leaking over
   to the explosion and killing it mid-boom.
 
 zc: light beams not working properly during stepforward
+
 zc: item sounds sometimes being wrongly killed
   The hookshot resetting code was killing the sound of the currently in-use
   item, without regard for if that item was a hookshot or not.
 
 zc: Pushblocks not properly counting towards trigger groups
 zc: BS Overworld not respecting having the Map item or not
+
 zc: enemy bad hitboxes for standing on the ground in sideview
   Enemies with weird hitboxes may still have other problems, such as
   walking sideways through walls, because enemy movement code is super
@@ -184,6 +195,7 @@ zc: enemy bad hitboxes for standing on the ground in sideview
   movement flag seems to help with those issues.
 
 zc: new respawn points not counting damage combos or slidey ice
+
 zc: solid moving objects interacting poorly with water/pits
   they now can push the player into pits, and no longer push the player
   while the player is already falling/drowning
@@ -191,12 +203,14 @@ zc: solid moving objects interacting poorly with water/pits
 zc: prevent infinite loop in trig_trigger_groups
 zc: combo general loop sfx cutting out when looping
 zc: knockback through sideview platforms
+
 zc: buggy solid platform sideview ffc collision
   When moving at angles the collision for riding the platform was getting
   confused with the collision for solid objects pushing the player,
   knocking the player off the platform weirdly.
 
 zc: shooter/crumble combos ticking when screen is 'frozen'
+
 zc: prevent rng desync when manually ending replay
   When playing a replay file, selecting Quit in the menu caused an rng
   desync dialog to appear. Now, the program actually closes.
@@ -235,6 +249,7 @@ zc: Stomp Boots block flags being backwards
 zc: frozen scripts wrongly having draws stopped by running strings
 zc: SCC setting screen state of non-current screen using wrong map
 zc: bottom 8px bad collision using 4-way newer hero movement
+
 zc: stop triforce pickup softlocking with low MP/HP counter settings
   Picking up a triforce would freeze the game when MP per Block was set
   to 1-3 (or HP per Heart to 1). The refill animation never finished, so
@@ -243,6 +258,7 @@ zc: stop triforce pickup softlocking with low MP/HP counter settings
   Discord: https://discord.com/channels/876899628556091432/1427885026686668840
 
 zc: 1-wide gaps being hard to fall through in sideview
+
 zc: handle replay load failures gracefully with a GUI error
   Loading an invalid replay could crash the program. Now, an error dialog
   is displayed when a replay fails to load.
@@ -264,12 +280,14 @@ zc: armos combos with custom enemies not clearing the combo
 zc: large armos bad tile offset
 zc: Auto Sidewarp combos not using the assigned Warp SFX
 zq: remove unused wand attributes/flags from item editor
+
 zq: tile editor rotations sometimes undone
   Caused by a bug in tile caching code.
 
   Discord: https://discord.com/channels/876899628556091432/1497685063649726545
 
 zq: preview mode combo cycling using bad colors for Ignore CSet
+
 zq: water/shallow water combo wizard not setting levels properly
   If you didn't edit the `Req Item Level`/`Flippers Level` fields, they would
   stay at value 0, despite showing as value 1 in the GUI. For req item level,
@@ -282,12 +300,14 @@ zq: avoid potential crash when drawing doors
 zq: clean up the string editor / add infobuttons
 zq: respect "New Darkness Trans Layer Stacking" QR in editor
 zq: clean up 'Button Counter' subscreen widget '?' buttons
+
 std_zh: CenterY for an item returned an X-based coordinate
   CenterY(item, false) used the item's X coordinate instead of its Y in the
   sprite-center branch, returning a wrong value. It now uses Y, matching the
   hitbox branch and every other CenterY overload.
 
 zscript: show correct code location for script drawing errors
+
 zscript: prevent dmap and hero scripts running twice on init
   The first frame of these scripts were incorrectly running twice. The
   exact behavior depended on whether these QRs are enabled:
@@ -300,10 +320,12 @@ zscript: prevent dmap and hero scripts running twice on init
   Discord: https://discord.com/channels/876899628556091432/1494501078564339911
 
 zscript: prevent crash from out-of-bounds sprite script IDs
+
 zscript: use proper gfx for script created sword beams
   This regressed in 9ca67c7b0 (2.55-alpha-120).
 
 zscript: `Game->CurrentItemID()` using a bad default value for bitflags
+
 zscript: strcmp-family functions now always return -1, 0, or 1
   strcmp(), stricmp(), strncmp(), and strnicmp() returned the raw C
   library comparison result, which is only guaranteed to be negative,
@@ -328,6 +350,7 @@ zscript: prevent crash when taking the modulo of the minimum integer by -1
   0, the same as any value modulo -1.
 
 zscript: remove unimplemented Audio->PauseCurMIDI() and ResumeCurMIDI()
+
 zscript: free objects owned by dmap and subscreen scripts
   Objects and arrays that a DMap, OnMap, or active/passive subscreen
   script took ownership of were not released when the script's state was
@@ -345,6 +368,7 @@ zconsole: [win] prevent debug console from freezing
 
 
 # Refactors
+
 
 zc: copy cpos_update optimization from combos to ffcs
 
@@ -372,11 +396,15 @@ zc: greatly speed up dithercircfill
 
 zq: improve FFC hover tooltips
 
+
 # CI
+
 
 upgrade actions due to node 20 deprecation
 
+
 # Misc.
+
 
 update rulesets
 

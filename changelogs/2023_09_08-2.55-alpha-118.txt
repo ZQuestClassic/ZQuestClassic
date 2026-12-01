@@ -2,6 +2,7 @@ https://github.com/ZQuestClassic/ZQuestClassic/releases/tag/2.55-alpha-118
 
 # Bug Fixes
 
+
 typo with subscreen view setting
 windows 7 crashes on compile zscript
 'View Unowned Items' subscreen bugs
@@ -34,27 +35,37 @@ zscript: check_bunny accidentally always on for Game->CurrentItemID()
 web: set default saves folder to /local/saves
 web: quick quest load was broken after save refactor
 
+
 # Build
+
 
 fix windows compile due to msvc hang bug
 
+
 # Chores
+
 
 remove outdated source file preamble comments
 
+
 # Tests
+
 
 add -test-zc switch to test save file roundtrip
 mostly finish save roundtrip test
 check for full game equality in save roundtrip
 fix zc saves test
 
+
 # CI
+
 
 fix updater test cache
 add test_zplayer.py
 
+
 # Misc.
+
 
 support sentry unique user counting
 

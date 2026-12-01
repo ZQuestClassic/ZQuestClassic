@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.9
 
 # Features
 
+
 option to disable transparent darkrooms stacking multiple transparent layers
 
 show bottom 8 pixels
@@ -51,6 +52,7 @@ zscript: add `Screen->DrawOrigin`
 zscript: more value range types (.., =.., ..=, =..=)
 zscript: add `ComboAdjust` for getting combo position offset by some pixels
 
+
 # Bug Fixes
 
 
@@ -61,6 +63,7 @@ System menu mouse responsiveness
   lost during the system upgrade.
 
 prevent crash when loading midi with 32 tracks
+
 actually fix loading tile data for old 1.90 quests
   2.55.7 (commit be55516) attempted to fix this, but used the wrong path
   to the classic quest. This commit fixes the path, but uses a new qst
@@ -71,6 +74,7 @@ actually fix loading tile data for old 1.90 quests
 
 zc: 'Platform' ffcs teleporting the player as the screen loads
 zc: Game time shows in-game, even when you've 'cheated'
+
 zc: show hero position in minimap for most special screens
   In the original Zelda, the dot in the minimap rendered even in special
   screens, except for dungeon passageways. ZC was never rendering for any
@@ -90,6 +94,7 @@ zc: some collision issues related to 4-way movement with no-gridlock enabled.
 zc: broken 'Z_Eventlog` output related to ExStates
 zc: prevent crash when loading save files from 3.0
 zq: lockblock/chest combo wizard bad field for counter amount
+
 zq: Mixed weapon listers now show 'E ' before enemy weapons
   Previously, they would, ex., list 'Magic' twice, once for the lweapon and once for the eweapon.
   This changes it to list 'Magic' and 'E Magic' separately.
@@ -97,6 +102,7 @@ zq: Mixed weapon listers now show 'E ' before enemy weapons
 
 zq: 'BtnCounter' subscreen widget ui was crunched
 std_zh: wrap angle in `AngleDir4` and `AngleDir8`
+
 zscript: keep modifications made during last frames before scrolling
   When scrolling between screens, scripts can run for a few frames just
   before scrolling begins, but modifications to the temporary screen were
@@ -106,19 +112,25 @@ zscript: prevent many out-of-bounds reads/writes
 zscript: use correct upper limit when setting itemdata Tile
 zscript: properly revert scope when processing class
 
+
 # Refactors
+
 
 remove classic NES quests from release package
 zc: show play time even when recording a replay
 zq: better error messages related to loading enhanced music files
 zq: drop "Load Tileset" and consolidate loading tilesets via File>New
 
+
 # Tests
+
 
 add nargads_trail_crystal_crusades/ffc_carryover.zplay
 add freeform_shutters.zplay
 
+
 # CI
+
 
 [win] update vcpkg to 2024.12.16
 upgrade actions due to node 16 deprecation

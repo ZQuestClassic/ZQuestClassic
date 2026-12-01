@@ -2,10 +2,13 @@ https://zquestclassic.com/releases/2.55.2
 
 # Features
 
+
 zq: 'Notes' per-screen for editor use
 zq: ffc editor now previews large ffcs
 
+
 # Bug Fixes
+
 
 Improve dropdown numerical search
 
@@ -14,6 +17,7 @@ update 'default.qst'
 
 reduce sfx buffer to decrease lag caused by e7c214e
 removed flag that was breaking mod playback
+
 zc: hardcode 120 for zscript alpha register
   This fixes some quests that only look at the alpha version and,
   seeing it was now 0 presented an error message to the user.
@@ -28,6 +32,7 @@ zq: 'Gen Flags' being missing from combo advanced paste
 zq: Crash in ZInfo menu if descriptions are long
 zq: crash on reducing map count
 zq: warp dialog selector mishandling negative dmap offsets
+
 zq: upgrade tile+combo 'move' code, more things now update on moving tiles/combos
   Also fixes some issues with 'undo'ing moves, and adds Combo Protection for in-use combos.
 
@@ -36,6 +41,7 @@ std_zh: 'TRIGFLAG_' constants were off-by-one at a certain point in the list
 zscript: some array-related functions breaking for arrays >65535 in size
 zscript: class variables not shadowing global vars properly
 zscript: some wrong error messages related to mapdata FFC access
+
 zscript: disallow casting custom objects to unrelated types
   A bug in type conversion allowed this code to compile:
   
@@ -51,6 +57,7 @@ zscript: handful of zasm commands using wrong name
 zscript: handful of zasm commands using wrong name
 zscript: Trace(string) using wrong register
 zscript: wrong names for zasm npc InitD and item WeaponHitWidth
+
 zscript: various symbols with broken compiler output
   * npc->Attack()
   * npc->CanSlide()
@@ -70,11 +77,15 @@ zscript: various symbols with broken compiler output
 
 zscript: remove some unimplemented symbols and correct some types
 
+
 # Documentation
+
 
 zscript: add documentation regarding 'Hero->Warp()' and its return square
 
+
 # Refactors
+
 
 zscript: better 'read-only' compile warnings
 
@@ -97,8 +108,11 @@ zscript: deprecate many getters/setters, replace with variables
 
 # Tests
 
+
 add tests for read-only vars and deprecation
 
+
 # Misc.
+
 
 update themes

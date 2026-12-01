@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.10
 
 # Features
 
+
 zq: CSet now listed in combo pool placement mode
 zscript: add `ReadBitflags` and `AdjustBitflags` helper functions
 
@@ -32,6 +33,7 @@ zscript: option to run weapon scripts an extra time during spawn
 
 # Bug Fixes
 
+
 dialog lists scrolling wrongly in some cases
 support test init data in replays
 
@@ -42,10 +44,12 @@ zc: bottom 8 pixels not showing in some cases
 
 zc: qr for strings on layer 6 timing fix
 zc: use proper start screen after reset for test mode + recording a replay
+
 zc: prevent crash on `Game->Reload()` on instant reload
   Regressed in 2.55.7
 
 zc: hover boots duration being halved over pits
+
 zc: don't skip saving game in test mode
   Methods of saving the game other than directly via them menu (such as
   autosave on screen entry, or via scripting) were not saving any data
@@ -60,6 +64,7 @@ zc: don't stop recording in test mode on quit
   "Game > Reset" still restarts the recording in test mode.
 
 zc: lifted weapon not disappearing on death
+
 zc: subscreen items no longer hidden after collecting triforce
   If the "No Cutscene" flag is checked for the triforce item, collecting
   the triforce was incorrectly hiding subscreen items indefinitely.
@@ -69,6 +74,7 @@ zc: lifted combos follow hero dir properly
 zc: QR "Bottles can't be used with any maxed counter" being backwards
 zc: progressive item / item bundle related crashes
 zc: prevent softlock when enemy falls into pit after eating hero
+
 zc: add compat QR for rope enemy speed
   2.55.6 added the ability to configure rope enemy speed using misc
   attribute 10. However, this broke some earlier quests, so now there is
@@ -77,6 +83,7 @@ zc: add compat QR for rope enemy speed
 zc: prevent crash when using Kill All cheat on Patra
 zc: bottom 8 pixels not rendering cheat-layers (ex.solidity)
 zc: remove some noisy traces in hero logic
+
 zc: use black for drawing empty space in active subscreen
   This is related to the bottom 8 pixels feature.
 
@@ -96,6 +103,7 @@ zc: weapons no longer "die/stop on solids" when already dead
 zc: prevent crash when accessing invalid enemy data
 zq: prevent crash when generic script data length is 1
 zq: Clicking snapshot option in menu capturing the menu itself
+
 zq: Update cambria tileset
   - Fix falling / drowning animation for enemies
   - Bomb flower combos interact w/ weapon triggers
@@ -110,6 +118,7 @@ zq: Update cambria tileset
 
 zq: `Step->Effects` combo wizard 'Damage' off by *10000
 zq: View Map cutting off screens in fullscreen mode
+
 zq: changing resolution in View Map via space bar
   Changing resolution via Space resulted in a bug where the viewer would
   incorrectly use the wrong limit for the panning.
@@ -120,6 +129,7 @@ zq: add '?' buttons for 'Show/Hide' lens layer, to clarify possibly misleading l
 zq: slash combo wizard not setting sfx properly
 zq: Item wizard for various slash->item types not opening with proper values
 zq: preserve items on save when using test init data
+
 zq: prevent crash when formatting some message strings
   The code that generates the shortened text for each message string for
   the string editor selector used too small a buffer. Strings that were
@@ -131,6 +141,7 @@ zq: 'Force Walk' flag missing from conveyor combo wizard
 zq: .tsv strings import no longer drops last string
 zq: prevent rare crash when opening quest
 zq: prevent data loss when grabbing tiles from quest
+
 zq: update Cambria tileset
   - Fix the item bundles unintentionally giving you rupees on pickup
   - Fix Stone of Agony having no effect
@@ -147,6 +158,7 @@ zq: update Cambria tileset
 std_zh: `AdjacentCombo` now returns -1 for invalid combo position
 zscript: use correct DrawOrigin for bitmap draw functions, RT_SCREEN
 zscript: `lweapon->isValid()` now accurate for lifted weapons
+
 zscript: `eweapon::Explode` works now
   This was incorrectly using the reference for lweapon, and likely
   could result in crashing.
@@ -184,6 +196,7 @@ zscript: scripted enemy spawns broken for scripted enemies
 
 zscript: potential crash when accessing `Game->Suspend[]` out-of-bounds
 zscript: `combodata::GenFlags[]` setter no longer broken
+
 zscript: emit compile error if run function uses >8 parameters
   Scripts can only be configured with up to 8 values for parameters, but
   the run function allowed any number of parameters to be defined. This
@@ -194,9 +207,12 @@ zscript: emit compile error if run function uses >8 parameters
 
 # Build
 
+
 update libpng to 1.6.47, zlib to 1.3.1
 
+
 # Refactors
+
 
 read weapon names from zinfo, not the deprecated module system
 zscript: remove `Integer`, `Short`, `Byte`, etc. functions
@@ -204,14 +220,20 @@ zscript: add bounds check for `Screen->SideWarpID`, `mapdata::SideWarpID`
 zscript: remove `Screen->NumFFCs[]` and `mapdata::NumFFCs[]`
 zscript: remove `combodata::Expansion`
 
+
 # Tests
+
 
 add pkmn.zplay for advanced SCC usage
 
+
 # CI
+
 
 [win] update vcpkg to 2025.03.19
 
+
 # Misc.
+
 
 attach screenshot to crash reports

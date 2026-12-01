@@ -2,6 +2,7 @@ https://github.com/ZQuestClassic/ZQuestClassic/releases/tag/2.55-alpha-117
 
 # Features
 
+
 Add 75 new 'Custom Counters' (26-100)
 
 Music and sound stuff galore!
@@ -99,6 +100,7 @@ qr for mirror/prism combos working on all layers
 'Dive->','Dive-> (Sensitive)' trigger flags
 Lens can show/hide multiple different layers per screen, can include layer 0
 Can now disable pushblock draw layer [QR `Pushable Block Sprite Layer`]
+
 add software updater
   ZUpdater looks for the newest versions, and allows you to download
   and replace your current installation with it.
@@ -128,6 +130,7 @@ allow closing program with (most) dialogs open. (clean up gui functions too)
 add 'Button Counter' subscreen widget type
 'No Unequip' flag for subscreen itemslot widgets
 new subscreen selector options (per-widget and subscreen-wide)
+
 zc: split saves into individual files
   Each save slot created is now stored in a separate file, kept in the
   `saves/` folder. This path is configurable with `[zeldadx] save_folder`.
@@ -152,6 +155,7 @@ zc: split saves into individual files
 
 zc: change save slot limit from 15 to ∞
 zc: copy save file to backup folder on every save
+
 zc: support more than one qst file for -standalone mode
   Previously, standalone mode only worked for a single quest file at a
   time. For example, run `-standalone game.qst` once and `game.qst`
@@ -168,6 +172,7 @@ zc: select one of multiple gamepads in settings
 zc: add option to auto-restart in test mode when qst is saved in zquest
 zq: Remember 'View Layer 2/3 as BG' setting
 zq: add Shift+Minus/Plus for changing combo in combo editor
+
 zq: configure multiple init datas for test mode
   Test Mode now allows you to customize test-only init data. You can make
   multiple init datas. They are saved to your `zquest.cfg`. A basic name
@@ -198,6 +203,7 @@ zscript: Allow declaring size 0 arrays
 zscript: Game->CurrentItemID() to use the engine method of checking owned items.
 zscript: Array Push/Pop functions
 zscript: ArrayPushAt/ArrayPopAt for arbitrary index push/pop
+
 vscode: add "Always Include" setting, default ["std.zh"]
   This takes an array of files to always '#include', so that you don't need to manually add the #include to every one of your files.
 
@@ -206,6 +212,7 @@ vscode: better CONST_ASSERT handling, setting to ignore CONST_ASSERT errors
 vscode: use default options NO_ERROR_HALT, HEADER_GUARD for language server compiles
 vscode: add includepaths option
 launcher: add button to view current release notes
+
 web: support music crossfading, set position, set speed
   This drops the web-specific implementation of zcmusic via SDL_mixer. It
   was only done that way because we weren't building any sound libraries
@@ -215,6 +222,7 @@ web: support music crossfading, set position, set speed
 
 
 # Bug Fixes
+
 
 cutscene combos being incompatible with replays
 set exe path string to empty if fail to get exe path
@@ -230,6 +238,7 @@ use ut8 encoding for config and filenames
   still load just fine.
 
 pushable blocks not respecting lens layer hiding/revealing
+
 support leading dot in file selector filter
   This recently broke loading zplay files because the constant for the
   extension changed from `zplay` to `.zplay`, and the old file selector
@@ -241,6 +250,7 @@ some bad dialog 'default's resulting in windows closing
 event crash due to bad weapon access
 checkbox odd alignment issues
 test quest dlg wrong button focus
+
 add some missing properties to init data delta
   Not all properties were being covered here, which affected init data
   cheat and test init data feature.
@@ -276,6 +286,7 @@ zc: allow canceling delete/copy save with ESC
 zc: do not update saves order.txt in standalone mode
 zc: set ascii mode for ending graphics
 zc: Conveyor oddities related to `Force Dir` flag
+
 zc: Triggers tab state issues
   - "->LevelState" not setting the state properly
   - "->LevelState" and "->GlobalState" not working on ffcs
@@ -297,6 +308,7 @@ zq: better error handling for test init data
 zq: use gui list data getter for init data dmap
 zq: use correct int size when reading qst template size
 zq: door dialog now updates visually on dropdown modify
+
 zq: write to temp file when saving qst and rename when done
   This avoids issues with zplayer being unable to load the file on Reset
   when in Test Mode, while zquest is writing to it.
@@ -319,7 +331,9 @@ web: add rests in some ui busy loops
 web: use half-frequency for sound, just like previous sdl impl
 web: update deploy script for new asset names
 
+
 # Documentation
+
 
 correct typo in comment for `jit_threads` option
 specify that linux builds should use clang
@@ -328,7 +342,9 @@ add Arithmetic Operators to webdocs
 line-wrap singleline codes, strip single leading newline from code blocks
 minor typo fix in webdocs
 
+
 # Build
+
 
 add targets for common replay test invocations
 add stubs for sdl music to un-break web build
@@ -354,7 +370,9 @@ upgrade allegro fork for gamepad improvements
 
 configure allegro audio to not build libdumb or libflac
 
+
 # Chores
+
 
 bump version to alpha 117
 clean up stdout garbage whitespace output
@@ -364,7 +382,9 @@ add sanity check to previous commit
 add some changelog overrides
 zscript: Make all 'yyerror' error messages start with 'ERROR:'
 
+
 # Refactors
+
 
 Screen Script dialog now new GUI, respects script metadata
 New "Screen Data" dialog
@@ -391,6 +411,7 @@ zc: remove support of .dat# when loading save files
 zc: update icon only once when making new save
 zc: remove unnecessary sleep/flash of black on updating save icon
 zc: skip slow combo movement modification when nothing would change
+
 zc: do not poll music in timer
   We poll music often enough via `advanceframe`
 
@@ -407,7 +428,9 @@ zc: remove aglogo
 zc: disable credit menu
 zscript: better jit compilation for 32b div 10000
 
+
 # Tests
+
 
 add more visual indicators to playground_scrolling_script.zplay
 forgot to update zasm snapshot from f6d318
@@ -421,6 +444,7 @@ add script for splitting replays
 
 split large replay files
 support headless flag for web replay tests
+
 disable sound for mac in CI
   For some reason this started hanging the --no-headless tests, and
   crashing other tests on exit.
@@ -439,12 +463,14 @@ make copy of playground.qst for quick assign test
 move recording test to python
 move File->New test to python
 disable save test
+
 do not retry replay if zplayer exits before starting
   This was hiding crashes that only sometimes happen on startup, and never
   showing a backtrace.
 
 
 # CI
+
 
 do not show info dialogs in ci
 quit earlier in zquest
@@ -454,7 +480,9 @@ handle "boolean" correctly
 upgrade to python 3.11.4
 run python unittest module instead of calling each test file individually
 
+
 # Misc.
+
 
 add 'std_zh' scope to changelog generation
 make std_zh a scope, instead of a type
@@ -477,6 +505,7 @@ add 'templates' folder of subscreen templates
 update default quest, default new subscreens + new gauge layout
 allow dropping commit from changelog with '!' before ':'
 vscode: publish 1.0.6
+
 
 # Full Subscreen Rewrite
 The entire code behind how the subscreen functions has been entirely reworked to be less janky and more manageable. This makes editing the subscreen further a LOT easier of a task for us, and makes everything just a lot nicer in general.
@@ -505,8 +534,10 @@ This can be used for various things, such as:
 ### Active Subscreen: Pages
 You can now add multiple PAGES to Active Subscreens! You can either set buttons (like L and R) to cycle pages, or trigger page transitions by pressing a button on an appropriately configured widget. Changing between pages will use one of currently 3 animation styles:
 * Instant (It just jumps right to the other page)
+
 * Slide (Both pages slide in the same direction, the current page going offscreen as the new page comes onscreen)
   * Direction and Speed (in px/frame, with 4 decimal places) are configurable for this transition type.
+
 * Pixellate (Seemingly-but-not-actually random pixels from across the screen change bit by bit from the old page to the new page)
   * Duration is configurable for this type, in frames, as well as the "Invert", "XOffset", and "YOffset" parameters. These parameters only change the pattern of pixellation by altering the formula used to create the pixellation pattern.
 
@@ -528,6 +559,7 @@ Life and Magic gauge pieces received a MASSIVE overhaul, and the "Gauge Piece: C
 * Magic gauge still has the "Show Drain" property, which is used to make a gauge piece display conditionally based on your magic drain rate (ex. show the half magic symbol when you have half magic)
 * Counter gauge lets you configure which counter to use, and how many per container to use for that gauge.
 Aside from these differences, they ALL can:
+
 * Specify a Gauge Wid/Hei, making a single widget draw _**more than one gauge piece**_, instead drawing an entire GRID of gauge pieces for you!
   * Specify an XOffset/YOffset to be applied to each row/column to create an offset-grid
   * Specify an HSpace/VSpace to space out the grid
@@ -535,6 +567,7 @@ Aside from these differences, they ALL can:
 * Hide the gauge (Or only show the gauge) when you have the Infinite Item for this gauge (works the same way as counter infinite items)
 * Specify a "Units per Frame" to reduce tile page usage. For instance, if "Units per Frame" is "2", then it uses half as many tiles for the gauge, as it uses the same tile for "1" as it would for "0", and the same for "2" as it would for "3", etc.
 * Specify frames/speed/delay for an animated gauge
+
 * Specify an animation CONDITION, wherein the gauge will only animate if it is above or below a certain value (either as a hard value, or as a percentage of being full). Additionally, you can specify it so that it skips the first frame of the animation when the condition is true.
   * A good example of how you can use this, is to have your life gauge only animate when your health is critically low, and use the skip first frame feature. This way, normally, your life gauge uses a single still tile- but when you reach critical life, it starts using the second tile in the animation instead (as well as any more if you supply more of an animation). This would allow for, say, cracked heart containers, blood dripping from heart containers, etc, as low-health visual effects.
 * Specify "Full Tile" mode, which causes the gauge to use full tiles instead of mini-tiles, becoming twice as wide and twice as tall in the process.
@@ -553,6 +586,7 @@ The dialog where you select which subscreen to edit is now upgraded to the new d
 * R-Click menu has been entirely revamped, with many new options added.
 * R-Click menu now also exists if r-clicking in a spot that has no widget, which previously would give no r-click menu at all.
 * Slight tweaks to the existing menus
+
 * New Menu: Options.
   * Options->Mouse Settings allows you to change how the mouse behaves in the subscreen editor. You can choose between "Classic" (for the old behavior), or "Modern" (the new default, reworked behavior). Notably, in the Modern behavior, you are able to click-and-drag widgets around the subscreen editor.
   * Subscreen Settings dialog, allows you to specify settings specific to the subscreen. Currently only has settings for Active Subscreens, where some settings related to swapping pages are housed.

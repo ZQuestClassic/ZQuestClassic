@@ -2,6 +2,7 @@ https://github.com/ZQuestClassic/ZQuestClassic/releases/tag/2.55-alpha-115
 
 # Features
 
+
 `Pushed->` triggerflag, triggers when the combo clicks into place after a pushblock push.
 customizable ripple/tallgrass sprites per-combo
 increase combo label limit from 11 to 255
@@ -25,7 +26,9 @@ zscript: Hero->ShieldJinx, new generic events (drown, fall, HeroHit applies to s
 zscript: -include switch to set include paths
 zscript: Graphics->ConvertRGBTo() and Graphics->ConvertRGBFrom()
 
+
 # Bug Fixes
+
 
 add some sanity checks to font initialization
 do not show hidden files in file selector
@@ -104,6 +107,7 @@ zq: gui label text wrapping on strings without spaces
 zq: background blank-out after adjusting tiles in string editor
 zq: bad pointer alias crashing QR search dialog
 zq: stop using corrupted file handle when saving .zcheat file
+
 zq: properly load qst when grabbing tiles
   The loadquest function was erroring on the ffscript section, but only
   when "keep data" was disable for that section. The section loading code
@@ -127,20 +131,26 @@ zscript: use correct engine data for player scripts
 zscript: setting input buttons to false correctly prevents button press
 zconsole: [win] use async i/o, speeds up zscript debugger
 
+
 # Documentation
+
 
 update weapon lifting docs
 add fuzzing.md
 type help for Slope combo type
 zq: Clean up tooltips for combos on the screen.
 
+
 # Build
+
 
 set zquest as default startup target in VS
 add Asan build type
 support Asan build type for zelda target
 
+
 # Chores
+
 
 update versionsig
 fix compile
@@ -157,6 +167,7 @@ zq: init data gui cleanup
 zq: update default quest file (fix dmap 0 flags)
 zq: fix missed in previous commit
 
+
 # Refactors
 
 
@@ -164,6 +175,7 @@ remove classic_qst.dat, use default.qst
   ~200KB smaller, and easier to change (no grabber.exe).
 
 rename solid_object hxsz, hysz to hit_width, hit_height
+
 zc: remove indirection in calling scripts based on version
   This just makes the code harder to understand. And dereferencing a
   pointer for a function call is certainly slower than relying on cpu
@@ -180,7 +192,9 @@ zscript: use enum for script type
 zscript: add interface to encode combopos ref
 zscript: only allocate script data for combos that need it
 
+
 # Tests
+
 
 update replays
 add lifting.zplay, rocs_feather.zplay
@@ -203,6 +217,7 @@ add prompts for creating a report on failure
   ties everything together and makes it much simpler to generate a report.
 
 auto update new script test
+
 restore scripts compiled by playground.qst
   These were removed from the package in aa3d87, but we actually need some
   of them for playground.qst
@@ -217,6 +232,7 @@ remove replay comment when jit fails to compile
 fix web replay tests hanging
 add ganon.zplay
 
+
 # CI
 
 
@@ -230,7 +246,9 @@ fix release tag for branches (really)
 remove release cron
 specify version of PyGithub
 
+
 # Misc.
+
 
 add git hooks to validate commit messages
 add scripts/generate_changelog.py

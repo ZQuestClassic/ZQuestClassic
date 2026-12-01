@@ -17,6 +17,7 @@ Crumbling Combos (crumbling floors)
 Customizable sword tapping sounds (in Misc SFX and combo editor)
 customizable flicker speed and color for enemies and player in init data
 allow conveyors on all layers + ffcs (QR)
+
 Add itemsprite->NoSound
   Disables the pickup sound for an item if true.
 
@@ -37,6 +38,7 @@ zq: add zooming when grabbing from image
 zq: added angular tile block rotation option to the tile editor
 zq: added buttons to the dmap editor to preview enhanced music looping
 zq: view script slots dialog
+
 zq: Combo Pool Pages dialog
   Dialog is modular, should make adding future pages dialogs much easier
 
@@ -48,6 +50,7 @@ zscript: script access for extended dmap titles and new dmap intro string IDs
 zscript: GetTilePixel(), SetTilePixel(), and Is8BitTile[]
 zscript: 'Screen->GuyCount'/'mapdata->GuyCount' for read/write enemy respawns
 zscript: script access for player and enemy flicker and flash effects
+
 zupdater: add release channel to builds to specify where zupdater looks for updates
   This adds a "channel" configuration to releases that limits what
   releases the updater will consider when looking for new versions. This
@@ -61,7 +64,9 @@ zupdater: add release channel to builds to specify where zupdater looks for upda
 
 web: include cambria tileset
 
+
 # Bug Fixes
+
 
 wavy/cancel compat not being set
 a couple small things related to script access of subscreens
@@ -111,11 +116,13 @@ various issues with the default display size for windowed mode
 
 simplify display size for windows too
 set window title as early as possible to reduce flash of text
+
 mark render item transform dirty when changing parent
   This bug resulted in the tooltip / highlighter being offset when the
   window size changes.
 
 bomb equippability not respecting cost counter customization
+
 many issues with the 'Doors' dialog
   Also adds new '(None)' door type. The player will not 'auto-walk' when entering from a '(None)' door, and no combos are placed when setting one in zq.
 
@@ -128,6 +135,7 @@ ack halt/resume draw events from allegro
   option results in the window freezing on resize.
 
 zc: fixed passageway and item cellar fade-in when "New Dark Rooms" rule is on
+
 zc: playtime not drawing unless scrolling
   I'm so mad at how dumb this was. Specifically, it doesn't draw if you have "subscreen over sprites" disabled unless you're scrolling.
 
@@ -145,6 +153,7 @@ zc: subscreens with item-overridden level items not properly displaying
 zc: snapshot entire player screen for gui snapshot, which was missing a5 layers
 zc: set game played to false to fix quest progression sword/health bug
 zc: fix conveyor stun and forced direction persisting past stepping off the conveyor
+
 zc: set dummy flag when drawing temporary item
   This fixes a known bug in older quests that plays sfx repeatedly when
   picking up a fairy.
@@ -154,6 +163,7 @@ zq: made autocombos respect moving, adding, and removing combos
 zq: prevent crash when changing font
 zq: prevent data loss when grabbing tile from old quests
 zq: qrs having wrong category name in search menu
+
 zq: import maps was unhelpfully clearing everything
   The map import tool was checking if the first screen's `valid` field
   was a special value denoting it was "cleared" by the user. It's unclear
@@ -170,6 +180,7 @@ zq: 'Paste FFC' being slightly misaligned from the grid
 zq: clear tooltip before entering square-placement mode
 zq: test mode init data marking quest as "needs saving" extraneously
 zq: mark tooltip dirty if text changes
+
 zq: Fix palette desyncs (permanently?)
   Should no longer need to ever manually 'rebuild transparency table'.
   As such, the default keybind for 'Reset Transparency' is now '(None)' instead of 'B'
@@ -189,16 +200,21 @@ zscript: `Game->CurrentItemID()` being completely broken
 zscript: mark destructors of base classes as virtual
 zscript: do allegro 5 init before a4 init in parser
 zscript: fix SPRINTFA calling the wrong function
+
 web: remove unnecessary bitmap backup
   This pretty much doubles FPS across the board. huzzah
 
 web: support both landscape orientations
 
+
 # Documentation
+
 
 specify what OS versions we support
 
+
 # Build
+
 
 simplify packaging script
 use zlib as a shared library
@@ -217,10 +233,13 @@ web: include function names in release build, separate dwarf for debug build
 web: integrate web build into cmake
 web: fix missing zscript compiler caused by 7dbb75d
 
+
 # Chores
+
 
 fix many many typos of `it's` -> `its`
 remove outdated or unnecessary docs and ZScript headers
+
 
 # Refactors
 
@@ -233,6 +252,7 @@ use safe cstr reading functions
 add `bounded_vec` container type
 render a4->a5 bitmaps in first pass
 reorder field initializer list to fix compiler warnings
+
 simplify render tree drawing
   This adds `prepare` and `render` functions to the RenderTreeItem
   class. Also makes them virtual so that new classes can be made to
@@ -243,6 +263,7 @@ simplify render tree drawing
 
 use a single bitmap for dialog tint
 add bitmap_flags to rti
+
 Init Data / Gamedata
   Change how Init Data is stored and saved to the quest file (and rearrange the dialog slightly)
       - Allow setting mcguffin level state for all levels in init data/cheats instead of just levels 1-8
@@ -253,6 +274,7 @@ Init Data / Gamedata
 cache zasm script size
 move zcsound source files to src/sound
 remove zcmusicd.cpp
+
 move ffc set data / changer out of ffc.cpp and to src/zc
   This is the first step to moving `ffc.cpp` to zcbase.
 
@@ -261,6 +283,7 @@ cache config read for use_linear_bitmaps
 remember previous screen clip for scrolling pane
 avoid copying combo everywhere
 limit default window size to 3x the base resolution, and add a buffer so to always be less than the monitor size
+
 unpack 4-bit tiles when quest is loaded
   This reduces CPU usage by ~3%.
   
@@ -285,6 +308,7 @@ zc: do less work in run_gswitch_timers
 zc: avoid costly script object dealloc when destroying dummy item
 zc: use more accurate but slower tile drawing when drawing on edge of bitmap
 zc: respect bitmap clip in tile drawing functions, remove usage of temp_buf in screen draw
+
 zc: totally remove temp_buf in screen draw, and masked_blit
   This refactor reduces CPU usage by roughly 6%.
   
@@ -301,6 +325,7 @@ zc: cache result of item_tile_mod, which saves 17% of CPU time
 zc: remove accidental copy in run_gswitch_timers
 zc: show dialog when saving fails
 zq: only draw tooltip bitmap when in use
+
 zq: remove rests and use smarter fps throttle
   Use the same smart FPS throttle that the player uses in the editor too.
   
@@ -318,6 +343,7 @@ zq: move tooltip rendering to render_tooltip.cpp
 zq: bah humbug!
 zq: remove pointless time code
 zq: simplify tile copy during grabbing
+
 zscript: replace script debug_id with composite id (type, index)
   The previous hack of using a global variable incremented in the
   constructor had strange behavior, and would result in different ids
@@ -331,7 +357,9 @@ zupdater: just query website for release channel info
 web: prevent script trace unless debugger is enabled
 web: stop excluding some slow-to-build dialogs in debug builds
 
+
 # Tests
+
 
 re-enable classic_1st.qst resave test
 expand resave test to include ss_jenny.qst
@@ -349,7 +377,9 @@ clear test result folders in python tests
 for replay tests baseline prompt, only consider releases predating current commit
 zq: add test_package_export
 
+
 # CI
+
 
 trigger web.zquestclassic.com deploy on release
 use clang 17.0.2 for linux
@@ -368,7 +398,9 @@ explictly ask for python tests in ci.yml, which stopped running b/c of f589ada
 use all cores for replay tests on windows
 fix archive test results on windows
 
+
 # Misc.
+
 
 include oneliners in changelog script
 reserve dmap data in qst format for z3 regions

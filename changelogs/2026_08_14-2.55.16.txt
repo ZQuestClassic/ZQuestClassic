@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.16
 
 # Features
 
+
 dropdown lists open when clicked anywhere, instead of just the arrow
 
 find enhanced music inside a subfolder next to the quest

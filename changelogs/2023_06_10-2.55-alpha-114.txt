@@ -10,6 +10,7 @@ b4c455 Add '255example.qst'
 
 # Features
 
+
 ## General
 
 21447f addd8a 8ad107 58d3d0 Add ability for lifted combos to be bombs
@@ -66,7 +67,9 @@ b22264 jit: compile FLOOR and CEILING
 
 5b8a6b allow configuring gfx driver for player on windows
 
+
 # Bug Fixes
+
 
 ## General
 

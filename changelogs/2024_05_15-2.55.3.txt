@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.3
 
 # Bug Fixes
 
+
 correct the version string for 2.55.x releases
 incorrect default right string margin
 zc: visual text bug in sound panel
@@ -16,6 +17,7 @@ zc: reset playing_field_offset at beginning of scroll
 zq: "Used Tiles" completely failing to calculate
 zscript: TraceS parameter not compiling correctly
 zscript: handle engine subscreen in ScriptTypeToString
+
 zscript: dealloc owned objects for all combos in loadscr
   For some reason, only the combo at position 0 had its owned objects
   deallocated when loading a new screen. Now they all do.
@@ -23,9 +25,12 @@ zscript: dealloc owned objects for all combos in loadscr
 
 # Documentation
 
+
 zq: touch up attack/whimsical ring help text ('damage' -> 'power')
 
+
 # Refactors
+
 
 zc: rename the "ZScript Debugger" to "ZC Console"
 
@@ -62,6 +67,7 @@ zscript: use faster register allocation in jit
 
 
 # Tests
+
 
 add eiyuu.zplay
 

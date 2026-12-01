@@ -2,9 +2,12 @@ https://zquestclassic.com/releases/2.55.1
 
 # Features
 
+
 include The Deep quest in release package
 
+
 # Bug Fixes
+
 
 generic script InitD[] not working at all
 increase sfx buffer to prevent "Out of buffers" log spam
@@ -23,7 +26,9 @@ zscript: verify first index for screen_d
 
 launcher: "Static for invalid data" option not working in zlauncher
 
+
 # Tests
+
 
 include palette in gfx frame hash
 
@@ -35,10 +40,14 @@ fix --split-threshold cli arg for split_replay.py
 add the_deep.zplay
 add enigma_of_basilischi_island_basilse.zplay
 
+
 # CI
+
 
 upload releases to s3 bucket
 
+
 # Misc.
+
 
 add min replay size threshold when splitting replays

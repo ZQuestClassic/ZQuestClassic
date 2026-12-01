@@ -14,7 +14,9 @@ zq: Implicitly add `<qst dir>/scripts` to include paths
 
 std_zh: Add `CheckItemDataScript()` to script_runners.zh
 
+
 # Bug Fixes
+
 
 GUI label wrapping
 Remove visual delay when click+dragging on a list
@@ -29,6 +31,7 @@ Load music using case insensitive file lookup
 
 Prevent grid widget from possibly hanging CPU
 zc: Pushed torches not shining
+
 zc: Correctly check locked chest state for smart screen scrolling
   When combos on the next screen are checked for purposes of scrolling,
   the wrong state flag was being used for locked chests.
@@ -36,10 +39,12 @@ zc: Correctly check locked chest state for smart screen scrolling
 zc: Save combos using the wrong attribyte for magic restore percentage
 zc: Control scheme using wrong value for quest-specific scheme
 zc: `DCounter[]` not working for counters >= 32 (the new custom counters)
+
 zc: Reset cursor after canceling new file
   The heart cursor was sometimes displaying at an invalid position.
 
 zc: Control dialog crash
+
 zc: Always cancel charging when scrolling
   The QR "Scrolling Cancels Charge" was introduced ~3 years ago as a
   compat QR, but it was accidentally implemented backwards.
@@ -59,6 +64,7 @@ zc: Resolve multiple out-of-bounds enemy ID accesses
     `defendNew`.
 
 zc: `Disabled In Sideview Water` not working on some item types
+
 zc: Make bombs explode instead of sometimes just deleting them
   The 'Break On Solid/Landing' and 'Timeout' weapon flags were simply
   deleting bombs; they now correctly trigger an explosion.
@@ -76,6 +82,7 @@ zc: 'copycat' trigger sometimes triggering the same combo again instantly
 zc: Combo triggers triggering themselves extra times
 zq: Classic / cambria tilesets having a 'pop' in the 'Jump' sfx
 zq: 'Move' using bad tile count for weapon sprites' tile usage
+
 zq: Do not clear selected screen on `File > New`
   This dialog can be cancelled, but when doing that the selected screen
   (including all bookmark screen buttons) was being incorrectly cleared.
@@ -104,18 +111,21 @@ std_zh: Add std_time.zh back
   been preserved.
 
 std_zh: Update the correct counter array in `DCounterAdd()`
+
 std_zh: Rename misleading parameter for `NumNPCsOf`
   `NumNPCsOf` requires the `NPC_` ID constants, but the function comment
   wrongly said it expects `NPCT_` type constants.
 
 zscript: Enemy script movement functions wrongly over-accounting for screen edges
 zscript: `Screen->Quad()` being unable to use tiles >65519
+
 zscript: Don't repeat division
   When the left-hand side is constant (ex: `10 / x`), the compiler was
   emitting inefficient ZASM that repeated the same division twice. The
   result was still correct, but it was doing extra work.
 
 zscript: Bad weapon ID bounds check
+
 zscript: Make the `DrawCombo` "frame" parameter useful
   It now specifies which frame of the combo's animation to draw. If a
   negative value is passed, the current frame is used, preserving the
@@ -140,7 +150,9 @@ zscript: itemdata `Counter` fields not allowing new counter values
 
 # Documentation
 
+
 Specify the "instant" SCC warp effect first does blackout
+
 
 # Refactors
 

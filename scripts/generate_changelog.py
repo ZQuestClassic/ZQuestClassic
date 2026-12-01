@@ -416,6 +416,11 @@ def split_text_into_logical_markdown_chunks(text: str) -> List[str]:
     return lines
 
 
+def ends_with_blank_line(lines: list[str]) -> bool:
+    """Whether joining `lines` with '\\n' leaves a blank line at the end."""
+    return bool(lines) and (lines[-1] == '' or lines[-1].endswith('\n'))
+
+
 def stringify_changelog(
     commits_by_type: Dict[str, List[Commit]], format: str, from_sha: str, to_sha: str
 ) -> str:
@@ -506,10 +511,14 @@ def stringify_changelog(
                             lines.append('    ' + squashed.subject)
                 continue
             label = get_type_label(type)
+            # The header's trailing '\n' plus this '' leave two blank lines
+            # after it, whether or not the first entry has a body.
             lines.append(f'# {label}\n')
-            prev_had_body = False
+            lines.append('')
             for c in commits:
-                if c.body and not prev_had_body:
+                # An entry with a body is set off by a blank line on both
+                # sides; the previous entry may already end with one.
+                if c.body and not ends_with_blank_line(lines):
                     lines.append('')
                 if 'SHOW_SUBJECT' in os.environ:
                     lines.append(c.subject)
@@ -519,7 +528,6 @@ def stringify_changelog(
                     lines[-1] = c.hash + ' ' + lines[-1]
                 if c.body:
                     lines.append('  ' + c.body.replace('\n', '\n  ') + '\n')
-                    prev_had_body = True
 
                 if c.squashed_commits:
                     lines.append('\n  Relevant changes:')
@@ -533,8 +541,17 @@ def stringify_changelog(
                     if lines[-1] != '' and not lines[-1].endswith('\n'):
                         lines.append('')
                     lines.append(f'  Discord: {c.discord}\n')
+            # Two blank lines before the next section header.
+            if not ends_with_blank_line(lines):
+                lines.append('')
             lines.append('')
 
+        # The last section needs only one blank line after it.
+        while len(lines) >= 2 and lines[-1] == '' and ends_with_blank_line(lines[:-1]):
+            lines.pop()
+
+    if lines[-1] != '':
+        lines.append('')
     return '\n'.join(lines)
 
 

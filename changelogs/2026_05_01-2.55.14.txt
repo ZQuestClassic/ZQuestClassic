@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.14
 
 # Features
 
+
 zc: Press B to backspace in name entry grid mode
 
 zc: Improve grid name entry mode
@@ -9,6 +10,7 @@ zc: Improve grid name entry mode
   * Press 'Tab' to use keyboard to type name
 
 zc: Gzip compress uploaded replays
+
 zc: Update replay versions on save load
   Previously, save files associated with replay file were permanently
   pinned to their initial replay version. This prevented older saves from
@@ -17,6 +19,7 @@ zc: Update replay versions on save load
   new fixes to ongoing playthroughs without breaking existing replays.
 
 zq: Add 'Open Tile Page' to Combo Pages right-click menu
+
 zq: Add 'Select' to combo page right-click menu
   On using "Select":
   
@@ -30,6 +33,7 @@ zq: Add 'Select' to combo page right-click menu
 
 zq: "DMap Levels" quest report, lists which DMaps are tied to each level
 zq: Show screen state carryovers in 'What Links Here' tool
+
 zq: Improve quest auto-backup and timed auto-saves
   * Enable auto-backup by default.
   * Save all backups and auto-saves to a `YourQuest.qst.backups/` folder.
@@ -40,7 +44,9 @@ zq: Improve quest auto-backup and timed auto-saves
 
 zq: Typable searchbar in some old lister dialogs (ex. level palettes)
 
+
 # Bug Fixes
+
 
 Prevent crash from listers using too much memory
 Prevent crash when loading music with non-ASCII filenames
@@ -57,10 +63,12 @@ zc: Check water correctly when scrolling down
 zc: Minor index logic error related to subscreens
 zc: 'Show Hitbox' cheat hitboxes being slightly misaligned
 zc: Show cheat hitboxes for invisible enemies
+
 zc: Prevent crash when combos trigger
   Regressed in 2.55.13.
 
 zc: Melee weapon hitboxes lingering forever based on 'Live One Extra Frame' rule
+
 zc: Graphical errors in older quests
   Many older quests were incorrectly drawing the player, held items, or
   some enemies and weapons over the subscreen.
@@ -75,6 +83,7 @@ zc: 'slashable' combos (tall grass, etc) wrongly 'cutting' via triggers tab
   Old quests loaded will automatically update any affected combos to behave as they did previously.
 
 zc: Hero sometimes drowning when drown QR is off
+
 zc: Newer Hero Movement buggy collision re: damage combos along the top of the screen
   Hitting the corner of any solid horizontally was wrongly checking the TOP of the screen for damage combos.
 
@@ -92,10 +101,12 @@ zc: Statue shooters / spintiles / etc not working properly with triggers
   triggers changing combos wasn't calling `screen_combo_modify_preroutine()`/`postroutine()`
 
 zc: Sprite light radius ignoring hit offsets
+
 zc: Prevent soft-lock in whirlwind over water
   This regressed in 2.55.13 (b27da2ea2).
 
 zq: Prevent long label from visually breaking combo editor
+
 zq: Delete invalid command history
   When reducing the map count, the command undo/redo history were
   retaining entries for old maps. If attempting to undo/redo a command
@@ -105,6 +116,7 @@ zq: Delete invalid command history
 
 zq: Prevent screen palette truncating to byte (0xFF)
 zq: Rename `Undercombo` -> `Undercombo` in many places for consistency
+
 zq: Don't show compat QR confirmation when creating new quest
   When creating a new quest from an older tileset, don't show a confusing
   confirmation dialog about disabling compat QRs. It won't hurt a new
@@ -130,6 +142,7 @@ zscript: Broken bitmap draws
   https://discord.com/channels/876899628556091432/1490714916439593141
 
 zscript: `npcdata->InitD[]` / `WeaponInitD[]` being *10000
+
 zscript: Class destructors ending prematurely
   When a destructor calls a user function, the script engine incorrectly
   ended the destructor after that function call, skipping anything that
@@ -145,6 +158,7 @@ zscript: Some included headers using bad DrawCombo frame parameter
 
 zscript: Add newlines missing in some error messages
 zscript: Change `Region->OriginScreenIndex` to `int` instead of `long`
+
 zscript: Add getters for `ffc::LastChangerX` and `ffc::LastChangerY`
   These were never implemented.
 
@@ -165,6 +179,7 @@ zscript: Add getters for `ffc::LastChangerX` and `ffc::LastChangerY`
     respectively
 
 Speed up subscreen draws by simplifying string operations
+
 zc: Turn off replay_debug by default
   This makes replay files significantly smaller by disabling debug mode,
   which stores a hash for every graphics frame in the replay file. This is
