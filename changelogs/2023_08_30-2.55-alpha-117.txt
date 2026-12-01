@@ -4,6 +4,7 @@ https://zquestclassic.com/releases/2.55-alpha-117
 
 # Features
 
+
 Add 75 new 'Custom Counters' (26-100)
 
 Music and sound stuff galore!
@@ -101,6 +102,7 @@ QR for mirror/prism combos working on all layers
 'Dive->','Dive-> (Sensitive)' trigger flags
 Lens can show/hide multiple different layers per screen, can include layer 0
 Can now disable pushblock draw layer [QR `Pushable Block Sprite Layer`]
+
 add software updater
   ZUpdater looks for the newest versions, and allows you to download
   and replace your current installation with it.
@@ -130,6 +132,7 @@ Allow closing program with (most) dialogs open. (clean up GUI functions too)
 Add 'Button Counter' subscreen widget type
 'No Unequip' flag for subscreen itemslot widgets
 New subscreen selector options (per-widget and subscreen-wide)
+
 zc: Split saves into individual files
   Each save slot created is now stored in a separate file, kept in the
   `saves/` folder. This path is configurable with `[zeldadx] save_folder`.
@@ -154,6 +157,7 @@ zc: Split saves into individual files
 
 zc: Change save slot limit from 15 to ∞
 zc: Copy save file to backup folder on every save
+
 zc: Support more than one qst file for -standalone mode
   Previously, standalone mode only worked for a single quest file at a
   time. For example, run `-standalone game.qst` once and `game.qst`
@@ -170,6 +174,7 @@ zc: Select one of multiple gamepads in settings
 zc: Add option to auto-restart in test mode when qst is saved in zquest
 zq: Remember 'View Layer 2/3 as BG' setting
 zq: Add Shift+Minus/Plus for changing combo in combo editor
+
 zq: Configure multiple init datas for test mode
   Test Mode now allows you to customize test-only init data. You can make
   multiple init datas. They are saved to your `zquest.cfg`. A basic name
@@ -200,6 +205,7 @@ zscript: Allow declaring size 0 arrays
 zscript: `Game->CurrentItemID()` to use the engine method of checking owned items
 zscript: Array Push/Pop functions
 zscript: ArrayPushAt/ArrayPopAt for arbitrary index push/pop
+
 vscode: Add "Always Include" setting, default ["std.zh"]
   This takes an array of files to always '#include', so that you don't need to manually add the #include to every one of your files.
 
@@ -208,6 +214,7 @@ vscode: Better CONST_ASSERT handling, setting to ignore CONST_ASSERT errors
 vscode: Use default options NO_ERROR_HALT, HEADER_GUARD for language server compiles
 vscode: Add includepaths option
 launcher: Add button to view current release notes
+
 web: Support music crossfading, set position, set speed
   This drops the web-specific implementation of zcmusic via SDL_mixer. It
   was only done that way because we weren't building any sound libraries
@@ -217,6 +224,7 @@ web: Support music crossfading, set position, set speed
 
 
 # Bug Fixes
+
 
 Cutscene combos being incompatible with replays
 Set exe path string to empty if fail to get exe path
@@ -232,6 +240,7 @@ Use ut8 encoding for config and filenames
   still load just fine.
 
 Pushable blocks not respecting lens layer hiding/revealing
+
 Support leading dot in file selector filter
   This recently broke loading zplay files because the constant for the
   extension changed from `zplay` to `.zplay`, and the old file selector
@@ -243,6 +252,7 @@ Some bad dialog 'default's resulting in windows closing
 Event crash due to bad weapon access
 Checkbox odd alignment issues
 Test quest dlg wrong button focus
+
 Add some missing properties to init data delta
   Not all properties were being covered here, which affected init data
   cheat and test init data feature.
@@ -278,6 +288,7 @@ zc: Allow canceling delete/copy save with ESC
 zc: Do not update saves order.txt in standalone mode
 zc: Set ascii mode for ending graphics
 zc: Conveyor oddities related to `Force Dir` flag
+
 zc: Triggers tab state issues
   - "->LevelState" not setting the state properly
   - "->LevelState" and "->GlobalState" not working on ffcs
@@ -299,6 +310,7 @@ zq: Better error handling for test init data
 zq: Use GUI list data getter for init data DMap
 zq: Use correct int size when reading qst template size
 zq: Door dialog now updates visually on dropdown modify
+
 zq: Write to temp file when saving qst and rename when done
   This avoids issues with zplayer being unable to load the file on Reset
   when in Test Mode, while zquest is writing to it.
@@ -321,7 +333,9 @@ web: Add rests in some ui busy loops
 web: Use half-frequency for sound, just like previous sdl impl
 web: Update deploy script for new asset names
 
+
 # Documentation
+
 
 Correct typo in comment for `jit_threads` option
 Specify that linux builds should use clang
@@ -330,7 +344,9 @@ Add Arithmetic Operators to webdocs
 Line-wrap singleline codes, strip single leading newline from code blocks
 Minor typo fix in webdocs
 
+
 # Build
+
 
 Add targets for common replay test invocations
 Add stubs for sdl music to un-break web build
@@ -356,7 +372,9 @@ Upgrade allegro fork for gamepad improvements
 
 Configure allegro audio to not build libdumb or libflac
 
+
 # Chores
+
 
 Bump version to alpha 117
 Clean up stdout garbage whitespace output
@@ -366,7 +384,9 @@ Add sanity check to previous commit
 Add some changelog overrides
 zscript: Make all 'yyerror' error messages start with 'ERROR:'
 
+
 # Refactors
+
 
 Screen Script dialog now new GUI, respects script metadata
 New "Screen Data" dialog
@@ -393,6 +413,7 @@ zc: Remove support of .dat# when loading save files
 zc: Update icon only once when making new save
 zc: Remove unnecessary sleep/flash of black on updating save icon
 zc: Skip slow combo movement modification when nothing would change
+
 zc: Do not poll music in timer
   We poll music often enough via `advanceframe`
 
@@ -409,7 +430,9 @@ zc: Remove aglogo
 zc: Disable credit menu
 zscript: Better JIT compilation for 32b div 10000
 
+
 # Tests
+
 
 Add more visual indicators to playground_scrolling_script.zplay
 Forgot to update ZASM snapshot from f6d318
@@ -423,6 +446,7 @@ Add script for splitting replays
 
 Split large replay files
 Support headless flag for web replay tests
+
 Disable sound for mac in CI
   For some reason this started hanging the --no-headless tests, and
   crashing other tests on exit.
@@ -441,12 +465,14 @@ Make copy of playground.qst for quick assign test
 Move recording test to python
 Move `File->New` test to python
 Disable save test
+
 Do not retry replay if zplayer exits before starting
   This was hiding crashes that only sometimes happen on startup, and never
   showing a backtrace.
 
 
 # CI
+
 
 Do not show info dialogs in ci
 Quit earlier in zquest
@@ -456,7 +482,9 @@ Handle "boolean" correctly
 Upgrade to python 3.11.4
 Run python unittest module instead of calling each test file individually
 
+
 # Misc.
+
 
 add 'std_zh' scope to changelog generation
 Make std_zh a scope, instead of a type
@@ -479,6 +507,7 @@ Add 'templates' folder of subscreen templates
 Update default quest, default new subscreens + new gauge layout
 Allow dropping commit from changelog with '!' before ':'
 vscode: Publish 1.0.6
+
 
 # Full Subscreen Rewrite
 The entire code behind how the subscreen functions has been entirely reworked to be less janky and more manageable. This makes editing the subscreen further a LOT easier of a task for us, and makes everything just a lot nicer in general.

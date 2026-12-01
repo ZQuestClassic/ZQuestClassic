@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.7
 
 # Features
 
+
 zc: Show save path in game details view
 
 zq: Add "Auto-Save" and "Auto-Restart" options to test dialog
@@ -16,7 +17,9 @@ zq: Show error reason when failing to load quest
 zq: Dense forest autocombo mode
 zq: Extension autocombo mode, for resizing things along one axis
 
+
 # Bug Fixes
+
 
 `mapscr::numFFC()` no longer returns 1 when there are 0 ffcs
 Issue where double clicking could stop working in lists
@@ -35,6 +38,7 @@ Load NES tiles for old quests without tile data
 
 zc: For old quests, darknut shields no longer incorrectly break when hit with hammer
 zc: Supress Z_eventlog when game is not active
+
 zc: Improve error handling for saves in titlescreen
   * When loading a save file failed, the program would exit. Now an error
     message is displayed
@@ -47,6 +51,7 @@ zc: Improve error handling for saves in titlescreen
 
 zc: New mirrors hanging the game when using their 'Block' feature
 zc: Avoid crash on magic relections when sprite list is full
+
 zc: Handle screen transitions on slopes in sideview mode
   Slopes bugged out big time when moving between screens in sideview mode,
   shooting players across the screen. That is now fixed, but one should
@@ -55,6 +60,7 @@ zc: Handle screen transitions on slopes in sideview mode
 
 zq: Lifted duplicate combo and combo 0 restrictions from autocombo types that did not need them
 zq: Reset animation in item dialog on selection change
+
 zq: Set track to 0 when updating DMap music
   This prevents a bug where an invalid track could be selected when
   changing the tracker music file in the DMap editor.
@@ -63,20 +69,25 @@ zq: Fix Preview mode not working when opened from top menu
 zq: Prevent crash when saving test init data
 zscript: Remove a bunch of unnecessary logging
 zscript: Constants at script or namespace scope counting against the global variable limit
+
 zscript: Properly handle optional params not being compile time values
   If an optional parameter was not a defaulted to a compile time value,
   the compiler inserted a random value instead. Now it will emit an error.
 
 zscript: Fix off-by-one error in shopdata
 zscript: Show useful error message when single-quote char string is too long
+
 zscript: Fix `combodata` Flag, NextData and NextCSet
   These were never correctly implemented.
 
 zscript: Remove bogus error log when using `ArrayCopy`
 
+
 # Documentation
 
+
 zscript: Fix order of arguments in DrawString on webdocs
+
 
 # Refactors
 
@@ -89,6 +100,7 @@ zc: Improve how title screen assets are loaded
     simply navigating the save select screens
 
 zscript: Remove unused `->ScriptEntry`, `->ScriptOccupancy`, `->ExitScript`
+
 zscript: Always show script context when logging errors
   Previously the "Print Script Metadata on Traces" QR had to be enabled to
   show what script caused an error. However, this context is always useful

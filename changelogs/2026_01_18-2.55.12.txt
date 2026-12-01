@@ -13,11 +13,13 @@ zq: New boxes to enter timed warp time in minutes/seconds
 zq: Improve map view with mouse zoom/drag
 zq: Added 'Combo Pools' / 'Auto Combos' to `Quest->Graphics` menu
 zq: Add 'Open Combo Page' to screen right-click menu
+
 zq: Subscreen editor option for "Duplicate In-Place"
   If enabled, duplicating a widget will place the new one at the same x,y
   as the original, instead of shifting it down-right by 1 grid unit.
 
 zq: Right-click the map/screen bookmarks to clear
+
 std_zh: Add a few functions
   * `GetLayerComboE`: green effect square
   * `DrainedCounter`: counter's current value, accounting for DCounter
@@ -27,6 +29,7 @@ std_zh: Add a few functions
 
 # Bug Fixes
 
+
 Scrolling ui panes sometimes blanking out contents
 
 [win] correctly position drive selector in file dialog
@@ -35,12 +38,14 @@ Scrolling ui panes sometimes blanking out contents
 
 Build with PulseAudio support; fixes sound in many Linux distros
 Improve keyboard driver
+
 Missing 8 pixels in active subscreen
   compat QR for old behavior
 
 Allegro5 render layers having uninitialized transforms
 zc: Prevent drowning when walk-through-walls cheat is enabled
 zc: Lift glove action script clearing owned script objects after first frame
+
 zc: Hookshot wedging the player into walls sometimes
   This bug has apparently been present since 2.50.2, and already HAD a fix
   implemented, the fix was just very slightly broken.
@@ -61,6 +66,7 @@ zc: Draw transparency correctly during death
 
 zc: Getting stuck on solid FFCs w/ new movement disabled
 zc: "respawning" to another screen using wrong DMap's xoffset
+
 zc: Properly load files saved as .QST
   The qst file selector when creating a save was always making the file
   extension lowercased. On Windows and Mac that doesn't matter because the
@@ -81,12 +87,14 @@ zc: Prevent player getting hit by some sources during pitfalls
 zc: Whistle defense not respecting 'Ignore' behavior
 zc: 'Menu' gamepad button not activating the menu
 zc: Use configured `Halt Duration`, `Acceleration Factor` for peahats
+
 zq: Don't incorrectly show '-->' in the String list
   Now it appears when it is the 'Next String' of the string visibly above
   it in the list, regardless of the base index number.
 
 zq: Quest report `Save` button not working
 zq: Enemy defense list missing 'Switch w/ Player'
+
 zq: Correctly show CSet/combo type for selected layer
   The "Show CSets/Types" feature is meant to only show the currently
   selected layer, but instead it was showing the highest layer (except for
@@ -106,6 +114,7 @@ zq: Improve usability of number input fields
 
 zq: Remove frame of lag when opening tiles dialog
 zq: Lag in tile/combo/alias/etc pages dialogs
+
 zq: Skip timed autosave when there are no changes
   Autosave no longer saves if there are no changes since the last save,
   just like normal saves. This prevents the window from popping up
@@ -117,12 +126,14 @@ zscript: Using `[]` on some types crashing the parser
 zscript: Support changing BS-Zelda animation, many scrolling related QRs
 zscript: Prevent crash in `Game->GetItem()`
 zscript: Prevent crash when using empty string with some file functions
+
 zscript: For x64 JIT, check CPU supports SSE4.1
   This prevents a crash when the JIT is enabled on CPUs that don't support
   SSE4.1 (~2007 for Intel, ~2013 for AMD).
 
 zscript: printf/sprintf '%f' improperly ending in `.` instead of `.0` for integers
 web: Resolve issues with non-US standard keyboard layouts
+
 
 # Build
 
@@ -143,11 +154,13 @@ Improve packaging, lean on CMake more
 
 Vendor libdumb and link statically
 Switch to libjpeg_turbo
+
 Upgrade allegro
   https://github.com/connorjclark/allegro5/compare/my-fork-13...my-fork-14
 
 Vendor zlib
 Vendor libpng
+
 Update nativefiledialog
   This fixes an issue where on Windows the native file dialog always
   opened at the most recently viewed folder, instead of using whatever
@@ -155,6 +168,7 @@ Update nativefiledialog
 
 
 # Refactors
+
 
 Speed up bitmap rendering by removing branch
 Speed up draw_tile16_unified

@@ -9,6 +9,7 @@ Trigger flag 'Only Grounded Weapons'
 Subscreen counters can have separate color when "full"
 zq: 'Whistle' item editor help text
 zq: Large corner option for dungeon carving autocombo mode
+
 zq: -smart-assign CLI switch to compile + assign
   Example usage: ./zeditor.exe -smart-assign your_quest.qst
 
@@ -17,7 +18,9 @@ zq: Add Cambria as tileset option
 zq: Hotkey for 'Show FFCs' (no default keybind)
 zscript: Allow trailing commas in enum/array body declarations
 
+
 # Bug Fixes
+
 
 Correct bad version number used in 2.55 Alpha 86
 
@@ -25,10 +28,12 @@ Number picker dialog not using proper starting value
   fixes some dialogs in Init Data
 
 Prevent crash when there are too many door combo sets
+
 Lift gloves with specific settings not allowing throwing
   Gloves with Button=0 and 'Disable Item Use' set were unable to throw objects once picked up.
 
 zc: Push (Generic) 'Opposites Cancel' flag not working properly with 0-push directions
+
 zc: Add limit to `genericdata->RunFrozen()` recursion to prevent crashing
   Running too many frozen scripts at once caused a stack overflow crash, now it causes a script error message.
 
@@ -37,15 +42,18 @@ zc: Remove ladder during warp
 zc: When charging duration of Charge Ring is 0, use default time instead
 zc: Remove jittery 1px gap when pushing blocks right/down
 zc: Step triggers ignoring z-axis
+
 zc: Triggered autowarp combos now use sidewarps
   autowarps triggered by combotriggers use sidewarps. instead of tilewarps
   screenflags that make autowarp and sidewarp direct work with triggers now (as they should)
 
 zc: Custom Bush/Slash combo sprites not spawning centered on the combo
+
 zc: Incorrect dungeon check in map view
   This resulted in drawing doors incorrectly.
 
 zc: Bombed walls drawn incorrectly during scrolling
+
 zq: Add more ? buttons to combo editor about weapon triggers
   Clarified how the fire triggers work
   Renamed 'Any Fire' to 'Normal Fire' to better reflect how it actually works
@@ -59,6 +67,7 @@ zq: Set explicit width for combo lifting drop-down lists
 zq: Typo in push flag help text
 zq: Crash on importing combo aliases
 zq: 'delay' animation preview was calculated wrong
+
 zq: Remove hidden combo selection mode toggled with spacebar
   Pressing space changed how combo selection worked in a way that often confused
   users. There was also no visible indication of this, so it was extra bad. This
@@ -66,6 +75,7 @@ zq: Remove hidden combo selection mode toggled with spacebar
   that it was seemingly not useful at all - and is now removed.
 
 zq: Item 'flash' not previewing on main screen
+
 zq: Remove extraneous `String, but guy is (none)` warning
   Due to various new features, this warning is no longer valid,	as
   there are reasons to have a string with no guy, ex. Signposts
@@ -85,11 +95,15 @@ zscript: Correct broken clipping of draw commands in some cases
 
 zscript: Properly allocate file list to prevent `FileSystem->LoadDirectory()` crash
 
+
 # Documentation
+
 
 Link to docs.zquestclassic.com/zscript in zscript.txt, ZScript_Additions.txt
 
+
 # Refactors
+
 
 zq: Rename boomerang range attribute to duration
 zq: In Load Tileset wizard, enable all clear options by default
@@ -127,8 +141,11 @@ Correctly emit error when compiling unsupported ZASM
 
 # CI
 
+
 Use macos-13 for newer clang
 
+
 # Misc.
+
 
 zq: Add help text for conveyors about positive/negative values

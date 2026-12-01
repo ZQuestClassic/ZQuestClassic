@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.11
 
 # Features
 
+
 zc: Optimize ORR/ORV/ORR32/ORV32 in x64 JIT
 zq: Add 'Script Bugfix' option (default on) to new file dialog
 
@@ -10,6 +11,7 @@ zscript: Support `Trace(string)`
   same as `TraceS` would.
 
 zscript: Log error when GetPixel input is out-of-bounds
+
 
 # Bug Fixes
 
@@ -20,6 +22,7 @@ Refuse large string allocation when loading qst
   data. Now, refuse to allocate large strings to avoid a potential crash.
 
 Properly apply 'custom' counter max increases given by starting items
+
 zc: Prevent crash from div-by-0 with enemy misc
   Many configurable enemy misc values are used as the dividend in a
   modulus operation. If these values are set to 0, a crash can happen. The
@@ -39,6 +42,7 @@ zc: Stop drawing dive items in lens view after pickup
   QR was on.
 
 zc: Pitfalls + Block Hole flag on same layer as block using wrong next combo
+
 zc: Handle when save no longer exists with "Reload Last Quest" on
   Instead of closing the program when the last quest save file cannot be
   loaded, load the title screen instead.
@@ -52,17 +56,20 @@ zc: Do not unselect A button when loading save
 
 zc: Cane of byrna sparkles lingering after death if extra dying frame QR is on
 zc: Prevent possible crash in ZCSubscreen::get_item_pos
+
 zc: Avoid "invalid save slot index" when creating new save
   Creating a new save slot could sometimes invalidate all existing save
   slots (until the program was restarted).
 
 zc: Tile width/height not working for custom/ice weapons
+
 zc: Wrong combo ID used for some water behavior
   When the "New Water Collision" QR is off, the combo type instead of the
   combo ID was being used to control some behavior (such as the damage
   amount).
 
 zc: Pit/water corner cutting (newer movement only)
+
 zc: Minimap title requiring map item didn't actually check for item
   When "Invisible w/o Map item" was set, the map item wasn't always being
   checked.
@@ -78,6 +85,7 @@ zc: 'Move' missing from combo page rclick menu
 zc: Held-up items treated 'Only Held' pickup string flag as 'Always'
 zc: Cutscene trigger combos that allow F6 softlocking on F6
 zc: Walking over pits in some cases (made pits more sensitive)
+
 zc: Prevent trigger change effect resulting in invalid combo
   When the combo change for a trigger effect produces a combo with a bad
   ID (negative or larger than the max), the engine would crash. Now, the
@@ -90,18 +98,21 @@ zc: Allow background to be transparent in active subscreens
 
 zq: Allow item editor to enter larger numbers for the Power field
 zq: Subscreen editor color selectors not showing CSet 12/13 properly
+
 zq: Improve test mode screen matching
   Take into account the DMap xoff value when selecting the default DMap
   to use for test mode.
 
 zq: Prevent test mode from using screens >= 0x80
 zq: Use correct width for tile anim preview frames
+
 zq: Properly set enemy move flags when saving old quests
   Quests older than 2.11 were accidentally clearing enemy move flags if
   saved in the editor, resulting in enemies not be able to traverse over
   water or pits.
 
 zq: Handle all filesystem errors when creating quest package
+
 zscript: Clear eweapon script when it ends
   When a script ends, the scripting engine is supposed to clear the
   object's script so that it cannot run again. But a bug prevented that
@@ -123,6 +134,7 @@ zscript: Prevent crash when drawing to system bitmap render targets
   This regressed in 2.55.9.
 
 zscript: Correctly handle COMPAREV2 in x64 JIT
+
 zscript: Use correct sprite for step in weapon MakeAngular
   The wrong variable was being referenced to access the weapon's step
   value. Instead of using the weapon, it used whatever was last set to a
@@ -139,6 +151,7 @@ zscript: Load initial screen before onSaveLoad global script
 
 # Refactors
 
+
 Check each file section version for validity
 
 Remove date check when loading qst
@@ -146,14 +159,18 @@ Remove date check when loading qst
   and the explict version checks are sufficient, so it's been removed.
 
 zc: Use monospace font for text overlay (fps, etc.)
+
 zq: Save test mode replays to "replays/test" folder
   Just to separate from replays for normal saves.
 
 
 # Tests
 
+
 Add stellar_seas_intro.zplay
 
+
 # CI
+
 
 [win] update vcpkg to 2025.08.27

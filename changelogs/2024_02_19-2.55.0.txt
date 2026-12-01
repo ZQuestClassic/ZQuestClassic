@@ -6,6 +6,7 @@ View a summary of what's new in 2.55: https://zquestclassic.com/docs/2.55/
 
 # Features
 
+
 Allow disabling resizability of windows (setting in launcher only)
 Add 'Script1'-'Script10' shield blockflags, to block *specific* scripted weapons
 Add burn-based light radii for items, to change the glow radius when lit on fire
@@ -21,6 +22,7 @@ zq: Merge 'Favorite Command' and 'Hotkey' systems
 zq: Hotkey cheatsheet, open with Shift+?
 zq: Item Wizard (Shields)
 zq: Support multiple palettes in map preview/image export
+
 zq: Various updates to default.qst (`File->New`)
   - Add sideview swimming tiles
   - Add charge-swimming sprites
@@ -39,6 +41,7 @@ zq: Various updates to default.qst (`File->New`)
   - Delete unimplemented Sprite 088 (Firework)
 
 zq: Set test_mode_record option in test dialog directly
+
 zq: Export/import strings to .tsv text file
   Allows for exporting strings to a spreadsheet, text editor, or other
   program for modification, then importing them back to ZC.
@@ -59,6 +62,7 @@ zq: Fix some tiles in default.qst (`File->New`)
   - Delete redundant diving tiles in Z3 player tile pages
 
 launcher: Set save folder
+
 launcher: Add options for window size, and cap max default window size
   `[ZLAUNCH] window_width, window_height` in zcl.cfg
   
@@ -95,6 +99,7 @@ Swords not updating properly, sometimes
 Old quest subscreen minimap titles overlapping
 Placing flags on layers not marking the layer screen as "valid"
 Ensure file is closed when qst fails to load
+
 Retain monitor resolution for fullscreen mode
   Previously, the maximum monitor resolution would be used when using
   fullscreen mode. That was bad because it messes up the window layout of
@@ -110,6 +115,7 @@ zc: Music not properly changing when using some warp types (ex. SCC warp)
 zc: Extra pushing allowed per screen
 zc: Cheats menu being greyed out when it shouldn't be
 zc: New respawn points not accounting for DMap offset
+
 zc: Initialize fadevolume to avoid undefined behavior
   This fixes a bug where music would randomly be silent or extremely loud.
   
@@ -143,6 +149,7 @@ zc: Handle edge case when changing unplayed save file qst
 zc: Prevent calling DMap script twice in scrolling DMap warp
 zc: Set previously unset save_t write_to_disk in all places
 zc: Not showing error dialogs in title screen, and unbreak -only switch
+
 zc: Clear spin state during screen scroll
   This avoid a ghost sword visible during scrolling, and also prevents
   a nasty bug where the player's action state would be frozen until
@@ -164,6 +171,7 @@ zc: Remember last save slot position when returning to save select screen
 zc: [win32] invisible hero because of MSVC bug
 zc: Remember cheat on continue game
 zc: 'Custom Weapon' itemclasses rounding down step speed
+
 zc: Restore option to scale display to full window size
   This broke when the display was fixed to only show at the correct aspect
   ratio. Default is still as before, but now the
@@ -178,6 +186,7 @@ zc: Lens unintentionally making enemies sometimes invisible
 zc: Divine Escape particles sometimes flying in wrong directions
 zc: Crash when running replay without any real saves
 zc: Remove unnecessary absolute path check for standalone mode saves
+
 zc: Show final game frame when opening/closing subscreen
   For older quests utilizing none of the QRs related to "cool scrolling",
   the subscreen open/close crawl would show a version of the game frame
@@ -193,6 +202,7 @@ zc: Set default volume to 100% instead of 25%
 zc: Prevent grid aligning while jumping, which broke jumping for some old quests
 zc: For replay mode, whistle sfx pauses game for number of frames proportional to sfx length instead of 0 frames
 zc: Hero action "swimhit" incorrectly unset due to broken `isSwimming()` check
+
 zc: Combo cycling reset too early for animations with frame skips
   Turns out this never worked properly!
 
@@ -205,6 +215,7 @@ zc: Prevent OOB access for darkroom ditherrectfill
   memory outside its bounds, which resulted in a crash.
 
 zc: Reset global variables on continue game for replays
+
 zc: Actually stop mp3/ogg
   Due to a bug ogg and mp3 formats were really just "paused"
   when told to stop, so setting the volume afterwards would result in
@@ -221,6 +232,7 @@ zc: Ambient/background sfx volume not being set
 zc: Various slope improvements, like fixing ffc slopes
 zc: Fix mirror shield not resetting the last used mirror combo position
 zc: Save select screen not showing new hp after `save->reset`
+
 zc: Load default quest for sfx when loading replay
   Quests before custom sfx rely on the default quest providing sfx,
   but that wasn't being loaded when playing back a replay. So it would
@@ -228,6 +240,7 @@ zc: Load default quest for sfx when loading replay
   the case for the replay test script.
 
 zc: Use correct graphic when holding up purchase from bottle shop
+
 zc: Apply BS swim sprites compat rule to Zelda 3000 qst
   This QR is applied to all 1.90 quests, but Zelda 3000 was saved in 1.92
   and this visual bug was overlooked.
@@ -254,6 +267,7 @@ zq: Timeout of 0 for parser timeout now acts as "no timeout"
 zq: `File->Exit` not exiting
 zq: 'Scroll to Combo' on screen rclick being offset
 zq: Greyed out pasting in string list
+
 zq: Create test init data relative to qst init, not base init
   This was originally done this way to avoid changing test init data when
   the quest's actual init data changed, but that maybe is not as useful
@@ -280,11 +294,13 @@ zq: Transparent tiles not drawing correctly in map preview
 zq: Error message on failure to load enhanced music in the DMap editor
 zq: Skipy broken in combo preview animation
 zq: Combo animations not resetting after using combo selector in dialogs
+
 zq: Weapon type names drop down being empty
   This broke from recent addition of reflected arrows/fire (e3b23aa)
 
 zq: Hide unimplemented enemies
 zq: Handle error instead of crashing if package export fails
+
 zq: Stop clearing screen when editing palette
   Since the render refactor, we haven't needed to clear the screen when
   changing palettes, since this dialog is rendered to a different bitmap
@@ -299,6 +315,7 @@ zscript: Issues running destructors
 zscript: Handle rare COMPAREV2 for x64 JIT
 zscript: sprintf giving a wrong error message on %c
 zscript: `Screen->SetExDoor()`/`mapdata->SetExDoor()` not opening matching doors
+
 zscript: Grab correct value from stack for POPARGS JIT x64
   This didn't seem to break anything, but it showed up as a difference
   when comparing registers from JIT w/ non-JIT.
@@ -313,6 +330,7 @@ zscript: Class/object destructors stack being offset wrongly
 zscript: Fix `Audio->SetMusicLoop()` truncating decimal values
 zscript: Compiler crash related to invalid array indeces
 zscript: Sanity check for `bitmap->isValid()` and `bitmap->isAllocated()`
+
 zscript: Stale data in destructors
   scripted objects weren't clearing data used by the destructor when being cleared, leading to future objects referencing the stale data if they didn't have a destructor of their own to overwrite it.
 
@@ -323,6 +341,7 @@ zscript: Generic script item collect event fix
 zscript: Clear JIT-compiled scripts as intended when loading new quest
 zscript: Fix crash when creating too many paldatas
 zscript: Fix `paldata->CopyCSet()` referencing the wrong pointer
+
 zscript: Handle out of bounds for `Game->LItems[]`
   This fixes a crash in Panolpy when reading a specific sign.
 
@@ -337,6 +356,7 @@ zscript: Compat rule for old sprite jump behavior
 web: Use ZC-data.nyc3.digitaloceanspaces.com for now
 web: "Copy URL" in player now uses correct test params
 web: Sync fs when writing save order txt file
+
 web: Quick save creation link working again
   The `quest` gamedata field was inadvertently set to 0 because
   the save file was prematurely selected before being saved for the first
@@ -346,6 +366,7 @@ web: Quick save creation link working again
 
 # Documentation
 
+
 Add a couple missing subscreen widget script docs
 Document DrawTile '-777' rotation behavior
 Fix typo
@@ -353,7 +374,9 @@ Update zstrings.txt to mention the "Insert SCC" button
 Fix some issues with the webdocs
 Fix `subscreendata->PosDirs[]` being misdocumented as `->Poses[]`
 
+
 # Build
+
 
 Fix missing libpng for web build
 Fix missing libogg for web build
@@ -367,6 +390,7 @@ Add default file for compiler "signature"
 
 
 # Refactors
+
 
 Remove unused 'VSync' option (it didn't do anything)
 
@@ -383,6 +407,7 @@ zc: Remove unused volume code in read_saves
 zc: Move x64 backend JIT code to separate file
 zc: Move global inits from init_game to new init_game_vars
 zc: Make lamp_paid not static for replay determinism
+
 zc: Remove ZASM debugger from menu
   You may still activate this with `[CONSOLE] print_ZASM = 1` in `zc.cfg`,
   but the option is no longer in the player menu. This will be removed
@@ -393,6 +418,7 @@ zc: Remove ZASM debugger from menu
   the purpose the ZASM debugger tried to.
 
 zc: Remove extra draws to scrollbuf in draw_screen
+
 zc: Remove digi_music volume control
   `digi_music` is a global volume control for all allegro 4 music streams,
   which is only used for GME (so all those chiptune formats). But we
@@ -417,7 +443,9 @@ zscript: Copy script entry to tempfile quicker
 zscript: Manually parse config file, drop al_init
 zscript: Clean up ScriptEngineData for all script types
 
+
 # Tests
+
 
 Save replay result file when starting replay
 Suppress timeout check on frame 0
@@ -448,6 +476,7 @@ Add dinus.zplay
 Add grassland_attack.zplay
 Make the editor `File->New` test do what it says it does
 Add goriya_moblin_war.zplay
+
 Update test_compile_and_quick_assign to compile replays/scripting quests
   This is the first of more planned script replay tests, which along with
   the playground.qst replays will be re-compiled with the latest ZScript
@@ -462,6 +491,7 @@ Add final_fantasy.zplay
 Add zelda_3000.zplay
 Use original qst for combo rotator replay
 
+
 # CI
 
 
@@ -475,7 +505,9 @@ Set correct test results folder for web replays for upload
 Use improved lfs cache
 Use RelWithDebInfo for win32 tests
 
+
 # Misc.
+
 
 Allow scrolling info popups
 Remove '(Experimental)' label from FFC solidity
@@ -500,6 +532,7 @@ zq: Upgrade combo 'advanced paste' dialog, add 'Adv. Paste' to rclick menu
 zq: Disable auto save for new, unsaved quest
 zscript: Internal label errors now prevent compile
 zscript: Add `itemdata->LAttributes[]` to access attributes as a full 32-bit long value
+
 zscript: Add Region in anticipation of z3 scrolling
   To enable scripts to work in 2.55 and in a future release with z3
   scrolling, we are adding a non-functional `Region`:

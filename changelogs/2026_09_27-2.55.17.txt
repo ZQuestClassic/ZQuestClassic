@@ -465,6 +465,7 @@ zc: Standalone mode crashed on the second quit, and now closes instead of reload
   that is a fatal error.
 
 zc: Rebinding a gamepad button in the controls dialog took two presses
+
 zc: Whirlwind over damaging shallow liquid made the player invisible
   Shallow liquid set to modify HP hurt the player while a whistle
   whirlwind carried them over it. If "Damage causes hit anim" was enabled,

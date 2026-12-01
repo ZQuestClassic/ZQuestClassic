@@ -24,6 +24,7 @@ subscreen scripts, ZScript subscreen access
 Lightbeams now respect solid ffcs/pushblocks (compat QR'd)
 'Mirror (Custom)' combo type for customizable reflection
 Spotlight combos work on ffcs, fixed lightbeam-ffc hitboxes
+
 Subscreen widgets now have unique labels, and display coordinates
   ZScript can get a subscreen by it's label.
   Display coordinates are the coordinates that make up the bounding box rectangle for a widget.
@@ -33,6 +34,7 @@ Change grid-snapping on FFCs, blue squares, item square, etc
 
 New DMap editor behavior where titles are no longer limited to 20 chars and intro strings use a string table dropdown
 zc: Add command "-create-save <qst>"
+
 zc: Remove encoding layer for save files
   Just like the previous work to remove the encoding layer for qst files.
   
@@ -67,6 +69,7 @@ std_zh: Add 'SF_LAST', convert SF_ constants to enum
 zscript: 'auto' variable declarations
 zscript: 'sprintf' will resize the buffer if it is too small
 vscode: Update keyword highlighting
+
 web: Migrate to new database manifest and use CDN
   * Quests and associated music are now hosted at data.zquestclassic.com,
     via DigitalOcean's CDN. This should make downloading faster.
@@ -101,6 +104,7 @@ web: Reduce amount of preloaded data
 
 # Bug Fixes
 
+
 Active global script double-running due to warp script check
 Wrong 'maxdigits' on old subscreen counters
 Fixed memory leak when changing enhanced music tracks
@@ -117,6 +121,7 @@ Some small errors related to subscreens/subscreen scripting
 
 [linux] for flatpak, create tmp file in app directory
 Moveflags not set correctly for pre-2.50 enemies
+
 Replays depending on wrong moveflags
   not sure of a better commit title
 
@@ -134,6 +139,7 @@ zc: Remove accidental code that resulted in less precise sin even outside replay
 zc: Incorrect value for `cos(90)` in replay mode
 zc: Fixed unresponsive input in SCC menus
 zc: Fixed line heights after drawing tiles to strings with SCCs
+
 zc: Check if A wpn slot when doing bomb deselect
   This is a potential fix for a bug that prevents the sword/A slot from
   working after using the last bomb. The bug is very difficult to
@@ -181,13 +187,17 @@ zscript: Generic script local arrays and `->Own()`ed objects bugging out on 'Con
 zupdater: Use headless mode when run from launcher
 web: Avoid double save when using the quick-load feature
 
+
 # Documentation
+
 
 Move packaging_quests.md to packaged docs
 zscript: Made note of rotation arguments for `PutPixels()`
 zscript: Webdocs for paldata and correction for `PutPixels()`
 
+
 # Build
+
 
 Move allegro legacy to third_party
 Move loadpng to third_party
@@ -202,11 +212,15 @@ web: Upgrade to emscripten 3.1.45
 web: Rename workbox-config.js to workbox-config.cjs
 web: Update dependencies
 
+
 # Chores
+
 
 Update .mailmap
 
+
 # Refactors
+
 
 Extract legacy encoded reader for qst to try_open_maybe_legacy_encoded_file
 Removed leftover references to favorite combo aliases
@@ -223,6 +237,7 @@ Use transform matrices for render tree
 
 Add TabBuilder GUI class
 Gamedata and user_object stuff, script `->Own()` handling
+
 zc: Only check already loaded saves for 4th qst red easter egg
   Otherwise, it takes noticeable time to load every save file when the
   file select screen loads.
@@ -233,18 +248,22 @@ zc: Remove classic_zelda.dat
 zupdater: Extract getting next release and installing to functions
 zupdater: [win] use curl and json libs instead of python
 zupdater: Use zupdater binary instead of python in launcher
+
 zupdater: [win] use native library for unzip
   zupdater is now Python-free for Windows.
 
 
 # Tests
 
+
 Update playground_cutscene_trigger.zplay
 Upgrade puppeteer to 21.1.1
 Re-enable part of updater test
 web: Run test_zeditor.py and test_zplayer.py
 
+
 # CI
+
 
 Fetch full history when building to generate nightly changelog
 Fetch full history when building web test
@@ -262,7 +281,9 @@ Add --ignore-missing to sentry set-commits command
 Pull git lfs objects for packaged resources
 Create cron job to update database daily
 
+
 # Misc.
+
 
 Add script for expanding ZASM opcodes/registers en masse
 Update ZASM expansion script to handle name lists from file
@@ -281,6 +302,7 @@ zq: Increase size of 'Wizard' combo editor button
 vscode: Publish 1.0.7
 launcher: Use new program names
 web: Rename from Zelda Classic to ZQuest Classic
+
 
 # Relational Combos Update
 The old "Relational" and "Dungeon Carving" modes have been replaced by a new drawing mode that can handle various relational drawing behaviors. Alongside this, favorite combos list has been expanded and improved to make designing screens faster than ever before.

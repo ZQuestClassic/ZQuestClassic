@@ -18,6 +18,7 @@ zc: Add opt-in automation for uploading replays
 
 # Bug Fixes
 
+
 Avoid crash when loading midi using native file dialog
 Capture allegro 5 systems logging in allegro.log
 Crash in native file picker from bad string
@@ -37,12 +38,14 @@ zq: Some number entries (using SWAP_ZSINT_NO_DEC) being broken
   Notably fixes many spots in the "Insert SCC" dialog, and some in combo wizards.
 
 zq: Death/spawn sprites not properly updating on tile move
+
 zq: Mark ffc count dirty when using Paste Special > FFC
   This was preventing FFCs from being retained on a screen when using
   the special FFC paste mode.
 
 zq: Restore proper animation speed for combos in screen view
 launcher: Remove defunct "Allow Multiple Instances" option
+
 
 # Build
 
@@ -52,7 +55,9 @@ Upgrade allegro
 
 Enable type-limits diagnostic as error, fix many issues found
 
+
 # Refactors
+
 
 zc: Remove epilipsey dialog on fresh install, add toggle in launcher
 zc: Remove prompt about recording when starting a new save file
@@ -72,6 +77,8 @@ zscript: Remove unused greyscale and monochrome filters
 
 zscript: Remove option to configure run function name
 
+
 # Misc.
+
 
 zc: Add qst_title, qst_hash as replay meta fields

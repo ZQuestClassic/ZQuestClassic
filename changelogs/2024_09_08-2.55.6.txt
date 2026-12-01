@@ -25,6 +25,7 @@ Support delete keyboard shortcuts for most text controls
 
 # Bug Fixes
 
+
 Improve key input latency by simplifying d_vsync_proc
 Call allegro_exit before exit to avoid rare hang seen on linux
 Generate correct version string for 1.92 quests
@@ -42,12 +43,14 @@ Use correct conversion from 6-bit to 8-bit colors
 Prevent crash when deleting all text in some input fields
 zc: Damage combos with Custom Damage not working on FFCs
 zc: Correctly restore sword/potion/triforce items with fairies in pre-2.55 quests
+
 zc: Restore palette after wavy effect
   The wavy effect was leaving the palette slightly off what it should
   have been, which was making the colors slightly saturated until the
   next time the palette changed.
 
 zc: Do not ignore replay forever if save has not been played yet
+
 zc: Draw decorations correctly during scrolling
   Some decorations (like combo sprites) are drawn without the correct
   offset during screen scrolling, and worse were not disappearing after
@@ -60,6 +63,7 @@ zc: Lockblocks on layer 0 no longer ignored in cave dmaps if locked door present
   Discord: https://discord.com/channels/876899628556091432/1278165595321405554
 
 zc: Pause music when opening player data with cheat shortcut
+
 zc: Avoid crash in Go To cheat by checking destination is valid
   This cheat dialog expects you to input the screen number before any DMap
   xoff is applied, which can result in directing the game to load an
@@ -71,6 +75,7 @@ zq: Prevent DMap editor crash when map is no longer valid
 zq: Prevent various quest report crashes
 zq: Set the default values for patra's (2 and 3) inner eyes
 zq: Reduce latency on combo page paste
+
 zscript: Scripts no longer use wrong context after many sprites created
   After 65536 sprites have been created without closing the player, the ID
   of subsequent sprites was too high for how the internal script engine
@@ -78,6 +83,7 @@ zscript: Scripts no longer use wrong context after many sprites created
   other script's state, causing general mayhem.
 
 zscript: LoadDirectory always failing due to bad path validation
+
 
 # Build
 

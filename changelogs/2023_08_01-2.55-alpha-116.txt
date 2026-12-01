@@ -9,10 +9,12 @@ Torch combos support shapes, dirs, new Square shape
   Also refactor how shape drawing works to remove the need for duplicate ZQ versions.
 
 Add general SFX/Sprites to combos (no ZScript access yet)
+
 Add solid damage combo QRs
   also fixed "No Solid Damage Combos" QR and fixed more issues with Newer Hero Movement
 
 Customize 'Guy' per-room (compat ruled)
+
 Multiple new options related to subscreen item selection
   - Cursor can be allowed to select empty slots (Freeform Subscreen
   Cursor)
@@ -64,6 +66,7 @@ zq: Save autolayer info to reapply to blue void screens as a default
 zscript: Add script access to draw lights (circle, cone, or square) arbitrarily
 zscript: '@InitScript(int weight)' annotation allows multiple global init scripts (all merged into ~Init)
 zscript: JIT compile MULTV
+
 zscript: JIT compile scripts with background threads
   Control how many threads are used with `[ZScript] jit_threads`.
   
@@ -85,7 +88,9 @@ vscode: create VS Code extension
 
 vscode: update vscode extension keywords
 
+
 # Bug Fixes
+
 
 Memory leak when allegro does not find file
 For linux, use posix_spawnp when launching processes
@@ -114,12 +119,14 @@ zc: Specific NES door softlock
 zc: Input prompt not showing when configuring gamepad
 zc: Prevent invalid memory access in triggerfire
 zc: Prevent invalid memory access in joytn
+
 zq: Set list position for strings of older quests
   This resulted in the Strings GUI not correctly showing all the strings.
 
 zq: Use correct index when saving string editor "Next"
 zq: Some pasting/blue void screen related issues
 zq: Blue void issues related to F4 (screen palette) dialog
+
 zq: Grabbing tiles from qst files
   Commit `142485` regressed this, by accidentally throwing out the next
   section id when skipping unwanted sections.
@@ -127,6 +134,7 @@ zq: Grabbing tiles from qst files
 zscript: Global object arrays being wrongly cleared on `F6->Continue`
 zscript: Fix for-each loops on non-const arrays
 zscript: Free JIT script handles on engine shutdown
+
 zscript: Negative Array rule issues
   Fixed negative array rule not being respected on first load of game (either via test quest or when loading from file select); also fixed negative array rule not being turned on via compat.
 
@@ -134,11 +142,13 @@ zscript: Compile crash
 zscript: Several class related bugs
 zscript: QUOTEDSTRINGs not merging for all use cases (ex. annotations)
 zscript: Screen script run function arguments
+
 zscript: Shutdown JIT thread pool before resetting scripts
   This prevents a segfault when a thread is compiling some old script
   after a new quest has loaded.
 
 zscript: Broken labels and stack size in global init scripts
+
 zscript: More string literal related issues
   also added macros to help fix more of these that might pop up
 
@@ -147,9 +157,12 @@ zscript: Make div-by-zero an error instead of a warning, when divisor is literal
 zscript: Script engine hanging on empty script
 vscode: Support missing edge case for parsing error
 
+
 # Documentation
 
+
 zscript: Docs for light-related new drawing functions, LIGHT_SQUARE constant
+
 
 # Build
 
@@ -159,6 +172,7 @@ Remove alogg, use a5 audio streams for ogg
   Currently, mp3 and ogg use this.
 
 Fix compiling zcbase for msvc debug
+
 Upgrade to latest allegro
   https://github.com/liballeg/allegro5/compare/68946485f315c5a6df753250ec5979ab291c60a9...c2bf1e11bed0b63539267115baf190741e0a437a
   
@@ -168,7 +182,9 @@ For linux, use libcurl with openssl instead of gnutls
 Disable WANT_OPUS when building allegro
 Upgrade to latest fmtlib, for compile time checks
 
+
 # Chores
+
 
 Bump version to alpha 116
 Add docs/constants for new square light shape
@@ -180,6 +196,7 @@ Update instances of "Zelda Classic" to "ZQuest Classic"
 Update *comment* instances of "Zelda Classic" to "ZQuest Classic"
 Add commit to .git-blame-ignore-revs
 Update changelog for A116
+
 
 # Refactors
 
@@ -210,6 +227,7 @@ Move triggerflags to combo.h
 Move misc data stuff to 'misctypes.h'/'misctypes.cpp'
 Only use 'QMisc' as a single global 'miscQdata' for all programs
 Remove keepdata boolean from packfile reading
+
 zc: Remove windows midi_patch; improve switch out/in
   This code was pausing/restarting MIDIs and resetting the volume in a
   convulted manner, likely to workaround some old bug with MIDIs seen on
@@ -228,7 +246,9 @@ zc: Delete unused enemy clone ctors
 zscript: Optimize function code, add PEEK to allow combining POP/PUSH back-to-backs
 zscript: Optimize 'SETV reg,X - TRACER reg' to 'TRACEV X'
 
+
 # Tests
+
 
 Better error message when zelda binary not present
 Return failing exit code if replay mode desyncs
@@ -264,7 +284,9 @@ Update playground maths script to not divide by literal 0
 Update run_target default build folder selection to work on windows
 Add playground_sideview_slopes.zplay
 
+
 # CI
+
 
 Allow Asan config type for test workflow
 Pass build type to replay tests script
@@ -276,7 +298,9 @@ Fix previous commit 8f12f54
 Select previous alpha when generating automated changelog
 Remove github's version of generated changelogs
 
+
 # Misc.
+
 
 Fix bisect process spawn for non-windows
 Add .mailmap file

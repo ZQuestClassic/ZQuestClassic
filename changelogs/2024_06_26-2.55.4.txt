@@ -2,6 +2,7 @@ https://zquestclassic.com/releases/2.55.4
 
 # Features
 
+
 Add 'Note' item wizard, notes can play relative strings now
 Add enemy flag to control if affected by "Kill All Enemies"
 
@@ -12,6 +13,7 @@ Add option to use the native OS dialog to select/create files
 
 zq: Show CSet in combo pages
 zq: Hex entry for string control code dialog
+
 zscript: Allow function return and parameter types to use `[]`
   This doesn't enforce array types, but allows 3.0 scripts to be
   backwards-compatabile with 2.55
@@ -27,12 +29,15 @@ zc: Npc scripts for many enemies ending after one frame
 zq: Prevent invalid string access resulting in crash
 launcher: Hide update tab on linux
 
+
 # Build
+
 
 Add cmake install commands for linux
 Update GME, which should resolve the final gcc build issue
 Set default install folder on linux to ~/zquestclassic
 Generate changelog when doing linux install
+
 
 # Refactors
 
@@ -86,8 +91,11 @@ zscript: Reduce the scripts included by default
 
 # Tests
 
+
 Add newbie_boss.zplay and recompile test
 
+
 # Misc.
+
 
 launcher: Remove tounge-in-cheek tooltip from Fullscreen checkbox
