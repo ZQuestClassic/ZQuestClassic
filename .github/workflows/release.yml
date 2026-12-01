@@ -51,19 +51,6 @@ jobs:
             --version_type=${{ github.event.inputs.versiontype }} \
             --number=${{ inputs.number }}
 
-      - name: Setup Sentry CLI
-        uses: mathieu-bour/setup-sentry-cli@ff4fff773f5e628fa214ebd19e46fb7289454ee2 # v3.0.0
-        if: ${{ inputs.sentry && !inputs.prerelease }}
-        with:
-          version: '2.58.6'
-          token: ${{ secrets.SENTRY_TOKEN }}
-          organization: zeldaclassic
-          project: zelda-classic
-      - run: sentry-cli --version
-        if: ${{ inputs.sentry && !inputs.prerelease }}
-      - run: sentry-cli --log-level=DEBUG releases new 'zelda-classic@${{ steps.make-vars.outputs.release-tag }}'
-        if: ${{ inputs.sentry && !inputs.prerelease }}
-
   build-release:
     needs: ["create-tag"]
     strategy:
@@ -74,32 +61,9 @@ jobs:
             compiler: msvc
             config: RelWithDebInfo
             sentry: ${{ inputs.sentry }}
-          - runs-on: windows-2022
-            arch: win32
-            compiler: msvc
-            config: RelWithDebInfo
-            sentry: ${{ inputs.sentry }}
           - runs-on: windows-11-arm
             arch: arm64
             compiler: msvc
-            config: RelWithDebInfo
-            sentry: ${{ inputs.sentry }}
-          # Builds a universal (arm64 + x86_64) bundle: the native arm64 build
-          # is merged with a second x86_64 build via lipo. See the build
-          # command in ci.py.
-          - runs-on: macos-15
-            arch: universal
-            compiler: clang
-            config: RelWithDebInfo
-            sentry: ${{ inputs.sentry }}
-          - runs-on: ubuntu-22.04
-            arch: x64
-            compiler: clang
-            config: RelWithDebInfo
-            sentry: ${{ inputs.sentry }}
-          - runs-on: ubuntu-22.04-arm
-            arch: aarch64
-            compiler: clang
             config: RelWithDebInfo
             sentry: ${{ inputs.sentry }}
       fail-fast: false
@@ -119,90 +83,3 @@ jobs:
       versiontype: ${{ inputs.versiontype }}
       full_release: ${{ inputs.full_release }}
     secrets: inherit
-
-  publish:
-    needs:
-      - create-tag
-      - build-release
-    if: ${{ always() && !inputs.prerelease }}
-    runs-on: ubuntu-22.04
-    # Creates the release and its tag.
-    permissions:
-      contents: write
-    steps:
-      - name: git clone
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # For upload_releases_to_s3.py.
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11.4'
-          cache: pip
-      - run: pip install -r requirements.txt
-
-      - uses: actions/download-artifact@v6
-        with:
-          path: release-packages
-
-      - name: Validate release
-        run: python scripts/validate_release.py --version ${{ needs.create-tag.outputs.release-tag }}
-
-      - name: Generate changelog
-        id: changelog
-        run: |
-          python scripts/generate_changelog.py \
-            --from ${{ needs.create-tag.outputs.previous-release-tag }} \
-            --to ${{ needs.create-tag.outputs.release-tag }} \
-            --to-ref ${{ github.sha }} \
-            --format markdown > changelog.md
-          echo "path=changelog.md" >> "$GITHUB_OUTPUT"
-
-      - name: Release
-        uses: softprops/action-gh-release@6cbd405e2c4e67a21c47fa9e383d020e4e28b836 # v2.3.3
-        with:
-          name: ${{ needs.create-tag.outputs.release-name }}
-          tag_name: ${{ needs.create-tag.outputs.release-tag }}
-          target_commitish: ${{ github.sha }}
-          files: release-packages/**/*
-          prerelease: ${{ !inputs.full_release }}
-          fail_on_unmatched_files: true
-          generate_release_notes: false
-          body_path: ${{ steps.changelog.outputs.path }}
-
-      - name: Setup Sentry CLI
-        if: inputs.sentry
-        uses: mathieu-bour/setup-sentry-cli@ff4fff773f5e628fa214ebd19e46fb7289454ee2 # v3.0.0
-        with:
-          version: '2.58.6'
-          token: ${{ secrets.SENTRY_TOKEN }}
-          organization: zeldaclassic
-          project: zelda-classic
-      - name: Finalize sentry
-        if: inputs.sentry
-        run: |
-          sentry-cli --log-level=DEBUG releases set-commits 'zelda-classic@${{ needs.create-tag.outputs.release-tag }}' --auto --ignore-missing
-          sentry-cli --log-level=DEBUG releases finalize 'zelda-classic@${{ needs.create-tag.outputs.release-tag }}'
-
-      - uses: actions/github-script@v6
-        with:
-          github-token: ${{ secrets.WEBSITE_REPO_TOKEN }}
-          script: |
-            await github.rest.actions.createWorkflowDispatch({
-              owner: 'ZQuestClassic',
-              repo: 'zquestclassic.com',
-              workflow_id: 'deploy.yml',
-              ref: 'main',
-            })
-
-      - name: Setup s3cmd
-        uses: s3-actions/s3cmd@4e3a53c3e9313f573ff3f69aec7a772366f2f8f5
-        with:
-          provider: digitalocean
-          region: nyc3
-          access_key: ${{ secrets.S3_ACCESS_KEY }}
-          secret_key: ${{ secrets.S3_SECRET_KEY }}
-
-      - name: Upload to s3 bucket
-        run: python scripts/upload_releases_to_s3.py
