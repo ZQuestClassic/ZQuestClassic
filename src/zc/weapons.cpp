@@ -904,8 +904,6 @@ weapon::weapon(weapon const & other):
 	rundeath = other.rundeath;
 	shd_aclk = other.shd_aclk;
 	shd_aframe = other.shd_aframe;
-	for ( int32_t q = 0; q < 22; q++ ) wscreengrid[q] = 0;
-	memset(wscreengrid_layer, 0, sizeof(wscreengrid_layer));
 	for( int32_t q = 0; q < WPNSPR_MAX; q++ )
 	{
 		misc_wsprites[q] = other.misc_wsprites[q];
@@ -937,10 +935,6 @@ weapon::weapon(weapon const & other):
     for ( int32_t q = 0; q < FFSCRIPT_MISC; q++ ) 
     {
 	wpn_misc_d[q] = other.wpn_misc_d[q];		//int32_t -The base wpn->Misc[32] set from the editor
-    }
-    for ( int32_t q = 0; q < 128; q++ ) 
-    {
-	weapname[q] = 0;		//int32_t -The base wpn->Misc[32] set from the editor
     }
     script_wrote_otile = 0;
     
@@ -1091,15 +1085,7 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 	isolated_freeze_viewport = !replay_version_check(56);
 	power=pow;
 	parentitem=Parentitem;
-	parentid=prntid;
 	dir=zc_max(Dir,0);
-	clk=clk2=flip=misc=misc2=0;
-	frames=flash=wid=aframe=csclk=0;
-	ignorecombo = rpos_t::None;
-	ignoreffc = -1;
-	fake_weapon = false;
-	step=0;
-	dead=-1;
 	specialinfo = special;
 	switch(id)
 	{
@@ -1112,34 +1098,13 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 			ignoreHero = isLW;
 			break;
 	}
-	bounce=false;
 	yofs=(get_qr(qr_OLD_DRAWOFFSET)?playing_field_offset:original_playing_field_offset) - 2;
-	dragging=-1;
 	hit_width=15;
 	hit_height=15;
 	hzsz=8;
 	autorotate = autoRotate;
 	do_animation = true;
-	ref_o_tile = 0;
-	useweapon = usedefense = useweapondummy = usedefensedummy = 0;
-	weaprange = weapduration = 0;
-	script_wrote_otile = 0;
 	linked_parent = Linked_Parent;
-	quantity_iterator = 0;
-	weapon_dying_frame = false;
-	weap_timeout = 0;
-	unblockable = 0;
-	misc_wflags = WFLAG_NONE;
-	last_burnstate = 0;
-	death_spawnitem = -1;
-	death_spawndropset = -1;
-	death_sprite = -1;
-	death_sfx = 0;
-	lift_level = 0;
-	lift_time = 16;
-	lift_height = 8;
-	death_item_pflags = 0;
-	has_shadow = true;
 	if ( valid_item_id(Parentitem) )
 	{
 		quantity_iterator = level; //wCByrna uses this for positioning.
@@ -1157,36 +1122,10 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 	if(e)
 		setParent(e);
 	skip_eweapon_script:
-	tilemod = 0;
-	drawlayer = 0;
-	family_class = family_level = 0;
-	flags = 0;
-	collectflags = 0;
-	duplicates = 0;
-	count1 = count2 = count3 = count4 = count5 = 0;
-	temp1 = 0;
-	wpnsprite = 0;
-	for ( int32_t q = 0; q < FFSCRIPT_MISC; q++ ) ffmisc[q] = 0;
-	for ( int32_t q = 0; q < 128; q++ ) weapname[q] = 0;
-	
-	for ( int32_t q = 0; q < FFSCRIPT_MISC; q++ ) wpn_misc_d[q] = 0;
-	for ( int32_t q = 0; q < WEAPON_CLOCKS; q++ ) clocks[q] = 0;
-	for ( int32_t q = 0; q < ITEM_MOVEMENT_PATTERNS; q++ ) 
-	{
-		weap_pattern[q] = 0; //int32_t	The movement pattern and args.
-	}
-	isLit = false;
-	linkedItem = 0;
-	for ( int32_t q = 0; q < 22; q++ ) wscreengrid[q] = 0;
-		memset(wscreengrid_layer, 0, sizeof(wscreengrid_layer));
-		
 	ScriptGenerated = script_gen; //t/b/a for script generated swords and other HeroCLass items. 
 	//This will need an input in the params! -Z
 		
 	isLWeapon = isLW;
-	minX = minY = maxX = maxY = 0;
-	rundeath = false;
-	shd_aclk = shd_aframe = 0;
 	
 	int32_t itemid = parentitem;
 	itemdata const& parent = get_item_data(parentitem);
@@ -1877,13 +1816,6 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 	if(e && !isLWeapon)
 		specialsfx = e->specialsfx;
 
-	for(int q = 0; q < WPNSPR_MAX; ++q)
-	{
-		misc_wsprites[q] = 0;
-		light_rads[q] = 0;
-		light_offsets[q] = 0;
-	}
-	
 	light_rads[WPNSPR_BASE] = glowRad;
 
 	optional<word> wpnspr;
@@ -7828,19 +7760,8 @@ void weapon::draw_hitbox()
 	sprite::draw_hitbox();
 }
 //Dummy weapon for visual effects.
-weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t usesprite, int32_t Dir, int32_t step, int32_t prntid, int32_t width, int32_t height, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) : sprite(), parentid(prntid)
+weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t usesprite, int32_t Dir, int32_t, int32_t prntid, int32_t width, int32_t height, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) : sprite(), parentid(prntid)
 {
-	unblockable = 0;
-	misc_wflags = WFLAG_NONE;
-	death_spawnitem = -1;
-	death_spawndropset = -1;
-	death_sprite = -1;
-	death_sfx = 0;
-	lift_level = 0;
-	lift_time = 16;
-	lift_height = 8;
-	has_shadow = true;
-	death_item_pflags = 0;
     x=X;
     y=Y;
     z=Z;
@@ -7848,37 +7769,13 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t usesprite, int32_t Dir, i
 	txsz = width > 0 ? width : 1;
 	tysz = height > 0 ? height : 1;
     id=Id;
-    level=0;
-    power=0;
-    specialinfo = 0;
-    parentitem=-1;
     dir=zc_max(Dir,0);
-    clk=clk2=flip=misc=misc2=0;
-    frames=flash=wid=aframe=csclk=0;
-    ignorecombo=rpos_t::None;
-    step=0;
-    dead=-1;
-    ref_o_tile = 0;
-    bounce= false;
 	ignoreHero=true;
     yofs=(get_qr(qr_OLD_DRAWOFFSET)?playing_field_offset:original_playing_field_offset) - 2;
-    dragging=-1;
-    width=1;
-    height=1;
     hzsz=1;
 	hyofs = -32768;
-    useweapon = usedefense = 0;
-    weaprange = weapduration = 0;
-    script_wrote_otile = 0;
-    isLWeapon = 0;
-    ScriptGenerated = 0;
     LOADGFX(usesprite);
-    step=0;
     scrconfig.clear();
-	weapon_dying_frame = false;
-	rundeath = false;
-	shd_aclk = shd_aframe = 0;
-	last_burnstate = 0;
 }
 
 const weapon_data* get_weapon_data_for_id(int id, int parentitem, int parentid, bool isLWeapon)
