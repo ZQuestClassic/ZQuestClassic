@@ -1337,10 +1337,11 @@ if(BUILD_ZUPDATER)
 
 	add_executable(zupdater src/zupdater/zupdater.cpp ${UPDATEREXTRASOURCES})
 	target_compile_definitions(zupdater PRIVATE ZUPDATER)
-	target_link_libraries(zupdater PRIVATE base allegro_with_legacy CURL::libcurl)
+	target_link_libraries(zupdater PRIVATE base CURL::libcurl)
 	target_include_directories(zupdater PRIVATE src)
 	if(WIN32)
-		target_link_options(zupdater PRIVATE "/SUBSYSTEM:WINDOWS")
+		# No console window, but keep the plain main() entry point.
+		target_link_options(zupdater PRIVATE "/SUBSYSTEM:WINDOWS" "/ENTRY:mainCRTStartup")
 	endif()
 
 	FetchContent_Declare(
@@ -1365,7 +1366,7 @@ endif()
 # On macOS, Allegro's "magic main" renames each app's main() and runs it on a thread
 # under an NSApplication, which apps that open windows need. allegro_main supplies the
 # real main(). (Elsewhere ALLEGRO_NO_MAGIC_MAIN is set and this does nothing.)
-foreach(target zplayer zeditor zlauncher zupdater base_test_runner)
+foreach(target zplayer zeditor zlauncher base_test_runner)
 	if(TARGET ${target})
 		target_link_libraries(${target} PRIVATE allegro_main)
 	endif()

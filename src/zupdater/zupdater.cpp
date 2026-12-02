@@ -1,9 +1,12 @@
 #include "base/about.h"
 #include "base/util.h"
 #include "base/version.h"
-#include "zalleg/zalleg.h"
 #include "base/zapp.h"
-#include "allegro5/allegro_native_dialog.h"
+#include "base/win_encoding.h"
+#include <cstdarg>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <vector>
 #include <string>
@@ -14,6 +17,8 @@
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
 #include "miniz.h"
+
+#include <windows.h>
 
 using json = nlohmann::json;
 
@@ -52,12 +57,18 @@ static std::string current_version = getVersionString();
 
 static std::ofstream out;
 
+// Returns the button that was pressed, or 0 if the dialog could not be shown.
+static int message_box(const char* title, const std::string& msg, UINT type)
+{
+	return MessageBoxW(nullptr, util::utf8_to_wide(msg).c_str(), util::utf8_to_wide(title).c_str(), type);
+}
+
 [[noreturn]] static void fatal(std::string msg)
 {
 	if (headless)
 		printf("[fatal] %s\n", msg.c_str());
 	else
-		al_show_native_message_box(all_get_display(), "ZQuest Classic: I AM ERROR", "", msg.c_str(), NULL, ALLEGRO_MESSAGEBOX_ERROR);
+		message_box("ZQuest Classic: I AM ERROR", msg, MB_OK | MB_ICONERROR);
 
 	out << "[fatal] " << msg.c_str() << '\n';
 	out.close();
@@ -69,7 +80,7 @@ static std::ofstream out;
 	if (headless)
 		printf("[done] %s\n", msg.c_str());
 	else
-		al_show_native_message_box(all_get_display(), "ZQuest Classic Updater", "", msg.c_str(), NULL, ALLEGRO_MESSAGEBOX_OK_CANCEL);
+		message_box("ZQuest Classic Updater", msg, MB_OKCANCEL | MB_ICONINFORMATION);
 
 	out << "[done] " << msg.c_str() << '\n';
 	out.close();
@@ -85,10 +96,9 @@ static bool prompt(std::string msg)
 		return true;
 	}
 
-	// Only an explicit "yes" (1) may start an update. A dialog that could not be
+	// Only an explicit "yes" may start an update. A dialog that could not be
 	// shown returns 0, and that must not be taken for consent.
-	int ret = al_show_native_message_box(all_get_display(), "ZQuest Classic Updater", "", msg.c_str(), NULL, ALLEGRO_MESSAGEBOX_YES_NO);
-	return ret == 1;
+	return message_box("ZQuest Classic Updater", msg, MB_YESNO | MB_ICONQUESTION) == IDYES;
 }
 
 static std::string get_url_part(CURLU* h, CURLUPart part)
@@ -614,7 +624,6 @@ int32_t main(int32_t argc, char* argv[])
 
 	return 0;
 }
-END_OF_MAIN()
 
 // TODO: make this not needed to compile...
 void zprint2(const char * const format,...)
