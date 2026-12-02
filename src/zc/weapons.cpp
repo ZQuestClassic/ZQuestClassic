@@ -805,122 +805,23 @@ void weapon::setIsLWeapon(bool toLW)
 	scrconfig.script = 0;
 }
 
-weapon::weapon(weapon const & other):
-     //Struct Element			Type		Purpose
-    sprite(other),
-    minX(other.minX), 		//int32_t
-    maxX(other.maxX), 			//int32_t
-    minY(other.minY),			//int32_t
-    maxY(other.maxY),			//int32_t
-    power(other.power),			//int32_t
-    dead(other.dead),	//int32_t
-    clk2(other.clk2),
-    misc2(other.misc2),
-    level(other.level),			//bool		Does it light the screen?
-    ignorecombo(other.ignorecombo),		//int32_t		Enemy that created it. -1 for none. This is the Enemy POINTER, not the Enemy ID. 
-    ignoreffc(other.ignoreffc),	//int32_t		Item that created it. -1 for none. 
-    fake_weapon(other.fake_weapon),		//int32_t draggong		?
-    isLit(other.isLit),			//zfix		Speed of movement
-    parentid(other.parentid),		//bool		Boomerang, or hookshot bounce. 
-    parentitem(other.parentitem),	//bool		?
-    dragging(other.dragging),			//word		Is it flashing?
-    step(other.step),			//word		ID
-    bounce(other.bounce),		//word		Anim frame
-    ignoreHero(other.ignoreHero),			//word		CSet flash clk (?)
-    flash(other.flash),		//int32_t		Original anim (?) speed.
-    wid(other.wid),		//int32_t		The weapon ID (type)
-    aframe(other.aframe),		//int32_t		Frames of the anim cycle
-    csclk(other.csclk),		//int32_t		The original flip/orientationn
-    o_speed(other.o_speed),	//int32_t
-	o_type(other.o_type),
-    frames(other.frames),			//int32_t		Misc var.
-	o_flip(other.o_flip),
-    ref_o_tile(other.ref_o_tile),	//int32_t		A flagset that determines of the weapon can collect an item.
-	script_wrote_otile(other.script_wrote_otile),
-	temp1(other.temp1),
-	autorotate(other.autorotate),
-    linkedItem(other.linkedItem),			//int32_t		How close can the weapon get tot he edge of the screen
-    unblockable(other.unblockable),			//int32_t		...before being deleted or bouncing
-    misc_wflags(other.misc_wflags),			//int32_t		...
-    last_burnstate(other.last_burnstate),			//int32_t		...
-	
-    //! dimi Wand
-    /*
-    //!dimi: These 5 exist both here and in the header file. If you remove these, don't forget to
-    remove them over there as well.
-    */
-    death_spawnitem(other.death_spawnitem), 		//int32_t		dimi Wand 
-    death_spawndropset(other.death_spawndropset), 		//int32_t		dimi Wand 
-    death_item_pflags(other.death_item_pflags), 		//int32_t		dimi Wand
-    death_sprite(other.death_sprite), 		//int32_t		dimi Wand
-    death_sfx(other.death_sfx), 		//int32_t		dimi Wand
-	
-    //Weapon Editor -Z
-    has_shadow(other.has_shadow),		//byte		The weapon editor weapon type.
-    lift_level(other.lift_level),	//byte		The defence type to evaluate in do_enemy_hit()
-    lift_time(other.lift_time),		//int32_t		The range or distance of the weapon before removing it. 
-    lift_height(other.lift_height),	//int32_t		The number of frames that must elapse before removing it
-   	//word		The weapon action script. 
-    useweapon(other.useweapon),	//int32_t		A flagset that determines of the weapon can collect an item.
-    usedefense(other.usedefense),	//int32_t		A flagset that determines of the weapon can collect an item.
-    linked_parent(other.linked_parent),	//int32_t		A flagset that determines of the weapon can collect an item.
-//Enemy Editor Weapon Sprite
-    quantity_iterator(other.quantity_iterator),
-    weaprange(other.weaprange),
-    weapduration(other.weapduration),
-	//script(other.script),
-	//If the cloned weapon is not getting an incremented UID for ZASM, then it needs one below.
-	family_class(other.family_class),
-	family_level(other.family_level),
-	
-	
-	flags(other.flags),
-	ScriptGenerated(other.ScriptGenerated),
-	isLWeapon(other.isLWeapon),
-	weapon_dying_frame(other.weapon_dying_frame),
-	weap_timeout(other.weap_timeout),
-	specialinfo(other.specialinfo),
-	pierce_count(other.pierce_count),
-	bounce_mult(other.bounce_mult),
-	bounce_add(other.bounce_add)
-
-	//End Weapon editor non-arrays.
-
+weapon* weapon::clone() const
 {
-	scrconfig = other.scrconfig;
-	useweapondummy = other.useweapondummy;
-	usedefensedummy = other.usedefensedummy;
-	specialsfx = other.specialsfx;
-	rundeath = other.rundeath;
-	shd_aclk = other.shd_aclk;
-	shd_aframe = other.shd_aframe;
-	for( int32_t q = 0; q < WPNSPR_MAX; q++ )
-	{
-		misc_wsprites[q] = other.misc_wsprites[q];
-		light_rads[q] = other.light_rads[q];
-		light_offsets[q] = other.light_offsets[q];
-	}
-	for(int32_t i=0; i<10; ++i)
-	{
-		dummy_int[i]=other.dummy_int[i];
-		dummy_fix[i]=other.dummy_fix[i];
-		dummy_float[i]=other.dummy_float[i];
-		dummy_bool[i]=other.dummy_bool[i];
-	}
-    
-    //Weapon Editor Arrays
-
-    for ( int32_t q = 0; q < FFSCRIPT_MISC; q++ ) 
-    {
-	ffmisc[q] = other.ffmisc[q];		//int32_t -The base wpn->Misc[32] set from the editor
-    }
-    for ( int32_t q = 0; q < FFSCRIPT_MISC; q++ ) 
-    {
-	wpn_misc_d[q] = other.wpn_misc_d[q];		//int32_t -The base wpn->Misc[32] set from the editor
-    }
-    script_wrote_otile = 0;
-    
-    doAutoRotate(true);
+	weapon* w = new weapon(*this);
+	// The copy starts with no combo grid or trigger history, so it can set off whatever it
+	// touches where it ends up.
+	w->reset_wgrids();
+	w->rposes_checked.clear();
+	w->ffcs_checked.clear();
+	w->rpos_triggers_this_frame.clear();
+	w->ffc_triggers_this_frame.clear();
+	w->rpos_triggers_once.clear();
+	w->ffc_triggers_once.clear();
+	w->script_wrote_otile = 0;
+	w->weapon_start_frame = true;
+	w->disable_triggers = false;
+	w->doAutoRotate(true);
+	return w;
 }
 
 byte weapon::get_burnstate() const
@@ -5811,7 +5712,7 @@ bool weapon::_prism_dupe(zfix newx, zfix newy, rpos_t cpos, ffc_id_t ffcpos, int
 		case wFire: case ewFlame: case wRefFire:
 		case ewFlame2: case wRefFire2:
 		{
-			w = new weapon(*this);
+			w = clone();
 			if (!Lwpns.add(w))
 				return false;
 			break;
@@ -5994,7 +5895,7 @@ bool weapon::_mirror_refl(zfix newx, zfix newy, rpos_t cpos, ffc_id_t ffcpos, ne
 				w = this;
 				break;
 			}
-			w = new weapon(*this);
+			w = clone();
 			w->convertType(true);
 			dead=0;
 			if (!Lwpns.add(w))

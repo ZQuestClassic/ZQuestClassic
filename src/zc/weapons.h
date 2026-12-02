@@ -20,6 +20,7 @@ extern byte bszboomflip[4];
 class weapon : public sprite
 {
 private:
+    weapon(weapon const&) = default;
     void seekHero();
     void seekEnemy(int32_t j);
     int32_t seekEnemy2(int32_t j);
@@ -147,7 +148,8 @@ public:
 	void do_death_fx();
     void convertType(bool toLW);
     void setIsLWeapon(bool toLW);
-    weapon(weapon const &other);
+    // A copy for a reflection or prism split.
+    weapon* clone() const;
     //weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t Dir, int32_t Parentid, int32_t prntid, bool isDummy=false);
     weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t Dir, int32_t Parentid, int32_t prntid, bool isDummy=false, byte script_gen=0, byte isLW=0, byte special = 0, int32_t Linked_Parent = 0, int32_t use_sprite = -1, bool autoRotate = false);
     weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t usesprite, int32_t Dir, int32_t step, int32_t prntid, int32_t width, int32_t height, int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, int32_t g);
