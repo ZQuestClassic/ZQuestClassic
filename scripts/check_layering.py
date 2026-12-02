@@ -48,8 +48,6 @@ EXCEPTIONS = """
 advanced_music.cpp -> zc/zelda.h
 advanced_music.cpp -> zq/zquest.h
 components/scc/scc.cpp -> core/flags.h
-components/zasm/serialize.cpp -> core/zdefs.h
-components/zasm/serialize.h -> core/zdefs.h
 core/handles.cpp -> zc/combos.h
 core/handles.cpp -> zc/maps.h
 core/handles.cpp -> zc/zc_ffc.h
