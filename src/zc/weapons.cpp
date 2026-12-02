@@ -861,11 +861,6 @@ weapon::weapon(weapon const & other):
     lift_time(other.lift_time),		//int32_t		The range or distance of the weapon before removing it. 
     lift_height(other.lift_height),	//int32_t		The number of frames that must elapse before removing it
    	//word		The weapon action script. 
-    count1(other.count1),		//int32_t		The Tile Mod to use when the weapon is active. 
-    count2(other.count2),		//byte		The layer onto which we draw the weapon.
-    count3(other.count3),	//byte		Item Class
-    count4(other.count4),	//byte		Item Level
-    count5(other.count5),			//word		A misc flagset. 
     useweapon(other.useweapon),	//int32_t		A flagset that determines of the weapon can collect an item.
     usedefense(other.usedefense),	//int32_t		A flagset that determines of the weapon can collect an item.
     linked_parent(other.linked_parent),	//int32_t		A flagset that determines of the weapon can collect an item.
@@ -873,8 +868,6 @@ weapon::weapon(weapon const & other):
     quantity_iterator(other.quantity_iterator),
     weaprange(other.weaprange),
     weapduration(other.weapduration),
-    tilemod(other.tilemod),
-	drawlayer(other.drawlayer),
 	//script(other.script),
 	//If the cloned weapon is not getting an incremented UID for ZASM, then it needs one below.
 	family_class(other.family_class),
@@ -882,9 +875,6 @@ weapon::weapon(weapon const & other):
 	
 	
 	flags(other.flags),
-	collectflags(other.collectflags),
-	duplicates(other.duplicates),
-	wpnsprite(other.wpnsprite),
 	ScriptGenerated(other.ScriptGenerated),
 	isLWeapon(other.isLWeapon),
 	weapon_dying_frame(other.weapon_dying_frame),
@@ -919,14 +909,6 @@ weapon::weapon(weapon const & other):
 	}
     
     //Weapon Editor Arrays
-    for ( int32_t q = 0; q < ITEM_MOVEMENT_PATTERNS; q++ ) 
-    {
-	weap_pattern[q] = other.weap_pattern[q];	//int32_t	The movement pattern and args.
-    }
-    for ( int32_t q = 0; q < WEAPON_CLOCKS; q++ ) 
-    {
-	clocks[q] = other.clocks[q];		//int32_t	An array of misc clocks. 
-    }
 
     for ( int32_t q = 0; q < FFSCRIPT_MISC; q++ ) 
     {

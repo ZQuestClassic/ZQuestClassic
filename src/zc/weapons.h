@@ -17,8 +17,6 @@ class enemy;
 extern byte boomframe[16];
 extern byte bszboomflip[4];
 
-#define WEAPON_CLOCKS 10
-
 class weapon : public sprite
 {
 private:
@@ -109,12 +107,6 @@ public:
 	byte lift_time = 16;
 	zfix lift_height = 8;
 	
-	//!DIMI: More variables? That suuuuuure won't break anything. Nope.
-    int32_t count1 = 0; 
-    int32_t count2 = 0;
-    int32_t count3 = 0;
-    int32_t count4 = 0;
-    int32_t count5 = 0;
     void bookfirecreate();
 
     //Weapon Editor -Z
@@ -124,27 +116,17 @@ public:
     byte usedefensedummy = 0; //defence type for things like bombs that pass it into a real weapon.
     word linked_parent = 0;
     byte quantity_iterator = 0;
-    int32_t weap_pattern[ITEM_MOVEMENT_PATTERNS] = {}; //formation, arg1, arg2 -Z Note: totally unused.
     int32_t weaprange = 0; //default range -Z
     int32_t weapduration = 0; //default duration, 0 = infinite. 
-    int32_t clocks[WEAPON_CLOCKS] = {};
-    int32_t tilemod = 0;
-    byte drawlayer = 0;
     word family_class = 0;												
     byte family_level = 0;
     word flags = 0;
-    int32_t collectflags = 0; //items that this weapon can collect on contact.
     int32_t ffmisc[FFSCRIPT_MISC] = {};
-    char weapname[128] = {}; //Weapon Name, pulled from editor. 
-     int32_t duplicates = 0; //Number of duplicate weapons generated.
      int32_t wpn_misc_d[FFSCRIPT_MISC] = {};
     //! End weapon editor. -Z
     
     bool isHeroWeapon();
     bool isHeroMelee();
-    
-    //2.6 enemy editor weapon sprite
-    int32_t wpnsprite = 0;
     
     //Used only by ffscript! No not make readable by scripts!
     byte ScriptGenerated = 0; //Used to permit creating HeroClass weapons, or other weapon types that the engine does not control.
