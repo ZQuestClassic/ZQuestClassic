@@ -109,7 +109,6 @@ void dither_rect(BITMAP *bmp, PALETTE *pal, int32_t x1, int32_t y1, int32_t x2, 
                  int32_t src_color1, int32_t src_color2, byte dest_color1,
                  byte dest_color2);
 void dclick_check(void);
-void lock_dclick_function();
 
 void textout_shadow_ex(BITMAP *bmp, const FONT *f, const char *s, int32_t x, int32_t y, int32_t shadow, int32_t bg);
 void textout_shadow_center_ex(BITMAP *bmp, const FONT *f, const char *s, int32_t x, int32_t y, int32_t shadow, int32_t bg);

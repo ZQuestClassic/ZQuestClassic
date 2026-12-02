@@ -18837,7 +18837,6 @@ void fps_callback()
     framecnt=0;
 }
 
-END_OF_FUNCTION(fps_callback)
 
 //uint32_t col_diff[3*128];
 /*
@@ -19487,10 +19486,7 @@ int32_t main(int32_t argc,char **argv)
 		initConsole();
 #endif
 	
-	LOCK_VARIABLE(lastfps);
 	
-	LOCK_VARIABLE(framecnt);
-	LOCK_FUNCTION(fps_callback);
 	
 	if(install_int_ex(fps_callback,SECS_TO_TIMER(1)))
 	{
@@ -19498,9 +19494,6 @@ int32_t main(int32_t argc,char **argv)
 	}
 	
 	
-	LOCK_VARIABLE(dclick_status);
-	LOCK_VARIABLE(dclick_time);
-	lock_dclick_function();
 	install_int(dclick_check, 20);
 
 	helpstr = util::read_text_file("docs/zquest.txt");

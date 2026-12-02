@@ -1385,14 +1385,6 @@ void dclick_check(void)
     dclick_time = dclick_time + 1;
 }
 
-END_OF_FUNCTION(dclick_check)
-
-void lock_dclick_function()
-{
-    LOCK_FUNCTION(dclick_check);
-}
-
-
 void textout_shadow_ex(BITMAP *bmp, const FONT *f, const char *s, int32_t x, int32_t y, int32_t shadow, int32_t bg)
 {
     if(bg!=-1)

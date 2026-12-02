@@ -685,9 +685,6 @@ void dotted_rect(BITMAP *dest, int32_t x1, int32_t y1, int32_t x2, int32_t y2, i
     int32_t x = ((x1+y1) & 1) ? 1 : 0;
     int32_t c;
     
-    //acquire the bitmap ourselves, because locking a surface within each call is *SLOW AS BALLS* -DD
-    acquire_bitmap(dest);
-    
     for(c=x1; c<=x2; c++)
     {
         putpixel(dest, c, y1, (((c+y1) & 1) == x) ? fg : bg);
@@ -699,9 +696,6 @@ void dotted_rect(BITMAP *dest, int32_t x1, int32_t y1, int32_t x2, int32_t y2, i
         putpixel(dest, x1, c, (((c+x1) & 1) == x) ? fg : bg);
         putpixel(dest, x2, c, (((c+x2) & 1) == x) ? fg : bg);
     }
-    
-    release_bitmap(dest);
-    
 }
 
 static void _dotted_rect(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t fg, int32_t bg)
