@@ -163,7 +163,7 @@ void zapp_setup_icon()
 	App app_id = get_app_id();
 	std::string icon_path;
 	// Allow for custom icon via `icon.png`.
-	if (exists("icon.png"))
+	if (util::file_exists("icon.png"))
 		icon_path = "icon.png";
 	else if (app_id == App::launcher)
 		icon_path = "assets/zc/ZC_Icon_Medium_Launcher.png";
@@ -711,7 +711,7 @@ PACKFILE* zalleg_pack_fopen_password(const char *filename, const char *mode, con
 uint64_t zalleg_file_size_ex_password(const char *filename, const char *password)
 {
 	packfile_password(password);
-	uint64_t new_pf = file_size_ex(filename);
+	uint64_t new_pf = util::file_size(filename);
 	packfile_password("");
 	return new_pf;
 }
@@ -802,7 +802,7 @@ int32_t zalleg_save_midi(const char *filename, MIDI *midi)
 	/* oh dear... */
 err:
 	pack_fclose(fp);
-	delete_file(filename);
+	util::delete_file(filename);
 	return 3;
 }
 

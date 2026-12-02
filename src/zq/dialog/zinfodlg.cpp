@@ -761,7 +761,7 @@ bool save_zi(zinfo const& tzi)
 	if(!prompt_for_new_file_compat("Save ZInfo (.zinfo)","zinfo",NULL,filepath,true))
         return false;
         
-    if(exists(temppath))
+    if(util::file_exists(temppath))
     {
         if(!alert_confirm("Confirm Overwrite",fmt::format("{} already exists. Write over existing file?", temppath)))
             return false;

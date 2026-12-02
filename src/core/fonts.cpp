@@ -391,7 +391,7 @@ FONT* load_cfont(uint q)
 {
 	string path = fmt::format("customfonts/{}_{}.bmp", get_font_prefix(), _font_titles[q]);
 	
-	if(!exists(path.c_str()))
+	if(!util::file_exists(path))
 		return nullptr;
 	FONT* f = nullptr;
 	try
@@ -407,7 +407,7 @@ ALLEGRO_FONT* load_cfont_a5(uint q)
 {
 	string path = fmt::format("customfonts/{}_{}.bmp", get_font_prefix(), _font_titles[q]);
 	
-	if(!exists(path.c_str()))
+	if(!util::file_exists(path))
 		return nullptr;
 	ALLEGRO_FONT* f = nullptr;
 	try

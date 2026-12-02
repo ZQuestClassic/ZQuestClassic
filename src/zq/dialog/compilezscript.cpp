@@ -129,7 +129,7 @@ bool do_compile_and_slots(int assign_mode, bool delay)
 	if(!pm)
 	{
 		InfoDialog("Parser","Failed to launch " ZSCRIPT_FILE).show();
-		delete_file(tmpfilename);
+		util::delete_file(tmpfilename);
 		return false;
 	}
 	
@@ -222,12 +222,12 @@ bool do_compile_and_slots(int assign_mode, bool delay)
 		}
 		delete pm;
 		if(console) fclose(console);
-		delete_file(tmpfilename);
+		util::delete_file(tmpfilename);
 		return false;
 	}
 	delete pm;
 	if(console) fclose(console);
-	delete_file(tmpfilename);
+	util::delete_file(tmpfilename);
 	
 #endif
 	auto end_compile_time = std::chrono::steady_clock::now();
@@ -505,7 +505,7 @@ bool CompileZScriptDialog::handleMessage(const GUI::DialogMessage<message>& msg)
 			if(!prompt_for_new_file_compat("Save ZScript (.zs)", "zs", NULL,datapath,false))
 				break;
 				
-			if(exists(temppath))
+			if(util::file_exists(temppath))
 			{
 				if(!alert_confirm("Confirm Overwrite","File already exists. Overwrite?"))
 					break;

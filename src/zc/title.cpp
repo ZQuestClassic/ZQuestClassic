@@ -264,7 +264,7 @@ static RenderTreeItem* get_logo()
 	static std::string logo_path;
 	if (logo_path.empty())
 	{
-		if (exists("assets/logo.png"))
+		if (util::file_exists("assets/logo.png"))
 			logo_path = "assets/logo.png";
 		else
 			logo_path = "assets/zc/ZC_Logo.png";
@@ -1651,7 +1651,7 @@ static void actual_titlescreen()
 		return;
 
 	int starting_volume = 0;
-	if (exists("assets/title_music.mp3"))
+	if (util::file_exists("assets/title_music.mp3"))
 	{
 		try_zcmusic("assets/title_music.mp3", "", 0, 0, starting_volume = get_emusic_volume());
 	}
@@ -1707,7 +1707,7 @@ static void actual_titlescreen()
 	static RenderTreeItem rti_sword("logo_sword");
 	static RenderTreeItem rti_flash("title_flash");
 	static ZCSFX sword_sfx;
-	bool sword_intro = logo->bitmap != nullptr && !exists("assets/logo.png");
+	bool sword_intro = logo->bitmap != nullptr && !util::file_exists("assets/logo.png");
 	if (sword_intro && !sword_assets_attempted)
 	{
 		sword_assets_attempted = true;

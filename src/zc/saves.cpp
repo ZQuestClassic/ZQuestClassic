@@ -1831,7 +1831,7 @@ bool _write_save(save_t* save, std::string& err)
 
 	if (!f)
 	{
-		delete_file(tmp_filename.c_str());
+		util::delete_file(tmp_filename);
 		err = "Failed to open file";
 		return false;
 	}
@@ -1839,7 +1839,7 @@ bool _write_save(save_t* save, std::string& err)
 	if (int ret = write_save(f, save); ret)
 	{
 		pack_fclose(f);
-		delete_file(tmp_filename.c_str());
+		util::delete_file(tmp_filename);
 		err = fmt::format("Failed to save file in write_save, code: {}", ret);
 		return false;
 	}
@@ -1896,7 +1896,7 @@ static bool load_from_save_file(ReadMode read_mode, fs::path filename, std::vect
     }
 #endif
 
-	if (!exists(filename))
+	if (!util::file_exists(filename))
 	{
 		error = "file does not exist";
 		ret = 1;
@@ -2065,7 +2065,7 @@ static bool ensure_loaded(const save_t* save, std::string& err)
 
 static bool maybe_split_save_file(fs::path filename, std::string& err)
 {
-	if (!exists(filename))
+	if (!util::file_exists(filename))
 	{
 		err = fmt::format("File does not exist: {}", filename.string());
 		return false;
@@ -2138,7 +2138,7 @@ static bool move_legacy_save_file(std::string& err)
 {
 	auto save_file_path = get_legacy_save_file_path();
 	auto save_folder_path = get_save_folder_path();
-	if (!exists(save_file_path))
+	if (!util::file_exists(save_file_path))
 		return true;
 
 	std::error_code ec;

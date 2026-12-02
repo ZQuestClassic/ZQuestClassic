@@ -14032,7 +14032,7 @@ int32_t save_timed_auto_backup(const char* original_filepath)
 
 int32_t save_unencoded_quest(const char *filename, bool compressed, const char *afname)
 {
-	if (exists(filename))
+	if (util::file_exists(filename))
 	{
 		bool should_do_backup = AutoBackupRetention != 0;
 

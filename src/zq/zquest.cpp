@@ -4208,7 +4208,7 @@ int32_t saveMapAsImage(ALLEGRO_BITMAP* bitmap)
         snprintf(buf, 200, "%szquest_map%05d.%s", get_snap_str(), ++num, snapshotformat_str[SnapshotFormat][1]);
         buf[199]='\0';
     }
-    while(num<99999 && exists(buf));
+    while(num<99999 && util::file_exists(buf));
     
 	if (num >= 99999)
 		InfoDialog("Error", "Failed to save map image! Max map images (99999) already exist!").show();
@@ -19767,7 +19767,7 @@ int32_t main(int32_t argc,char **argv)
 	load_recent_quests();
 	refresh_recent_menu();
 	//clearConsole();
-	if((last_timed_save[0]!=0)&&(exists(last_timed_save)))
+	if((last_timed_save[0]!=0)&&(util::file_exists(last_timed_save)))
 	{
 		if (alert_confirm("ZQuest","It appears that ZQuest crashed last time.\nWould you like to load the last timed save?"))
 		{
@@ -19814,7 +19814,7 @@ int32_t main(int32_t argc,char **argv)
 
 				if(filepath[0])
 				{
-					if(!exists(filepath))
+					if(!util::file_exists(filepath))
 						al_trace("Skipping recent quest (not found): %s\n", filepath);
 					else
 					{
@@ -19836,7 +19836,7 @@ int32_t main(int32_t argc,char **argv)
 					if(path[0]=='-' || !strcmp(path,filepath))
 						continue;
 
-					if(!exists(path))
+					if(!util::file_exists(path))
 						al_trace("Skipping recent quest (not found): %s\n", path);
 					else
 					{

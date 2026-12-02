@@ -636,7 +636,7 @@ PACKFILE* open_decoded_stream_007(const char* srcfile, const char* header, int32
 		{
 			// Payload = file minus the header string, 4-byte key, and
 			// 4-byte checksum (see decode_file_007).
-			long size = (long)file_size_ex(srcfile) - 8 - (header ? (long)strlen(header) : 0);
+			long size = (long)util::file_size(srcfile) - 8 - (header ? (long)strlen(header) : 0);
 			if (size < 1)
 			{
 				pack_fclose(s->src);
@@ -1188,7 +1188,7 @@ error:
     }
     
     fclose(dest);
-    delete_file(destfile);
+    util::delete_file(destfile);
     return err;
 }
 
@@ -1211,8 +1211,8 @@ void clear_quest_tmpfile()
 {
 	if(tmp_file_name.size())
 	{
-		if(exists(tmp_file_name.c_str()))
-			delete_file(tmp_file_name.c_str());
+		if(util::file_exists(tmp_file_name))
+			util::delete_file(tmp_file_name);
 		tmp_file_name.clear();
 	}
 }
