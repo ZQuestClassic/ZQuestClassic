@@ -1,7 +1,7 @@
 #pragma once
 
 #include "base/ints.h"
-#include "core/zdefs.h"
+#include "components/zasm/instruction.h"
 #include "components/zasm/table.h"
 #include <optional>
 #include <string>

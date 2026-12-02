@@ -36,6 +36,8 @@
 #include <memory>
 #include <optional>
 #include "components/zasm/pc.h"
+#include "components/zasm/instruction.h"
+#include "components/zasm/meta.h"
 #include <set>
 #include <assert.h>
 #include <algorithm>
@@ -157,7 +159,7 @@ enum {ENC_METHOD_192B104=0, ENC_METHOD_192B105, ENC_METHOD_192B185, ENC_METHOD_2
 #define V_HEROSPRITES      16
 #define V_SUBSCREEN        21
 #define V_ITEMDROPSETS     2
-#define V_FFSCRIPT         31
+// V_FFSCRIPT is in components/zasm/meta.h
 #define V_SFX              9
 #define V_FAVORITES        4
 #define V_ZINFO            5
@@ -1125,8 +1127,6 @@ struct item_drop_object
 #define OVERRIDE_DRAW_Y_OFFSET	0x00000100
 #define OVERRIDE_DRAW_Z_OFFSET	0x00000200
 
-#define MAX_INCLUDE_PATH_CHARS 65535
-
 #define MAX_NPC_ATTRIBUTES 32
 #define MAX_NPC_FLAGS 64
 
@@ -1405,234 +1405,7 @@ public:
 };
 
 
-//Build date info
-extern const int BUILDTM_YEAR;
-extern const int BUILDTM_MONTH;
-extern const int BUILDTM_DAY;
-extern const int BUILDTM_HOUR;
-extern const int BUILDTM_MINUTE;
-extern const int BUILDTM_SECOND;
-
-// The version of the ZASM engine a script was compiled for
-// NOT the same as V_FFSCRIPT, which is the version of the packfile format
-// where the scripts are serialized
-#define ZASM_VERSION        3
-
 const char* ScriptTypeToString(ScriptType type);
-
-#define ZMETA_AUTOGEN		0x01
-#define ZMETA_DISASSEMBLED	0x02
-#define ZMETA_IMPORTED		0x04
-
-#define SCRIPT_FORMAT_DEFAULT		0
-#define SCRIPT_FORMAT_INVALID		1
-#define SCRIPT_FORMAT_DISASSEMBLED	2
-#define SCRIPT_FORMAT_ZASM			3
-
-#define METADATA_V			7
-#define V_COMPILER_FIRST	BUILDTM_YEAR
-#define V_COMPILER_SECOND	BUILDTM_MONTH
-#define V_COMPILER_THIRD	BUILDTM_DAY
-#define V_COMPILER_FOURTH	BUILDTM_HOUR
-#define ZMETA_NULL_TYPE		1
-#define NUM_ZMETA_ATTRIBUTES       NUM_COMBO_ATTRIBUTES
-struct zasm_meta
-{
-	word zasm_v;
-	word meta_v;
-	word ffscript_v;
-	ScriptType script_type;
-	std::string run_idens[8];
-	byte run_types[8];
-	byte flags;
-	word compiler_v1, compiler_v2, compiler_v3, compiler_v4;
-	std::string script_name, author;
-	std::string script_info, script_setup;
-	std::string attributes[NUM_ZMETA_ATTRIBUTES];
-	std::string usrflags[16];
-	std::string attributes_help[NUM_ZMETA_ATTRIBUTES];
-	std::string usrflags_help[16];
-	std::string initd_label[8];
-	std::string initd_help[8];
-	int8_t initd_type[8];
-	
-	void setFlag(byte flag)
-	{
-		switch(flag)
-		{
-			case ZMETA_DISASSEMBLED:
-				flags &= ~ZMETA_IMPORTED;
-				flags |= ZMETA_DISASSEMBLED;
-				break;
-			case ZMETA_IMPORTED:
-				flags &= ~ZMETA_DISASSEMBLED;
-				flags |= ZMETA_IMPORTED;
-				break;
-			default:
-				flags |= flag;
-		}
-	}
-	bool valid() const
-	{
-		return zasm_v >= 2 && meta_v >= 1 && ffscript_v >= 16;
-	}
-	void zero()
-	{
-		zasm_v = 0;
-		meta_v = 0;
-		ffscript_v = 0;
-		script_type = ScriptType::None;
-		flags = 0;
-		compiler_v1 = 0;
-		compiler_v2 = 0;
-		compiler_v3 = 0;
-		compiler_v4 = 0;
-		for(int32_t q = 0; q < NUM_ZMETA_ATTRIBUTES; ++q)
-		{
-			attributes[q].clear();
-			attributes_help[q].clear();
-			if(q > 15) continue;
-			usrflags[q].clear();
-			usrflags_help[q].clear();
-			if(q > 7) continue;
-			initd_label[q].clear();
-			initd_help[q].clear();
-			initd_type[q] = -1;
-			run_idens[q].clear();
-			run_types[q] = ZMETA_NULL_TYPE;
-		}
-		script_name.clear();
-		author.clear();
-		script_info.clear();
-		script_setup.clear();
-	}
-	void autogen(bool clears = true)
-	{
-		if(clears) zero();
-		zasm_v = ZASM_VERSION;
-		meta_v = METADATA_V;
-		ffscript_v = V_FFSCRIPT;
-		flags = ZMETA_AUTOGEN;
-		compiler_v1 = V_COMPILER_FIRST;
-		compiler_v2 = V_COMPILER_SECOND;
-		compiler_v3 = V_COMPILER_THIRD;
-		compiler_v4 = V_COMPILER_FOURTH;
-	}
-	zasm_meta()
-	{
-		zero();
-	}
-	~zasm_meta()
-	{
-		
-	}
-	bool operator==(zasm_meta const& other) const = default;
-	bool parse_meta(const char *buffer);
-	std::string get_meta() const;
-};
-ScriptType get_script_type(std::string const& name);
-std::string get_script_name(ScriptType type);
-
-#define NUM_ZS_ARGS 3
-// One ZASM instruction. A string or array it carries (its literal) is held by its zasm_script.
-struct ffscript
-{
-	word command;
-	// 1 + the index of this instruction's literal in its script's zasm_literals, or 0 if it has
-	// none.
-	uint16_t literal;
-	int32_t arg1, arg2, arg3;
-
-	ffscript() : command(0xFFFF), literal(0), arg1(0), arg2(0), arg3(0) {}
-	ffscript(word command, int32_t arg1 = 0, int32_t arg2 = 0, int32_t arg3 = 0)
-		: command(command), literal(0), arg1(arg1), arg2(arg2), arg3(arg3)
-	{}
-};
-// Quests have many millions of instructions.
-static_assert(sizeof(ffscript) == 16);
-
-// A string or array of values an instruction carries, like the string a WRITEPODSTRING writes or
-// the table of a GOTOTABLE. Which one a command uses is its arr_type (see script_command), but the
-// qst format allows both on any instruction.
-//
-// Not having a string (or array) is different from having an empty one: WRITEPODSTRING does nothing
-// without a string, but with "" it writes a terminator. ZASM text keeps the difference (nothing is
-// printed for a missing one), the qst format does not (both save as length 0 and load as missing).
-struct zasm_literal
-{
-	std::optional<std::string> str;
-	std::optional<std::vector<int32_t>> vec;
-
-	// True if there is neither a string nor an array.
-	bool unset() const
-	{
-		return !str && !vec;
-	}
-	bool operator==(const zasm_literal&) const = default;
-};
-
-// The literals of a script's instructions, which refer to them by index (ffscript::literal).
-//
-// Not thread safe, except that literals may be read while another thread adds one, as long as
-// that doesn't grow the capacity (see reserve).
-class zasm_literals
-{
-public:
-	// ffscript::literal is 16 bits, and 0 means no literal.
-	static constexpr size_t max_size = UINT16_MAX;
-
-	// Returns the value of ffscript::literal for an instruction with this literal, or 0 if there
-	// are already max_size literals.
-	uint16_t add(zasm_literal literal)
-	{
-		if (literals.size() >= max_size)
-			return 0;
-		literals.push_back(std::move(literal));
-		return (uint16_t)literals.size();
-	}
-
-	// Sets the literal of `op`, unless it is unset (then `op` gets none). Returns false if there
-	// are already max_size literals.
-	bool set(ffscript& op, zasm_literal literal)
-	{
-		op.literal = 0;
-		if (literal.unset())
-			return true;
-		op.literal = add(std::move(literal));
-		return op.literal != 0;
-	}
-
-	const zasm_literal* get(const ffscript& op) const
-	{
-		return op.literal ? &literals[op.literal - 1] : nullptr;
-	}
-	const std::string* str(const ffscript& op) const
-	{
-		auto literal = get(op);
-		return literal && literal->str ? &*literal->str : nullptr;
-	}
-	const std::vector<int32_t>* vec(const ffscript& op) const
-	{
-		auto literal = get(op);
-		return literal && literal->vec ? &*literal->vec : nullptr;
-	}
-
-	size_t size() const
-	{
-		return literals.size();
-	}
-	size_t capacity() const
-	{
-		return literals.capacity();
-	}
-	void reserve(size_t size)
-	{
-		literals.reserve(size);
-	}
-
-private:
-	std::vector<zasm_literal> literals;
-};
 
 struct script_id {
 	auto operator<=>(const script_id&) const = default;

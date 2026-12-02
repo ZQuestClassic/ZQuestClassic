@@ -1,7 +1,7 @@
 #include "base/check.h"
 #include "base/ints.h"
 #include "base/util.h"
-#include "core/zdefs.h"
+#include "components/zasm/instruction.h"
 #include "components/zasm/cmp.h"
 #include "components/zasm/table.h"
 #include <optional>
