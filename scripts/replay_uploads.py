@@ -1,62 +1,90 @@
-# Downloads all the replays uploaded via the replay upload service,
-# copies them to a new replay file that can be updated without modifying
-# the original, and enables running all of them via run_replay_tests.py.
+# Runs the replays that players uploaded via the replay upload service, as extra
+# validation on top of the test suite's own replays.
 #
-# This requires an auth key placed at `~/.aws/credentials`
-# (or `C:\Users\USERNAME\.aws\credentials`) under `[zc-replays]`.
-# Ask Connor to get a personal key.
+# The originals are never modified: each is copied to
+# `.tmp/replay_uploads/<qst hash>/<id>-updated-main.zplay`, and that copy is what gets
+# updated and asserted. The copies known to update and assert cleanly are the "known
+# good" replays, which CI asserts. scripts/replay_uploads_known_good_replays.json lists
+# them, and pins each one to its baseline: the updated copy it was validated with, by
+# sha256. The baselines are in a bucket of their own, as `<sha256>.zplay.xz`.
 #
-# Note this currently accepts any graphical changes, and will only report
-# an error if a replay fails to update due to behavioral changes (ex: rng
-# desync, not loading into a screen on the expected frame, etc).
+# Credentials go in `~/.aws/credentials` (ask Connor for a personal key):
+#   [zc-replays]                 reads the originals. Needed to list them, and for
+#                                --debug and any --update without --only_known_good.
+#   [zc-replay-baselines]        reads the baselines. Enough for --only_known_good.
+#   [zc-replay-baselines-write]  also uploads baselines, for --refresh_known_good and
+#                                --update_known_good.
 #
-# To see a list of all uploaded replays grouped by qst, run:
+# List every uploaded replay, grouped by qst:
 #
 #   python scripts/replay_uploads.py
 #
-# To attempt to update the local copy of all replays using the current local build, run:
+# Check a change against the known good replays, graphics included. This downloads
+# their qst files and any baseline you don't have yet, then asserts them with your
+# build:
+#
+#   python scripts/replay_uploads.py --assert --only_known_good
+#
+# The baselines are recorded on Linux x64, and a few replays draw slightly differently
+# elsewhere. To rule that out, record your own on the commit before your change with
+# the command below, then build your change and assert as above. Your recorded copies
+# are asserted in place of the baselines (with a warning), and --use_pinned_baselines
+# switches back:
+#
+#   python scripts/replay_uploads.py --update --only_known_good
+#
+# Update the local copy of every uploaded replay, known good or not. Many fail, for
+# reasons nobody has looked into. --update accepts any graphical change, and fails
+# only on a change of behavior (ex: an rng desync):
 #
 #   python scripts/replay_uploads.py --update
 #
-# These replays can be used to validate changes - but only by exluding the
-# "known bad" replays which currently fail to update for some unknown reason.
-# For example:
+# Debug why a replay can't be updated, or watch one:
 #
-#   You have a change you want more validation for. Go to the commit just
-#   before, build, and run `python scripts/replay_uploads.py --update --only_known_good`.
-#   Then, with your new change, run
-#   `python scripts/replay_uploads.py --assert --only_known_good`. If
-#   anything fails, generate a compare report and investigate.
+#   python scripts/replay_uploads.py --debug <qst hash>/<id>.zplay
+#   python tests/run_replay_tests.py $PWD/.tmp/replay_uploads/<qst hash>/<id>-updated-main.zplay --show
 #
-# The known good replays (scripts/replay_uploads_known_good_replays.json) are pinned
-# to how much of each replay was validated, so everyone runs the same replays even
-# as players upload longer versions of them. To refresh that list (picking up new
-# and re-uploaded replays), run `python scripts/replay_uploads.py --update --update_known_good`
-# (some will fail to update, that is ok) and commit the result. A known good replay
-# whose newly uploaded part fails to update keeps its previous pin.
+# The exit code is non-zero if any replay fails under --assert, or under --update with
+# --only_known_good. A plain --update over every replay expects failures and exits 0.
 #
-# --update records with the JIT and ZASM optimizer disabled, so the baseline comes from
-# the plain interpreter. --update_known_good then asserts the updated replays with both
-# enabled, and only replays that pass that too are added to the known good set. Replays
-# that update but fail that assert are asserted again without the JIT and optimizer,
-# and listed at the end as likely JIT/optimizer bugs (if they pass that) or replay
-# bugs (if they don't).
+# To re-record baselines after a change that intentionally alters gameplay or
+# graphics, dispatch .github/workflows/replay-uploads-refresh.yml on your branch. Give
+# it a failing CI run's id to re-record only what failed there. It records on Linux
+# x64 and commits the new pins. The local equivalent is below, but it uploads
+# baselines recorded on your platform. Every replay must still pass, otherwise nothing
+# is written: one that no longer passes is a bug to investigate, not something to drop
+# silently.
 #
-# To debug why a replay can't be updated, run:
+#   python scripts/replay_uploads.py --refresh_known_good [--only <key> ...]
 #
-#   python scripts/replay_uploads.py --debug 50C00A5197148F3D1587A16509DCC89F/0be80dd3-c719-4203-a314-fec7e9557a7f.zplay
+# To rebuild the list from scratch, run the command below and commit the resulting
+# json. New and re-uploaded replays are added, and failing ones dropped. A pin also
+# records how much of the replay was validated, so that everyone runs the same thing
+# after the player uploads a longer version; a replay whose newly uploaded part fails
+# falls back to its previous pin.
 #
-# To view a specific replay, run:
+#   python scripts/replay_uploads.py --update --update_known_good
 #
-#   python tests/run_replay_tests.py $PWD/.tmp/replay_uploads/D2905F6A4976CBC02C3ACC92AD6CB12C/c4c21082-dc31-49e0-9f35-d18bfb87c841-updated-main.zplay --show
+# A baseline has to be trustworthy, so --update records with the JIT and ZASM
+# optimizer disabled. When building or refreshing the list, each replay that updates
+# is then asserted with both enabled. Those that fail are asserted again with both
+# disabled, and listed as likely JIT/optimizer bugs if they pass that way, or as
+# replay bugs if not. Either way they are not known good.
 #
-# TODO: consider running in CI (see the "For example" above)
+# CI (the "Replay uploads" jobs in .github/workflows/test.yml, Linux x64 only) runs
+# --ci, which downloads just the pinned baselines and their qst files. It has no
+# ~/.aws profile: it provides a key for the baselines bucket as AWS_ACCESS_KEY_ID /
+# AWS_SECRET_ACCESS_KEY. That key cannot reach the originals; that is why the
+# baselines have their own bucket.
 
 import argparse
 import csv
+import functools
+import hashlib
+import io
 import json
+import lzma
 import os
-import shlex
 import shutil
 import subprocess
 import sys
@@ -65,6 +93,7 @@ from pathlib import Path
 
 import archives
 import boto3
+import botocore.exceptions
 import common
 import database
 
@@ -101,7 +130,35 @@ parser.add_argument(
 parser.add_argument(
     '--update_known_good',
     action='store_true',
-    help='Update the checked-in file for which replays are update-able',
+    help='Rebuild the checked-in file for which replays are update-able from whatever passes',
+)
+parser.add_argument(
+    '--refresh_known_good',
+    action='store_true',
+    help='Re-record the baselines of the known good replays. Fails if any no longer pass',
+)
+parser.add_argument(
+    '--only',
+    action='append',
+    metavar='KEY',
+    help='Only this replay (ex: <qst hash>/<id>.zplay); repeat for several. With --refresh_known_good, the other known good replays keep their pins',
+)
+parser.add_argument(
+    '--use_pinned_baselines',
+    action='store_true',
+    help='Replace any local copy of a known good replay that differs from its pinned baseline',
+)
+parser.add_argument(
+    '--known_good_file',
+    type=Path,
+    default=script_dir / 'replay_uploads_known_good_replays.json',
+    help='The known good replays file to read and write',
+)
+parser.add_argument(
+    '--test_results_folder',
+    type=Path,
+    default=root_dir / '.tmp/replay_uploads_test_results',
+    help='Where to write the test results',
 )
 parser.add_argument(
     '--jit',
@@ -116,6 +173,24 @@ parser.add_argument(
 parser.add_argument(
     '--build_folder', help='The folder containing the zplayer executable to run'
 )
+parser.add_argument(
+    '--ci',
+    metavar='PLATFORM',
+    help='Assert the known good replays the way CI does: download only their pinned baselines and qst files (never the originals, never the rest of a quest release), and fail if any does not pass. The value is passed on to run_replay_tests.py --ci (ex: ubuntu-22.04_x64)',
+)
+parser.add_argument(
+    '--replay',
+    action='store_true',
+    help='Only play the replays back, without asserting what they record. A replay then fails only if it crashes or does not finish',
+)
+parser.add_argument(
+    '--shard',
+    help='Run only this part of the known good replays, ex: 2/6. Shards hold whole quests and are balanced by frame count',
+)
+parser.add_argument(
+    '--extra_args',
+    help='Passed on to run_replay_tests.py --extra_args: extra flags for zplayer (ex: "-replay-debug-corrupt-frame 300")',
+)
 parser.add_argument('--debug', help='Debug why the given replay cannot be updated')
 parser.add_argument(
     '--coverage',
@@ -123,9 +198,18 @@ parser.add_argument(
     help='Save CSV of replay coverage across all database quests, using uploaded replays and test replays',
 )
 args = parser.parse_args()
+if args.refresh_known_good:
+    args.update = True
+    args.only_known_good = True
+if args.ci:
+    args.only_known_good = True
 
+# The bucket players' replays are uploaded to.
 bucket = None
 db = database.Database()
+
+# The bucket of the known good baselines (see the header).
+baselines_bucket_name = 'zc-replay-baselines'
 
 
 def connect_bucket():
@@ -145,7 +229,7 @@ def prepare_and_get_replay_keys():
     connect_bucket()
 
     get_qst_keys_by_hash = db.get_qst_keys_by_hash()
-    sizes_by_key = {obj.key: obj.size for obj in bucket.objects.all() if not obj.key.startswith('baseline')}
+    sizes_by_key = {obj.key: obj.size for obj in bucket.objects.all()}
     # Note: currently no plans to actual upload updated replays back to bucket.
     original_keys = [key for key in sizes_by_key if updated_suffx not in key]
 
@@ -180,9 +264,8 @@ def prepare_and_get_replay_keys():
         if not copied_qst_path.exists():
             shutil.copyfile(qst_path, copied_qst_path)
 
-    known_good = get_known_good_replays() if args.only_known_good else {}
     for key in original_keys:
-        init_updated_replay(key, known_good.get(key))
+        init_updated_replay(key, None)
 
     return original_keys
 
@@ -282,6 +365,91 @@ def read_updated_replay_pin(path: Path) -> dict | None:
     }
 
 
+def baseline_sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def baseline_bucket_key(sha: str) -> str:
+    return f'{sha}.zplay.xz'
+
+
+# Connects to the baselines bucket with the first of these that exists: a
+# profile in ~/.aws/credentials (the write profile reads too), or the key in
+# the environment, which is how CI provides it.
+@functools.cache
+def get_baselines_bucket(write: bool = False):
+    profile_names = ['zc-replay-baselines-write']
+    if not write:
+        profile_names.insert(0, 'zc-replay-baselines')
+    available = boto3.session.Session().available_profiles
+    profile_name = next((n for n in profile_names if n in available), None)
+    if profile_name:
+        session = boto3.session.Session(profile_name=profile_name)
+    elif os.environ.get('AWS_ACCESS_KEY_ID'):
+        session = boto3.session.Session()
+    else:
+        raise Exception(
+            f'no [{profile_names[0]}] profile in ~/.aws/credentials (see the top of this script), and no AWS_ACCESS_KEY_ID in the environment'
+        )
+    s3 = session.resource(
+        's3',
+        region_name='nyc3',
+        endpoint_url='https://nyc3.digitaloceanspaces.com',
+    )
+    return s3.Bucket(baselines_bucket_name)
+
+
+# Uploads the baseline of each replay to the bucket (unless it is already there),
+# and returns each replay's baseline sha. Objects are named by content, so a
+# baseline is never overwritten and every version of the known good file keeps
+# pointing at exactly what it was validated with.
+def upload_baselines(paths: list[Path]) -> dict[Path, str]:
+    writable_bucket = get_baselines_bucket(write=True)
+    existing_keys = {obj.key for obj in writable_bucket.objects.all()}
+    shas = {}
+    num_uploaded = 0
+    for path in paths:
+        sha = baseline_sha(path)
+        shas[path] = sha
+        key = baseline_bucket_key(sha)
+        if key in existing_keys:
+            continue
+
+        # xz makes these about 40% smaller than gzip does, and every CI run
+        # downloads all of them.
+        try:
+            writable_bucket.put_object(Key=key, Body=lzma.compress(path.read_bytes()))
+        except botocore.exceptions.ClientError as e:
+            if e.response['Error']['Code'] == 'AccessDenied':
+                raise Exception(
+                    'the bucket key cannot write (see the top of this script for the [zc-replay-baselines-write] profile)'
+                ) from e
+            raise
+        num_uploaded += 1
+
+    print(
+        f'Uploaded {num_uploaded} baselines ({len(paths) - num_uploaded} were already in the bucket)'
+    )
+    return shas
+
+
+def download_baseline(sha: str, path: Path):
+    buf = io.BytesIO()
+    try:
+        get_baselines_bucket().download_fileobj(baseline_bucket_key(sha), buf)
+    except botocore.exceptions.ClientError as e:
+        if e.response['Error']['Code'] == '404':
+            raise Exception(
+                f'baseline {sha} for {path.name} is not in the bucket (it is written by --refresh_known_good / --update_known_good)'
+            )
+        raise
+    data = lzma.decompress(buf.getvalue())
+    if hashlib.sha256(data).hexdigest() != sha:
+        raise Exception(f'baseline {sha} is corrupt in the bucket')
+    path.parent.mkdir(exist_ok=True, parents=True)
+    path.write_bytes(data)
+
+
 # Creates the local copy of an uploaded replay that gets updated / asserted.
 #
 # If `pin` is given, only that much of the uploaded replay is used. Replays are
@@ -300,21 +468,22 @@ def init_updated_replay(key: str, pin: dict | None):
 
     if not pin:
         pin = get_replay_pin(key)
+    expected_pin = {'length': pin['length'], 'frames': pin['frames']}
+    rel_path = updated_replay_path.relative_to(replays_dir)
 
     if updated_replay_path.exists():
         current_pin = read_updated_replay_pin(updated_replay_path)
-        if current_pin == pin:
+        if current_pin == expected_pin:
             return
 
-        rel_path = updated_replay_path.relative_to(replays_dir)
         if not args.update:
             if args.assertmode:
                 print(
-                    f'warning: {rel_path} was made from {current_pin}, not {pin} (run with --update to recreate)'
+                    f'warning: {rel_path} was made from {current_pin}, not {expected_pin} (run with --update to recreate)'
                 )
             return
 
-        print(f'recreating: {rel_path} ({current_pin} -> {pin})')
+        print(f'recreating: {rel_path} ({current_pin} -> {expected_pin})')
 
     meta, steps = read_replay(original_replay_path)
     if len(steps) < pin['length']:
@@ -344,15 +513,19 @@ def init_updated_replay(key: str, pin: dict | None):
     updated_replay_path.write_text('\n'.join(new_lines), 'utf-8')
 
 
-def run_replays_process(args, test_results_folder_name='replay_uploads_test_results'):
-    test_results_folder = root_dir / '.tmp' / test_results_folder_name
+def run_replays_process(run_args: list, test_results_folder: Path = None):
+    if test_results_folder is None:
+        test_results_folder = args.test_results_folder
     if test_results_folder.exists():
         shutil.rmtree(test_results_folder)
     test_results_folder.parent.mkdir(parents=True, exist_ok=True)
     # There can be hundreds of replay paths here, which blows past Windows'
     # ~32k command line limit, so pass them in a response file instead.
-    args_path = test_results_folder.parent / f'{test_results_folder_name}_args.txt'
-    args_path.write_text('\n'.join(str(arg) for arg in args))
+    args_path = test_results_folder.parent / f'{test_results_folder.name}_args.txt'
+    # argparse reads the response file as utf-8.
+    args_path.write_text('\n'.join(str(arg) for arg in run_args), encoding='utf-8')
+    # The exit code is not checked: a failing replay is reported through
+    # test_results.json, and the caller decides what to do about it.
     subprocess.run(
         [
             sys.executable,
@@ -383,49 +556,78 @@ def run_replays_process_with_version(zc_version, args):
 # Maps each known good replay to its pin: how much of the replay was validated
 # (see init_updated_replay).
 def get_known_good_replays() -> dict[str, dict]:
-    known_good_path = Path(script_dir / 'replay_uploads_known_good_replays.json')
-    return json.loads(known_good_path.read_text())
+    return json.loads(args.known_good_file.read_text())
 
 
 def run_replays():
     if args.update:
         mode = 'update'
-    elif args.assertmode:
+    elif args.replay:
+        mode = 'replay'
+    else:
         mode = 'assert'
 
-    original_keys = prepare_and_get_replay_keys()
-    exclude_keys = [
-        # This replay has an RNG desync even when played in the same release it was made in.
-        # Warrants further investigation.
-        'DFA6082440977B8C2C0BD323D17068C4/f064251f-0507-44ef-8cc3-42c0c71dd979.zplay'
-    ]
-    original_keys = [key for key in original_keys if key not in exclude_keys]
+    known_good = get_known_good_replays() if args.only_known_good else {}
+    if known_good and args.only:
+        unknown = [k for k in args.only if k not in known_good]
+        if unknown:
+            print(f'Not known good replays: {", ".join(unknown)}')
+            sys.exit(1)
     if args.only_known_good:
-        known_good = get_known_good_replays()
-        original_keys = [k for k in original_keys if k in known_good]
+        # Only the pinned baselines and their qst files are needed (not the
+        # originals, nor whole quest releases), which is what lets a refresh
+        # run in CI.
+        wanted_keys = args.only or list(known_good)
+        # Shard first, so each shard downloads only what it runs.
+        if args.shard:
+            wanted_keys = get_shard(wanted_keys, known_good, args.shard)
+        original_keys = prepare_known_good_replays(wanted_keys, known_good)
+        # A known good replay whose quest went missing from the database would
+        # otherwise drop out of CI, or of a refresh, without anyone noticing.
+        if (args.ci or args.refresh_known_good) and len(original_keys) < len(
+            wanted_keys
+        ):
+            print(
+                f'{len(wanted_keys) - len(original_keys)} known good replays could not be prepared (see the warnings above)'
+            )
+            sys.exit(1)
+    else:
+        original_keys = prepare_and_get_replay_keys()
+        exclude_keys = [
+            # This replay has an RNG desync even when played in the same release it was made in.
+            # Warrants further investigation.
+            'DFA6082440977B8C2C0BD323D17068C4/f064251f-0507-44ef-8cc3-42c0c71dd979.zplay'
+        ]
+        original_keys = [key for key in original_keys if key not in exclude_keys]
+        if args.only:
+            original_keys = [k for k in original_keys if k in args.only]
     updated_keys = [get_updated_key(key) for key in original_keys]
     updated_paths = [get_replay_path(key) for key in updated_keys]
 
     # Baselines are recorded with the plain interpreter, so a JIT or optimizer bug can't
     # end up in them.
-    use_jit = args.jit if args.jit is not None else mode == 'assert'
+    use_jit = args.jit if args.jit is not None else mode != 'update'
     use_optimize_zasm = (
-        args.optimize_zasm if args.optimize_zasm is not None else mode == 'assert'
+        args.optimize_zasm if args.optimize_zasm is not None else mode != 'update'
     )
     build_args = ['--build_folder', args.build_folder] if args.build_folder else []
 
     run_args = [f'--{mode}', *build_args]
+    if args.ci:
+        run_args += ['--ci', args.ci, '--retries=1', '--prune_test_results']
     if not use_jit:
         run_args.append('--no-jit')
     if not use_optimize_zasm:
         run_args.append('--no-optimize-zasm')
+    if args.extra_args:
+        run_args.append(f'--extra_args={args.extra_args}')
     # With no paths, run_replay_tests.py would run every replay in replays_dir instead.
     if not updated_paths:
         print('No replays to run')
         sys.exit(1)
 
     test_results = run_replays_process([*run_args, *updated_paths])
-    passed = get_passed_paths(test_results)
+    outcomes = get_run_outcomes(test_results)
 
     if args.update_known_good:
         # A known good replay may fail only in what was uploaded since it was pinned
@@ -435,88 +637,232 @@ def run_replays():
         retry_paths = []
         for key, path in zip(original_keys, updated_paths):
             pin = previous_known_good.get(key)
-            if path not in passed and pin and pin != read_updated_replay_pin(path):
-                init_updated_replay(key, pin)
+            # Without the original (the set was prepared from its baselines
+            # alone) there is nothing to cut a shorter copy from.
+            if outcomes.get(path) or not pin or not get_replay_path(key).exists():
+                continue
+            previous_pin = {'length': pin['length'], 'frames': pin['frames']}
+            if previous_pin != read_updated_replay_pin(path):
+                init_updated_replay(key, previous_pin)
                 retry_paths.append(path)
         if retry_paths:
             retry_test_results = run_replays_process(
-                [*run_args, *retry_paths], 'replay_uploads_test_results_previous_pin'
+                [*run_args, *retry_paths],
+                args.test_results_folder.with_name(
+                    f'{args.test_results_folder.name}_previous_pin'
+                ),
             )
-            retry_passed = get_passed_paths(retry_test_results)
-            passed |= retry_passed
+            retry_outcomes = get_run_outcomes(retry_test_results)
+            outcomes.update(retry_outcomes)
             print_failing_replays(
                 'These replays failed to update in full, so they keep their previous known good length:',
-                [p for p in retry_paths if p in retry_passed],
+                [p for p in retry_paths if retry_outcomes.get(p)],
             )
 
-    failing_paths = [p for p in updated_paths if p not in passed]
+    # A replay that did not run at all is a failure too.
+    failing_paths = [p for p in updated_paths if not outcomes.get(p)]
     print_failing_replays(
         'These replays failed (to debug, use `--debug replay/path.zplay`):',
         failing_paths,
     )
 
-    if args.update_known_good:
-        # Only trust replays that also pass with the JIT and optimizer enabled.
-        updated_ok_paths = [p for p in updated_paths if p in passed]
-        jit_passed = set()
-        # With no paths, run_replay_tests.py would run every test replay instead.
-        if updated_ok_paths:
-            jit_test_results = run_replays_process(
-                ['--assert', '--no_report_on_failure', *build_args, *updated_ok_paths],
-                'replay_uploads_test_results_jit',
-            )
-            jit_passed = get_passed_paths(jit_test_results)
-        jit_failing_paths = [p for p in updated_ok_paths if p not in jit_passed]
+    if args.update_known_good or args.refresh_known_good:
+        passed_paths = [p for p in updated_paths if outcomes.get(p)]
+        jit_passed = assert_with_jit(passed_paths, build_args)
 
-        # Assert those again without the JIT and optimizer, to tell apart JIT or
-        # optimizer bugs from replays that just don't assert right after updating.
-        nojit_passed = set()
-        if jit_failing_paths:
-            nojit_test_results = run_replays_process(
-                [
-                    '--assert',
-                    '--no_report_on_failure',
-                    *build_args,
-                    '--no-jit',
-                    '--no-optimize-zasm',
-                    *jit_failing_paths,
-                ],
-                'replay_uploads_test_results_nojit',
-            )
-            nojit_passed = get_passed_paths(nojit_test_results)
-        print_failing_replays(
-            'These replays updated, but then failed with the JIT and ZASM optimizer enabled, and passed without them (likely a JIT or optimizer bug):',
-            [p for p in jit_failing_paths if p in nojit_passed],
-        )
-        print_failing_replays(
-            'These replays updated, but then failed to assert even without the JIT and ZASM optimizer (likely a replay bug):',
-            [p for p in jit_failing_paths if p not in nojit_passed],
-        )
+        if args.refresh_known_good:
+            dropped_paths = [p for p in updated_paths if p not in jit_passed]
+            if dropped_paths:
+                print_failing_replays(
+                    'These known good replays no longer pass, so the known good replays were not refreshed (investigate, or drop them with `--update --update_known_good`):',
+                    dropped_paths,
+                )
+                sys.exit(1)
 
-        known_good = {}
-        for index, path in enumerate(updated_paths):
-            if path in jit_passed:
-                known_good[original_keys[index]] = read_updated_replay_pin(path)
-        known_good = dict(sorted(known_good.items()))
-        # Nothing passing means something is broken (ex: the build), not that every
-        # replay is bad - so keep the existing list.
-        if not known_good:
-            print('No replays passed, so not updating the known good replays')
+        write_known_good(original_keys, updated_paths, jit_passed)
+    elif failing_paths:
+        # Plain --update over every uploaded replay is expected to have failures
+        # (the ones that are not known good), so that is not an error.
+        if mode == 'assert' or args.only_known_good:
             sys.exit(1)
-        known_good_path = Path(script_dir / 'replay_uploads_known_good_replays.json')
-        known_good_path.write_text(json.dumps(known_good, indent=2))
-        print(f'Wrote {len(known_good)} known good replays to {known_good_path}')
-    elif not failing_paths:
+    else:
         print('All replays passed')
 
 
-def get_passed_paths(test_results: ReplayTestResults) -> set[Path]:
+# Asserts the given (freshly updated) replays with the JIT and ZASM optimizer
+# enabled, and returns the ones that pass. Only those can be trusted as known good.
+def assert_with_jit(updated_ok_paths: list[Path], build_args: list[str]) -> set[Path]:
+    jit_passed = set()
+    # Flags that change what the game does must apply to the check as well as
+    # to the recording.
+    if args.extra_args:
+        build_args = [*build_args, f'--extra_args={args.extra_args}']
+    # With no paths, run_replay_tests.py would run every test replay instead.
+    if updated_ok_paths:
+        jit_test_results = run_replays_process(
+            ['--assert', '--no_report_on_failure', *build_args, *updated_ok_paths],
+            args.test_results_folder.with_name(f'{args.test_results_folder.name}_jit'),
+        )
+        jit_passed = get_passed_paths(jit_test_results)
+    jit_failing_paths = [p for p in updated_ok_paths if p not in jit_passed]
+
+    # Assert those again without the JIT and optimizer, to tell apart JIT or
+    # optimizer bugs from replays that just don't assert right after updating.
+    nojit_passed = set()
+    if jit_failing_paths:
+        nojit_test_results = run_replays_process(
+            [
+                '--assert',
+                '--no_report_on_failure',
+                *build_args,
+                '--no-jit',
+                '--no-optimize-zasm',
+                *jit_failing_paths,
+            ],
+            args.test_results_folder.with_name(
+                f'{args.test_results_folder.name}_nojit'
+            ),
+        )
+        nojit_passed = get_passed_paths(nojit_test_results)
+    print_failing_replays(
+        'These replays updated, but then failed with the JIT and ZASM optimizer enabled, and passed without them (likely a JIT or optimizer bug):',
+        [p for p in jit_failing_paths if p in nojit_passed],
+    )
+    print_failing_replays(
+        'These replays updated, but then failed to assert even without the JIT and ZASM optimizer (likely a replay bug):',
+        [p for p in jit_failing_paths if p not in nojit_passed],
+    )
+    return jit_passed
+
+
+def write_known_good(
+    original_keys: list[str], updated_paths: list[Path], good_paths: set[Path]
+):
+    good_paths = [p for p in updated_paths if p in good_paths]
+    # Nothing passing means something is broken (ex: the build), not that every
+    # replay is bad - so keep the existing list.
+    if not good_paths:
+        print('No replays passed, so not updating the known good replays')
+        sys.exit(1)
+
+    # Before the file is written, so it never points at a missing baseline.
+    shas = upload_baselines(good_paths)
+
+    # A refresh of some replays (--only) leaves the others' pins as they are;
+    # --update_known_good rebuilds the list from what ran.
+    known_good = get_known_good_replays() if args.refresh_known_good else {}
+    for index, path in enumerate(updated_paths):
+        if path in shas:
+            key = original_keys[index]
+            known_good[key] = {**read_updated_replay_pin(path), 'baseline': shas[path]}
+    known_good = dict(sorted(known_good.items()))
+    args.known_good_file.write_text(json.dumps(known_good, indent=2))
+    print(f'Wrote {len(known_good)} known good replays to {args.known_good_file}')
+
+
+# The success of every replay that ran, by path.
+def get_run_outcomes(test_results: ReplayTestResults) -> dict[Path, bool]:
     # A replay may have been retried; its last run is the one that counts.
     success_by_path = {}
     for runs in test_results.runs:
         for run in runs:
             success_by_path[Path(run.path).resolve()] = run.success
-    return {path for path, success in success_by_path.items() if success}
+    return success_by_path
+
+
+def get_passed_paths(test_results: ReplayTestResults) -> set[Path]:
+    return {p for p, success in get_run_outcomes(test_results).items() if success}
+
+
+# Gets just what asserting the known good replays needs: each one's pinned
+# baseline, and its qst. Unlike prepare_and_get_replay_keys, this never lists
+# or downloads the originals (there is nothing to assert in them), and takes
+# only the qst from the quest's release (not its music etc). Returns the keys
+# of the replays that are ready to run.
+def prepare_known_good_replays(wanted_keys: list[str], known_good: dict) -> list[str]:
+    qst_keys_by_hash = db.get_qst_keys_by_hash()
+
+    keys = []
+    unavailable_qst_hashes = set()
+    for key in wanted_keys:
+        pin = known_good[key]
+
+        qst_hash = key.split('/')[0]
+        if qst_hash in unavailable_qst_hashes:
+            continue
+        copied_qst_path = replays_dir / qst_hash / f'{qst_hash}.qst'
+        if not copied_qst_path.exists():
+            if qst_hash not in qst_keys_by_hash:
+                print(f'warning: no quest {qst_hash} in the database, skipping {key}')
+                unavailable_qst_hashes.add(qst_hash)
+                continue
+            qst_key, _ = qst_keys_by_hash[qst_hash]
+            qst_path = db.download(qst_key)
+            # The hash is the qst's md5, so this catches a changed release too.
+            if hashlib.md5(qst_path.read_bytes()).hexdigest().upper() != qst_hash:
+                print(f'warning: {qst_key} does not hash to {qst_hash}, skipping {key}')
+                unavailable_qst_hashes.add(qst_hash)
+                continue
+            copied_qst_path.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(qst_path, copied_qst_path)
+
+        updated_path = get_replay_path(get_updated_key(key))
+        if not updated_path.exists():
+            download = True
+        elif baseline_sha(updated_path) == pin['baseline']:
+            download = False
+        elif args.ci or args.refresh_known_good:
+            # Both must start from exactly the pinned baseline, whatever a local
+            # --update left here.
+            download = True
+        elif args.update:
+            # About to be re-recorded anyway.
+            download = False
+        else:
+            # A local copy that differs is probably a local --update, kept for
+            # the --assert that follows it (see the top of this file).
+            download = args.use_pinned_baselines
+            if not download and args.assertmode:
+                print(
+                    f'warning: {key} is not the pinned baseline (run with --use_pinned_baselines to restore it)'
+                )
+        if download:
+            print(f'downloading baseline: {key}')
+            download_baseline(pin['baseline'], updated_path)
+        keys.append(key)
+
+    return keys
+
+
+# Splits the known good replays into `count` shards that take about as long as
+# each other, and returns the one at `index` (1-based). Same greedy packing as
+# the test suite uses, largest first and each into the lightest shard so far,
+# but of whole quests: a quest's replays stay together, so that only one shard
+# has to download its qst.
+#
+# A replay's cost is its frame count. Quests differ a lot in how fast a frame
+# runs, but balancing by measured time came out no better: the slowest shard
+# is the one holding the longest replay either way.
+def get_shard(keys: list[str], known_good: dict, shard: str) -> list[str]:
+    index, count = (int(s) for s in shard.split('/'))
+    if index > count or index <= 0 or count <= 0:
+        raise ValueError('invalid --shard')
+
+    keys_by_qst = {}
+    for key in keys:
+        keys_by_qst.setdefault(key.split('/')[0], []).append(key)
+    costs = {
+        qst: sum(known_good[k]['frames'] for k in ks) for qst, ks in keys_by_qst.items()
+    }
+
+    shards = [[] for _ in range(count)]
+    loads = [0] * count
+    # Ties broken by name, so that every shard works out the same split.
+    for qst in sorted(keys_by_qst, key=lambda q: (-costs[q], q)):
+        i = loads.index(min(loads))
+        shards[i] += keys_by_qst[qst]
+        loads[i] += costs[qst]
+    return shards[index - 1]
 
 
 def print_failing_replays(header: str, paths: list[Path]):
@@ -832,7 +1178,7 @@ def debug_replay(replay_path: Path):
 
 if args.coverage:
     make_coverage_csv()
-elif args.update or args.assertmode:
+elif args.update or args.assertmode or args.replay or args.ci:
     run_replays()
 elif args.debug:
     debug_replay(Path(args.debug))
