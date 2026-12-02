@@ -1,9 +1,10 @@
+# local edit: these unused sources were removed: fli.c, scene3d.c, quat.c, clip3d.c,
+# clip3df.c, modesel.c, drvlist.c, readsmp.c, readfont.c, fontbios.c, fontdat.c,
+# fontgrx.c, fonttxt.c, misc/colconv.c, misc/ccolconv.c. Their declarations are still in the headers.
 set(ALLEGRO_LEGACY_SRC_FILES
         src/allegro.c
         src/blit.c
         src/bmp.c
-        src/clip3d.c
-        src/clip3df.c
         src/colblend.c
         src/color.c
         src/config.c
@@ -12,16 +13,10 @@ set(ALLEGRO_LEGACY_SRC_FILES
         src/digmid.c
         src/dither.c
         src/dispsw.c
-        src/drvlist.c
         src/file.c
-        src/fli.c
         src/flood.c
         src/font.c
-        src/fontbios.c
         src/fontbmp.c
-        src/fontdat.c
-        src/fontgrx.c
-        src/fonttxt.c
         src/fsel.c
         src/gfx.c
         src/glyph.c
@@ -39,20 +34,15 @@ set(ALLEGRO_LEGACY_SRC_FILES
         src/math3d.c
         src/midi.c
         src/mixer.c
-        src/modesel.c
         src/mouse.c
         src/pcx.c
         src/poly3d.c
         src/polygon.c
         src/quantize.c
-        src/quat.c
         src/readbmp.c
-        src/readfont.c
-        src/readsmp.c
         src/rle.c
         src/rotate.c
         src/rsfb.c
-        src/scene3d.c
         src/sound.c
         src/spline.c
         src/stream.c
@@ -97,8 +87,6 @@ set(ALLEGRO_LEGACY_SRC_C_FILES
         src/c/czscan24.c
         src/c/czscan32.c
         src/c/czscan8.c
-        src/misc/ccolconv.c
-        src/misc/colconv.c
         )
 
 set(ALLEGRO_LEGACY_SRC_A5_FILES
