@@ -1,0 +1,96 @@
+name: Replays under ASan
+
+# Every replay test and the known good uploaded replays, against an
+# AddressSanitizer build of zplayer. The regular replay runs only notice a
+# memory error when it changes what the game does; a write into freed memory
+# that nothing reads back passes them. ASan fails the replay at the bad access
+# instead, with a stack trace.
+#
+# ASan is too slow to run on every push, so this runs once a week (and on
+# demand). The weekly run is skipped when src/ has not changed since the last
+# run that passed.
+# Linux only: it has libstdc++'s heap layout, which exposes bugs that macOS's
+# libc++ hides (and the other way around), and its runners are the cheapest.
+on:
+  schedule:
+    # Sundays, 02:00 PT.
+    - cron: '0 9 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  check-changes:
+    runs-on: ubuntu-latest
+    # Scheduled runs are for the main repository; a fork can still dispatch one.
+    if: github.event_name != 'schedule' || github.repository == 'ZQuestClassic/ZQuestClassic'
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      should-run: ${{ steps.check.outputs.should-run }}
+    steps:
+      - name: git clone
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          lfs: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$EVENT_NAME" != "schedule" ]]; then
+            echo "Manually triggered, running."
+            echo "should-run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          last_sha=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow replays-asan.yml \
+            --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+          if [[ -z "$last_sha" ]] || ! git cat-file -e "$last_sha^{commit}" 2>/dev/null; then
+            echo "No usable previous successful run ('$last_sha'), running."
+            echo "should-run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --quiet "$last_sha" HEAD -- src; then
+            echo "No changes to src/ since $last_sha, skipping."
+            echo "should-run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "src/ changed since $last_sha, running."
+            echo "should-run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: check-changes
+    if: needs.check-changes.outputs.should-run == 'true'
+    uses: ./.github/workflows/test.yml
+    # What test.yml's uploaded replay jobs ask for (a called workflow gets no
+    # more than its caller has).
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    with:
+      runs-on: ubuntu-22.04
+      arch: x64
+      compiler: clang
+      config: Asan
+      # Twice the regular Linux shard count, to make up for the sanitizer's
+      # slowdown.
+      num-shards: 8
+      # --replay: play the replays back without asserting what they record. A
+      # memory error aborts the replay either way, and an intended graphics
+      # change that has yet to reach the uploaded replays' baselines does not
+      # fail this run on top of the regular one.
+      extra-args: --prune_test_results --replay
+      # Not from-ci-workflow: that adds the unit test job, which the Asan build
+      # cannot pass. Its snapshot tests capture stdout, and the asserting Allegro
+      # in this build writes its debug trace there.
+      replay-uploads: true
+      replay-uploads-playback: true
+    secrets:
+      ZC_REPLAYS_READ_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID }}
+      ZC_REPLAYS_READ_SECRET_ACCESS_KEY: ${{ secrets.ZC_REPLAYS_READ_SECRET_ACCESS_KEY }}

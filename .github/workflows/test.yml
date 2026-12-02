@@ -53,6 +53,12 @@ on:
       replay-uploads:
         type: boolean
         default: false
+      # Play the uploaded replays back without asserting what they record, for
+      # a run that passes --replay in extra-args to do the same with the test
+      # suite's (the weekly Asan run).
+      replay-uploads-playback:
+        type: boolean
+        default: false
     secrets:
       # Repository secrets are never exposed to pull_request runs from forks, so
       # these arrive empty there and the steps that need them are skipped.
@@ -69,6 +75,9 @@ permissions:
 
 env:
   PYTHONUNBUFFERED: '1'
+  # For Asan builds. LeakSanitizer would fail every run: much of the engine's
+  # state is never freed at exit, by design.
+  ASAN_OPTIONS: detect_leaks=0
 
 jobs:
   # Get the LFS cache ready. This avoids every shard of each environment downloading the LFS objects
@@ -124,7 +133,8 @@ jobs:
         if: ${{ contains(inputs.runs-on, 'ubuntu') }}
         # libglu1 is for the older release binaries some tests run (e.g. the vscode
         # extension tests), which still link GLU. The current build does not.
-        run: sudo apt-get update && sudo apt-get install libopengl0 libglu1 lldb libpulse0 xvfb
+        # llvm provides llvm-symbolizer, without which ASan reports have no symbols.
+        run: sudo apt-get update && sudo apt-get install libopengl0 libglu1 lldb libpulse0 xvfb ${{ inputs.config == 'Asan' && 'llvm' || '' }}
 
       - run: mkdir -p .tmp
 
@@ -158,7 +168,7 @@ jobs:
           --config ${{ inputs.config }}
           --run-id ${{ github.run_id }}
           --shard ${{ matrix.shard_index }}/${{ matrix.num_shards }}
-          --extra-args "$EXTRA_ARGS"
+          --extra-args="$EXTRA_ARGS"
           --build-folder zc-extracted
 
       # Just run a few replays with JIT disabled.
@@ -178,7 +188,7 @@ jobs:
           --config ${{ inputs.config }}
           --run-id ${{ github.run_id }}
           --no-jit
-          --extra-args "$EXTRA_ARGS"
+          --extra-args="$EXTRA_ARGS"
           --build-folder zc-extracted
 
       # Run the same subset with the ZASM optimizer disabled. Some JIT bugs only
@@ -198,7 +208,7 @@ jobs:
           --config ${{ inputs.config }}
           --run-id ${{ github.run_id }}
           --no-optimize-zasm
-          --extra-args "$EXTRA_ARGS"
+          --extra-args="$EXTRA_ARGS"
           --build-folder zc-extracted
 
       - name: Generate coverage json
@@ -287,7 +297,7 @@ jobs:
 
       - name: Install Linux Test Dependencies
         if: ${{ contains(inputs.runs-on, 'ubuntu') }}
-        run: sudo apt-get update && sudo apt-get install libopengl0 lldb libpulse0 xvfb
+        run: sudo apt-get update && sudo apt-get install libopengl0 lldb libpulse0 xvfb ${{ inputs.config == 'Asan' && 'llvm' || '' }}
 
       - run: mkdir -p .tmp
 
@@ -309,6 +319,8 @@ jobs:
 
       # Every replay runs to its end. The longest sets the least a shard can
       # take, however many shards there are.
+      # With replay-uploads-playback (the weekly Asan run) they are played back
+      # without asserting.
       - name: Run known good uploaded replays
         if: ${{ env.HAS_ZC_REPLAYS_KEY == 'true' }}
         env:
@@ -320,6 +332,7 @@ jobs:
           --ci ${{ inputs.runs-on }}_${{ inputs.arch }}
           --shard ${{ matrix.shard_index }}/6
           --build_folder zc-extracted/bin
+          ${{ inputs.replay-uploads-playback && '--replay' || '' }}
 
       # Re-run the failing replays with the latest build of the base branch that
       # passed them, in this job: the replays and their quests are already here,
@@ -327,8 +340,10 @@ jobs:
       # which is what the test suite's compare workflow has to do. The results
       # go out with the test results below; the Replay uploads report job of
       # ci.yml builds one compare report from every shard's.
+      # Not when the replays are only played back (see above): nothing was
+      # asserted, so a failure is a crash, which has no frames to compare.
       - name: Compare failing uploaded replays against the base branch
-        if: ${{ failure() && hashFiles('.tmp/replay_uploads_test_results/test_results.json') != '' }}
+        if: ${{ failure() && !inputs.replay-uploads-playback && hashFiles('.tmp/replay_uploads_test_results/test_results.json') != '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
@@ -399,7 +414,7 @@ jobs:
         if: ${{ contains(inputs.runs-on, 'ubuntu') }}
         # libglu1 is for the older release binaries some tests run (e.g. the vscode
         # extension tests), which still link GLU. The current build does not.
-        run: sudo apt-get update && sudo apt-get install libopengl0 libglu1 lldb libpulse0 xvfb
+        run: sudo apt-get update && sudo apt-get install libopengl0 libglu1 lldb libpulse0 xvfb ${{ inputs.config == 'Asan' && 'llvm' || '' }}
 
       - run: mkdir -p .tmp
 
