@@ -2,6 +2,234 @@
 # ! These are all the commits in the main branch that were cherry-picked to 2.55.x, and then a 2.55.x release was first to have them in an official release
 
 # ! cherry-pick -x
+drop d18585200c6c58be61016f883cdd80d2ff871265 ci!: link Sentry in every CI build
+drop 8b8080cb95d5cedf4ebbb43afceb4cded75e221d test!: show a crashed replay's stderr in failure details
+drop 39c3dd02ed7380c1a19cf3e52c58a6d79bedf669 ci!: print a backtrace when a program crashes on Windows CI
+drop 67da6a89d487a22ce3858fcd6e4bd8245543f2c2 chore!: fix missing blank lines in the plaintext changelog
+drop 05c4e1fed7d74f19b5fd933a39eebbfb18e7e41b fix(zc): portals not working properly in regions / with DMap offsets
+drop 5752786158b28370f75d4de4e299df5559e6fb6b build: fix compile error with GCC 15
+drop f4f0c88d413c7a430d33970e7587b6a613a3be36 build!: include licenses of dependencies with overridden source dirs
+drop fa4dc81c979f0e008a971b6cc128f207d2fb64fe fix(zc): play the quest given on the command line in standalone mode
+drop 9657af236f93d639c6aad4c3408b1e4d7ead57ea fix(zscript): #option ignored by global and namespace variables
+drop 19367c545ad853f1eb5563a1c386478296976b38 fix(zscript): constant times an expression evaluated the expression twice
+drop 5b68b5dc633873067b850588cb1b4ac8acdb1ba7 test!: cover the effects of the 'Transform' enemy defense
+drop 594382d59c3d99106327364670359b72e9687598 fix(zc): bomb blast 'Transform Effect' took its settings from an unrelated item
+drop 89ac951439edd1ef914446d897ff67e4902b5b5a fix(zscript): 'Transform' defense effect sprite had TileWidth and TileHeight swapped
+drop e8ffee53a8ec5c017253d746568898b266bedfc6 fix(zc): 'Transform' defense effect sprite sometimes not showing
+drop 0f21a2d096f511c5525fbd09aa15392c51fb3ab4 fix(zc): ending text could end with random characters
+drop f5034d5278c2718d52bc02cc90453afac9ed10ba fix(zc): reflecting an enemy weapon with the hero's weapon limit reached could crash
+drop 3d95e8a929e3fd38f0d3e0a39ff5f62e8e43c367 fix(zscript)!: character literals outside ASCII didn't match string characters
+drop 149b3447564ad367cfaa4c74902b90304fec5af5 fix(zc): replays dropping a button press made as a door walk-in ended
+drop f5c6d2ee60b16a69c4fb32a23957495d32f36ae5 fix: prevent crash on some corrupt OGG files, and wrong gamepad mappings
+drop f43b346015a5755fa48ca008b242ca81a5e64300 fix!: fall back to the built-in file dialog when the native one fails
+drop 43342234135180ab86918a2e2f4f719b52b57103 fix(zscript)!: script draws offset wrongly in old quests after drawing to a bitmap
+drop 8c6b476a54c3419f76836e6171fa4407170a9428 fix(zc): prevent crash when an enemy fires an invalid weapon with no eweapons out
+drop 0ad03b10e734072eaaf59125e38225d928f16bb5 fix(zc): 'Transform' defense into a Gleeok left the old enemy alive
+drop 9dd2319e66adb8ce1adf026ed9679414839b3279 fix: magic mirror read past the DMaps with an invalid mirror DMap
+drop a72babcbf066f8d41c3120dc60c67444ee63bd96 fix(zc): invalid onMap script from a quest read outside the script list
+drop 1ed26bb2bc79919957af236fd1514acd787d4925 fix(zc): prevent crash drawing a combo whose tile is past the last tile
+drop 0d297502266902089e943bb0336c8121c7adebe8 fix(zscript): ClearTrace() could hang or crash during JIT compilation
+drop 8ef6a707145eb455331aa3ee101724eaf3bc470f fix(zq)!: prevent crash in quest browser when update check finishes
+drop 9788853bece5ee0c1198c4a88073f4948ae51a7e fix(zscript)!: lweapon scripts lifting themselves crashing or not resuming
+drop d808c0b5ef97a1c61b32f3843937c34cfc1e7688 build: update fmtlib to 11.2.0
+drop e17575e4a2158eea2309b9603c0e2b6ed81643ee fix(zscript): for jit, prevent running script from changing itself
+drop 2c20c09fb2f1766c7fd68985762393ed4a5b2515 fix: [win] prevent crash when the MIDI device can't be opened
+drop b7224da50785a4896e677396d4bebf523b405da9 fix(zq): prevent crash when jumping to a map the quest doesn't have
+drop a8327e2d5cb45812d3e38767f8327d7744fb3b07 refactor!: keep macOS from App Napping headless runs
+drop 9641edf23df62b3ee9a458a1e38518b50c78333f fix(zscript)!: weighted greyscale tint slightly darker on arm64
+drop 133ba49ef8a917c441b7956ddb1850b845b658a0 fix(zscript)!: GOTOLESS branched on the wrong comparison under the JIT
+drop 6e95932c2fba4fef4bfa10e59450ef0b0763e68e fix(zscript): handle WAITX not actually yielding in JIT compilers
+drop d679968d6251662b156199d41b309b3526422ac5 fix(zc)!: headless assert replays showed a dialog when they finished
+drop 355aa315a98fc17ff8cf2614a969fa4347782edf fix(zq)!: screen history gained screens that were never viewed
+drop 69f2a961d906c01c057bd1b83f2bcbb5771c9127 test!: replace AFL++ fuzzing with in-process libFuzzer targets
+drop 4f4fa334e055cbb64c8f3cd3d30d19fa0aac69c8 test!: keep full crash reports from fork-mode fuzz runs
+drop 609b7038f340405c51ea907a32cdafcb6215df87 build!: fix the Linux Asan link, and build Asan at -O1 with GCC and Clang
+drop 1487b0b0cc8f1d2ed609755697fcf757f60be790 fix: save strings longer than 65535 characters in full
+drop ec67b20ba700c5f663f787e67001e06b04f549f3 fix: stop a damaged quest from reserving memory for a huge string
+drop f7a44d7a2f96d664e46498440f37d2d4636e9e36 fix(zscript): don't crash when bitmap->Read() can't load the image
+drop af26e8776b0d800eab691fc54b9c6261372ce09c fix!: read the nightly flag of a quest header as a byte
+drop c06bdcc29bc52b47566d78db78701c5d526216b9 fix: stop a damaged save or quest from reserving memory for a huge list
+drop 4cf133c70019c3e0620c548ee061d172428745a0 fix(zc): fail to load a save file with an impossible amount of script data
+drop 2fa66ecd41e3bb09cbd3575b02d02c59fe4d3b11 fix: stop a combo alias larger than the maximum from aborting quest load
+drop f8280428081005adeee189239bcae91be7447acf build!: fix building with clang 23 and its libc++
+drop 07354e9cb34c335ee3dd03f40c06ca31844ff908 test!: only launch under lldb to get a backtrace for a crash
+drop ce8b67b33f7c43e373ebb8d3a1a2bbfebb3368a1 fix!: prevent crash when the program exits while a dialog or menu is open
+drop a6cce371ef957dbacb6def7740cccf05176ae28b feat(zc): say when a replay assert passes
+drop 30c5ca71121d4572688415b7b5aba97cde26beb9 fix!: text prompts returned their initial text, not what was typed
+drop 4657a3192cca37fee02a3bbefb54366fd8733e28 fix(zc)!: old save file replays desynced after the game was reloaded
+drop bcba95e331c114bbf38a1e8d61d83f44feb13444 fix(zc): a Quickload Slot that no longer exists stopped the program
+drop ef7dd27dd7d4f047bd8227cf928f5ebc9883de22 feat(zq): label player weapons "L" in weapon type lists
+drop 749373068f09ecd6aa4ca19891924cf356589199 test!: cover save file replay seams and missed screen loads
+drop f65c5a4e07beded075dcf45afb4d3cef3eff6be5 refactor(zc)!: remove manual replay update mode (never used it)
+drop c670594fd1f49387b35dce3c5476011a648f2f01 fix(zc)!: replay update mode allowed one screen load to be missed
+drop d19b85a2fcd27efd7608d5bc1ddf927372f05e51 fix(zc): save file replays could desync after the game was closed
+drop af2f011170c24f550adae841f78ee8c63047bc46 fix(zc)!: free the game state with delete at exit, as it was made with new
+drop 31eada4959c4d389728ae7944fc52bf7d1a51bb3 fix: explain a missing X11 display on Linux instead of crashing
+drop 6bf9a6ebdac1ca199f94669215f55c3b025a8d9b fix(zscript): screen D[] errors showed the wrong values
+drop 805b4a9b52fadb0ca866890ea28e88d4c624a740 fix(zscript): destructors of saved objects could freeze the game after a quest update
+drop 93edfc9ece6c14b16f6e28906dae211d205e3c74 test!: report Windows crashes from run_target.py as crashes
+drop 16506c4334d2a0c522659f83ba29b2e07ad6a60e test!: cover DMap titles and intros with characters that aren't UTF-8
+drop 59c55fe3f205ab767c2b9712e2e05760d820a5c0 fix(zscript): make stricmp() give the same result on every platform
+drop 5a6f7ada73abd8d46da536b8ddf1e9e740467cd4 fix: draw accented letters and symbols in older quests' text again
+drop cd18c9376eaf74be5ff67ae0a6dd5bc997830914 fix(zscript): give non-ASCII string characters the same value everywhere
+drop 24540c1b4a58beba2425ff4f1f21271f684a32cd fix: snapshots taken from the menu showing the menu itself
+drop 5775362eef9bd397146f470914121e83b4b167bc fix(zq): report how the compiler ended when it crashes
+drop 5977c59b4fed1537e8c003dfd77618c317770c6e fix(zq): [mac/linux] fix the editor sometimes closing after a compile
+drop 0779039a355e4757eb9f7b2f80ff49224c570b2d fix(zq): keep non-ASCII characters in quest package names
+drop a9f74def613412ca18517441fb3f06cde85caf3c test!: cover quest paths and process arguments with non-ASCII characters
+drop 2bc928ffa35580b369c571bcc5bdd326265016c5 fix(launcher)!: fix cursor and alternate text colors for built-in themes
+drop 22cb4f2c15b855350e3e3ba389ed459dbf4873e0 fix(zq): fix see-through transparent pixel marks in the tile editor
+drop 8730313ad445acc60073b40106157790dbebcc76 fix(zc)!: stop writing random bytes for a used-up portal into saves
+drop ce9dcc2891b9962db56a8ca2e2fb0b0f65ac254d fix(zc)!: subscreen widgets randomly hidden in older quests
+drop 85268151ffb3a69602f03342badbbcdf94b267b9 fix: fix gauges from old subscreens sometimes drawing as a grid
+drop a1422fcc6f5a12bc711373427f7a66ed93e90d3b fix(zc): fix portals sometimes warping the Hero on arrival
+drop f34198f9d52cf3714c571e1747cd4e0621365a7c build: make the editor about 20% smaller
+drop 0141830e284c804b799eaf477de16ee6a0ee9adc refactor!: move widget pointers in the GUI builder instead of copying
+drop d764d9baa702ccb379150471b993c9f081905122 fix: prevent crash on startup with some gamepads, like some 8BitDo controllers
+drop e9abc2b9405bf7b83c5dd74aa4277e9896571e73 fix(zc): continuing could leave the hero with no life
+drop df8defe367bb93a363a4f2275b4673ab31f0a7fc fix(zscript): wrong values for NPCDT_SWITCH and some combo type constants
+drop a960073728d78fb34cfb573c4ddb9aa8aab2814f fix(zc): prevent freeze when an FFC light beam loops back into a prism
+drop 86e3d2dad9bd50a622217678de25c9992f65de1f fix(zscript): trigger group counts went wrong when scripts changed a placed combo's triggers
+drop 67984dc363cae07a93f81f1a6ba07839e564bdc7 fix(zc): reflected weapons could randomly run their death effects
+drop ceb44f982a008c968970134688162102844d58c5 fix(zc)!: prevent crash when a replay is aborted from the System menu
+drop df45fc285c0d4951b7deaa3707c7e79bcec25b7c fix!: "Invalid window" errors when closing the web version
+drop 665f7f15fce04104e2370c09d6fe6a5bf45218b6 refactor!: one thread for all allegro-legacy timers
+drop 1bd16af581f0d808960f7c9e262441083f6d58ab fix: leaked memory when loading quests with custom type names
+drop ed3bd17e02500eb8040931897afcb419f515cc54 misc!: ignore amend commits in git hook
+drop 6447981462e67f7b2da915c7ea907c49896d4410 misc: ignore fixup commits in git hook
+drop 5cdd3436d54676a4607ff8eb2e5e3762e5c17db6 fix(zscript): reflected scripted eweapons ran an lweapon script
+drop fe1e594f8b239bd7ee82db1f2136d4730b9d1d0e fix(zscript): script state leaked when a scripted eweapon reflected into an lweapon
+drop 3c2cc3af83ec10066241d8535778238cbee72f18 refactor(zscript): halve the memory used to hold compiled scripts
+drop 85a84fd6c4f0f9b7e7f39d5bf2eed58fbd6704b8 fix: prevent crashes from long file names and paths
+drop 19db464e5e1c9187106b308ef10959152e17a4f8 refactor(zc): share one buffer between all blank tiles
+drop b879022223ae6135dbfce36e5c6b33d5ad634d21 fix(zc): Large Hitbox Hero could not walk up a slope off the top of the screen
+drop dc6be1e88573716ba73c8637f13199bcac63ab44 refactor: reduce memory usage of fixed-point values
+drop f572d9c7f954d23fb65c47f3d154c4e103d24c34 ci!: compare report showed context frames as failures
+drop be6f750c02a04c7431cb0e1fdd27a85a6cae9965 test!: add a replay flag that corrupts one frame
+drop 82cc1a95acb4a9735432e4f1267613a837410556 fix(zscript): scripted weapons imitating a bomb blast now open bomb doors
+drop ab58cf637d6a40672f1ad5653ed446dc791d11dc fix(zc): Manhandla and Patra bodies drawn 1px off when moving diagonally
+drop 2b41d2f365babc1b57e488f0fb5799f8b07314cc feat(zq): allow binding hotkeys to mouse buttons
+drop 7b0e5333d2776053d3766081fccabaf54eb4938a feat(zq): add history navigation for viewed screens
+drop 16cb518d862bb8c96ee76843495a5d2f6c30eb29 fix(zq): music editor leaks a file handle every time it opens
+drop fc1cb83cc22a0a5375a793da75453f6be2005920 feat: publish a universal mac app supporting Apple Silicon and Intel
+drop 16aac4601e0ba57bcb99407fcf9c61e45f43aa08 build: vendor libvorbis and libogg
+drop d8972a470d52de27e119a2819b7b2dc4ee61c079 ci!: fix Sentry debug-symbol upload failing on macOS
+drop 0393f1ec5ca2fd2236ea0541346d9dbb5aca02b5 fix(zscript)!: keep Distance() identical across cpu architectures
+drop 68e73a39f671a6090659ebecd3e51852bf5c0022 ci!: upgrade sentry-cli to 2.58.6 and setup-sentry-cli to v3
+drop 6b1ae049d049e81fd1e69573c786204b8c582355 build!: enable Sentry in the Windows arm64 release
+drop c033e2576c1c631de14f571daaf25d50c5c228bc feat: publish a Windows build for arm64 devices
+drop edf569fdf119c87c7a9f2df71d068790512ed1e9 test!: skip the updater test for Windows arm64 builds until a release has one
+drop b94312703396b0ac139bcc5ba3bc9a2369cac263 build!: package the MSVC runtime when built with a Visual Studio newer than CMake
+drop 3209bf52634e3e445d6adc386258dac30b4e427d ci: test Windows arm64
+drop 245859553198909bb3b766e5bdce47b34c9fdb71 feat: publish a Linux build for aarch64 (arm64) devices
+drop d2e7f31720a4a3c46c97dba2699f488b6e37f70f build: upgrade sentry-native from 0.6.6 to 0.17.4
+drop e85edba92e1c39379f4f0b7bdd278f8d6850aed6 build!: fix "overriding /W0 with /W2"
+drop 9975e204f81cdb150a3629419a23b18386fec6de build!: fix Sentry compile on Ubuntu
+drop 1d5c49f1d46209a91577ee6ace4f20bef0cae722 build: strip symbol tables from mac and linux binaries
+drop 4304a8b8ddc8bb2477f778b0ef5982ec3a972eb6 build: compress the mac .dmg with LZMA
+drop 683866ab4adf7c59c9ad5f728e9aa794a172cc4a fix(zc)!: death red tint could still differ between arm64 and x86
+drop 55a86482b4cc46c57581b86fc1808a28ed0087dd fix(zc)!: keep palette mixing and slopes identical across cpu architectures
+drop ae79189a9eb88368b7b9087f9d8a9959ebf769e8 fix(zscript): DMap->Offset returned wrong values on platforms where char is unsigned
+drop 37c8fd7403d1eb5c06533a9230ad906879fcd8bd fix: headless runs could crash driving keyboard LEDs
+drop d9985bc6c3ac69d05ca500c3c86fb90055c70970 fix(zc): keep Patra ring positions identical across cpu architectures
+drop 87f280c078cd3be4c4d327a7850baa7eb74a0204 fix(zc): keep the death red tint identical across cpu architectures
+drop 3d2e713161e8565cd7091574ae5575a601eeb329 fix(zc): keep View Map and dark room lights identical across cpu architectures
+drop cc7d27df1874412f351f287d14499939cb1e0245 fix!: sentinel comparisons silently broken on platforms where char is unsigned
+drop 4f987b0047ab7e91a83afcdfbf65647774aeee3b ci: test AArch64 Linux
+drop 1697464faf3345284945da450d29c33fc70e7d3e ci!: fix clang installs on Linux arm64 runners
+drop 260bb2a035090722aaa25a425c22083acbd4b6f5 fix!: format-truncation build error under gcc on AArch64
+drop c61879e1e6f030008958362192552133935f6f4a fix!: build failure on platforms where char is unsigned
+drop a720c27f87f679693979a1e2bba6895256004cff build: support AArch64 targets, including native arm64 macs
+drop ff6801ae80f468e396c9746e1f45106deaef680e fix!: [win] paths with non-ASCII characters failed before Windows 10 1903
+drop 9ba8c36251e95110174ff51da524af558c8a7215 build!: [win] work on Windows 7 again
+drop bad232596755fc3c5189cd9ac9036665e1cf86e1 docs!: list code that only exists for older Windows versions
+drop 62be39486b265192def914dff0cc22247699cefa ci!: pin the remaining third-party actions to commits
+drop 243b8e109fa77f746942ff47a6d65dbe9fcdc45d ci!: limit what each workflow's token can do
+drop cb2c1797e90db69c7a7f23c7ee1d8ce62a7e5b62 ci!: make the build caches big enough, and cacheable on win32
+drop 74b431196abbe0ce82faf7e87e7b95c01738a721 build!: retry a failed dmg detach by its disk, not its mount point
+drop 1da2410b4776d55123ea918c3405a0560d96b00f build!: force the dmg detach when the volume stays busy
+drop d7c69b082ad71d4d8fd6839127a9eb8c58ebba4f fix(zscript): Quad and Triangle with a size of 0 read outside the texture
+drop 732010ef9edeeb2f6717cc4bc96aea1e1bfe8932 fix(zscript): turning around a sprite with an invalid direction read garbage
+drop 1dfd38554194e0f7e3a8c99d40a824427997e68c fix: invalid palette numbers loaded colors from outside the palettes
+drop 253f454288bff6a5ea69f52b255ae2b2e3acc1a5 fix(zscript): a script running inside another one corrupted the outer script
+drop eb506b1d04e779d571bce078dfbf3e89471d61ff fix: drawing an invalid 8x8 tile read past the tiles
+drop 4d34b259405962d5e91d542fc2a6d3d14a128d46 fix: an invalid continue or entrance dmap read and wrote outside the dmaps
+drop 5b027d7f73a4641d79eb4e5cd295d0bbbc2d99a1 fix: dropping an item from an invalid dropset read past the dropsets
+drop 2b3b6ab447210e8ad109905212ed315bf8a05a32 fix(zscript): Hero->Dir accepted directions the Hero can't face
+drop 591622104c9ee260d4e2fc9249aefdd924391b1b fix: a combo type past the last one from the quest read past the combo type table
+drop 62bc9b5e0b70c400ef54bf28b1e756b8dd7aea7a fix(zscript): an invalid defense from the enemy hit event read past the enemy's defenses
+drop 6baee2a773c91340f29460fea83ae0c3b7db69ee fix(zscript): an eweapon with an invalid ID read past the Hero's defenses
+drop 14c9dfc304e071294f3ec1473e16131226493319 fix(zscript): dropsetdata one past the last dropset read and wrote past them
+drop f620df659efc40b55cab8e73bcd804b296f4bffe fix(zscript): shopdata arrays wrote outside the shops
+drop 8ae92d6df08674711b23f547945e033113c24092 fix(zscript): Quad3D and Triangle3D read past the end of their values
+drop e91344bb87b818ada1849f2b6f6bf7f089f1b332 fix(zscript): prevent crash after setting an item's ID to an invalid item
+drop c3e5ca4c67af79791ca54a48fb099e18871a7966 fix(zscript): prevent crash when a script sets an invalid combo id
+drop f86780f08af86ffb5708f9ae744223e6e6c7ced0 fix(zscript): stop a script that returns or jumps outside of itself
+drop cc85aa40550d751d37dd2f10d0c9037bd9c6fdb4 fix(zscript): printf of a long string read past its buffer
+drop 4bc203c7614711c74eea3570aa7609f30daee8e0 build: [linux] stop on a stack buffer overflow instead of continuing
+drop 593031d795ca851c1b3c4f25f1e4eb2ea43d335e fix: handle a DMap on a map that doesn't exist
+drop 960a22cc34b117b7cff1a646669e966407cc5050 fix: don't read garbage from a damaged quest's build details
+drop aa30a0f29191966ea65bbfa770b2c2df9740b30c fix: keep warp rings within their warps and DMaps
+drop ec2a1d6110d22f5f681649ec510c1596c28eea75 fix: don't load a layer from a map that doesn't exist
+drop 080cce278d79da283aeb0eae2deaa8ee185f4889 fix: keep a screen's warp DMaps within the number of DMaps
+drop 423c50136fa492afd6c0123051ba1fa75c05b191 fix: keep a DMap's level within the number of levels
+drop 6687d8ca70249bb4e2af4084e0cd520c26c9ea9b fix: clear a damaged quest's invalid screen enemy on load
+drop a60ba3f11ab97237dc5003820a9f764f08d01bfc fix(zscript): stop JIT-compiled scripts that hit a stack error
+drop 1416e0622c859e8479a72a2c32b16d84cbd780b4 fix(zscript): check stack bounds in JIT-compiled scripts
+drop 850e13c79dc351249d867ac784dce7f24d5bd4e7 fix(zscript)!: check the destructor markers that come from ZASM
+drop 99c566f1fbd27a7ed723d70256d97bb07c565de6 fix(zscript)!: stop on a write to the PC register outside of the script
+drop 81b95a2434885059006211cdaaf4202849b5d32d fix(zc): shop and info rooms with a catchall past the last one
+drop e7fc7ef5d272f04c9b19d469f78d9e38b3dcdd52 fix(zc): keep changed combos within the number of combos
+drop 53e0c56d200e4c689cd6ea08e6113082698fae4e fix(zc): stop carrying over screen state to a map that doesn't exist
+drop e95ede2f8d7f64767402c4cc106d61bd6931a2c9 fix(zc): stop warp combos reading past the edge of the map
+drop 350e7cdfc0e9602b0a0dc67c81b8ee2c87a83849 fix(zc): stop reading outside the next screen when the hero is off screen
+drop 4ead8e2f97ec8ac1eb842baa0678a0e37aa84896 fix(zc): stop crashing when a sprite is removed while the hero swaps with it
+drop 84e71a1832327d30737ae6b873f6536309e236c6 fix(zscript): side and tile warp functions with a warp of -1
+drop 898ab76ff6fb2109b3bbe050e99b993c94b8dbfe fix(zscript): mapdata->isSolidLayer() checks the wrong layer screen
+drop b44e8b3956d455ba5d3ec5187f40569c6a06e695 fix(zscript): prevent crash after a script changes number of subscreens
+drop d937b4c65e788d35afa71de5506d78fde4bb758b fix(zscript): check the map and screen given to Game->SetComboSolid()
+drop 5093f482dc80a652b591ddf8003b38c74befa7a5 fix(zscript): check the direction given to Hero->GetOriginalTile()
+drop 4eb5390c9b931a281e5c15f42e6b509946ea7b01 fix(zscript): check the index given to Screen->Door[]
+drop fa6cbdfd2db2563affbcf81d98af4e9777bc0ddd fix(zscript): check the dmap, palette and map used through dmapdata
+drop 144ac5dde5993b7a3ec1239582d04c83a7471fac fix(zscript): check the level and page given to paldata functions
+drop 14db35b47aea99a2037bbab1fd0f4b956e1fb4c2 fix(zscript): stop with an error on a bitmap of an invalid size
+drop 1c66db459f95d292790689c2176232c0f255c8cd fix(zscript): don't crash exploding a sprite whose tile doesn't exist
+drop 848c0d61c277fbf5304a1b2bbaf08b9bba4f7417 fix(zscript): stop IsBlankTile and Is8BitTile from reading past the last tile
+drop 44889416c228017e7f155f8c93a758b7d2087088 fix(zscript): stop CopyTile and SwapTile from using invalid tile ids
+drop 1bdbbb049c7cdbb1178f77825bd34018202e56c6 fix: keep SPC, GBS and VGM music playback within memory
+drop 1cd34ddf2819caf367730615cb9134052519e298 fix: stop reading past the end of a MIDI when showing its info
+drop 818ecda4b1ace310487a2ebab5954ac5ea8be450 fix!: read the string count of a 1.92 quest as unsigned
+drop 900da5ec1c66e7eda602e60c5035777819bae4f9 fix!: handle an invalid dmap palette in a damaged quest file
+drop 5e35363fdf2a08a96c2436a87ea21c6c25d179ca fix!: terminate door combo set names read from quests
+drop 9ffaa8178736b2f497e1376cdf007ad38b23fa91 fix: stop long log messages from writing past their buffer
+drop d13bec132e25fe7a0d2b0ebe2501929262502db3 fix!: stop save and quest files from resizing fixed size data
+drop fcde654641185b67af9e4571f8d52293f08caefa fix(zupdater): only download updates from the official GitHub releases
+drop f82a541a8675a8b20a1e768950a72502a270f9a2 fix!: only open http(s) links from info popups and the launcher
+drop b7b4b1f14d112aca431ca596b0ceea51af9e0ef9 feat: `Once Per Weapon` combo trigger weapon effect
+drop 96814c64c79b6f48c479a06d9417cb4ae24af1b6 fix(zc): weapons triggered a combo once per hitbox corner each frame
+drop 0ff9b458a7e4bac8b4b939332d427b450e0d205a fix: prevent out-of-bounds read when loading certain NSF music files
+drop dc9bf850483c851ebe4c7038ad23a6e7583f0b85 build: update zlib to 1.4
+drop 89c782f4d0bb97c00ba12d63a6b57a0772fba30c build: update game-music-emu
+drop 3a5013434b798b19097f6a3a14adf09d112071fc build: update libpng to 1.6.59
+drop 32e6a651dacbfead637e85504bd4d00579493024 fix(zc): [win] player closed when a replay upload couldn't connect
+drop d3ae40449e5728be4ad4158d03ea916be6dfe6b6 fix(zc): explain that a save from a newer version can't be opened
+drop 78d8bbdd2dab73c68f9e0faba275e75574bf7b2b fix(zc): reloading in test mode restored stale generic script state
+drop 39fb7fd2a5149faf347fa30edefd105ef329344a fix!: [win] fix crash playing music with non-ASCII file names
+drop c01ebb4d8babee81b469f163812ec50443ca89fd fix: [win] support file paths with non-ASCII characters
+drop c44dde7d0146da78bf8b541af457d5ff4e67a830 fix(zc): a single unreadable save file prevented the program from starting
+drop 2b5816b2006145906974151a97f3104a2fc40044 fix: [linux] prevent crash on startup when there is no ALSA MIDI sequencer
+drop d5d9ab1fee0ab5cf7b41cb19b0824f5dc96442b4 fix(zscript): combodata->OriginalTile could be set one past the last tile
+drop e5d30f4509c97bb77537fbfed6ebe874a211f198 fix(zscript): clamp combo ids given as negative tiles to drawing functions
+drop eff1b1bde2ece8f0b5fb77d7c9bb470796571abd fix: prevent crash when closing the program
+drop 739b0763b15195d2d6a4c9cc2082d798c1c61287 fix(zc)!: leaked curl handle when a replay upload request failed
+drop 7d095864f77171cca6a3165def5eaf3cc3d93a89 fix(zc): replay of a copied save never uploaded
+drop 148b1608b18493ecfb1299fced17b3a23a5c4ef0 fix(zc): replay never uploaded after an unexpected server response
+drop f3c558544f97d804abb3d0f619b97357fa7d4270 fix(zc): replays were never re-uploaded on Windows and Linux
+drop c95c286f21baaaeb9c966b9688b562e1eda2644d test!: cover re-uploading a replay in test_upload
+drop 185fe97fb252f21d243a3f4cd21d13ab6c2f3f8a test!: replay failure snapshots cropped the bottom 8 pixels of the screen
+drop 376764b97ec0994fdc9f31d23795f7194a695833 fix(zscript): clear script render targets and bitmap->Create() bitmaps
+drop 8b8a82a0421c1e9ad0474db8bd152e4e61abc357 test!: trim idle tails off uploaded replays in replay_uploads.py
+drop f2b4c42a5411ccd89d11e44502444a3c80f3fd98 test!: fetch re-uploaded replays and pin known good ones in replay_uploads.py
 drop 9e6c4cadeea46a2451633ad6c6c640afd8262373 fix(zscript): ClearTrace() could garble other apps' allegro.log output
 drop d60b7240f3cc806202823e05cf5a5fa4faeb0609 fix(zc): a gamepad input stuck on blocked binding any button
 drop e1b68e51156bc779152abbd739991fe831a94c8e fix(zc)!: default control schemes moved with the dpad instead of the left stick
@@ -1071,8 +1299,25 @@ drop af1586ae0987360a7cffe8897c47c8c6425411ae fix(zc)!: remove incorrect ASSERT 
 drop ab62458e24bbc374c4c6a271728cb82012a5869f chore!: add 2.55.10 changelog
 drop 6020153e20556e077a62dfc3c0234d6defa7da2a misc!: add 2.55.12 changelog
 drop c30b7362ce10ca576215659277edbef164b3a31d misc!: add 2.55.14 changelog
+drop cd22103503788fe2564852e40fa0ba10d667b7f0 misc!: add .cache to .gitignore
 
 # ! same subject
+drop 6f3ba68d920214269ceb35e17f287f568483c648 chore!: update replay_uploads_known_good_replays.json
+drop c4656e31d7ce736f5692c7e2bf82b19c54c9b7cd chore!: update replay_uploads_known_good_replays.json
+drop 0879011fcae18f049ee2329e9fadb08294d362db chore!: update replay_uploads_known_good_replays.json
+drop 850a9d275bf05d0cabb6563f66cb3cedfded47af chore!: update replay_uploads_known_good_replays.json
+drop a84144734fc67f8ea55feb57254ed893b497d79c chore!: list the info popup link fix in the 2.55.18 changelog
+drop 432d9699e579c933de79ded59f3bff201c25599b fix(zc): script without an end in a quest file read past it
+drop ccf7879216d0d9241459876d74c7a30b1333c7a7 chore!: update replay_uploads_known_good_replays.json
+drop be0bc2f64f236d0daaa171fec94130947ea2d21f chore!: update replay_uploads_known_good_replays.json
+drop 24f5965be46ceba6a2b429f0795f10c3eca59ffa chore!: update replay_uploads_known_good_replays.json
+drop 32c8deb0b00369f12febe32597a20c7309b02f1d chore!: update replay_uploads_known_good_replays.json
+drop dcb86edd325d3d37edbfadd63f2193444f32c522 ci!: retry the Windows Chocolatey install when the package feed is down
+drop 1731ca0492a3eacd56914bb74f1d73e97fddd575 chore!: update replay_uploads_known_good_replays.json
+drop 873f62c5c8565f20b6f7f058803d4718de7998e1 chore!: update replay_uploads_known_good_replays.json
+drop 98ab49e2fba73e98d58042f0f9def53d33bee0ef chore!: update replay_uploads_known_good_replays.json
+drop a370e3ab7c18ae98e92a0a40726298c851986d4e chore!: update replay_uploads_known_good_replays.json
+drop 4ae8fc67b41afc4e46b10caf663790cdab29acaa chore!: update replay_uploads_known_good_replays.json
 drop d2beb099b0fdf93c1dbf8efffbf99245dca52167 chore!: update replay_uploads_known_good_replays.json
 drop 53a3572afcc7aefc1785c8d9ac58e164c18b9784 chore!: update replay_uploads_known_good_replays.json
 drop 2514f529038bf35fd18ee46b9c04c2c38688809f chore!: update replay_uploads_known_good_replays.json
