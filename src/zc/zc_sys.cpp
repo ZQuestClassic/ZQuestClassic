@@ -423,7 +423,6 @@ void fps_callback()
 	framecnt=0;
 }
 
-END_OF_FUNCTION(fps_callback)
 
 int32_t Z_init_timers()
 {
@@ -436,9 +435,6 @@ int32_t Z_init_timers()
 		
 	didit = true;
 	
-	LOCK_VARIABLE(lastfps);
-	LOCK_VARIABLE(framecnt);
-	LOCK_FUNCTION(fps_callback);
 	
 	if(install_int_ex(fps_callback,SECS_TO_TIMER(1)))
 		return 0;

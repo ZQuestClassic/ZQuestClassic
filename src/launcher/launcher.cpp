@@ -81,9 +81,6 @@ int32_t main(int32_t argc, char* argv[])
 		QUIT_LAUNCHER();
 	}
 	
-	LOCK_VARIABLE(dclick_status);
-	LOCK_VARIABLE(dclick_time);
-	lock_dclick_function();
 	install_int(dclick_check, 20);
 	
 	set_color_depth(8);

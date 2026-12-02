@@ -162,9 +162,7 @@ int32_t d_region_grid_proc(int32_t msg, DIALOG* d, int32_t c)
 					local_regions_data->set_region_id(screen, rg_current_region_id);
 			}
 
-			scare_mouse();
 			object_message(d, MSG_DRAW, 0);
-			unscare_mouse();
 			rest(16);
 			custom_vsync();
 		}
