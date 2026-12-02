@@ -4,7 +4,6 @@
 #include "test_runner/assert.h"
 #include "test_runner/test_runner.h"
 #include "parser/config.h"
-#include "zalleg/zsys.h"
 #include "components/zasm/debug_data.h"
 #include "components/zasm/eval.h"
 #include "components/zasm/inst_var_remap.h"

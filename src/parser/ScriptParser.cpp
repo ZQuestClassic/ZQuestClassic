@@ -1,5 +1,6 @@
 #include "base/check.h"
 #include "base/util.h"
+#include "core/flags.h"
 #include "parser/AST.h"
 #include "parser/Compiler.h"
 #include "parser/CompilerUtils.h"
@@ -47,29 +48,9 @@ using std::unique_ptr;
 using std::shared_ptr;
 using namespace ZScript;
 
-#include <allegro/alcompat.h>
-#if (DEVICE_SEPARATOR != 0) && (DEVICE_SEPARATOR != '\0')
-#define HAVE_DIR_LIST
-#endif
-static void get_root_path(char* path, int32_t size)
-{
-#ifdef HAVE_DIR_LIST
-	int32_t drive = _al_getdrive();
-#else
-	int32_t drive = 0;
-#endif
-
-    _al_getdcwd(drive, path, size - ucwidth(OTHER_PATH_SEPARATOR));
-	fix_filename_case(path);
-	fix_filename_slashes(path);
-	put_backslash(path);
-}
-
 static std::filesystem::path derelativize_path(std::string src_path)
 {
-	char rootpath[PATH_MAX] = {0};
-	get_root_path(rootpath, PATH_MAX);
-	return (std::filesystem::path(rootpath) / src_path).lexically_normal();
+	return (std::filesystem::current_path() / src_path).lexically_normal();
 }
 
 

@@ -1,14 +1,15 @@
 #pragma once
 
 #include "base/util.h"
-#include "core/zdefs.h"
+#include "components/zasm/instruction.h"
+#include "components/zasm/meta.h"
 #include "components/zasm/debug_data.h"
-#include "zconsole/ConsoleLogger.h"
 #include "parser/Compiler.h"
 #include "base/containers.h"
 #include <sstream>
 
 #ifndef IS_PARSER
+#include "zconsole/ConsoleLogger.h"
 #include "zq/zquest.h"
 #endif //!IS_PARSER
 

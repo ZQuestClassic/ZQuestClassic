@@ -1,5 +1,4 @@
 #include "CompileOption.h"
-#include "allegro/config.h"
 #include "core/qrs.h"
 #include "parser/config.h"
 #include "base/zapp.h"
@@ -122,7 +121,6 @@ void CompileOption::initialize(bool has_qrs)
 	}
 	//Update default values, always:
 	updateDefaults(has_qrs);
-	flush_config_file();
 }
 
 void CompileOption::updateDefaults(bool has_qrs)
@@ -150,7 +148,7 @@ void CompileOption::updateDefaults(bool has_qrs)
 			{
 				double val = zscript_get_config_double(entry.name, entry.defaultValue/10000.0);
 				if(!zc_cfg_defaulted)
-					entry.defaultValue = val * 10000L;
+					entry.defaultValue = int32_t(val * 10000L);
 				break;
 			}
 			
