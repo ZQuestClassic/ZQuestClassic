@@ -1044,6 +1044,100 @@ def compare_replays(ctx: CiContext, args):
 # -----------------------------------------------------------------------------
 
 
+@command(
+    "refresh-replay-uploads",
+    help="Re-record the baselines of the known good uploaded replays with the build at --build-folder, and commit the new pins",
+)
+@argument(
+    "--summary",
+    help="Re-record only the replays that failed in a CI run: the summary.json of its replay-report artifact (default: every known good replay)",
+)
+@argument(
+    "--no-commit", action="store_true", help="Leave the refreshed json uncommitted"
+)
+def refresh_replay_uploads(ctx: CiContext, args):
+    """Run by the refresh workflow, on the branch to commit to. Re-records with
+    scripts/replay_uploads.py --refresh_known_good, which uploads the new
+    baselines to the bucket and rewrites the known good json; that json is then
+    committed and pushed to the branch.
+    """
+    known_good_path = root_dir / 'scripts/replay_uploads_known_good_replays.json'
+    cmd = [
+        sys.executable,
+        '-Xutf8',
+        root_dir / 'scripts/replay_uploads.py',
+        '--refresh_known_good',
+        '--build_folder',
+        ctx.get_binary_dir(),
+    ]
+    before = json.loads(known_good_path.read_text('utf-8'))
+    if args.summary:
+        summary = json.loads(Path(args.summary).read_text('utf-8'))
+        keys = sorted({entry['key'] for entry in summary['failing']})
+        # The summary comes from another run's artifact: take from it only the
+        # names of replays this branch knows.
+        unknown = [key for key in keys if key not in before]
+        if unknown:
+            logger.error(f"Not known good replays on this branch: {unknown}")
+            sys.exit(1)
+        if not keys:
+            logger.info(
+                f"No uploaded replay failed in run {summary['run_id']}, nothing to refresh"
+            )
+            return
+        for key in keys:
+            cmd += ['--only', key]
+
+    logger.info(f"Running: {shlex.join(str(c) for c in cmd)}")
+    if subprocess.run(cmd).returncode != 0:
+        logger.error(
+            "Re-recording failed: some replay no longer plays through, which is a bug to look into, not an intended change."
+        )
+        sys.exit(1)
+
+    after = json.loads(known_good_path.read_text('utf-8'))
+    moved = sorted(k for k in after if after[k] != before.get(k))
+    if not moved:
+        logger.info("Every replay re-recorded to the same baseline, nothing to commit")
+        return
+    what = f'{len(moved)} uploaded replay baseline{"s" if len(moved) != 1 else ""}'
+    if args.no_commit:
+        logger.info(f"Refreshed {what}, left uncommitted")
+        return
+
+    branch = os.environ.get('GITHUB_REF_NAME')
+    if not branch:
+        logger.error("No branch to commit to (GITHUB_REF_NAME is not set)")
+        sys.exit(1)
+    message_path = tmp_dir / 'replay_uploads_refresh_commit.txt'
+    message_path.write_text(
+        '\n'.join(
+            [
+                f'test!: refresh {what}',
+                '',
+                "Re-recorded with this branch's build.",
+                '',
+                *moved,
+            ]
+        )
+        + '\n',
+        'utf-8',
+    )
+    run_cmd(['git', 'config', 'user.name', 'github-actions[bot]'])
+    run_cmd(
+        [
+            'git',
+            'config',
+            'user.email',
+            '41898282+github-actions[bot]@users.noreply.github.com',
+        ]
+    )
+    run_cmd(['git', 'add', str(known_good_path)])
+    run_cmd(['git', 'commit', '-F', str(message_path)])
+    run_cmd(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'])
+    logger.info(f"Refreshed {what}, committed on {branch}")
+
+
 def main():
     parser = argparse.ArgumentParser(description="ZQuest Classic CI Script")
     subparsers = parser.add_subparsers(dest="command", required=True)

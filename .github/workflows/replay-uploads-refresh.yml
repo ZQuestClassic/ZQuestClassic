@@ -1,0 +1,146 @@
+name: Refresh uploaded replay baselines
+
+# Re-records the baselines of known good uploaded replays with a fresh build of
+# the branch it is dispatched on (see scripts/replay_uploads.py
+# --refresh_known_good), uploads them to the baselines bucket, and commits the
+# refreshed scripts/replay_uploads_known_good_replays.json to that branch. Run
+# this after a change that intentionally alters gameplay or graphics in a way
+# the uploaded replays pick up - the same situation where the test suite's
+# replays get updated.
+#
+# Give it the id of a CI run to re-record only the replays that failed there
+# (the report of a failing run has the command); without one, every known good
+# replay is re-recorded. Either way, nothing is written unless every replay it
+# re-records still plays through.
+#
+# A push by this workflow starts no CI run. On a pull request branch, pull the
+# commit, fold it into yours and push.
+#
+# This is the one place the bucket's write key is used; the uploads job in
+# test.yml only reads.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run-id:
+        type: string
+        description: 'Only the uploaded replays that failed in this CI run (empty: all of them)'
+      commit:
+        type: boolean
+        description: 'Commit the refreshed json to this branch (otherwise it is only an artifact)'
+        default: true
+
+# Two refreshes of a branch would race on it.
+concurrency:
+  group: replay-uploads-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      runs-on: ubuntu-22.04
+      arch: x64
+      compiler: clang
+      config: RelWithDebInfo
+      debug-info: true
+
+  refresh:
+    needs: build
+    name: Replay uploads refresh
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    permissions:
+      # Read the given run's report, push the refreshed json.
+      actions: read
+      contents: write
+    steps:
+      - name: git clone
+        uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
+        with:
+          enableCrossOsArchive: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Linux Test Dependencies
+        run: sudo apt-get update && sudo apt-get install libopengl0 lldb libpulse0 xvfb
+
+      - run: mkdir -p .tmp
+
+      - name: Download Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: ${{ needs.build.outputs.artifact-name }}
+
+      # Extract the build artifact to zc-extracted.
+      - name: Extract package
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py extract-package
+          --repo ${{ github.repository }}
+          --config RelWithDebInfo
+          --package "${{ needs.build.outputs.artifact-name }}/${{ needs.build.outputs.package-name }}"
+          --artifact-name "${{ needs.build.outputs.artifact-name }}"
+          --build-folder zc-extracted
+
+      # What failed in the given run, from its Replay uploads report job.
+      - name: Download the run's report
+        if: ${{ inputs.run-id != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run-id }}
+        run: gh run download "$RUN_ID" --repo ${{ github.repository }} --name replay-report --dir .tmp/replay_report
+
+      - name: Refresh known good replays
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_WRITE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.ZC_REPLAYS_WRITE_SECRET_ACCESS_KEY }}
+          BUILD_TYPE: RelWithDebInfo
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py refresh-replay-uploads
+          --repo ${{ github.repository }}
+          --config RelWithDebInfo
+          --arch x64
+          --compiler clang
+          --build-folder zc-extracted
+          ${{ inputs.run-id != '' && '--summary .tmp/replay_report/summary.json' || '' }}
+          ${{ inputs.commit && ' ' || '--no-commit' }}
+
+      # Also when the step above failed: the new baselines are in the bucket
+      # before the json is committed, so if the push is refused (someone else
+      # pushed to the branch meanwhile, or it is protected) this is the only
+      # copy of the pins that point at them.
+      - name: Upload known good replays json
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: replay-uploads-known-good
+          path: ${{ github.workspace }}/scripts/replay_uploads_known_good_replays.json
+
+      - name: Archive test results
+        if: failure()
+        shell: bash
+        run: |
+          cd .tmp
+          bash ../.github/workflows/run_python.sh -m tarfile -c replay_uploads_test_results.tar replay_uploads_test_results*
+
+      # Not named replays-*: the compare report collects those as test suite shards.
+      - name: Upload test results
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: replay-uploads-refresh-test-results
+          path: ${{ github.workspace }}/.tmp/replay_uploads_test_results.tar

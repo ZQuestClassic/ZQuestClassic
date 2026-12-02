@@ -21,6 +21,10 @@ on:
       extra-args:
         type: string
         description: 'extra-args'
+      replay-uploads:
+        type: boolean
+        description: 'Also assert the known good uploaded replays'
+        default: false
   workflow_call:
     inputs:
       runs-on:
@@ -44,10 +48,20 @@ on:
       num-shards:
         type: number
         default: 6
+      # Also assert the known good uploaded replays (scripts/replay_uploads.py).
+      # Only Linux x64 does: that is the platform their baselines are recorded on.
+      replay-uploads:
+        type: boolean
+        default: false
     secrets:
       # Repository secrets are never exposed to pull_request runs from forks, so
-      # this arrives empty there and the steps that need it are skipped.
+      # these arrive empty there and the steps that need them are skipped.
       GH_PAT_ZSCRIPT_DATABASE:
+        required: false
+      # Read-only key for the bucket of uploaded replay baselines.
+      ZC_REPLAYS_READ_ACCESS_KEY_ID:
+        required: false
+      ZC_REPLAYS_READ_SECRET_ACCESS_KEY:
         required: false
 
 permissions:
@@ -231,6 +245,92 @@ jobs:
         with:
           name: replays-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
           path: ${{ github.workspace }}/.tmp/test_results/**/updated
+
+  # The known good replays players uploaded (see scripts/replay_uploads.py). Their
+  # baselines live in a bucket of their own, not the repo, so this needs its
+  # read key and is skipped without it (a fork that has none). Their qst files
+  # come from the public quest database. Refreshing the baselines after an
+  # intended change is a separate workflow (replay-uploads-refresh.yml).
+  replay-uploads:
+    needs: build
+    if: inputs.replay-uploads
+    strategy:
+      matrix:
+        shard_index: [1, 2, 3, 4, 5, 6]
+      fail-fast: false
+    # tests/run_test_workflow.py ignores jobs with this name when looking for a
+    # compare baseline, so keep it.
+    name: Replay uploads ${{ matrix.shard_index }}/6
+    runs-on: ${{ inputs.runs-on }}
+    env:
+      HAS_ZC_REPLAYS_KEY: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID != '' }}
+    steps:
+      - name: git clone
+        uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
+        with:
+          enableCrossOsArchive: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Linux Test Dependencies
+        if: ${{ contains(inputs.runs-on, 'ubuntu') }}
+        run: sudo apt-get update && sudo apt-get install libopengl0 lldb libpulse0 xvfb
+
+      - run: mkdir -p .tmp
+
+      - name: Download Artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact-name }}
+          path: ${{ needs.build.outputs.artifact-name }}
+
+      # Extract the build artifact to zc-extracted.
+      - name: Extract package
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py extract-package
+          --repo ${{ github.repository }}
+          --config ${{ inputs.config }}
+          --package "${{ needs.build.outputs.artifact-name }}/${{ needs.build.outputs.package-name }}"
+          --artifact-name "${{ needs.build.outputs.artifact-name }}"
+          --build-folder zc-extracted
+
+      # Every replay runs to its end. The longest sets the least a shard can
+      # take, however many shards there are.
+      - name: Run known good uploaded replays
+        if: ${{ env.HAS_ZC_REPLAYS_KEY == 'true' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.ZC_REPLAYS_READ_SECRET_ACCESS_KEY }}
+          BUILD_TYPE: ${{ inputs.config }}
+        run: >
+          bash .github/workflows/run_python.sh scripts/replay_uploads.py
+          --ci ${{ inputs.runs-on }}_${{ inputs.arch }}
+          --shard ${{ matrix.shard_index }}/6
+          --build_folder zc-extracted/bin
+
+      - name: Archive test results
+        if: failure()
+        shell: bash
+        run: |
+          cd .tmp
+          if [[ -d replay_uploads_test_results ]] ; then
+            bash ../.github/workflows/run_python.sh -m tarfile -c replay_uploads_test_results.tar replay_uploads_test_results
+          fi
+
+      # Not named replays-*: the compare report collects those as test suite shards.
+      - name: Upload test results
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: replay-uploads-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ matrix.shard_index }}-of-6
+          path: ${{ github.workspace }}/.tmp/replay_uploads_test_results.tar
 
   # Its own job, so the unit tests run alongside the replay shards.
   unit-tests:
