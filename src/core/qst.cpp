@@ -545,7 +545,7 @@ PACKFILE *open_quest_file(int32_t *open_error, const char *filename, bool show_p
 		{
 			if(!oldquest)
 			{
-				delete_file(tmpfilename);
+				util::delete_file(tmpfilename);
 			}
 			box_out("error.");
 			box_eol();
@@ -557,7 +557,7 @@ PACKFILE *open_quest_file(int32_t *open_error, const char *filename, bool show_p
     
 	if(!oldquest)
 	{
-		delete_file(tmpfilename);
+		util::delete_file(tmpfilename);
 	}
     
 	box_out("okay.");
@@ -1201,7 +1201,7 @@ static bool check_keyfile(char const* path, char const* ext, bool hashed, char c
 {
 	char keyfilename[2048];
 	replace_extension(keyfilename, path, ext, 2047);
-	if(!exists(keyfilename))
+	if(!util::file_exists(keyfilename))
 		return false;
 	bool ret = false;
 	
@@ -1698,7 +1698,7 @@ extern DATAFILE *sfxdata;
   default:
   pack_fclose(f);
   if(!oldquest)
-  delete_file(tmpfilename);
+  util::delete_file(tmpfilename);
   return ret;
   break;
   }
@@ -2734,9 +2734,9 @@ static int32_t _lq_int(const char *filename, zquestheader *Header, miscQdata *Mi
     
     if(!oldquest)
     {
-        if(exists(tmpfilename))
+        if(util::file_exists(tmpfilename))
         {
-            delete_file(tmpfilename);
+            util::delete_file(tmpfilename);
         }
     }
     
@@ -2848,9 +2848,9 @@ invalid:
     
     if(!oldquest)
     {
-        if(exists(tmpfilename))
+        if(util::file_exists(tmpfilename))
         {
-            delete_file(tmpfilename);
+            util::delete_file(tmpfilename);
         }
     }
 

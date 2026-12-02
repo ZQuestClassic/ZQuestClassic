@@ -89,7 +89,7 @@ extern map_and_screen map_page[MAX_MAPPAGE_BTNS];
           default:      \
           pack_fclose(f);\
           if(!oldquest) \
-            delete_file(tmpfilename);\
+            util::delete_file(tmpfilename);\
           return ret;   \
           break;        \
         }

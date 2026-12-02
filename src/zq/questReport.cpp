@@ -130,7 +130,7 @@ void showQuestReport()
 					if(!prompt_for_new_file_compat("Save Quest Report (.txt)","txt",NULL,datapath,false))
 						return false;
 						
-					if(exists(temppath))
+					if(util::file_exists(temppath))
 					{
 						if(!alert_confirm("Confirm Overwrite","File already exists. Overwrite?"))
 							return false;

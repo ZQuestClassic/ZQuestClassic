@@ -447,7 +447,7 @@ int32_t onSaveAs()
 	// TODO: stop using temppath.
 	strcpy(temppath, path.c_str());
 
-	if(exists(temppath))
+	if(util::file_exists(temppath))
 	{
 		if(OverwriteProtection)
 		{

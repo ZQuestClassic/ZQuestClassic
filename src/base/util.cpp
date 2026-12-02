@@ -1065,6 +1065,28 @@ namespace util
 		return path.filename().string();
 	}
 
+	bool file_exists(const fs::path& path)
+	{
+		std::error_code ec;
+		return fs::is_regular_file(path, ec);
+	}
+
+	void delete_file(const fs::path& path)
+	{
+		std::error_code ec;
+		// Never a directory (fs::remove would delete an empty one).
+		auto status = fs::symlink_status(path, ec);
+		if (!ec && !fs::is_directory(status))
+			fs::remove(path, ec);
+	}
+
+	uint64_t file_size(const fs::path& path)
+	{
+		std::error_code ec;
+		auto size = fs::file_size(path, ec);
+		return ec ? 0 : (uint64_t)size;
+	}
+
 	fs::path nearest_existing_directory(const fs::path& dir)
 	{
 		std::error_code ec;

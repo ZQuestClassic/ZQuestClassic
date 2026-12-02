@@ -3329,7 +3329,7 @@ int32_t onGUISnapshot()
 	{
 		snprintf(buf, sizeof(buf), "%szc_screen%05d.%s", get_snap_str(), ++num, snapshotformat_str[SnapshotFormat][1]);
 	}
-	while(num<99999 && exists(buf));
+	while(num<99999 && util::file_exists(buf));
 
 	ALLEGRO_BITMAP* bitmap = render_zc_capture();
 	bool saved = bitmap && al_save_bitmap(buf, bitmap);
@@ -3354,7 +3354,7 @@ int32_t onNonGUISnapshot()
 	{
 		snprintf(buf, sizeof(buf), "%szc_screen%05d.%s", get_snap_str(), ++num, snapshotformat_str[SnapshotFormat][1]);
 	}
-	while(num<99999 && exists(buf));
+	while(num<99999 && util::file_exists(buf));
 
 	if (hero_scr && no_subscreen() && !(hero_scr->flags3&fNOSUBSCROFFSET) && !key[KEY_ALT])
 	{
@@ -3397,7 +3397,7 @@ int32_t onSaveMapPic()
 	{
 		snprintf(buf, sizeof(buf), "%szc_screen%05d.png", get_snap_str(), ++num);
 	}
-	while(num<99999 && exists(buf));
+	while(num<99999 && util::file_exists(buf));
 	
 	BITMAP* mappic = create_bitmap_ex(8,(256*16),(176*8));
 	clear_to_color(mappic, BLACK);

@@ -791,7 +791,7 @@ char const* getSnapName()
 	{
 		snprintf(snapbuf, sizeof(snapbuf), "%szquest_screen%05d.%s", get_snap_str(), ++num, snapshotformat_str[SnapshotFormat][1]);
 	}
-	while(num<99999 && exists(snapbuf));
+	while(num<99999 && util::file_exists(snapbuf));
 	
 	return snapbuf;
 }

@@ -1254,7 +1254,7 @@ int32_t load_quest(gamedata *g, bool report, byte printmetadata)
 		// and failing that, by looking for the file name anywhere under the quest
 		// directory. This lets save files keep working when quests (or entire folders of
 		// them) get moved around.
-		if (!exists(qstpath))
+		if (!util::file_exists(qstpath))
 		{
 			Z_error("File not found \"%s\". Searching...\n", qstpath);
 
@@ -1263,7 +1263,7 @@ int32_t load_quest(gamedata *g, bool report, byte printmetadata)
 			// paths resolve against the quest directory. On a hit, update the
 			// save's recorded path so the search isn't needed again.
 			auto try_path = [&](const std::string& candidate, const std::string& stored) {
-				if (exists(candidate.c_str()))
+				if (util::file_exists(candidate))
 				{
 					snprintf(qstpath, 2048, "%s", candidate.c_str());
 					g->header.qstpath = stored;
@@ -1343,7 +1343,7 @@ int32_t load_quest(gamedata *g, bool report, byte printmetadata)
 		snprintf(qstpath, 2048, "%s", testingqst_name.c_str());
 	}
 	
-	if(!exists(qstpath)) ret = qe_notfound;
+	if(!util::file_exists(qstpath)) ret = qe_notfound;
 	
 	if(!ret)
 	{

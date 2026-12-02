@@ -140,7 +140,7 @@ bool ZCMidiDlg::handleMessage(const GUI::DialogMessage<message>& msg)
 			if (auto fname = prompt_for_new_file(fmt::format("Save MIDI: {}", tunes[tune].song_title),
 				"", list, "tune.mid"))
 			{
-				if(exists(fname->c_str()))
+				if(util::file_exists(fname->c_str()))
 				{
 					if (!alert_confirm("Overwrite?", fmt::format("File '{}' already exists;"
 						" overwrite it?", *fname)))

@@ -158,6 +158,12 @@ namespace util
 	std::string create_temp_file_path(std::string final_destination);
 	bool is_subpath_of(const fs::path& base, const fs::path& sub);
 	std::string get_filename(const fs::path& path);
+	// True if `path` is a file. False for a directory, or if it can't be checked.
+	bool file_exists(const fs::path& path);
+	// Deletes a file, if it exists. Failing to is not an error.
+	void delete_file(const fs::path& path);
+	// The size of a file in bytes, or 0 if it does not exist or can't be read.
+	uint64_t file_size(const fs::path& path);
 	// Walks up from `dir` until it finds a directory that exists. Returns an
 	// empty path if none of its ancestors do either.
 	fs::path nearest_existing_directory(const fs::path& dir);

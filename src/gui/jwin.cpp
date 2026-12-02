@@ -9138,7 +9138,7 @@ int32_t onSnapshot2()
     {
         snprintf(buf, sizeof(buf), "zelda%03d.bmp", ++num);
     }
-    while(num<999 && exists(buf));
+    while(num<999 && util::file_exists(buf));
     
     PALETTE temppal;
     get_palette(temppal);
