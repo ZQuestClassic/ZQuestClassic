@@ -286,36 +286,12 @@ jobs:
         with:
           enableCrossOsArchive: true
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
+      - name: Set up with the build
+        uses: ./.github/actions/setup-uploaded-replays
         with:
-          python-version: '3.12'
-          cache: pip
-
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
-
-      - name: Install Linux Test Dependencies
-        if: ${{ contains(inputs.runs-on, 'ubuntu') }}
-        run: sudo apt-get update && sudo apt-get install libopengl0 lldb libpulse0 xvfb ${{ inputs.config == 'Asan' && 'llvm' || '' }}
-
-      - run: mkdir -p .tmp
-
-      - name: Download Artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: ${{ needs.build.outputs.artifact-name }}
-          path: ${{ needs.build.outputs.artifact-name }}
-
-      # Extract the build artifact to zc-extracted.
-      - name: Extract package
-        run: >
-          bash .github/workflows/run_python.sh .github/workflows/ci.py extract-package
-          --repo ${{ github.repository }}
-          --config ${{ inputs.config }}
-          --package "${{ needs.build.outputs.artifact-name }}/${{ needs.build.outputs.package-name }}"
-          --artifact-name "${{ needs.build.outputs.artifact-name }}"
-          --build-folder zc-extracted
+          artifact-name: ${{ needs.build.outputs.artifact-name }}
+          package-name: ${{ needs.build.outputs.package-name }}
+          config: ${{ inputs.config }}
 
       # Every replay runs to its end. The longest sets the least a shard can
       # take, however many shards there are.

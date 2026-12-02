@@ -1,0 +1,55 @@
+name: Set up to run the uploaded replays
+description: >
+  Everything a job needs, after checking out the repository, to run
+  scripts/replay_uploads.py with a build from the build job: Python and its
+  packages, what zplayer needs to run on Linux, and the build extracted to
+  zc-extracted.
+
+inputs:
+  artifact-name:
+    description: The build job's artifact-name output
+    required: true
+  package-name:
+    description: The build job's package-name output
+    required: true
+  config:
+    description: The build's config (RelWithDebInfo, Asan, ...)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+        cache: pip
+
+    - name: Install Python dependencies
+      shell: bash
+      run: pip install -r requirements.txt
+
+    # llvm provides llvm-symbolizer, without which ASan reports have no symbols.
+    - name: Install Linux Test Dependencies
+      shell: bash
+      run: sudo apt-get update && sudo apt-get install libopengl0 lldb libpulse0 xvfb ${{ inputs.config == 'Asan' && 'llvm' || '' }}
+
+    - shell: bash
+      run: mkdir -p .tmp
+
+    - name: Download Artifacts
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ inputs.artifact-name }}
+
+    # Extract the build artifact to zc-extracted.
+    - name: Extract package
+      shell: bash
+      run: >
+        bash .github/workflows/run_python.sh .github/workflows/ci.py extract-package
+        --repo ${{ github.repository }}
+        --config ${{ inputs.config }}
+        --package "${{ inputs.artifact-name }}/${{ inputs.package-name }}"
+        --artifact-name "${{ inputs.artifact-name }}"
+        --build-folder zc-extracted
