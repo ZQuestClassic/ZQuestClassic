@@ -42,81 +42,10 @@ fixed rad_to_fixed(T d)
     return ftofix(radtoFix(d));
 }
 
-sprite::sprite(): solid_object()
+sprite::sprite()
 {
-    uid = 0;
-	parent = nullptr;
-	screen_spawned = current_screen = -1;
-	isspawning = false;
-    x=y=z=tile=shadowtile=cs=flip=c_clk=clk=xofs=yofs=shadowxofs=shadowyofs=zofs=fall=fakefall=fakez=0;
-    slopeid = 0;
-    onplatid = 0;
-    txsz=1;
-    tysz=1;
-    id=-1;
-    hzsz=1;
     yofs=(get_qr(qr_OLD_DRAWOFFSET)?playing_field_offset:original_playing_field_offset);
     dir=down;
-    angular=can_freeze_from_holdup=false;
-    drawstyle=0;
-    extend=0;
-    wpnsprite = 0;
-    lasthitclk=0;
-    lasthit=0;
-    angle=0;
-    misc=0;
-	flickercolor = -1;
-	flickertransp = -1;
-    pit_pulldir = -1;
-	pit_pullclk = 0;
-	fallclk = 0;
-	fallCombo = 0;
-	o_cset = 0;
-	drownclk = 0;
-	drownCombo = 0;
-	
-    for(int32_t i=0; i<10; i++)
-    {
-        dummy_int[i]=0;
-        dummy_fix[i]=0;
-        dummy_float[i]=0;
-        dummy_bool[i]=false;
-    }
-    
-    scriptflag=0;
-    for(int32_t i=0; i<32; i++) miscellaneous[i] = 0;
-    
-    script_no_colldet = 0;
-    scrconfig.clear();
-    scripttile = -1;
-    scriptflip = -1;
-    do_animation = true;
-    rotation = 0;
-    scale = 0;
-    moveflags = move_none;
-    drawflags = 0;
-	knockbackflags = 0;
-	knockbackSpeed = 4; //default speed
-	script_knockback_clk = 0;
-	script_knockback_speed = 0;
-	screenedge = 0;
-	scriptshadowtile = -1;
-	glowRad = 0;
-	glowShape = 0;
-	glowOffset = 0;
-	switch_hooked = false;
-	ignore_delete = 0;
-	can_flicker = true;
-	spr_shadow = iwShadow;
-	spr_death = iwDeath;
-	spr_spawn = iwSpawn;
-	spr_death_anim_clk = 0;
-	spr_death_anim_frm = 0;
-	spr_spawn_anim_clk = 0;
-	spr_spawn_anim_frm = 0;
-	hide_hitbox = false;
-	behind = false;
-	invis_timer = 0;
 }
 
 sprite::sprite(sprite const & other):
@@ -154,8 +83,6 @@ sprite::sprite(sprite const & other):
 	viewport_suspend_range(other.viewport_suspend_range),
 	viewport_despawn_range(other.viewport_despawn_range)
 {
-    uid = 0;
-	parent = nullptr;
 	setParent(other.parent);
 	screen_spawned = other.screen_spawned;
 	current_screen = other.current_screen;
@@ -177,74 +104,10 @@ sprite::sprite(sprite const & other):
 sprite::sprite(zfix X,zfix Y,int32_t T,int32_t CS,int32_t F,int32_t Clk,int32_t Yofs):
     tile(T),cs(CS),flip(F),clk(Clk),yofs(Yofs)
 {
-	parent = nullptr;
 	x = X;
 	y = Y;
-    uid = 0;
 	screen_spawned=current_screen=get_screen_for_world_xy(x.getInt(), y.getInt());
-    isspawning = false;
-    slopeid = 0;
-    onplatid = 0;
-    hit_width=hit_height=16;
-    hxofs=hyofs=xofs=0;
-    txsz=1;
-    tysz=1;
-    id=-1;
-    dir=down;
-    angular=can_freeze_from_holdup=false;
-    extend=0;
-    
-    scriptflag=0;
-    for(int32_t i=0; i<32; i++) miscellaneous[i] = 0;
-    
-    script_no_colldet = 0;
-    scrconfig.clear();
-    scripttile = -1;
-    scriptflip = -1;
-    rotation = 0;
-    moveflags = move_none;
-	knockbackflags = 0;
-	knockbackSpeed = 4; //default speed
-	script_knockback_clk = 0;
-	script_knockback_speed = 0;
-    scale = 0;
-    do_animation = true;
-    drawstyle=0;
-    lasthitclk=0;
-    lasthit=0;
-    angle=0;
-    hzsz=1;
-    misc=0;
-	flickercolor = -1;
-	flickertransp = -1;
-    c_clk=0;
-    shadowtile=0;
-    screenedge = 0;
-    scriptshadowtile = -1;
-    pit_pulldir = -1;
-    pit_pullclk = 0;
-    fallclk = 0;
-    fallCombo = 0;
-    o_cset = 0;
-    drownclk = 0;
-    drownCombo = 0;
-    drawflags = 0;
-	glowRad = 0;
-	glowShape = 0;
-	glowOffset = 0;
-	switch_hooked = false;
-	ignore_delete = 0;
-	can_flicker = true;
-	invis_timer = 0;
-	
-	//Defaults for old hardcoded sprites
-	spr_shadow = iwShadow;
-	spr_death = iwDeath;
-	spr_spawn = iwSpawn;
-	spr_death_anim_clk = 0;
-	spr_death_anim_frm = 0;
-	spr_spawn_anim_clk = 0;
-	spr_spawn_anim_frm = 0;
+	dir=down;
 }
 
 // A sprite copied by assignment holds the uid of the sprite it was copied from, without being

@@ -36,7 +36,7 @@ public:
 	static void reset_uid_counter();
 
     //unique sprite ID
-    int32_t uid;
+    int32_t uid = 0;
     int32_t getUID()
     {
 		if (!uid)
@@ -49,7 +49,7 @@ public:
 	// reassignUid. Returns 0 if it had none.
 	int32_t takeUID();
 
-	sprite* parent;
+	sprite* parent = nullptr;
 	std::vector<sprite*> children;
 	bool isolated_freeze_viewport = false;
 	void setParent(sprite* s)
@@ -61,11 +61,11 @@ public:
 			parent->children.push_back(this);
 	}
 
-    uint8_t screen_spawned, current_screen;
+    uint8_t screen_spawned = -1, current_screen = -1;
     zfix z,fall,fakefall,fakez;
-    int32_t tile,shadowtile,cs,flip,c_clk,clk,misc;
-    int16_t flickercolor;
-	int16_t flickertransp;
+    int32_t tile = 0, shadowtile = 0, cs = 0, flip = 0, c_clk = 0, clk = 0, misc = 0;
+    int16_t flickercolor = -1;
+	int16_t flickertransp = -1;
 	zfix xofs,yofs,zofs;
     zfix shadowxofs,shadowyofs;
     // no hzofs - it's always equal to zofs.
@@ -75,74 +75,74 @@ public:
      * To jump over a sprite, you must be higher than its z+hzsz.
      * Enemies have hzsz of 0 so that Hero can jump over them (see LA.)
      */
-    int32_t hzsz;
+    int32_t hzsz = 1;
 	// tile width
-    int32_t txsz = -1;
+    int32_t txsz = 1;
 	// tile height
-	int32_t tysz = -1;
+	int32_t tysz = 1;
     // Specific to the sprite subclass. For items, this is the item type. For weapons, it's the weapon type. etc.
     // Not unique. For a unique identifer, use "getUID()".
     // If negative, the sprite will not render.
-    int32_t id;
+    int32_t id = -1;
     zfix slopeid;
     byte onplatid = 0;
-    bool angular;
+    bool angular = false;
     // True if sprite is an enemy or an enemy weapon. Only used to freeze these sprites when `freeze_holdup`
     // is true (which is when the player is holding up an item)
-    bool can_freeze_from_holdup;
+    bool can_freeze_from_holdup = false;
     bool is_frozen = false;
     bool is_within_freeze_viewport = true;
-    double angle; // TODO: bad for replays
-    int32_t lasthit, lasthitclk;
-    int32_t dummy_int[10];
+    double angle = 0; // TODO: bad for replays
+    int32_t lasthit = 0, lasthitclk = 0;
+    int32_t dummy_int[10] = {};
     zfix dummy_fix[10];
-    float dummy_float[10];
-    bool dummy_bool[10];
-    int32_t drawstyle;                                          //0=normal, 1=translucent, 2=cloaked
-    int32_t extend;
+    float dummy_float[10] = {};
+    bool dummy_bool[10] = {};
+    int32_t drawstyle = 0;                                          //0=normal, 1=translucent, 2=cloaked
+    int32_t extend = 0;
     // Scripting additions
-    int32_t miscellaneous[32];
-    int script_no_colldet;
-    int32_t wpnsprite; //wpnsprite is new for 2.6 -Z
-    dword scriptflag;
+    int32_t miscellaneous[32] = {};
+    int script_no_colldet = 0;
+    int32_t wpnsprite = 0; //wpnsprite is new for 2.6 -Z
+    dword scriptflag = 0;
 	script_config scrconfig;
-    int32_t scripttile;
-    signed char scriptflip;
-    bool do_animation;
-    int32_t rotation;
-    int32_t scale; 
-    move_flags moveflags;
-    byte drawflags;
-	byte knockbackflags;
-	byte screenedge;
-	int32_t scriptshadowtile;
+    int32_t scripttile = -1;
+    signed char scriptflip = -1;
+    bool do_animation = true;
+    int32_t rotation = 0;
+    int32_t scale = 0;
+    move_flags moveflags = move_none;
+    byte drawflags = 0;
+	byte knockbackflags = 0;
+	byte screenedge = 0;
+	int32_t scriptshadowtile = -1;
 #define FLAG_NOSLIDE 0x01
 #define FLAG_NOSCRIPTKNOCKBACK 0x02
-	byte knockbackSpeed;
-	int32_t script_knockback_clk;
-	int32_t script_knockback_speed;
-	int32_t pit_pulldir; // Pitfall pull direction
-	int32_t pit_pullclk; // Pitfall pull clk
-	int32_t fallclk; // Pitfall fall clk
-	int32_t fallCombo; // Pitfall fallen combo
+	byte knockbackSpeed = 4;
+	int32_t script_knockback_clk = 0;
+	int32_t script_knockback_speed = 0;
+	int32_t pit_pulldir = -1; // Pitfall pull direction
+	int32_t pit_pullclk = 0; // Pitfall pull clk
+	int32_t fallclk = 0; // Pitfall fall clk
+	int32_t fallCombo = 0; // Pitfall fallen combo
 	int32_t o_tile = 0;
-	int32_t o_cset; // Storage var for an old cset; used by pitfalls
-	int32_t drownclk; // Pitfall fall clk
-	int32_t drownCombo; // Pitfall fallen combo
-	bool isspawning;
-	bool can_flicker;
-	bool hide_hitbox;
-    bool behind;
-	int invis_timer;
+	int32_t o_cset = 0; // Storage var for an old cset; used by pitfalls
+	int32_t drownclk = 0; // Pitfall fall clk
+	int32_t drownCombo = 0; // Pitfall fallen combo
+	bool isspawning = false;
+	bool can_flicker = true;
+	bool hide_hitbox = false;
+    bool behind = false;
+	int invis_timer = 0;
 	
-	word spr_shadow, spr_death, spr_spawn;
-	int16_t spr_death_anim_clk, spr_spawn_anim_clk;
-	byte spr_death_anim_frm, spr_spawn_anim_frm;
+	word spr_shadow = iwShadow, spr_death = iwDeath, spr_spawn = iwSpawn;
+	int16_t spr_death_anim_clk = 0, spr_spawn_anim_clk = 0;
+	byte spr_death_anim_frm = 0, spr_spawn_anim_frm = 0;
 	
-	byte glowRad, glowShape;
-	int32_t glowOffset;
+	byte glowRad = 0, glowShape = 0;
+	int32_t glowOffset = 0;
 	
-	int32_t ignore_delete;
+	int32_t ignore_delete = 0;
 	
 	zfix custom_gravity, custom_terminal_v;
 
