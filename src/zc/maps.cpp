@@ -3326,7 +3326,10 @@ void trigger_secrets_for_screen(TriggerSource source, mapscr* scr, bool high16on
 		get_screen_state(scr->screen).triggered_secrets = true;
 
 	bool do_replay_comment = true;
-	bool from_active_screen = true;
+	// `scr` is usually on screen, but not always: a string that a guy in a cave or
+	// item cellar starts belongs to the screen the player came from, and can
+	// trigger secrets there. That screen has no positions in the current region.
+	bool from_active_screen = is_in_current_region(scr);
 	trigger_secrets_for_screen_internal(create_screen_handles(scr), from_active_screen, high16only, single, do_replay_comment);
 
 	// Respect secret state carryovers for active screens.
