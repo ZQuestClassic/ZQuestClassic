@@ -65,17 +65,20 @@
 #
 #   python scripts/replay_uploads.py --update --update_known_good
 #
-# A baseline has to be trustworthy, so --update records with the JIT and ZASM
-# optimizer disabled. When building or refreshing the list, each replay that updates
-# is then asserted with both enabled. Those that fail are asserted again with both
-# disabled, and listed as likely JIT/optimizer bugs if they pass that way, or as
-# replay bugs if not. Either way they are not known good.
+# Two things keep a baseline trustworthy. First, --update records with the JIT and
+# ZASM optimizer disabled. When building or refreshing the list, each replay that
+# updates is then asserted with both enabled. Those that fail are asserted again with
+# both disabled, and listed as likely JIT/optimizer bugs if they pass that way, or as
+# replay bugs if not. Either way they are not known good. Second, baselines never
+# contain raw key events (keys not bound to a game button, so whatever the player
+# typed). They are removed when a copy is made and again before every --update, so a
+# replay that needs them fails to update and can't become known good.
 #
 # CI (the "Replay uploads" jobs in .github/workflows/test.yml, Linux x64 only) runs
 # --ci, which downloads just the pinned baselines and their qst files. It has no
 # ~/.aws profile: it provides a key for the baselines bucket as AWS_ACCESS_KEY_ID /
-# AWS_SECRET_ACCESS_KEY. That key cannot reach the originals; that is why the
-# baselines have their own bucket.
+# AWS_SECRET_ACCESS_KEY. That key cannot reach the originals, which still have their
+# raw key events; that is why the baselines have their own bucket.
 
 import argparse
 import csv
@@ -331,6 +334,31 @@ def get_step_frame(step: str) -> int:
     return int(step.split(' ', 2)[1])
 
 
+# A key bound to a game button is recorded as that button, so a raw key step is an
+# unbound key: a typed name, a cheat, a system key - or anything typed into the
+# wrong window. None of it belongs in a baseline.
+def is_raw_key_step(step: str) -> bool:
+    # Some key names have spaces ("2 PAD"), so don't count the parts.
+    parts = step.split(' ')
+    return parts[0] in ('D', 'U') and len(parts) >= 4 and parts[2] == 'k'
+
+
+def strip_raw_key_steps(steps: list[str]) -> list[str]:
+    return [s for s in steps if not is_raw_key_step(s)]
+
+
+# Rewrites the replay without its raw key steps. Returns how many were removed.
+def strip_raw_key_steps_from_file(path: Path) -> int:
+    meta, steps = read_replay(path)
+    stripped = strip_raw_key_steps(steps)
+    if len(stripped) == len(steps):
+        return 0
+    meta['length'] = len(stripped)
+    lines = [f'M {k} {v}' for k, v in meta.items()] + stripped
+    path.write_text('\n'.join(lines), 'utf-8')
+    return len(steps) - len(stripped)
+
+
 def get_replay_pin(key: str) -> dict:
     """The length (number of steps) and frames of the local copy of an uploaded replay."""
     meta, steps = read_replay(get_replay_path(key))
@@ -495,20 +523,16 @@ def init_updated_replay(key: str, pin: dict | None):
     meta['replay_upload_key'] = key
     meta['replay_upload_length'] = pin['length']
     meta['replay_upload_frames'] = pin['frames']
-    meta['length'] = pin['length']
+    # The pin counts the original's steps; the copy has fewer once the raw key
+    # steps are gone.
+    steps = strip_raw_key_steps(steps[: pin['length']])
+    meta['length'] = len(steps)
     meta['frames'] = pin['frames']
 
     new_lines = []
     for meta_key, value in meta.items():
         new_lines.append(f'M {meta_key} {value}')
-
-    # TODO: if we make these replays viewable publicly, should first remove key
-    # events. It's rare that a quest needs them.
-    # if line.startswith('D') or line.startswith('U'):
-    #     parts = line.split(' ')
-    #     if len(parts) == 4 and parts[2] == 'k':
-    #         continue
-    new_lines.extend(steps[: pin['length']])
+    new_lines.extend(steps)
 
     updated_replay_path.write_text('\n'.join(new_lines), 'utf-8')
 
@@ -625,6 +649,15 @@ def run_replays():
     if not updated_paths:
         print('No replays to run')
         sys.exit(1)
+
+    if args.update:
+        num_stripped = [strip_raw_key_steps_from_file(p) for p in updated_paths]
+        num_files = sum(1 for n in num_stripped if n)
+        if num_files:
+            print(
+                f'Removed {sum(num_stripped)} raw key steps from {num_files} replays before updating',
+                flush=True,
+            )
 
     test_results = run_replays_process([*run_args, *updated_paths])
     outcomes = get_run_outcomes(test_results)
