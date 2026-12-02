@@ -48,57 +48,25 @@ sprite::sprite()
     dir=down;
 }
 
-sprite::sprite(sprite const & other):
-	solid_object(other),
-    z(other.z), fall(other.fall), fakez(other.fakez), tile(other.tile),
-    shadowtile(other.shadowtile), cs(other.cs), flip(other.flip),
-    c_clk(other.c_clk), clk(other.clk), misc(other.misc), xofs(other.xofs),
-    yofs(other.yofs), zofs(other.zofs), hzsz(other.hzsz), txsz(other.txsz),
-    tysz(other.tysz), id(other.id), slopeid(other.slopeid),
-    onplatid(other.onplatid), angular(other.angular), can_freeze_from_holdup(other.can_freeze_from_holdup),
-    angle(other.angle), lasthit(other.lasthit), lasthitclk(other.lasthitclk),
-    drawstyle(other.drawstyle), extend(other.extend), wpnsprite(other.wpnsprite),
-	scriptflag(other.scriptflag), scrconfig(other.scrconfig),
-	scripttile(other.scripttile), scriptflip(other.scriptflip),
-	do_animation(other.do_animation), rotation(other.rotation),
-	scale(other.scale), moveflags(other.moveflags), drawflags(other.drawflags),
-	knockbackflags(other.knockbackflags), screenedge(other.screenedge),
-	scriptshadowtile(other.scriptshadowtile), knockbackSpeed(other.knockbackSpeed),
-	script_knockback_clk(other.script_knockback_clk),
-	script_knockback_speed(other.script_knockback_speed),
-	pit_pulldir(other.pit_pulldir), pit_pullclk(other.pit_pullclk),
-	fallclk(other.fallclk), fallCombo(other.fallCombo),
-	o_tile(other.o_tile), o_cset(other.o_cset), drownclk(other.drownclk),
-	drownCombo(other.drownCombo), can_flicker(other.can_flicker),
-	behind(other.behind), invis_timer(other.invis_timer),
-	spr_shadow(other.spr_shadow), spr_death(other.spr_death),
-	spr_spawn(other.spr_spawn),
-	spr_death_anim_clk(other.spr_death_anim_clk),
-	spr_spawn_anim_clk(other.spr_spawn_anim_clk),
-	spr_death_anim_frm(other.spr_death_anim_frm), spr_spawn_anim_frm(other.spr_spawn_anim_frm),
-	glowRad(other.glowRad),
-	glowShape(other.glowShape),
-	glowOffset(other.glowOffset), ignore_delete(other.ignore_delete),
-	custom_gravity(other.custom_gravity), custom_terminal_v(other.custom_terminal_v),
-	viewport_suspend_range(other.viewport_suspend_range),
-	viewport_despawn_range(other.viewport_despawn_range)
+sprite::sprite(sprite const & other)
 {
-	setParent(other.parent);
-	screen_spawned = other.screen_spawned;
-	current_screen = other.current_screen;
-	isspawning = other.isspawning;
-    
-    for(int32_t i=0; i<10; ++i)
-    {
-        dummy_int[i]=other.dummy_int[i];
-        dummy_fix[i]=other.dummy_fix[i];
-        dummy_float[i]=other.dummy_float[i];
-        dummy_bool[i]=other.dummy_bool[i];
-    }
+	sprite::operator=(other);
 
-    for(int32_t i=0; i<32; i++) miscellaneous[i] = other.miscellaneous[i];
-    
-    script_no_colldet = other.script_no_colldet;
+	// The copy is a new sprite: it gets its own uid when asked for one, and has no children.
+	uid = 0;
+	parent = nullptr;
+	children.clear();
+	setParent(other.parent);
+
+	// Copies have never carried these over.
+	isolated_freeze_viewport = false;
+	fakefall = 0;
+	flickercolor = -1;
+	flickertransp = -1;
+	shadowxofs = shadowyofs = 0;
+	is_frozen = false;
+	is_within_freeze_viewport = true;
+	hide_hitbox = false;
 }
 
 sprite::sprite(zfix X,zfix Y,int32_t T,int32_t CS,int32_t F,int32_t Clk,int32_t Yofs):

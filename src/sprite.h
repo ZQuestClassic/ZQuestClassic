@@ -153,6 +153,8 @@ public:
 
     sprite();
     sprite(sprite const & other);
+    // Copies every field, including the uid and parent.
+    sprite& operator=(sprite const&) = default;
     sprite(zfix X,zfix Y,int32_t T,int32_t CS,int32_t F,int32_t Clk,int32_t Yofs);
     virtual ~sprite();
 	virtual void handle_sprlighting();
