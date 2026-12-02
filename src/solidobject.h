@@ -17,10 +17,10 @@ public:
 	zfix x, y, vx, vy;
 	zfix old_x, old_y, old_x2, old_y2;
 	int32_t hit_width=16,hit_height=16;
-	int32_t hxofs,hyofs; // hit offset
-	int32_t sxofs,syofs,sxsz_ofs,sysz_ofs;
-	int32_t solidflags, dir=-1;
-	bool switch_hooked;
+	int32_t hxofs = 0, hyofs = 0; // hit offset
+	int32_t sxofs = 0, syofs = 0, sxsz_ofs = 0, sysz_ofs = 0;
+	int32_t solidflags = 0, dir = -1;
+	bool switch_hooked = false;
 	
 	virtual bool setSolid(bool set);
 	virtual bool getSolid() const;
@@ -41,8 +41,8 @@ public:
 	//Overload to give 'riding sideview platform' behaviors
 	virtual bool sideview_mode() const {return false;}
 protected:
-	bool solid;
-	bool ignore_solid_temp;
+	bool solid = false;
+	bool ignore_solid_temp = false;
 	void solid_push_int(solid_object const* obj, zfix& dx, zfix& dy, int32_t& hdir, bool can_platform);
 	int32_t push_dir() const;
 	
