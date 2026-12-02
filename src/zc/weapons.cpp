@@ -7643,7 +7643,7 @@ void weapon::draw_hitbox()
 	sprite::draw_hitbox();
 }
 //Dummy weapon for visual effects.
-weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t usesprite, int32_t Dir, int32_t, int32_t prntid, int32_t width, int32_t height, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) : sprite(), parentid(prntid)
+weapon::weapon(zfix X, zfix Y, zfix Z, int32_t Id, int32_t usesprite, int32_t prntid, int32_t width, int32_t height) : sprite(), parentid(prntid)
 {
     x=X;
     y=Y;
@@ -7652,7 +7652,7 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t usesprite, int32_t Dir, i
 	txsz = width > 0 ? width : 1;
 	tysz = height > 0 ? height : 1;
     id=Id;
-    dir=zc_max(Dir,0);
+    dir=up;
 	ignoreHero=true;
     yofs=(get_qr(qr_OLD_DRAWOFFSET)?playing_field_offset:original_playing_field_offset) - 2;
     hzsz=1;

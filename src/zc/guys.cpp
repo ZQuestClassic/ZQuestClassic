@@ -3012,7 +3012,7 @@ int32_t enemy::defendNew(int32_t wpnId, int32_t *power, int32_t edef, byte unblo
 				{
 					//Dummy weapon function
 					if ( effect_type > 255 ) effect_type = 0; //Sanity bound the sprite ID.
-					weapon *w = new weapon(x,y-fakez,z,wSSparkle,effect_type,0,0,Hero.getUID(), txsz, tysz,0,0,0,0,0,0,0);
+					weapon *w = new weapon(x,y-fakez,z,wSSparkle,effect_type,Hero.getUID(), txsz, tysz);
 					Lwpns.add(w);
 					break;
 				}
