@@ -475,7 +475,7 @@ int32_t onSaveAs()
 	{
 		set_zq_path(filepath, temppath);
 		update_recent_quest(temppath);
-		snprintf(buf, sizeof(buf), "ZC Editor - [%s]", get_filename(filepath));
+		snprintf(buf, sizeof(buf), "ZC Editor - [%s]", util::find_filename(filepath));
 		set_window_title(buf);
 		InfoDialog("ZQuest",fmt::format("Saved {}",name)).show();
 		saved = autosaved = true;

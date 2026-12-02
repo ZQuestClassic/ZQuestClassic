@@ -55,7 +55,7 @@ void do_extract_zasm_command(const char* quest_path)
 		auto output_folder = get_flag_string("-script-runtime-debug-folder").value_or("zscript-debug");
 		for (auto source_file : zasm_debug_data.source_files)
 		{
-			std::string path = fmt::format("{}/scripts/{}/{}", output_folder, get_filename(qstpath), source_file.path);
+			std::string path = fmt::format("{}/scripts/{}/{}", output_folder, util::find_filename(qstpath), source_file.path);
 			util::replstr(path, "..", "");
 			fs::create_directories(fs::path(path).parent_path().string());
 			std::ofstream out(path, std::ios::binary);

@@ -1124,7 +1124,7 @@ DIALOG gamemode_dlg[] =
 
 static int32_t get_quest_info(zquestheader *header,char *str)
 {
-	if(strlen(get_filename(qstpath)) == 0)
+	if(strlen(util::find_filename(qstpath)) == 0)
 	{
 		str[0]=0;
 		return 0;
@@ -1242,7 +1242,7 @@ bool prompt_for_quest_path(std::string current_qstpath)
 		{
 			strcpy(qstpath, result->c_str());
 			chose_quest = true;
-			gamemode_dlg[2].dp = get_filename(qstpath);
+			gamemode_dlg[2].dp = util::find_filename(qstpath);
 			
 			if(get_quest_info(&h,infostr)==0)
 			{
@@ -1331,7 +1331,7 @@ static int32_t game_details(save_t* save)
 	{
 		textout_ex(framebuf,get_zc_font(font_zfont),"Custom Quest",120,104,1,0);
 		textprintf_ex(framebuf,get_zc_font(font_zfont),120,112,1,0,"%s",
-					  get_filename(header->qstpath.c_str()));
+					  util::find_filename(header->qstpath.c_str()));
 	}
 	
 	if(!header->has_played)

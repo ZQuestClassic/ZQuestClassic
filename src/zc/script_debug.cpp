@@ -94,7 +94,7 @@ void ScriptDebugHandle::update_file()
 	}
 	else if (output_split == OutputSplit::ByScript && !file)
 	{
-		std::string dir = fmt::format("{}/zasm/{}", output_folder, get_filename(qstpath));
+		std::string dir = fmt::format("{}/zasm/{}", output_folder, util::find_filename(qstpath));
 		std::string path = fmt::format("{}/zasm-{}.txt", dir, name);
 
 		al_make_directory(dir.c_str());

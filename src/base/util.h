@@ -158,6 +158,16 @@ namespace util
 	std::string create_temp_file_path(std::string final_destination);
 	bool is_subpath_of(const fs::path& base, const fs::path& sub);
 	std::string get_filename(const fs::path& path);
+	// The part of `path` after its last directory separator: all of it if there is none, and empty
+	// if it ends with one. Points into `path`.
+	const char* find_filename(const char* path);
+	inline char* find_filename(char* path) { return const_cast<char*>(find_filename(static_cast<const char*>(path))); }
+	// The extension of `path` without its dot, or the end of `path` if it has none. Points into
+	// `path`.
+	const char* find_extension(const char* path);
+	inline char* find_extension(char* path) { return const_cast<char*>(find_extension(static_cast<const char*>(path))); }
+	// `path` with its extension replaced (or added, if it has none). `ext` has no dot.
+	std::string replace_extension(const std::string& path, std::string_view ext);
 	// True if `path` is a file. False for a directory, or if it can't be checked.
 	bool file_exists(const fs::path& path);
 	// Deletes a file, if it exists. Failing to is not an error.

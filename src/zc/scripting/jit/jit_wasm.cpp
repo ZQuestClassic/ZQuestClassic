@@ -3866,7 +3866,7 @@ static bool wasm_codegen_impl(zasm_script* script, WasmCodegenResult& out)
 	static bool write_to_disk = get_flag_bool("-jit-save-wasm").value_or(false);
 	if (write_to_disk)
 	{
-		fs::path folder = fs::current_path() / "wasm" / get_filename(qstpath);
+		fs::path folder = fs::current_path() / "wasm" / util::find_filename(qstpath);
 		fs::create_directories(folder);
 		fs::path filename = folder / fmt::format("{}.wasm", comp.builder.moduleName);
     	std::ofstream outfile(filename, std::ios::out | std::ios::binary);

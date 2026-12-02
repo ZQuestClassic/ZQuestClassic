@@ -1087,6 +1087,49 @@ namespace util
 		return ec ? 0 : (uint64_t)size;
 	}
 
+	static bool is_path_separator(char c)
+	{
+#ifdef _WIN32
+		return c == '/' || c == '\\' || c == ':';
+#else
+		return c == '/';
+#endif
+	}
+
+	const char* find_filename(const char* path)
+	{
+		const char* result = path;
+		for (const char* p = path; *p; p++)
+		{
+			if (is_path_separator(*p))
+				result = p + 1;
+		}
+		return result;
+	}
+
+	const char* find_extension(const char* path)
+	{
+		const char* end = path + strlen(path);
+		for (const char* p = end; p > path; p--)
+		{
+			if (p[-1] == '.')
+				return p;
+			if (is_path_separator(p[-1]))
+				break;
+		}
+		return end;
+	}
+
+	std::string replace_extension(const std::string& path, std::string_view ext)
+	{
+		const char* cur_ext = find_extension(path.c_str());
+		std::string result = path.substr(0, cur_ext - path.c_str());
+		if (result.empty() || result.back() != '.')
+			result += '.';
+		result += ext;
+		return result;
+	}
+
 	fs::path nearest_existing_directory(const fs::path& dir)
 	{
 		std::error_code ec;

@@ -6254,7 +6254,7 @@ int32_t quest_access(const char *filename, zquestheader *hdr)
 		return true;
 	
     pwd_dlg[0].dp2=get_zc_font(font_lfont);
-    pwd_dlg[2].dp=get_filename(filename);
+    pwd_dlg[2].dp=(void*)util::find_filename(filename);
     cvs_MD5Context ctx;
     uint8_t md5sum[16]={0};
     char response[33]="";
@@ -6417,7 +6417,7 @@ int32_t load_quest(const char *filename, bool show_progress)
 			
 			if (show_progress)
 			{
-				snprintf(buf, sizeof(buf), "ZC Editor - [%s]", get_filename(filename));
+				snprintf(buf, sizeof(buf), "ZC Editor - [%s]", util::find_filename(filename));
 				set_window_title(buf);
 			}
 		}
@@ -13536,8 +13536,7 @@ static int32_t _save_unencoded_quest_int(const char *filename, bool compressed, 
 	header.data_flags[ZQ_CHEATS2] = 1;
 	header.build=VERSION_BUILD;
 	
-	char zinfofilename[2048];
-	replace_extension(zinfofilename, afname, "zinfo", 2047);
+	std::string zinfofilename = util::replace_extension(afname, "zinfo");
 	
 	box_start(1, "Saving Quest", get_zc_font(font_lfont), font, true);
 	box_out("Saving Quest...");
@@ -13561,7 +13560,7 @@ static int32_t _save_unencoded_quest_int(const char *filename, bool compressed, 
 	
 	if(header.external_zinfo)
 	{
-		PACKFILE *inf = zalleg_pack_fopen_password(zinfofilename, F_WRITE, "");
+		PACKFILE *inf = zalleg_pack_fopen_password(zinfofilename.c_str(), F_WRITE, "");
 		
 		box_out("Writing ZInfo...");
 		if(inf)
@@ -13791,15 +13790,14 @@ static int32_t _save_unencoded_quest_int(const char *filename, bool compressed, 
 	if(header.use_keyfile&&header.dirty_password)
 	{
 		char const* kfname = filename;
-		char keyfilename[2048]={0};
 		zprint2("Writing key files for '%s'\n", kfname);
 		
 		char temp_pw[QSTPWD_LEN] = {0};
 		uint ind = 0;
 		for(char const* ext : {"key","zpwd","zcheat"})
 		{
-			replace_extension(keyfilename, kfname, ext, 2047);
-			PACKFILE *fp = zalleg_pack_fopen_password(keyfilename, F_WRITE, "");
+			std::string keyfilename = util::replace_extension(kfname, ext);
+			PACKFILE *fp = zalleg_pack_fopen_password(keyfilename.c_str(), F_WRITE, "");
 			char msg[80] = {0};
 			snprintf(msg, sizeof(msg), "ZQuest Auto-Generated Quest Password Key File.  DO NOT EDIT!");
 			msg[78]=13;
@@ -13902,7 +13900,7 @@ static std::expected<std::string, std::error_code> create_path_for_backup(const 
 			timestamp = v.value();
 	}
 
-	std::string original_filename = get_filename(original_filepath);
+	std::string original_filename = util::find_filename(original_filepath);
 	std::string save_type = is_timed_save ? "autosave" : "backup";
 
 	std::string backup_filename;

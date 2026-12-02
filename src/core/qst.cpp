@@ -1199,19 +1199,18 @@ static char const* key_namestr[KEYFILE_NUMTY] = {"Master","Cheat","ZPwd"};
 
 static bool check_keyfile(char const* path, char const* ext, bool hashed, char const* typestr, zquestheader* Header)
 {
-	char keyfilename[2048];
-	replace_extension(keyfilename, path, ext, 2047);
+	std::string keyfilename = util::replace_extension(path, ext);
 	if(!util::file_exists(keyfilename))
 		return false;
 	bool ret = false;
 	
 	char password[QSTPWD_LEN] = {0};
-	PACKFILE *fp = zalleg_pack_fopen_password(keyfilename, F_READ,"");
+	PACKFILE *fp = zalleg_pack_fopen_password(keyfilename.c_str(), F_READ,"");
 	char msg[80] = {0};
 	pfread(msg, 80, fp);
 	if(strcmp(msg,"ZQuest Auto-Generated Quest Password Key File.  DO NOT EDIT!"))
 	{
-		zprint2("Found %s Key File '%s' (invalid header)\n", typestr, keyfilename);
+		zprint2("Found %s Key File '%s' (invalid header)\n", typestr, keyfilename.c_str());
 		pack_fclose(fp);
 		return false;
 	}
@@ -1239,7 +1238,7 @@ static bool check_keyfile(char const* path, char const* ext, bool hashed, char c
 	else ret = check_questpwd(Header, password);
 	pack_fclose(fp);
 	zprint2("Found %s Key File '%s' (%s access)\n",
-		typestr, keyfilename, ret ? "valid" : "invalid");
+		typestr, keyfilename.c_str(), ret ? "valid" : "invalid");
 	return ret;
 }
 
@@ -2056,8 +2055,7 @@ static int32_t _lq_int(const char *filename, zquestheader *Header, miscQdata *Mi
 	tempzi.clear();
 	load_tmp_zi = &tempzi;
 
-	char zinfofilename[2048];
-	replace_extension(zinfofilename, filename, "zinfo", 2047);
+	std::string zinfofilename = util::replace_extension(filename, "zinfo");
     int32_t ret=0;
     
     //header
@@ -2073,7 +2071,7 @@ static int32_t _lq_int(const char *filename, zquestheader *Header, miscQdata *Mi
 		box_out(read_ext_zinfo ? "External..." : "Internal...");
 		if(read_ext_zinfo)
 		{
-			PACKFILE *inf=zalleg_pack_fopen_password(zinfofilename, F_READ, "");
+			PACKFILE *inf=zalleg_pack_fopen_password(zinfofilename.c_str(), F_READ, "");
 			ret=readzinfo(inf, tempzi, tempheader);
 			if(inf) pack_fclose(inf);
 			checkstatus(ret);
@@ -2870,7 +2868,7 @@ int32_t loadquest(const char *filename, zquestheader *Header, miscQdata *Misc,
 	bool report, byte qst_num, dword tilesetflags, bool stream_decode)
 {
 	loading_tileset_flags = tilesetflags;
-	const char* basename = get_filename(filename);
+	const char* basename = util::find_filename(filename);
 	zapp_reporting_add_breadcrumb("load_quest", basename);
 	zapp_reporting_set_tag("qst.filename", basename);
 

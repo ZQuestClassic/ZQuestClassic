@@ -252,8 +252,7 @@ void load_udef_colorset(App a, PALETTE pal, ALLEGRO_COLOR* colors)
 	bool defaulted_theme = !(tfnm[0]&&tfnm[0]!='-');
 	strcpy(tmp_themefile, defaulted_theme ? darkthemename : tfnm);
 	
-	fix_filename_case(tmp_themefile);
-	fix_filename_slashes(tmp_themefile);
+	util::regulate_path(tmp_themefile);
 	if(defaulted_theme &&
 		(zc_get_config("Theme", "dvc1_r", 1, a)
 		!= zc_get_config("Theme", "dvc1_r", 2, a)))

@@ -398,7 +398,11 @@ ZCMUSIC * zcmusic_load_file(const char *filename)
 		em_fetch_file(filename);
 #endif
 
-	char *ext=get_extension(filename);
+	// Without the dot. Empty if there is none.
+	std::string ext_str = std::filesystem::path(filename).extension().string();
+	if (!ext_str.empty())
+		ext_str.erase(0, 1);
+	const char *ext = ext_str.c_str();
 	
 	if((strcasecmp(ext,"ogg")==0) && (libflags & ZCMF_OGG))
 	{

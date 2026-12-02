@@ -44,10 +44,10 @@ const char *imgstr[ftMAX] =
 
 int32_t filetype(const char *path)
 {
-    if(path==NULL || strlen(get_filename(path))==0)
+    if(path==NULL || strlen(util::find_filename(path))==0)
         return 0;
 
-    const char* ext = get_extension(path);
+    const char* ext = util::find_extension(path);
 
     for(int32_t i=0; i<ssfmtMAX; ++i)
     {
@@ -853,7 +853,7 @@ int32_t checksave()
         return 1;
 
     char buf[256+20];
-    char *name = get_filename(filepath);
+    char *name = util::find_filename(filepath);
 
     if(name[0]==0)
         snprintf(buf, sizeof(buf), "Save this quest file?");

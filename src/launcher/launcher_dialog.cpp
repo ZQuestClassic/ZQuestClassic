@@ -658,7 +658,7 @@ std::shared_ptr<GUI::Widget> LauncherDialog::view()
 								if (auto result = prompt_for_existing_folder("Save Folder", cur_save_folder))
 								{
 									std::string save_folder = *result;
-									const char* ext = get_extension(save_folder.c_str());
+									const char* ext = util::find_extension(save_folder.c_str());
 									if (strlen(ext))
 										return;
 									char path[4096] = {0};

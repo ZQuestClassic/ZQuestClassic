@@ -1405,7 +1405,7 @@ int32_t load_quest(gamedata *g, bool report, byte printmetadata)
 		}
 		else
 		{
-			oss << "Error loading " << get_filename(qstpath)
+			oss << "Error loading " << util::find_filename(qstpath)
 				<< ":\n" << qst_error[ret] << "\n" << qstpath;
 		}
 
@@ -1433,7 +1433,7 @@ std::string create_replay_path_for_save(const gamedata_header& header)
 {
 	fs::path replay_file_dir = zc_get_config("zeldadx", "replay_file_dir", "replays/");
 	fs::create_directory(replay_file_dir);
-	std::string qst_name = !header.title.empty() ? header.title : get_filename(qstpath);
+	std::string qst_name = !header.title.empty() ? header.title : util::find_filename(qstpath);
 	std::string filename_prefix = fmt::format("{}-{}", qst_name, header.name);
 	sanitize(filename_prefix);
 	return create_new_file_path(replay_file_dir, filename_prefix, REPLAY_EXTENSION).string();

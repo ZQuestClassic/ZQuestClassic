@@ -1017,7 +1017,7 @@ void ZCSFX::load_file(char const* filepath)
 {
 	if (!sound_was_installed)
 		throw zcsfx_io_exception(filepath, false).add_msg("Sound is disabled, cannot load sound files!");
-	string t = get_filename(filepath);
+	string t = util::find_filename(filepath);
 	
 	if (t.ends_with(".wav"))
 		set_internal(new SampleWAV(filepath));
