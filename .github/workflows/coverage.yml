@@ -67,6 +67,12 @@ jobs:
   collect-coverage:
     needs: warm-lfs-cache
     uses: ./.github/workflows/test.yml
+    # What test.yml's uploaded replay jobs ask for (a called workflow gets no
+    # more than its caller has), though they don't run here.
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     with:
       runs-on: ubuntu-22.04
       arch: x64

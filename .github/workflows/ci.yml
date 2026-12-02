@@ -81,6 +81,12 @@ jobs:
             extra-args: --filter playground --frame=keys.zplay=20
       fail-fast: false
     uses: ./.github/workflows/test.yml
+    # What test.yml's uploaded replay jobs ask for (a called workflow gets no
+    # more than its caller has).
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
     with:
       runs-on: ${{ matrix.runs-on }}
       arch: ${{ matrix.arch }}
@@ -94,6 +100,73 @@ jobs:
       GH_PAT_ZSCRIPT_DATABASE: ${{ secrets.GH_PAT_ZSCRIPT_DATABASE }}
       ZC_REPLAYS_READ_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID }}
       ZC_REPLAYS_READ_SECRET_ACCESS_KEY: ${{ secrets.ZC_REPLAYS_READ_SECRET_ACCESS_KEY }}
+
+  # When uploaded replays failed in this run: one compare report for all of
+  # them, built from every shard's results, with what failed and how to accept
+  # it in this job's summary and, for a pull request, in one comment on it
+  # (edited in place by later runs, and by a passing run after a failing one).
+  # A pull request from a fork runs no uploaded replays, and gets no comment.
+  replay-uploads-report:
+    needs: test
+    if: ${{ always() && (needs.test.result == 'failure' || (needs.test.result == 'success' && github.event_name == 'pull_request')) }}
+    name: Replay uploads report
+    runs-on: ubuntu-latest
+    permissions:
+      # Read the run's jobs, comment on the pull request.
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - name: git clone
+        uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
+        with:
+          include: ''
+          enableCrossOsArchive: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      # The results of the failing shards (none when every replay passed).
+      - name: Download uploaded replay results
+        uses: actions/download-artifact@v8
+        with:
+          pattern: replay-uploads-*
+          path: .tmp/replay_report/artifacts
+
+      - name: Report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py report-replay-uploads
+          --repo ${{ github.repository }}
+          --run-id ${{ github.run_id }}
+          --pr ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number || 0 }}
+
+      # In case publishing it to surge failed.
+      - name: Upload compare report
+        uses: actions/upload-artifact@v7
+        with:
+          name: replay-uploads-compare-report
+          path: ${{ github.workspace }}/.tmp/replay_report/uploads_compare_report
+          if-no-files-found: ignore
+          # Re-running this job uploads it again.
+          overwrite: true
+
+      # What failed, for the refresh workflow.
+      - name: Upload summary
+        uses: actions/upload-artifact@v7
+        with:
+          name: replay-report
+          path: ${{ github.workspace }}/.tmp/replay_report/summary.json
+          if-no-files-found: ignore
+          overwrite: true
 
   web:
     needs: warm-lfs-cache

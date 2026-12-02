@@ -262,6 +262,12 @@ jobs:
     # compare baseline, so keep it.
     name: Replay uploads ${{ matrix.shard_index }}/6
     runs-on: ${{ inputs.runs-on }}
+    permissions:
+      # The compare step finds the base branch's latest passing run and
+      # downloads its build.
+      actions: read
+      contents: read
+      pull-requests: read
     env:
       HAS_ZC_REPLAYS_KEY: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID != '' }}
     steps:
@@ -315,13 +321,39 @@ jobs:
           --shard ${{ matrix.shard_index }}/6
           --build_folder zc-extracted/bin
 
+      # Re-run the failing replays with the latest build of the base branch that
+      # passed them, in this job: the replays and their quests are already here,
+      # and that build is a CI artifact, so there is no baseline run to dispatch,
+      # which is what the test suite's compare workflow has to do. The results
+      # go out with the test results below; the Replay uploads report job of
+      # ci.yml builds one compare report from every shard's.
+      - name: Compare failing uploaded replays against the base branch
+        if: ${{ failure() && hashFiles('.tmp/replay_uploads_test_results/test_results.json') != '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py compare-replay-uploads
+          --repo ${{ github.repository }}
+          --arch ${{ inputs.arch }}
+          --compiler ${{ inputs.compiler }}
+          --config ${{ inputs.config }}
+          --runs-on ${{ inputs.runs-on }}
+          --run-id ${{ github.run_id }}
+          --shard ${{ matrix.shard_index }}/6
+
+      # This shard's results and, when the compare step ran, the baseline build's
+      # and a summary of what failed for the report.
       - name: Archive test results
         if: failure()
         shell: bash
         run: |
           cd .tmp
-          if [[ -d replay_uploads_test_results ]] ; then
-            bash ../.github/workflows/run_python.sh -m tarfile -c replay_uploads_test_results.tar replay_uploads_test_results
+          dirs=""
+          [[ -d replay_uploads_test_results ]] && dirs="$dirs replay_uploads_test_results"
+          [[ -d replay_uploads_baseline/test_results ]] && dirs="$dirs replay_uploads_baseline/test_results"
+          [[ -d replay_uploads_summary ]] && dirs="$dirs replay_uploads_summary"
+          if [[ -n "$dirs" ]] ; then
+            bash ../.github/workflows/run_python.sh -m tarfile -c replay_uploads_test_results.tar $dirs
           fi
 
       # Not named replays-*: the compare report collects those as test suite shards.

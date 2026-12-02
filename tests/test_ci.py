@@ -1,3 +1,4 @@
+import json
 import os
 import platform
 import shutil
@@ -77,6 +78,104 @@ class TestCi(unittest.TestCase):
         )
 
         # TODO: add a test for the compare command
+
+
+class TestReplayReport(unittest.TestCase):
+    """The helpers behind `ci.py report-replay-uploads`, on hand-made jobs and
+    test results."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.append(str((root_dir / '.github/workflows').absolute()))
+        import ci
+
+        cls.ci = ci
+
+    def setUp(self):
+        self.maxDiff = None
+        self.work_dir = Path(tempfile.mkdtemp(prefix='test_ci_replays_'))
+
+    def tearDown(self):
+        shutil.rmtree(self.work_dir)
+
+    def test_replay_uploads_outcome(self):
+        def Job(name, conclusion):
+            return {'name': name, 'conclusion': conclusion}
+
+        linux = 'test (ubuntu-22.04, x64, clang, 4, RelWithDebInfo, true) / '
+        windows = 'test (windows-2022, x64, msvc, 5, Release) / '
+        jobs = [
+            Job(linux + 'Replays 1/4', 'failure'),
+            Job(linux + 'Replay uploads 1/6', 'success'),
+            Job(linux + 'Replay uploads 2/6', 'success'),
+            # The platforms without uploaded replays list the job skipped,
+            # with its matrix name unexpanded.
+            Job(windows + 'Replay uploads ${{ matrix.shard_index }}/6', 'skipped'),
+            # The job asking, still running.
+            Job('Replay uploads report', None),
+            Job('web', 'failure'),
+        ]
+        outcome = self.ci._replay_uploads_outcome
+        self.assertEqual(outcome(jobs), 'success')
+
+        jobs[1]['conclusion'] = 'cancelled'
+        self.assertEqual(outcome(jobs), 'other')
+
+        jobs[2]['conclusion'] = 'failure'
+        self.assertEqual(outcome(jobs), 'failure')
+
+        self.assertEqual(outcome([jobs[0], jobs[3]]), 'none')
+        self.assertEqual(outcome([]), 'none')
+
+    def test_sort_uploads_results_by_side(self):
+        shard1 = 'replay-uploads-ubuntu-22.04-x64-clang-1-of-6'
+        shard3 = 'replay-uploads-ubuntu-22.04-x64-clang-3-of-6'
+        for artifact, sides in [
+            (shard1, ['current', 'baseline']),
+            (shard3, ['current']),
+        ]:
+            for side in sides:
+                rel = (
+                    'replay_uploads_test_results'
+                    if side == 'current'
+                    else 'replay_uploads_baseline/test_results'
+                )
+                path = self.work_dir / artifact / rel / 'test_results.json'
+                path.parent.mkdir(parents=True)
+                path.write_text(json.dumps({'side': side}), 'utf-8')
+                (path.parent / 'snapshot.png').write_bytes(b'')
+        summary = self.work_dir / shard1 / 'replay_uploads_summary/shard.json'
+        summary.parent.mkdir()
+        summary.write_text('{}', 'utf-8')
+
+        work = self.work_dir / 'work'
+        self.ci._sort_uploads_results_by_side(self.work_dir, work)
+
+        self.assertEqual(
+            sorted(
+                p.relative_to(work).as_posix() for p in work.rglob('*') if p.is_file()
+            ),
+            [
+                f'baseline/{shard1}/snapshot.png',
+                f'baseline/{shard1}/test_results.json',
+                f'current/{shard1}/snapshot.png',
+                f'current/{shard1}/test_results.json',
+                f'current/{shard3}/snapshot.png',
+                f'current/{shard3}/test_results.json',
+            ],
+        )
+        for side in ['baseline', 'current']:
+            results = json.loads(
+                (work / side / shard1 / 'test_results.json').read_text('utf-8')
+            )
+            self.assertEqual(results, {'side': side})
+        self.assertTrue(summary.exists())
+
+    def test_table_cell(self):
+        self.assertEqual(
+            self.ci._table_cell('CHECK failed at x.cpp:1 f: a || b'),
+            'CHECK failed at x.cpp:1 f: a \\|\\| b',
+        )
 
 
 if __name__ == '__main__':

@@ -61,9 +61,13 @@ This is the production server used by ZC. It's currently only used to facilitate
 
 ## Uploaded replays
 
-Host: DigitalOcean Spaces (S3)
+Host: DigitalOcean Spaces (S3), bucket `zc-replays` (private)
 
-`scripts/replay_uploads.py` downloads the uploaded replays for local testing.
+Replays players opt in to upload, via the API server. `scripts/replay_uploads.py` downloads them for local testing - see the top of that script for the workflows.
+
+A second private bucket, `zc-replay-baselines`, holds the baselines of the "known good" uploaded replays as `<sha256>.zplay.xz`. It is separate so that the keys CI holds cannot reach the uploads themselves, which still carry raw key events (the baselines have them removed). `scripts/replay_uploads_known_good_replays.json` pins each known good replay to one of those by hash, so the json is the pointer and the bucket is the store (like the test suite's replays, but without LFS). CI asserts these replays on every run ("Replay uploads" jobs in [test.yml](https://github.com/ZQuestClassic/ZQuestClassic/blob/main/.github/workflows/test.yml), Linux x64 only). When any fail, the same job re-runs them with the build artifact of the latest base-branch run that passed them (`ci.py compare-replay-uploads`); unlike the test suite's compare workflow, no baseline run is dispatched. The "Replay uploads report" job of ci.yml (`ci.py report-replay-uploads`) then builds one compare report from every shard's results, publishes it to surge.sh (and attaches it as an artifact), and lists what failed in its job summary and, on a pull request from a branch of this repository, in one comment that later runs edit. If the changes are intended, dispatch [replay-uploads-refresh.yml](https://github.com/ZQuestClassic/ZQuestClassic/blob/main/.github/workflows/replay-uploads-refresh.yml) on the branch with the failing run's id (the report has the command): it re-records just the replays that failed there with a fresh build of the branch, uploads the new baselines and commits the new pins to the branch. Without a run id it re-records every known good replay. Its push starts no CI run, so on a pull request branch pull the commit, fold it into yours and push. Both workflows only need the quest files, which come from the public quest database.
+
+Repository secrets, both for the baselines bucket only: `ZC_REPLAYS_READ_ACCESS_KEY_ID` / `ZC_REPLAYS_READ_SECRET_ACCESS_KEY` (a read-only key, used by the CI assert) and `ZC_REPLAYS_WRITE_ACCESS_KEY_ID` / `ZC_REPLAYS_WRITE_SECRET_ACCESS_KEY` (a read/write key, used only by the refresh workflow). Pull requests from forks don't run the assert, and a fork's own runs skip it unless the fork has keys of its own.
 
 ## Archives
 

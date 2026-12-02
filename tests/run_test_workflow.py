@@ -107,13 +107,30 @@ def get_workflow_run(gh: GitHub, repo_str: str, run_id: int):
     return gh.get(f'repos/{repo_str}/actions/runs/{run_id}')
 
 
-# Newest first.
-def get_workflow_runs(gh: GitHub, repo_str: str, workflow: str, branch: str):
+# Newest first. `params` are more filters of the API's (ex: status='completed').
+def get_workflow_runs(gh: GitHub, repo_str: str, workflow: str, branch: str, **params):
     return gh.paginate(
         f'repos/{repo_str}/actions/workflows/{workflow}/runs',
         list_item='workflow_runs',
         branch=branch,
+        **params,
     )
+
+
+# Looks through a branch's runs of a workflow, newest first, for the first one
+# that `accept` returns something for. Returns that run and what `accept`
+# returned, or (None, None). `limit` bounds how many runs are looked at.
+def find_workflow_run(
+    gh: GitHub, repo_str: str, workflow: str, branch: str, accept, limit=None, **params
+):
+    runs = get_workflow_runs(gh, repo_str, workflow, branch, **params)
+    for i, run in enumerate(runs):
+        if limit is not None and i >= limit:
+            break
+        result = accept(run)
+        if result:
+            return run, result
+    return None, None
 
 
 def find_baseline(gh: GitHub, repo_str: str, branch: str = 'main'):
@@ -122,20 +139,25 @@ def find_baseline(gh: GitHub, repo_str: str, branch: str = 'main'):
             return True
 
         jobs = gh.paginate(r['jobs_url'], list_item='jobs')
-        ignore_jobs = ['web', 'compare']
+
+        # The uploaded-replay jobs are advisory: their baselines are refreshed
+        # separately from the test suite's, so a failure there says nothing
+        # about whether this run's suite results can serve as a baseline (that
+        # covers their report job too). A skipped job failed nothing.
+        def is_ignored_job(name: str) -> bool:
+            return name in ('web', 'compare') or 'Replay uploads' in name
+
         if all(
-            job['conclusion'] == 'success'
+            job['conclusion'] in ('success', 'skipped')
             for job in jobs
-            if job['name'] not in ignore_jobs
+            if not is_ignored_job(job['name'])
         ):
             return True
 
         return False
 
-    branch_runs = get_workflow_runs(gh, repo_str, 'ci.yml', branch)
-    most_recent_ok = next(
-        (r for r in branch_runs if is_passing_workflow_run(r)),
-        None,
+    most_recent_ok, _ = find_workflow_run(
+        gh, repo_str, 'ci.yml', branch, is_passing_workflow_run
     )
     if not most_recent_ok:
         raise Exception(
