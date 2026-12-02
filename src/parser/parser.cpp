@@ -13,7 +13,7 @@
 #include "components/zasm/serialize.h"
 #include "parser/ZScript.h"
 #include "parser/config.h"
-#include "zconsole/ConsoleLogger.h"
+#include "base/process_management.h"
 #include "zscrdata.h"
 #include "base/zapp.h"
 #include "core/qrs.h"
@@ -576,7 +576,6 @@ int32_t main(int32_t argc, char **argv)
 	if(cph) delete cph;
 	return res;
 }
-END_OF_MAIN()
 
 extern "C" int compile_script(const char* script_path)
 {

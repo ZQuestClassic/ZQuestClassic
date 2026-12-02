@@ -8,7 +8,13 @@
 #include "base/headers.h"
 #include <fmt/format.h>
 #include "components/zasm/debug_data.h"
-#include "core/zdefs.h"
+#include "components/zasm/instruction.h"
+#include "components/zasm/meta.h"
+#include "base/check.h"
+#include "base/containers.h"
+#include "base/general.h"
+#include "base/util.h"
+#include "base/zapp.h"
 #include <nlohmann/json.hpp>
 #include <cassert>
 #include <typeinfo>

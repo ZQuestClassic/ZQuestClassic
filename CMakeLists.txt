@@ -1279,13 +1279,14 @@ endif()
 if(${BISON_FOUND} AND ${FLEX_FOUND})
 	add_executable(zscript ${ZSCRIPT_CORE_SOURCES} ${PARSER_SOURCES} ${BISON_ZScriptParser_OUTPUTS} ${FLEX_ZScriptLexer_OUTPUTS} ${ZSCRIPT_MODULES})
 	target_include_directories(zscript PRIVATE src)
-	# TODO: do not link allegro w/ zscript compiler.
-	target_link_libraries(zscript PRIVATE base allegro_with_legacy zconsolelogger zasm ${ZSCRIPTLIBSEXTRA})
+	# The compiler is a plain command line tool: it must not depend on Allegro.
+	target_link_libraries(zscript PRIVATE base zasm ${ZSCRIPTLIBSEXTRA})
 	target_compile_definitions(zscript PRIVATE IS_PARSER)
-	# zscript opens no window, so it skips Allegro's macOS "magic main", which starts
-	# a full NSApplication (menu bar and all) before every compile: about half of a
-	# small compile's time. It doesn't link allegro_main either (see below).
-	target_compile_definitions(zscript PRIVATE ALLEGRO_NO_MAGIC_MAIN)
+	if(MSVC)
+		# Every executable gets /SUBSYSTEM:WINDOWS (no console window when the editor runs the
+		# compiler), which expects WinMain. Keep the plain main() entry point.
+		target_link_options(zscript PRIVATE "/ENTRY:mainCRTStartup")
+	endif()
 endif()
 
 #############################################################
