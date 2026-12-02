@@ -316,8 +316,9 @@ static int _install_allegro(int system_id, int *errno_ptr, int (*atexit_ptr)(voi
       _midi_constructor();
       _mouse_constructor();
       _register_bitmap_file_type_init();
-      _register_sample_file_type_init();
-      _register_font_file_type_init();
+      /* local edit: readsmp.c and readfont.c were removed. */
+      /* _register_sample_file_type_init(); */
+      /* _register_font_file_type_init(); */
    #endif
 
    if (errno_ptr)
