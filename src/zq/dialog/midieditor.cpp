@@ -202,7 +202,7 @@ bool MidiEditorDialog::handleMessage(const GUI::DialogMessage<message>& msg)
 				}
 				else
 				{
-					string title = get_filename(temppath);
+					string title = util::find_filename(temppath);
 					local_midiref.song_title = title.substr(0, title.find_last_of("."));
 					if (local_midiref.song_title.size() > MIDI_NAME_LENGTH)
 						local_midiref.song_title = local_midiref.song_title.substr(0, MIDI_NAME_LENGTH);

@@ -4979,7 +4979,7 @@ int32_t onQuest()
 	string title_str = QHeader.title[0] ? fmt::format("\n--- Title ---\n{}\n", QHeader.title) : "Untitled Quest\n";
 	string author_str = QHeader.author[0] ? fmt::format("\n--- Author ---\n{}\n", QHeader.author) : "No Author Listed\n";
 	string qst_ver_str = QHeader.version[0] ? fmt::format("Quest Version: {}\n", QHeader.version) : "";
-	InfoDialog(get_filename(qstpath), fmt::format("{}\n{}ZQ Version: {}\n{}{}",
+	InfoDialog(util::find_filename(qstpath), fmt::format("{}\n{}ZQ Version: {}\n{}{}",
 		relativize_path(string(qstpath)), qst_ver_str, QHeader.getVerStr(), title_str, author_str)).show();
 	return D_O_K;
 }
@@ -5224,8 +5224,7 @@ int32_t onQstPath()
 	{
 		char* path = result->data();
 		chop_path(path);
-		fix_filename_case(path);
-		fix_filename_slashes(path);
+		util::regulate_path(path);
 		strcpy(qstdir,path);
 		strcpy(qstpath,qstdir);
 		zc_set_config("zeldadx","quest_dir",qstdir);

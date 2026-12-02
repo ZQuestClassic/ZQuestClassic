@@ -215,6 +215,60 @@ static void test_make_dirs_for_file()
 	fs::remove_all(dir);
 }
 
+static void test_path_parts()
+{
+	assertEqual(std::string(util::find_filename("quests/a.b/hero.qst")), std::string("hero.qst"));
+	assertEqual(std::string(util::find_filename("hero.qst")), std::string("hero.qst"));
+	assertEqual(std::string(util::find_filename("quests/")), std::string(""));
+	assertEqual(std::string(util::find_filename("")), std::string(""));
+
+	assertEqual(std::string(util::find_extension("quests/a.b/hero.qst")), std::string("qst"));
+	assertEqual(std::string(util::find_extension("hero.tar.gz")), std::string("gz"));
+	// A dot in a folder name is not an extension.
+	assertEqual(std::string(util::find_extension("quests/a.b/hero")), std::string(""));
+	assertEqual(std::string(util::find_extension("hero.")), std::string(""));
+	assertEqual(std::string(util::find_extension("")), std::string(""));
+
+	assertEqual(util::replace_extension("quests/hero.qst", "zinfo"), std::string("quests/hero.zinfo"));
+	assertEqual(util::replace_extension("quests/a.b/hero", "key"), std::string("quests/a.b/hero.key"));
+	assertEqual(util::replace_extension("hero.", "key"), std::string("hero.key"));
+
+#ifdef _WIN32
+	assertEqual(std::string(util::find_filename("C:\\quests\\hero.qst")), std::string("hero.qst"));
+	assertEqual(std::string(util::find_filename("C:hero.qst")), std::string("hero.qst"));
+	assertEqual(std::string(util::find_extension("quests\\a.b\\hero")), std::string(""));
+#endif
+}
+
+static void test_file_helpers()
+{
+	fs::path dir = fs::temp_directory_path() / "zc_util_test_file_helpers";
+	fs::remove_all(dir);
+	fs::create_directories(dir / "folder");
+	fs::path file = dir / "file.txt";
+	{
+		std::ofstream out(file, std::ios::binary);
+		out << "12345";
+	}
+
+	assertEqual(util::file_exists(file), true);
+	assertEqual(util::file_exists(dir / "folder"), false);
+	assertEqual(util::file_exists(dir / "missing.txt"), false);
+	assertEqual(util::file_exists(""), false);
+
+	assertEqual(util::file_size(file), (uint64_t)5);
+	assertEqual(util::file_size(dir / "missing.txt"), (uint64_t)0);
+
+	// Only files are deleted.
+	util::delete_file(dir / "folder");
+	assertEqual(fs::is_directory(dir / "folder"), true);
+	util::delete_file(dir / "missing.txt");
+	util::delete_file(file);
+	assertEqual(fs::exists(file), false);
+
+	fs::remove_all(dir);
+}
+
 static void test_is_web_url()
 {
 	assertTrue(util::is_web_url("https://zquestclassic.com/releases/"));
@@ -298,6 +352,8 @@ TestResults test_util(bool verbose)
 		{ "make_dirs_for_file", test_make_dirs_for_file },
 		{ "fuzzy_match_score", test_fuzzy_match_score },
 		{ "is_web_url", test_is_web_url },
+		{ "path_parts", test_path_parts },
+		{ "file_helpers", test_file_helpers },
 	};
 
 	for (auto& test : tests)

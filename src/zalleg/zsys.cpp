@@ -187,7 +187,7 @@ char *zc_make_relative_filename(char *dest, const char *path, const char *filena
 void chop_path(char *path)
 {
     int32_t p = (int32_t)strlen(path);
-    int32_t f = (int32_t)strlen(get_filename(path));
+    int32_t f = (int32_t)strlen(util::find_filename(path));
 
     // When the path is nothing but a filename there is no directory to keep,
     // so this clears it. Leaving it be would let a stray filename persist in

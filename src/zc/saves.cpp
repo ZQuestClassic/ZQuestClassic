@@ -146,7 +146,7 @@ static fs::path create_path_for_new_save(gamedata_header* header)
 
 	std::string title = header->title;
 	if (title.empty())
-		title = get_filename(header->qstpath.c_str());
+		title = util::find_filename(header->qstpath.c_str());
 
 	std::string filename_prefix = fmt::format("{}-{}-{}", timestamp, title, header->name);
 	util::sanitize(filename_prefix);
@@ -2261,7 +2261,7 @@ bool saves_load(std::string& err)
 
 		auto standalone_gamedata = new gamedata();
 		standalone_gamedata->header.qstpath = standalone_quest.string();
-		standalone_gamedata->header.name = get_filename(standalone_quest.string().c_str());
+		standalone_gamedata->header.name = util::find_filename(standalone_quest.string().c_str());
 
 		if (auto r = saves_create_slot(standalone_gamedata, path); !r)
 		{

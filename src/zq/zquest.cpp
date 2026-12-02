@@ -3592,7 +3592,7 @@ int32_t playMusic()
 	{
 		set_zq_path(midipath, temppath);
 		
-		ext=get_extension(midipath);
+		ext=util::find_extension(midipath);
 		
 		if(
 			(stricmp(ext,"ogg")==0)||
