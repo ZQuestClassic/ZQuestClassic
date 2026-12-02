@@ -29,8 +29,43 @@ jobs:
         with:
           enableCrossOsArchive: true
 
+  # The uploaded replays take the most runner time and bandwidth of anything
+  # here, and only depend on the engine and on the scripts and workflows that
+  # run them. Skip them when a push or pull request changes none of that (docs,
+  # the web and editor extension code, test suite replays, ...). Anything this
+  # cannot tell, runs.
+  check-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      replay-uploads: ${{ steps.check.outputs.replay-uploads }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          # A pull request is compared from where it left its base branch.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          PATTERN: '^(src/|resources/|third_party/|cmake/|include/|modules/|CMakeLists\.txt$|requirements\.txt$|scripts/(replay_uploads|database|github_helpers|common|archives|run_target|git_helpers|s3_helpers)|tests/(replays|run_replay_tests|run_test_workflow|compare_replays)\.py$|tests/lib/|\.github/workflows/(ci\.yml|test\.yml|build\.yml|ci\.py|run_python\.sh)$|\.github/actions/)'
+        run: |
+          run=true
+          if [[ "$EVENT_NAME" == "push" || "$EVENT_NAME" == "pull_request" ]] && [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
+            # Lists at most 300 files; a change that large runs.
+            if files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$HEAD" --jq '.files[].filename') && [[ $(wc -l <<< "$files") -lt 300 ]]; then
+              echo "$files"
+              if ! grep -q -E "$PATTERN" <<< "$files"; then
+                echo "Nothing the uploaded replays depend on changed, skipping them."
+                run=false
+              fi
+            fi
+          fi
+          echo "replay-uploads=$run" >> "$GITHUB_OUTPUT"
+
   test:
-    needs: warm-lfs-cache
+    needs: [warm-lfs-cache, check-changes]
+    # check-changes only decides about the uploaded replays: if it could not
+    # run, test everything rather than nothing.
+    if: ${{ !cancelled() && needs.warm-lfs-cache.result == 'success' }}
     strategy:
       matrix:
         # num-shards follows each platform's replay load (measured 2026-10). Each shard
@@ -95,7 +130,9 @@ jobs:
       extra-args: ${{ matrix.extra-args }} --prune_test_results
       num-shards: ${{ matrix.num-shards }}
       from-ci-workflow: true
-      replay-uploads: ${{ matrix.replay-uploads || false }}
+      # Not for a pull request from a fork: it has no key for the baselines, so
+      # the jobs would start, fetch the build and do nothing.
+      replay-uploads: ${{ (matrix.replay-uploads && needs.check-changes.outputs.replay-uploads != 'false' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) || false }}
     secrets:
       GH_PAT_ZSCRIPT_DATABASE: ${{ secrets.GH_PAT_ZSCRIPT_DATABASE }}
       ZC_REPLAYS_READ_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID }}
