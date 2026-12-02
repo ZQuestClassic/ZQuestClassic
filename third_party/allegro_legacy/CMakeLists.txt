@@ -616,41 +616,42 @@ endif(PSP)
 # allegro-config script
 #
 
-if(UNIX) # including MACOSX
-    set(prefix "${CMAKE_INSTALL_PREFIX}")
-    set(INCLUDE_PREFIX "${CMAKE_INSTALL_PREFIX}") # not sure what this is
-    if(BUILD_SHARED_LIBS)
-        set(LINK_WITH_STATIC_LIBS no)
-    else()
-        set(LINK_WITH_STATIC_LIBS yes)
-    endif()
-    set(LIB_TO_LINK alleg${BUILD_TYPE_SUFFIX})
-    set(LDFLAGS "")
-    sanitize_cmake_link_flags(LIBS
-        ${PLATFORM_LIBS}
-        ${PLATFORM_LIBS_NON_MODULES}
-        ${PLATFORM_LIBS_MODULES}
-        )
-
-    if(APPLE)
-        # XXX untested
-        set(ACCEPT_FRAMEWORKS yes)
-        set(FRAMEWORKS "-framework OpenGL -framework OpenAL -framework Cocoa -framework IOKit -framework AudioToolbox -framework CoreVideo")
-    else()
-        set(ACCEPT_FRAMEWORKS no)
-        set(FRAMEWORKS "")
-    endif()
-
-    configure_file(
-        ${CMAKE_CURRENT_SOURCE_DIR}/misc/allegro-config.in
-        ${CMAKE_CURRENT_BINARY_DIR}/allegro-config
-        @ONLY
-        )
-
-    install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/allegro-config
-            DESTINATION bin
-            )
-endif(UNIX)
+# local edit: the allegro-config script is not installed (misc/ was removed).
+# if(UNIX) # including MACOSX
+#     set(prefix "${CMAKE_INSTALL_PREFIX}")
+#     set(INCLUDE_PREFIX "${CMAKE_INSTALL_PREFIX}") # not sure what this is
+#     if(BUILD_SHARED_LIBS)
+#         set(LINK_WITH_STATIC_LIBS no)
+#     else()
+#         set(LINK_WITH_STATIC_LIBS yes)
+#     endif()
+#     set(LIB_TO_LINK alleg${BUILD_TYPE_SUFFIX})
+#     set(LDFLAGS "")
+#     sanitize_cmake_link_flags(LIBS
+#         ${PLATFORM_LIBS}
+#         ${PLATFORM_LIBS_NON_MODULES}
+#         ${PLATFORM_LIBS_MODULES}
+#         )
+#
+#     if(APPLE)
+#         # XXX untested
+#         set(ACCEPT_FRAMEWORKS yes)
+#         set(FRAMEWORKS "-framework OpenGL -framework OpenAL -framework Cocoa -framework IOKit -framework AudioToolbox -framework CoreVideo")
+#     else()
+#         set(ACCEPT_FRAMEWORKS no)
+#         set(FRAMEWORKS "")
+#     endif()
+#
+#     configure_file(
+#         ${CMAKE_CURRENT_SOURCE_DIR}/misc/allegro-config.in
+#         ${CMAKE_CURRENT_BINARY_DIR}/allegro-config
+#         @ONLY
+#         )
+#
+#     install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/allegro-config
+#             DESTINATION bin
+#             )
+# endif(UNIX)
 
 #-----------------------------------------------------------------------------#
 # vim: set sts=4 sw=4 et:
