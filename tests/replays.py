@@ -80,6 +80,10 @@ class Replay:
     def estimated_fps(self):
         return estimate_fps(self)
 
+    def qst_title(self) -> Optional[str]:
+        # May be blank ("M qst_title ") when the quest has no title.
+        return self.meta.get('qst_title', '').strip() or None
+
     def estimated_duration(self):
         return self.frames_limited() / self.estimated_fps()
 
@@ -89,6 +93,9 @@ class RunResult:
     name: str
     directory: str
     path: str
+    # The replay's quest title, from its meta. The compare report groups
+    # replays by it.
+    qst_title: Optional[str] = None
     success: bool = False
     stopped: bool = False
     rng_desync: bool = False
@@ -658,7 +665,12 @@ def _run_replay_test(
     replay_file = replay.path
     name = replay.name
     directory = output_dir.relative_to(test_results_dir).as_posix()
-    result = RunResult(name=name, directory=directory, path=replay_file.as_posix())
+    result = RunResult(
+        name=name,
+        directory=directory,
+        path=replay_file.as_posix(),
+        qst_title=replay.qst_title(),
+    )
     roundtrip_path = output_dir / f'{name}.roundtrip'
     allegro_log_path = output_dir / 'allegro.log'
     result_path = output_dir / replay_file.with_suffix('.zplay.result.txt').name
@@ -1179,7 +1191,10 @@ def _no_result_failure(
     crashed/hung/exited before reaching it. Record what ran before it, to help reproduce.
     """
     result = RunResult(
-        name=replay.name, directory=directory, path=replay.path.as_posix()
+        name=replay.name,
+        directory=directory,
+        path=replay.path.as_posix(),
+        qst_title=replay.qst_title(),
     )
     result.exit_code = exit_code
     preceded_by = ', '.join(p.name for p in batch[:index]) or '(none)'
@@ -1366,6 +1381,7 @@ def run_replay_batches(
                     name=replay.name,
                     directory=directory,
                     path=replay.path.as_posix(),
+                    qst_title=replay.qst_title(),
                 )
                 _apply_parsed_result(result, parsed)
                 if parsed.get('stopped'):

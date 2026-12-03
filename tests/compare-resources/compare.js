@@ -219,12 +219,34 @@ function init() {
         hideFrameView();
     });
 
-    const replays = [...new Set(testRuns.map(r => r.runs.map(r => r.name)).flat())];
+    // Group the replays by quest title. Results from before titles were recorded
+    // (e.g. an older baseline) have none, so take the title from whichever run
+    // has one, and fall back to the replay's folder.
+    const titles = new Map();
+    for (const run of testRuns.flatMap(r => r.runs)) {
+        if (!titles.has(run.name) || (!titles.get(run.name) && run.qst_title)) {
+            titles.set(run.name, run.qst_title);
+        }
+    }
+    const groups = new Map();
+    for (const [name, title] of titles) {
+        const slash = name.lastIndexOf('/');
+        const label = title || (slash === -1 ? '(no quest title)' : name.slice(0, slash));
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(name);
+    }
     const selectEl = find('.select__replays select');
-    for (const replay of replays) {
-        const el = document.createElement('option');
-        el.value = el.textContent = replay;
-        selectEl.append(el);
+    for (const [label, names] of groups) {
+        const groupEl = document.createElement('optgroup');
+        groupEl.label = label;
+        for (const name of names) {
+            const el = document.createElement('option');
+            el.value = name;
+            // The group header names the quest, so the file name is enough.
+            el.textContent = name.slice(name.lastIndexOf('/') + 1);
+            groupEl.append(el);
+        }
+        selectEl.append(groupEl);
     }
 
     selectEl.addEventListener('change', () => renderTracks(getOptions()));

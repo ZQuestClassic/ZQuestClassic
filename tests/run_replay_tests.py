@@ -1079,7 +1079,12 @@ def on_update(progress: RunReplayTestsProgress):
     if args.for_dev_server:
         test_results = progress.all_results
         pending_results = [
-            RunResult(str(t.path.relative_to(replays_dir)), '', str(t))
+            RunResult(
+                str(t.path.relative_to(replays_dir)),
+                '',
+                str(t),
+                qst_title=t.qst_title(),
+            )
             for t in progress.pending
         ]
         test_results.runs.append(progress.active + pending_results + progress.results)
