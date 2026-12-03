@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 
 from pathlib import Path
@@ -88,8 +89,10 @@ class TestReplayReport(unittest.TestCase):
     def setUpClass(cls):
         sys.path.append(str((root_dir / '.github/workflows').absolute()))
         import ci_replay_uploads
+        import ci_test
 
         cls.ci = ci_replay_uploads
+        cls.ci_test = ci_test
 
     def setUp(self):
         self.maxDiff = None
@@ -193,6 +196,94 @@ class TestReplayReport(unittest.TestCase):
             with self.assertRaises(SystemExit), self.assertLogs(level='ERROR') as logs:
                 read({bad_key: bad_pin})
             self.assertIn('Not a known good replay pin', logs.output[0])
+
+    def test_count_failing_replays(self):
+        def Run(name, success):
+            return {'name': name, 'success': success}
+
+        # Two platforms; only the last attempt of each counts.
+        for shard, runs in [
+            (
+                'linux',
+                [[Run('a', False), Run('b', False)], [Run('a', True), Run('b', False)]],
+            ),
+            ('windows', [[Run('b', False), Run('c', False), Run('d', True)]]),
+        ]:
+            path = self.work_dir / shard / 'test_results.json'
+            path.parent.mkdir()
+            path.write_text(json.dumps({'runs': runs}), 'utf-8')
+        self.assertEqual(self.ci_test._count_failing_replays(self.work_dir), 2)
+
+    def test_comment_on_replay_suite(self):
+        marker = self.ci_test.REPLAY_SUITE_REPORT_MARKER
+
+        class FakeGitHub:
+            def __init__(self):
+                self.run = {
+                    'event': 'pull_request',
+                    'head_sha': 'a' * 40,
+                    'pull_requests': [{'number': 7}],
+                }
+                self.pr = {
+                    'number': 7,
+                    'head': {'sha': 'a' * 40},
+                    'comments_url': 'comments',
+                }
+                self.comments = []
+                self.writes = []
+
+            def get(self, path, **params):
+                return self.run if '/actions/runs/' in path else self.pr
+
+            def paginate(self, path, **params):
+                return iter(self.comments)
+
+            def post(self, path, body=None):
+                self.writes.append(('POST', body['body']))
+                return unittest.mock.Mock()
+
+            def request(self, method, path, **kwargs):
+                self.writes.append((method, kwargs['json']['body']))
+                return unittest.mock.Mock()
+
+        gh = FakeGitHub()
+        ctx = unittest.mock.Mock(repo='owner/repo')
+
+        def comment(create=True):
+            with unittest.mock.patch.object(
+                self.ci_test, 'github_from_env', lambda: gh
+            ):
+                self.ci_test._comment_on_replay_suite(
+                    ctx, 1, lambda run: 'body', create=create
+                )
+            writes, gh.writes = gh.writes, []
+            return writes
+
+        # A passing run leaves a pull request without a comment alone.
+        self.assertEqual(comment(create=False), [])
+        self.assertEqual(comment(), [('POST', f'{marker}\nbody')])
+
+        # Only the bot's own comment is edited.
+        gh.comments = [
+            {'user': {'type': 'User'}, 'body': f'{marker}\nfake', 'url': 'c1'}
+        ]
+        self.assertEqual(comment(create=False), [])
+        gh.comments.append(
+            {'user': {'type': 'Bot'}, 'body': f'{marker}\nold', 'url': 'c2'}
+        )
+        self.assertEqual(comment(create=False), [('PATCH', f'{marker}\nbody')])
+
+        # Not for a push, nor once the pull request has moved on.
+        gh.pr['head']['sha'] = 'b' * 40
+        with self.assertLogs(level='INFO') as logs:
+            self.assertEqual(comment(), [])
+        self.assertIn('#7 has moved on', logs.output[0])
+        gh.pr['head']['sha'] = 'a' * 40
+        gh.run['event'] = 'push'
+        self.assertEqual(comment(), [])
+        # A run started by hand on the pull request's branch counts.
+        gh.run['event'] = 'workflow_dispatch'
+        self.assertEqual(comment(create=False), [('PATCH', f'{marker}\nbody')])
 
     def test_table_cell(self):
         self.assertEqual(

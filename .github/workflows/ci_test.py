@@ -1,5 +1,6 @@
 """The commands of ci.py that test.yml, coverage.yml and compare.yml run."""
 
+import json
 import os
 import shlex
 import shutil
@@ -16,11 +17,13 @@ from ci_common import (
     CiContext,
     argument,
     command,
+    github_from_env,
     logger,
     root_dir,
     run_cmd,
     run_python_cmd,
     tmp_dir,
+    upsert_pr_comment,
 )
 
 # -----------------------------------------------------------------------------
@@ -208,7 +211,69 @@ def extract_nested_archives(src_dir: Path):
             tar_ref.extractall(tar_path.parent, filter='data')
 
 
-@command("compare-replays", help="Compare replays and notify Discord")
+# Identifies the comment a pull request gets about the test suite's replays.
+# The uploaded replays have one of their own (see ci_replay_uploads.py).
+REPLAY_SUITE_REPORT_MARKER = '<!-- zc-replay-suite-report -->'
+
+
+# Writes the pull request's comment about the test suite's replays, for the
+# CI run `run_id`. `make_body` gets that run. Does nothing for a run that was
+# not for a pull request, or whose pull request has moved on to another commit
+# (that commit's run will write the comment). A run started by hand on a pull
+# request's branch counts: the uploaded replays' refresh starts one after it
+# pushes.
+def _comment_on_replay_suite(ctx: CiContext, run_id, make_body, create: bool = True):
+    sys.path.append(str(root_dir / 'tests'))
+    from run_test_workflow import find_pulls_for_run
+
+    gh = github_from_env()
+    run = gh.get(f'repos/{ctx.repo}/actions/runs/{int(run_id)}')
+    if run['event'] not in ('pull_request', 'workflow_dispatch'):
+        return
+    pulls = find_pulls_for_run(gh, ctx.repo, run)
+    if not pulls:
+        logger.info("No pull request found for the run, not commenting")
+        return
+    # The ones listed on a run are abridged.
+    pr = gh.get(f'repos/{ctx.repo}/pulls/{pulls[0]["number"]}')
+    if pr['head']['sha'] != run['head_sha']:
+        logger.info(
+            f"#{pr['number']} has moved on from the run's commit, not commenting"
+        )
+        return
+    upsert_pr_comment(gh, pr, REPLAY_SUITE_REPORT_MARKER, make_body(run), create=create)
+
+
+# How many of the test suite's replays failed, going by the test results of
+# every shard and platform under `results_dir`.
+def _count_failing_replays(results_dir: Path) -> int:
+    failing = set()
+    for path in results_dir.rglob('test_results.json'):
+        test_results = json.loads(path.read_text('utf-8'))
+        for run in test_results['runs'][-1]:
+            if not run['success']:
+                failing.add(run['name'])
+    return len(failing)
+
+
+@command(
+    "compare-replays-passed",
+    help="After a CI run that passed: update the pull request's comment about failing replays, if it has one",
+)
+@argument("--run-id", required=True, help="The CI run's ID")
+def compare_replays_passed(ctx: CiContext, args):
+    _comment_on_replay_suite(
+        ctx,
+        args.run_id,
+        lambda run: f"## Replays (test suite): all pass on {run['head_sha'][:10]}",
+        create=False,
+    )
+
+
+@command(
+    "compare-replays",
+    help="Compare replays, notify Discord and comment on the pull request",
+)
 @argument("--run-id", required=True, help="Current GitHub Run ID")
 @argument("--ref-name", default="unknown", help="Branch name for discord thread")
 @argument("--actor", default="unknown", help="GitHub Actor for discord notification")
@@ -267,6 +332,8 @@ def compare_replays(ctx: CiContext, args):
             sys.exit(1)
 
     extract_nested_archives(results_dir)
+    # Before the baseline's results are collected.
+    num_failing = _count_failing_replays(results_dir)
 
     # Collect baseline via run_test_workflow.py. The scripts read the token
     # from GITHUB_TOKEN, which keeps it off their command lines.
@@ -309,6 +376,26 @@ def compare_replays(ctx: CiContext, args):
         report_url = f"https://{domain}"
     else:
         report_url = "No deployment (missing SURGE_TOKEN)"
+
+    # Comment on the pull request. Not worth failing over: the report exists,
+    # and Discord gets it either way.
+    def comment_body(run: dict) -> str:
+        if surge_token:
+            report = f'[Compare report]({report_url})'
+        else:
+            report = (
+                'The compare report is the `report` artifact of the compare workflow'
+            )
+        return (
+            f"## Replays (test suite): {num_failing} failed on {run['head_sha'][:10]}\n\n"
+            f"{report}, against the latest passing run of the base branch. "
+            f"[CI run]({run['html_url']})."
+        )
+
+    try:
+        _comment_on_replay_suite(ctx, args.run_id, comment_body)
+    except Exception as e:
+        logger.warning(f"Could not comment on the pull request: {e}")
 
     # Notify via Discord
     if discord_webhook:

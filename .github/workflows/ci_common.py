@@ -1,6 +1,7 @@
 """What the commands of ci.py share."""
 
 import logging
+import os
 import platform
 import shlex
 import subprocess
@@ -168,3 +169,35 @@ def run_python_cmd(cmd, env=None, cwd=None, shell=False):
         cmd = prefix + [str(c) for c in cmd]
 
     return run_cmd(cmd, env=env, cwd=cwd, shell=shell)
+
+
+# The GitHub API client (scripts/github_helpers.py). Its results are the parsed
+# JSON of the REST API: workflow runs, jobs, artifacts and pull requests are
+# dicts here.
+def github_from_env():
+    sys.path.append(str(root_dir / 'scripts'))
+    from github_helpers import GitHub
+
+    token = os.environ.get('GITHUB_TOKEN')
+    if not token:
+        logger.error("GITHUB_TOKEN environment variable is required.")
+        sys.exit(1)
+    return GitHub(token)
+
+
+# Writes a pull request's one comment of a kind, which `marker` (an HTML
+# comment) identifies: later runs edit it rather than piling up a new comment
+# per push. With create=False, only an existing one is edited.
+def upsert_pr_comment(gh, pr: dict, marker: str, body: str, create: bool = True):
+    body = f'{marker}\n{body}'
+    # A pull request's comments are its issue's.
+    comments_url = pr['comments_url']
+    for comment in gh.paginate(comments_url):
+        # Only a comment of ours: anyone can write one that starts with the
+        # marker, and the token cannot edit theirs.
+        is_ours = (comment.get('user') or {}).get('type') == 'Bot'
+        if is_ours and comment['body'] and comment['body'].startswith(marker):
+            return gh.request('PATCH', comment['url'], json={'body': body}).json()
+    if create:
+        return gh.post(comments_url, {'body': body}).json()
+    return None

@@ -15,11 +15,13 @@ from ci_common import (
     CiContext,
     argument,
     command,
+    github_from_env,
     logger,
     root_dir,
     run_cmd,
     run_python_cmd,
     tmp_dir,
+    upsert_pr_comment,
 )
 from ci_test import extract_package
 
@@ -146,7 +148,7 @@ def compare_replay_uploads(ctx: CiContext, args):
         shutil.rmtree(baseline_dir)
     baseline_dir.mkdir(parents=True)
 
-    gh = _github_from_env()
+    gh = github_from_env()
 
     branch = find_baseline_branch_for_run(gh, ctx.repo, int(args.run_id))
     artifact_name = f'build-{args.runs_on}-{ctx.arch}-{ctx.compiler}-{ctx.config}'
@@ -307,20 +309,6 @@ def _summarize_failing_uploaded_replays(test_results_path: Path) -> list[dict]:
     return failing
 
 
-# The GitHub API client (scripts/github_helpers.py). Its results are the parsed
-# JSON of the REST API: workflow runs, jobs, artifacts and pull requests are
-# dicts here.
-def _github_from_env():
-    sys.path.append(str(root_dir / 'scripts'))
-    from github_helpers import GitHub
-
-    token = os.environ.get('GITHUB_TOKEN')
-    if not token:
-        logger.error("GITHUB_TOKEN environment variable is required.")
-        sys.exit(1)
-    return GitHub(token)
-
-
 def _get_run_jobs(gh, run: dict) -> list[dict]:
     return list(gh.paginate(run['jobs_url'], list_item='jobs'))
 
@@ -349,21 +337,6 @@ def _find_pr_for_branch(gh, repo_str: str, branch: str):
 # Where a workflow is run by hand, for the people who would rather not use gh.
 def _workflow_page(repo_str: str, workflow_file: str) -> str:
     return f'https://github.com/{repo_str}/actions/workflows/{workflow_file}'
-
-
-def _upsert_pr_comment(gh, pr: dict, marker: str, body: str, create: bool = True):
-    body = f'{marker}\n{body}'
-    # A pull request's comments are its issue's.
-    comments_url = pr['comments_url']
-    for comment in gh.paginate(comments_url):
-        # Only a comment of ours: anyone can write one that starts with the
-        # marker, and the token cannot edit theirs.
-        is_ours = (comment.get('user') or {}).get('type') == 'Bot'
-        if is_ours and comment['body'] and comment['body'].startswith(marker):
-            return gh.request('PATCH', comment['url'], json={'body': body}).json()
-    if create:
-        return gh.post(comments_url, {'body': body}).json()
-    return None
 
 
 def _replay_cell(entry: dict) -> str:
@@ -501,7 +474,7 @@ def report_replay_uploads(ctx: CiContext, args):
     sys.path.append(str(root_dir / 'scripts'))
     from github_helpers import extract_tars
 
-    gh = _github_from_env()
+    gh = github_from_env()
     run = gh.get(f'repos/{ctx.repo}/actions/runs/{int(args.run_id)}')
     head_sha = args.head_sha or run['head_sha']
     sha = head_sha[:10]
@@ -521,7 +494,7 @@ def report_replay_uploads(ctx: CiContext, args):
         if outcome == 'success' and pr:
             # Unless asked for, only an earlier failure's comment is worth
             # updating, and only when nothing was cancelled.
-            _upsert_pr_comment(
+            upsert_pr_comment(
                 gh,
                 pr,
                 REPLAY_REPORT_MARKER,
@@ -609,7 +582,7 @@ def report_replay_uploads(ctx: CiContext, args):
         with open(step_summary_path, 'a', encoding='utf-8') as f:
             f.write(body + '\n')
     if pr:
-        _upsert_pr_comment(gh, pr, REPLAY_REPORT_MARKER, body)
+        upsert_pr_comment(gh, pr, REPLAY_REPORT_MARKER, body)
 
     summary_path = tmp_dir / 'replay_report/summary.json'
     summary_path.parent.mkdir(parents=True, exist_ok=True)
@@ -736,7 +709,7 @@ def apply_replay_uploads_refresh(ctx: CiContext, args):
         logger.info("Every replay re-recorded to the same baseline, nothing to commit")
         return
 
-    gh = _github_from_env()
+    gh = github_from_env()
     if args.pr:
         pr = gh.get(f'repos/{ctx.repo}/pulls/{args.pr}')
     else:
@@ -747,7 +720,7 @@ def apply_replay_uploads_refresh(ctx: CiContext, args):
             return
         # Not worth failing a refresh that is already done.
         try:
-            _upsert_pr_comment(
+            upsert_pr_comment(
                 gh,
                 pr,
                 REPLAY_REPORT_MARKER,

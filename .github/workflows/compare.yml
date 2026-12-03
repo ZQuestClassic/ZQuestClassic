@@ -18,11 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     # The compare tooling reads the failing run's artifacts, finds the PR it
     # was for, creates a ref for the baseline commit, and starts (and reruns)
-    # a test.yml run there.
+    # a test.yml run there. It then comments on the PR with the report.
     permissions:
       actions: write
       contents: write
-      pull-requests: read
+      pull-requests: write
     steps:
       # This checks out the default branch (main) regardless of which branch
       # the failing CI run was for - that is where the compare tooling lives.
@@ -71,3 +71,37 @@ jobs:
         with:
           name: report
           path: ${{ github.workspace }}/tests/compare-report
+
+  # After a pull request's CI passes: if an earlier run left it a comment
+  # about failing replays, say that they pass now. That includes a run started
+  # by hand on its branch, as the uploaded replays' refresh does.
+  passed:
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && contains(fromJSON('["pull_request", "workflow_dispatch"]'), github.event.workflow_run.event)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      # The default branch, as above.
+      - name: git clone
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Update the pull request's comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py compare-replays-passed
+          --repo ${{ github.repository }}
+          --run-id ${{ github.event.workflow_run.id }}

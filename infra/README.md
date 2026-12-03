@@ -83,7 +83,7 @@ Mostly every version of ZC is kept here, including many test builds for random c
 
 ## Compare replay reports
 
-When a replay fails in CI, an HTML compare replay report is generated via [compare.yml](https://github.com/ZQuestClassic/ZQuestClassic/blob/main/.github/workflows/compare.yml). The report is uploaded to [surge.sh](https://surge.sh/) for a short amount of time. It's also uploaded as an artifact in the GitHub workflow - if downloaded, run a local webserver (eg `python -m http.server`) to view it.
+When a replay fails in CI, an HTML compare replay report is generated via [compare.yml](https://github.com/ZQuestClassic/ZQuestClassic/blob/main/.github/workflows/compare.yml). The report is uploaded to [surge.sh](https://surge.sh/) for a short amount of time, and linked from a comment on the pull request and a Discord thread. It's also uploaded as an artifact in the GitHub workflow - if downloaded, run a local webserver (eg `python -m http.server`) to view it.
 
 See `tests/compare_replays.py` for how this report is generated.
 
