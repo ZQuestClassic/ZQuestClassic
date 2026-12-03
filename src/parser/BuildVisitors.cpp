@@ -304,7 +304,7 @@ size_t BuildOpcodes::commentTarget() const
 }
 void BuildOpcodes::commentAt(size_t indx, string const& comment)
 {
-	auto targ = backTarget();
+	auto& targ = backTarget();
 	if(indx >= targ.size())
 		return;
 	targ[indx]->mergeComment(comment);
