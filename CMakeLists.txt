@@ -339,6 +339,17 @@ else()
 	set(BUILD_SHARED_LIBS ON)
 endif()
 
+# Don't fuse a*b+c into one fma instruction in C code. arm64 has fma and
+# clang/gcc fuse by default there; x86-64 (without -mfma) never does. A fused
+# op rounds once instead of twice, so results drift between architectures and
+# replays desync, ex: allegro_legacy's calc_spline drew script splines a pixel
+# off on arm64. Set before third_party so the vendored libraries get it too.
+# C++ is left alone: -ffp-model=fast below allows fusing there, and the spots
+# where it changed results are pinned by hand (see zc::math::Lerp).
+if(CMAKE_C_COMPILER_ID MATCHES "Clang" OR CMAKE_C_COMPILER_ID STREQUAL "GNU")
+	add_compile_options("$<$<COMPILE_LANGUAGE:C>:-ffp-contract=off>")
+endif()
+
 add_subdirectory(third_party)
 
 # These are primarily for allegro, to ensure it prefers vendored library headers over system headers.
