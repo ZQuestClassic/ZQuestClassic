@@ -134,6 +134,7 @@ dist
 test_results.json
 compare-report/
 /test-results/
+/test-results-baseline/
 .coverage
 .gha-cache-dir/
 __pycache__

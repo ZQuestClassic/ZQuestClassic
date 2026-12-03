@@ -451,15 +451,13 @@ def coverage(ctx: CiContext, args):
 
 
 # Says in every test results file under `directory` whether it is a baseline's,
-# which is how compare_replays.py knows the two sides apart. `is_baseline` can
-# be a function of the file's path. This goes by where the results came from
-# rather than by what they say: they may be from a job that ran a fork's code.
+# which is how compare_replays.py knows the two sides apart: `is_baseline` is
+# asked with the file's path. This goes by where the results came from rather
+# than by what they say: they may be from a job that ran a fork's code.
 def mark_baseline_test_results(directory: Path, is_baseline):
     for path in directory.rglob('test_results.json'):
         test_results = json.loads(path.read_text('utf-8'))
-        test_results['is_baseline'] = (
-            is_baseline(path) if callable(is_baseline) else is_baseline
-        )
+        test_results['is_baseline'] = is_baseline(path)
         path.write_text(json.dumps(test_results), 'utf-8')
 
 
@@ -595,54 +593,20 @@ def compare_replays(ctx: CiContext, args):
 
     report_dir = root_dir / "tests/compare-report"
     domain = f"zc-replay-compare-{args.run_id}.surge.sh"
+    # Without one the report has just the frames that failed. That is a run
+    # whose branch has no baseline step (a pull request from before there was
+    # one), or whose jobs found no build of the base branch to run.
     if has_baseline:
-        mark_baseline_test_results(baselines_dir, True)
-        mark_baseline_test_results(results_dir, False)
-        built, report_url = build_compare_report(
-            [baselines_dir, results_dir], report_dir, domain
-        )
-        if not built:
-            sys.exit(1)
         against = "against the base branch's latest build that passed, on each platform"
     else:
-        # The run's branch has no baseline step (a release branch that was not
-        # given it yet, a pull request from before it), or the step found
-        # nothing. Have the baseline commit run the failing replays: the
-        # scripts read the token from GITHUB_TOKEN, which keeps it off their
-        # command lines.
-        logger.info("The run collected no baseline, starting a baseline run")
-        gh_out_file = root_dir / ".tmp/github_output.txt"
-        gh_out_file.parent.mkdir(parents=True, exist_ok=True)
-        gh_out_file.write_text("")
-
-        env = os.environ.copy()
-        env['GITHUB_OUTPUT'] = str(gh_out_file.absolute())
-
-        # The baseline is the latest passing CI run of the branch the failing run
-        # belongs to (main, a release branch, or a PR's base branch).
-        run_python_cmd(
-            f"tests/run_test_workflow.py --test_results {results_dir} --baseline_for_run {args.run_id} --repo {ctx.repo}",
-            env=env,
-        )
-
-        baseline_run_id = None
-        for line in gh_out_file.read_text().splitlines():
-            if "baseline_run_id=" in line:
-                baseline_run_id = line.strip().split("=", 1)[1]
-
-        if not baseline_run_id:
-            logger.error("Failed to capture baseline_run_id")
-            sys.exit(1)
-
-        run_python_cmd(
-            f"tests/compare_replays.py --workflow_run {baseline_run_id} --local {results_dir} --repo {ctx.repo}"
-        )
-        report_url = None
-        if os.environ.get('SURGE_TOKEN'):
-            logger.info("Deploying report to Surge...")
-            run_cmd(f"npx surge@0.23.1 {report_dir} {domain}")
-            report_url = f"https://{domain}"
-        against = 'against the latest passing run of the base branch'
+        logger.warning("The run's jobs collected no baseline")
+        against = 'without a baseline: the failing jobs found none to compare against'
+    mark_baseline_test_results(baselines_dir, lambda _: True)
+    mark_baseline_test_results(results_dir, lambda _: False)
+    results_dirs = [baselines_dir, results_dir] if has_baseline else [results_dir]
+    built, report_url = build_compare_report(results_dirs, report_dir, domain)
+    if not built:
+        sys.exit(1)
 
     # Comment on the pull request. Not worth failing over: the report exists,
     # and Discord gets it either way.

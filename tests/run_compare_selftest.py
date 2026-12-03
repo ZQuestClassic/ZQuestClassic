@@ -1,10 +1,14 @@
 # Self-test for the CI compare report pipeline.
 #
 # Dispatches a Test workflow run of a single replay on the given branch, with a zplayer debug flag
-# (-replay-debug-corrupt-frame) that corrupts one frame so the replay fails. Once that run fails,
-# this runs the same command the compare workflow runs (`ci.py compare-replays`) against it:
-# that dispatches a baseline Test run on a compare-baseline-* branch and builds the HTML report in
-# tests/compare-report.
+# (-replay-debug-corrupt-frame) that corrupts one frame so the replay fails. The failing job then
+# re-runs the replay with the base branch's latest passing build, as it does in CI. Once the run is
+# done, this runs the same command the compare workflow runs (`ci.py compare-replays`) against it,
+# which builds the HTML report in tests/compare-report from the run's artifacts, and checks that
+# the report has a baseline.
+#
+# The base branch needs a CI run that passed the platform's replays and still has its build
+# artifact, which is where the baseline comes from.
 #
 # Nothing is published unless --publish is given (otherwise SURGE_TOKEN and
 # REPLAY_FAILURE_DISCORD_WEBHOOK are ignored).
@@ -112,6 +116,7 @@ if run['conclusion'] != 'failure':
 
 # ci.py downloads the failing run's artifacts here; clear out any from a previous run.
 shutil.rmtree(root_dir / 'test-results', ignore_errors=True)
+shutil.rmtree(root_dir / 'test-results-baseline', ignore_errors=True)
 report_dir = root_dir / 'tests/compare-report'
 shutil.rmtree(report_dir, ignore_errors=True)
 
@@ -121,7 +126,7 @@ if not args.publish:
     env.pop('SURGE_TOKEN', None)
     env.pop('REPLAY_FAILURE_DISCORD_WEBHOOK', None)
 
-print('running compare-replays (this dispatches and waits for a baseline run) ...')
+print('running compare-replays ...')
 subprocess.check_call(
     [
         sys.executable,
@@ -144,4 +149,8 @@ subprocess.check_call(
 index = report_dir / 'index.html'
 if not index.exists():
     sys.exit(f'no report was generated at {index}')
+if '"is_baseline": true' not in index.read_text('utf-8'):
+    sys.exit(
+        f'the report at {index} has no baseline: see the "Collect a baseline for the failing replays" step of the run'
+    )
 print(f'report generated: {index}')

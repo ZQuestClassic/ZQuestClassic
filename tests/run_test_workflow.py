@@ -31,12 +31,6 @@ def arg_path(path):
         raise ArgumentTypeError(f'{path} is not a valid path')
 
 
-def set_action_output(output_name, value):
-    if 'GITHUB_OUTPUT' in os.environ:
-        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-            print('{0}={1}'.format(output_name, value), file=f)
-
-
 # Branches that have their own CI history, and so can serve as a baseline for
 # their own failures. Everything else (feature branches, PRs) is measured
 # against the branch it targets.
@@ -418,11 +412,9 @@ if __name__ == '__main__':
     parser.add_argument('--failing_workflow_run', type=int)
 
     # Which branch's passing CI runs to pick the baseline commit from. Defaults
-    # to the branch of --baseline_for_run (a CI run id), then
-    # --failing_workflow_run, then the current branch if it is main or a
-    # release branch, then main.
+    # to the branch of --failing_workflow_run, then the current branch if it is
+    # main or a release branch, then main.
     parser.add_argument('--baseline_branch')
-    parser.add_argument('--baseline_for_run', type=int)
 
     args = parser.parse_args()
     if not args.token:
@@ -443,9 +435,9 @@ if __name__ == '__main__':
     else:
         if args.baseline_branch:
             baseline_branch = args.baseline_branch
-        elif args.baseline_for_run or args.failing_workflow_run:
+        elif args.failing_workflow_run:
             baseline_branch = find_baseline_branch_for_run(
-                gh, args.repo, args.baseline_for_run or args.failing_workflow_run
+                gh, args.repo, args.failing_workflow_run
             )
         else:
             baseline_branch = default_baseline_branch()
@@ -459,15 +451,11 @@ if __name__ == '__main__':
             test_results_paths = list(args.test_results.rglob('test_results.json'))
         else:
             test_results_paths = [args.test_results]
-        baseline_run_id = collect_baseline_from_test_results(
-            gh, args.repo, branch, test_results_paths
-        )
-        set_action_output('baseline_run_id', baseline_run_id)
+        collect_baseline_from_test_results(gh, args.repo, branch, test_results_paths)
     elif args.failing_workflow_run:
-        baseline_run_id = collect_baseline_from_failing_workflow_run(
+        collect_baseline_from_failing_workflow_run(
             gh, args.repo, branch, args.failing_workflow_run
         )
-        set_action_output('baseline_run_id', baseline_run_id)
     else:
         extra_args = []
         if args.extra_args:
