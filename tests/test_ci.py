@@ -285,6 +285,36 @@ class TestReplayReport(unittest.TestCase):
         gh.run['event'] = 'workflow_dispatch'
         self.assertEqual(comment(create=False), [('PATCH', f'{marker}\nbody')])
 
+    def test_failures_in_report_comment(self):
+        before = self.ci._failures_in_report_comment
+        marker = self.ci.REPLAY_REPORT_MARKER
+        accept = self.ci.REPLAY_REPORT_ACCEPT_MARKER
+        failed = f'{marker}\n## Replays (uploaded): 2 failed on abc\n\ntable\n\n[Compare report](url).'
+        self.assertEqual(
+            before({'body': f'{failed}\n\n{accept}\nIf every change is intended'}),
+            '2 failed on abc\n\ntable\n\n[Compare report](url).',
+        )
+        # A comment that is not about failures has nothing to keep.
+        self.assertIsNone(
+            before({'body': f'{marker}\n## Replays (uploaded): all pass'})
+        )
+        self.assertIsNone(before({'body': failed}))
+        self.assertIsNone(before(None))
+
+        # And once the refreshed commit passes.
+        before = self.ci._before_refresh_in_report_comment
+        sha = 'a' * 40
+        refreshed = (
+            f'{marker}\n## Replays (uploaded): re-recorded 2 uploaded replay baselines\n\n'
+            f'Committed to `b` as {sha}, and CI is running on it.'
+        )
+        kept = '### Before: 2 failed on abc\n\ntable'
+        self.assertEqual(before({'body': f'{refreshed}\n\n{kept}'}, sha), kept)
+        self.assertIsNone(before({'body': f'{refreshed}\n\n{kept}'}, 'b' * 40))
+        self.assertIsNone(before({'body': refreshed}, sha))
+        self.assertIsNone(before({'body': failed}, sha))
+        self.assertIsNone(before(None, sha))
+
     def test_table_cell(self):
         self.assertEqual(
             self.ci._table_cell('CHECK failed at x.cpp:1 f: a || b'),

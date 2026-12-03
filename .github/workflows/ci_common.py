@@ -188,16 +188,22 @@ def github_from_env():
 # Writes a pull request's one comment of a kind, which `marker` (an HTML
 # comment) identifies: later runs edit it rather than piling up a new comment
 # per push. With create=False, only an existing one is edited.
-def upsert_pr_comment(gh, pr: dict, marker: str, body: str, create: bool = True):
-    body = f'{marker}\n{body}'
+def find_pr_comment(gh, pr: dict, marker: str):
     # A pull request's comments are its issue's.
-    comments_url = pr['comments_url']
-    for comment in gh.paginate(comments_url):
+    for comment in gh.paginate(pr['comments_url']):
         # Only a comment of ours: anyone can write one that starts with the
         # marker, and the token cannot edit theirs.
         is_ours = (comment.get('user') or {}).get('type') == 'Bot'
         if is_ours and comment['body'] and comment['body'].startswith(marker):
-            return gh.request('PATCH', comment['url'], json={'body': body}).json()
+            return comment
+    return None
+
+
+def upsert_pr_comment(gh, pr: dict, marker: str, body: str, create: bool = True):
+    body = f'{marker}\n{body}'
+    comment = find_pr_comment(gh, pr, marker)
+    if comment:
+        return gh.request('PATCH', comment['url'], json={'body': body}).json()
     if create:
-        return gh.post(comments_url, {'body': body}).json()
+        return gh.post(pr['comments_url'], {'body': body}).json()
     return None
