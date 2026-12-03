@@ -33,7 +33,8 @@ name: Refresh uploaded replay baselines
 # So the work is split in two. `refresh` runs the branch's or pull request's
 # code: it has the bucket's write key, a read-only token, and no other secret.
 # `apply` has the token that can push and comment, runs this branch's code,
-# and takes only the changed pins from `refresh`, as data. No job can save a
+# and takes only the changed pins from `refresh`, as data (`started`, which
+# only edits the pull request's comment, likewise). No job can save a
 # cache (cache-mode). The bucket is content-addressed and holds nothing but
 # replay baselines, which is the most a leaked write key reaches.
 
@@ -83,6 +84,40 @@ jobs:
           pr: ${{ inputs.pr }}
           sha: ${{ inputs.sha }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Re-recording takes a while: say on the pull request that it is going.
+  started:
+    needs: check
+    if: ${{ inputs.commit }}
+    name: Replay uploads refresh started
+    runs-on: ubuntu-latest
+    # Not worth failing the refresh for.
+    continue-on-error: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # This branch, also for a fork's pull request.
+      - uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Edit the pull request's comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py note-replay-uploads-refresh
+          --repo ${{ github.repository }}
+          --run-id ${{ github.run_id }}
+          --branch "$GITHUB_REF_NAME"
+          --pr "${{ inputs.pr || 0 }}"
 
   build:
     needs: check

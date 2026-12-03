@@ -325,6 +325,7 @@ REPLAY_REPORT_MARKER = '<!-- zc-replay-uploads-report -->'
 REPLAY_REPORT_ACCEPT_MARKER = '<!-- zc-replay-uploads-accept -->'
 REPLAY_REPORT_HEADING = '## Replays (uploaded): '
 REPLAY_REPORT_BEFORE_HEADING = '### Before: '
+REPLAY_REPORT_REFRESHING = '**Refresh started:** '
 
 
 # Whether a pull request's branch is in another repository (which may be gone).
@@ -691,6 +692,53 @@ def _failures_in_report_comment(comment):
     if not body.startswith(start) or REPLAY_REPORT_ACCEPT_MARKER not in body:
         return None
     return body[len(start) :].split(REPLAY_REPORT_ACCEPT_MARKER)[0].strip()
+
+
+# The report comment's text with a line saying that a refresh was started,
+# above the instructions to accept (and in place of an earlier refresh's line).
+# None if the comment is not about failures.
+def _with_refresh_started(body: str, run_url: str):
+    head, marker, how = body.partition(REPLAY_REPORT_ACCEPT_MARKER + '\n')
+    if not marker:
+        return None
+    if how.startswith(REPLAY_REPORT_REFRESHING):
+        how = how.partition('\n\n')[2]
+    note = f'{REPLAY_REPORT_REFRESHING}[this run]({run_url}) is re-recording them.'
+    return f'{head}{marker}{note}\n\n{how}'
+
+
+@command(
+    "note-replay-uploads-refresh",
+    help="Say in the pull request's report comment that a refresh of its uploaded replays was started",
+)
+@argument(
+    "--branch",
+    default=os.environ.get('GITHUB_REF_NAME'),
+    help="The branch being refreshed (default: the one the workflow runs on)",
+)
+@argument(
+    "--pr",
+    type=int,
+    default=0,
+    help="The fork's pull request being refreshed for (0: the branch itself, whose pull request is looked up)",
+)
+@argument("--run-id", required=True, help="Current GitHub Run ID")
+def note_replay_uploads_refresh(ctx: CiContext, args):
+    """Runs as the refresh workflow begins: re-recording takes a while, and
+    until it is done nothing else on the pull request shows that it is going.
+    """
+    gh = github_from_env()
+    if args.pr:
+        pr = gh.get(f'repos/{ctx.repo}/pulls/{args.pr}')
+    else:
+        pr = _find_pr_for_branch(gh, ctx.repo, args.branch) if args.branch else None
+    comment = find_pr_comment(gh, pr, REPLAY_REPORT_MARKER) if pr else None
+    run_url = f'https://github.com/{ctx.repo}/actions/runs/{int(args.run_id)}'
+    body = _with_refresh_started(comment['body'], run_url) if comment else None
+    if not body:
+        logger.info("No report comment about failing uploaded replays to add to")
+        return
+    gh.request('PATCH', comment['url'], json={'body': body})
 
 
 # The same, from the comment the refresh left when it committed `head_sha`:

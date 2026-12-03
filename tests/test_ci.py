@@ -301,6 +301,22 @@ class TestReplayReport(unittest.TestCase):
         self.assertIsNone(before({'body': failed}))
         self.assertIsNone(before(None))
 
+        # While a refresh runs, the comment links to it, once.
+        started = self.ci._with_refresh_started
+        body = f'{failed}\n\n{accept}\nIf every change is intended'
+        noted = started(body, 'run1')
+        self.assertEqual(
+            noted,
+            f'{failed}\n\n{accept}\n**Refresh started:** [this run](run1) is re-recording them.'
+            '\n\nIf every change is intended',
+        )
+        self.assertEqual(started(noted, 'run2'), noted.replace('run1', 'run2'))
+        self.assertIsNone(started(failed, 'run1'))
+        self.assertEqual(
+            self.ci._failures_in_report_comment({'body': noted}),
+            self.ci._failures_in_report_comment({'body': body}),
+        )
+
         # And once the refreshed commit passes.
         before = self.ci._before_refresh_in_report_comment
         sha = 'a' * 40
