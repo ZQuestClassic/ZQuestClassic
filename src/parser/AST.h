@@ -1813,7 +1813,7 @@ namespace ZScript
 		virtual DataType const* getWriteType(Scope*, CompileErrorHandler*) {return NULL;}
 	};
 
-	class ASTExprAnd : public ASTLogExpr
+	class ASTExprAnd final : public ASTLogExpr
 	{
 	public:
 		ASTExprAnd(ASTExpr* left = NULL,
@@ -1829,7 +1829,7 @@ namespace ZScript
 		owning_ptr<ASTExprBoolTree> tree;
 	};
 
-	class ASTExprOr : public ASTLogExpr
+	class ASTExprOr final : public ASTLogExpr
 	{
 	public:
 		ASTExprOr(ASTExpr* left = NULL,

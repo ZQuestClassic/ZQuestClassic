@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <memory>
+#include <typeinfo>
 
 #include "BuildVisitors.h"
 #include "CompileError.h"
@@ -5051,9 +5052,12 @@ void CleanupVisitor::visit(AST& node, void* param)
 	if(node.isDisabled()) return; //Don't visit disabled nodes.
 	if(!node.reachable()) return; //Don't visit unreachable nodes for ZASM generation
 	AST* nodeptr = &node;
-	ASTExpr* exprptr = dynamic_cast<ASTExpr*>(nodeptr);
-	ASTExprAnd* andnode = dynamic_cast<ASTExprAnd*>(nodeptr);
-	ASTExprOr* ornode = dynamic_cast<ASTExprOr*>(nodeptr);
+	// This runs for every node, and nearly none are either of these. Both classes are final,
+	// so comparing the type directly is the same as a dynamic_cast (and far cheaper when it
+	// fails).
+	auto& node_type = typeid(node);
+	ASTExprAnd* andnode = node_type == typeid(ASTExprAnd) ? static_cast<ASTExprAnd*>(nodeptr) : nullptr;
+	ASTExprOr* ornode = node_type == typeid(ASTExprOr) ? static_cast<ASTExprOr*>(nodeptr) : nullptr;
 	bool is_boolexpr = andnode || ornode;
 	ASTExprBoolTree* cache_tree = booltree;
 	BoolTreeNode* cache_node = active_node;
@@ -5061,7 +5065,7 @@ void CleanupVisitor::visit(AST& node, void* param)
 	{
 		if(active_node)
 		{
-			exprptr = exprptr->clone();
+			ASTExpr* exprptr = dynamic_cast<ASTExpr*>(nodeptr)->clone();
 			node.disable();
 			active_node = &(active_node->branch.emplace_back());
 			active_node->mode = BoolTreeNode::MODE_LEAF;
