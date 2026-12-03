@@ -63,8 +63,14 @@ jobs:
         num_shards: [6]
         shard_index: [1, 2, 3, 4, 5, 6]
       fail-fast: false
+    # ci.py finds a compare baseline by this name (is_replays_job_of), so keep it.
     name: Replays ${{ matrix.shard_index }}/${{ matrix.num_shards }}
     runs-on: ${{ inputs.runs-on }}
+    permissions:
+      # The baseline step finds the base branch's latest passing run and
+      # downloads its build.
+      actions: read
+      contents: read
     steps:
       - name: git clone
         uses: connorjclark/action-cached-lfs-checkout@3ea4dc59b06f3baa8c01ba891fbfc2dbfdce5bc8
@@ -167,6 +173,26 @@ jobs:
           name: coverage-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
           path: ${{ github.workspace }}/tests/.coverage/coverage.json
 
+      # Re-run the failing replays with the base branch's latest build for this
+      # platform that passed them, over the frames that differed. The compare
+      # workflow (compare.yml on main) builds its report from these results and
+      # the ones above. Coverage and Asan runs have no such build to find.
+      - name: Collect a baseline for the failing replays
+        if: ${{ failure() && !contains(inputs.extra-args, '--update') && !contains(fromJSON('["Coverage", "Asan"]'), inputs.config) && hashFiles('.tmp/test_results/*/test_results.json') != '' }}
+        # The job has failed already, and its own results are worth more than
+        # whatever goes wrong here.
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py collect-replay-baseline
+          --repo ${{ github.repository }}
+          --arch ${{ inputs.arch }}
+          --compiler ${{ inputs.compiler }}
+          --config ${{ inputs.config }}
+          --runs-on ${{ inputs.runs-on }}
+          --run-id ${{ github.run_id }}
+
       # It's much faster to upload a single file than many files.
       # https://github.com/actions/upload-artifact/issues/36
       - name: Archive test results
@@ -182,6 +208,22 @@ jobs:
         with:
           name: replays-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
           path: ${{ github.workspace }}/.tmp/test_results.tar
+
+      - name: Archive baseline results
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -d ".tmp/test_results_baseline" ]] ; then
+            cd .tmp/test_results_baseline
+            bash ../../.github/workflows/run_python.sh -m tarfile -c ../test_results_baseline.tar .
+          fi
+      # Not named replays-*: those are read as the failing run's own results.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: replay-baselines-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
+          path: ${{ github.workspace }}/.tmp/test_results_baseline.tar
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v7
         if: contains(inputs.extra-args, '--update')

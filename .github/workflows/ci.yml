@@ -58,6 +58,11 @@ jobs:
             config: RelWithDebInfo
       fail-fast: false
     uses: ./.github/workflows/test.yml
+    # What test.yml's replay jobs ask for, to find a compare baseline (a called
+    # workflow gets no more than its caller has).
+    permissions:
+      actions: read
+      contents: read
     with:
       runs-on: ${{ matrix.runs-on }}
       arch: ${{ matrix.arch }}
@@ -98,7 +103,8 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           path: test-results
-          pattern: replay-*
+          # Not replay-baselines-*, which the compare workflow on main reads.
+          pattern: replays-*
           merge-results: true
 
       # TODO: instead of starting baseline workflow runs when all platforms finish,

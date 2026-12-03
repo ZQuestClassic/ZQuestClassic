@@ -16,6 +16,11 @@ jobs:
   collect-coverage:
     if: github.repository == 'ZQuestClassic/ZQuestClassic'
     uses: ./.github/workflows/test.yml
+    # What test.yml's replay jobs ask for, to find a compare baseline (a called
+    # workflow gets no more than its caller has).
+    permissions:
+      actions: read
+      contents: read
     with:
       runs-on: ubuntu-22.04
       arch: x64
