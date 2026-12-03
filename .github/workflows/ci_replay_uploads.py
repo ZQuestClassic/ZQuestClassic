@@ -344,9 +344,10 @@ def _workflow_page(repo_str: str, workflow_file: str) -> str:
     return f'https://github.com/{repo_str}/actions/workflows/{workflow_file}'
 
 
+# The replay's file name. With the quest's hash in front the key is too wide
+# for the table; the whole keys are listed under it.
 def _replay_cell(entry: dict) -> str:
-    qst_hash, _, name = entry['key'].partition('/')
-    return f'`{qst_hash[:8]}…/{name[:8]}…`'
+    return f"`{entry['key'].rpartition('/')[2]}`"
 
 
 # A failure text or quest title as a markdown table cell. Either can come from a
