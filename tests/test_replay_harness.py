@@ -25,6 +25,7 @@ from replays import (
     RunResult,
     _is_known_failure_test,
     apply_test_filter,
+    estimate_fps,
     get_replay_name,
     get_shards,
     group_arg,
@@ -32,6 +33,9 @@ from replays import (
     make_replay_batches,
     time_format,
 )
+
+import replays as replays_module
+import update_replay_fps
 
 playground_dir = script_dir / 'replays/playground'
 playground_qst = playground_dir / 'playground.qst'
@@ -406,6 +410,53 @@ def test_get_shards_balanced():
     shards = get_shards(replays, durations, 2)
     shard_names = [set(r.name for r in s) for s in shards]
     assert {'heavy.zplay'} in shard_names
+
+
+# ---------------------------------------------------------------------------
+# estimate_fps
+# ---------------------------------------------------------------------------
+
+
+def test_estimate_fps_measured_or_median(monkeypatch):
+    monkeypatch.setattr(
+        replays_module, 'load_measured_fps', lambda: ({'a.zplay': 4000}, 2000)
+    )
+    monkeypatch.setattr(replays_module, 'estimate_divisor', 1)
+    assert estimate_fps(make_replay('a.zplay')) == 4000
+    assert estimate_fps(make_replay('never_measured.zplay')) == 2000
+
+
+def test_measured_fps_file_is_valid():
+    fps_by_name, default = replays_module.load_measured_fps()
+    assert default > 0
+    for name, fps in fps_by_name.items():
+        assert name.endswith('.zplay'), name
+        assert isinstance(fps, int) and fps > 0, name
+
+
+def test_measure_fps():
+    def run(name, frame, duration, success=True):
+        return {'name': name, 'frame': frame, 'duration': duration, 'success': success}
+
+    test_results = [
+        {
+            'runs': [
+                [
+                    run('a.zplay', 6000, 2000),
+                    run('failed.zplay', 100, 5000, success=False),
+                    run('retried.zplay', 100, 5000, success=False),
+                    run('too_short.zplay', 60, 20),
+                ],
+                [run('retried.zplay', 9000, 3000)],
+            ]
+        },
+        {'runs': [[run('b.zplay', 1000, 4000)]]},
+    ]
+    assert update_replay_fps.measure_fps(test_results) == {
+        'a.zplay': 3000,
+        'retried.zplay': 3000,
+        'b.zplay': 250,
+    }
 
 
 # ---------------------------------------------------------------------------

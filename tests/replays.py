@@ -1,4 +1,5 @@
 import dataclasses
+import functools
 import heapq
 import json
 import logging
@@ -6,6 +7,7 @@ import os
 import platform
 import random
 import shutil
+import statistics
 import subprocess
 import sys
 import threading
@@ -42,9 +44,17 @@ def configure_estimate_multiplier(build_folder: Path, build_type: str):
     is_coverage = build_folder.name == 'Coverage' or build_type == 'Coverage'
     is_asan = build_folder.name == 'Asan' or build_type == 'Asan'
 
+    # The measured speeds (see estimate_fps) are from the Linux x64 CI runners.
+    # These are how much slower the other CI runners ran the same replays
+    # (measured 2026-12).
     m = 1
     if is_mac_ci:
-        m *= 2
+        m *= 4
+    elif is_ci and release_platform == 'windows':
+        # Python is x64 on the arm runners too, so ask the runner.
+        m *= 1.4 if os.environ.get('RUNNER_ARCH') == 'ARM64' else 2.2
+    elif is_ci and release_platform == 'linux' and platform.machine() == 'aarch64':
+        m *= 1.25
     if is_web_ci:
         m *= 30
     elif is_web:
@@ -257,32 +267,24 @@ def get_arg_for_replay(replay_file, grouped_arg, is_int=False):
     return result
 
 
-def estimate_fps(replay: Replay):
-    # Based on speed found on Windows 64-bit in CI. Should be manually updated occasionally.
-    # NOTE: this are w/o any concurrency, so real numbers in CI today are expected to be lower. Maybe just remove this?
-    fps = 1500
-    estimated_fps_overrides = {
-        'classic_1st.qst': 3000,
-        'demosp253.qst': 1600,
-        'dreamy_cambria.qst': 1100,
-        'first_quest_layered.qst': 2500,
-        'freedom_in_chains.qst': 1300,
-        'hell_awaits.qst': 2800,
-        'hero_of_dreams.qst': 2400,
-        'hollow_forest.qst': 500,
-        'lands_of_serenity.qst': 1700,
-        'link_to_the_zelda.qst': 2100,
-        'nes_remastered.qst': 3000,
-        'new2013.qst': 2800,
-        'ss_jenny.qst': 1500,
-        'stellar_seas_randomizer.qst': 500,
-        'yuurand.qst': 650,
-    }
-    qst = replay.meta['qst']
-    if qst in estimated_fps_overrides:
-        fps = estimated_fps_overrides[qst]
+measured_fps_path = script_dir / 'replay_fps.json'
 
-    return fps / estimate_divisor
+
+# The speed each replay ran at in CI, by replay name, and the median of them.
+# A snapshot written by tests/update_replay_fps.py: it is not kept current, and
+# does not need to be.
+@functools.cache
+def load_measured_fps() -> tuple[dict[str, int], int]:
+    fps_by_name = json.loads(measured_fps_path.read_text('utf-8'))['fps']
+    return fps_by_name, statistics.median_high(fps_by_name.values())
+
+
+# Shards are balanced by this, and --max_duration turns into a frame count by
+# it. A replay that was never measured (a new one, or one from outside the test
+# suite) gets the median of those that were.
+def estimate_fps(replay: Replay):
+    fps_by_name, default = load_measured_fps()
+    return fps_by_name.get(replay.name, default) / estimate_divisor
 
 
 def apply_test_filter(tests: list[Path], replays_dir: Path, filter: str):
