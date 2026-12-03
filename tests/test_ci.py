@@ -144,7 +144,7 @@ class TestReplayReport(unittest.TestCase):
                 path.parent.mkdir(parents=True)
                 path.write_text(json.dumps({'side': side}), 'utf-8')
                 (path.parent / 'snapshot.png').write_bytes(b'')
-        summary = self.work_dir / shard1 / 'replay_uploads_summary/shard.json'
+        summary = self.work_dir / shard1 / 'replay_uploads_summary/summary.json'
         summary.parent.mkdir()
         summary.write_text('{}', 'utf-8')
 

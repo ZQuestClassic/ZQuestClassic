@@ -87,7 +87,6 @@ def _find_baseline_run_for_replay_uploads(
 )
 @argument("--runs-on", required=True)
 @argument("--run-id", required=True, help="Current GitHub Run ID")
-@argument("--shard", default="", help="Names this shard's summary (ex: 2/6)")
 @argument("--test-results", default=str(tmp_dir / "replay_uploads_test_results"))
 def compare_replay_uploads(ctx: CiContext, args):
     """Unlike the test suite's compare workflow, which has to dispatch a
@@ -119,21 +118,16 @@ def compare_replay_uploads(ctx: CiContext, args):
     # gathers one of these from every shard; the quest titles are read here,
     # where the replays are on disk). Written now, so a failure of this step
     # still leaves the list of failing replays, and again with the baseline.
-    shard_slug = re.sub(r'[^0-9]+', '-', args.shard).strip('-') or 'x'
-    summary_dir = tmp_dir / 'replay_uploads_summary'
-    summary_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = tmp_dir / 'replay_uploads_summary/summary.json'
+    summary_path.parent.mkdir(parents=True, exist_ok=True)
     summary = {
-        'shard': args.shard,
-        'run_id': args.run_id,
         'failing': _summarize_failing_uploaded_replays(test_results_path),
         'baseline': None,
         'note': None,
     }
 
     def write_summary():
-        (summary_dir / f'shard-{shard_slug}.json').write_text(
-            json.dumps(summary, indent=2), 'utf-8'
-        )
+        summary_path.write_text(json.dumps(summary, indent=2), 'utf-8')
 
     write_summary()
 
@@ -507,7 +501,9 @@ def report_replay_uploads(ctx: CiContext, args):
     summaries = [
         json.loads(p.read_text('utf-8'))
         for p in sorted(
-            artifacts_dir.glob('replay-uploads-*/**/replay_uploads_summary/*.json')
+            artifacts_dir.glob(
+                'replay-uploads-*/**/replay_uploads_summary/summary.json'
+            )
         )
     ]
     failing = sorted(

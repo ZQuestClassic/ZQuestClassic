@@ -330,7 +330,6 @@ jobs:
           --config ${{ inputs.config }}
           --runs-on ${{ inputs.runs-on }}
           --run-id ${{ github.run_id }}
-          --shard ${{ matrix.shard_index }}/6
 
       # This shard's results and, when the compare step ran, the baseline build's
       # and a summary of what failed for the report.
