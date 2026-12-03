@@ -8,12 +8,38 @@
 #include <assert.h>
 #include <optional>
 #include <sstream>
+#include <unordered_set>
 
 using std::pair;
 using std::string;
 using std::ostringstream;
 using std::vector;
 using namespace ZScript;
+
+////////////////////////////////////////////////////////////////
+// FileName
+
+const std::string& FileName::str() const
+{
+	static const std::string empty;
+	return str_ ? *str_ : empty;
+}
+
+const std::string* FileName::intern(const std::string& name)
+{
+	if (name.empty())
+		return nullptr;
+
+	// Never destroyed, as a location may still be read while statics are being destroyed.
+	// Elements of an unordered_set don't move.
+	static auto* names = new std::unordered_set<std::string>();
+	return &*names->insert(name).first;
+}
+
+std::ostream& ZScript::operator<<(std::ostream& out, const FileName& name)
+{
+	return out << name.str();
+}
 
 ////////////////////////////////////////////////////////////////
 // LocationData
@@ -25,7 +51,7 @@ string LocationData::asString() const
 	{
 		// For consistent test results no matter the machine.
 		if (is_test())
-			out << (!fname.empty() ? fs::path(fname).filename().string() : "") << " ";
+			out << (!fname.empty() ? fs::path(fname.str()).filename().string() : "") << " ";
 		else
 			out << fname << " ";
 

@@ -279,7 +279,7 @@ bool CompileError::isForInputScript() const
 	if (AST const* source = pimpl_->getSource())
 	{
 		auto loc = source->getIdentifierLocation();
-		std::string_view name = loc ? loc->fname : source->location.fname;
+		std::string_view name = loc ? loc->fname.str() : source->location.fname.str();
 
 		if (name == input_script_filename)
 			return true;

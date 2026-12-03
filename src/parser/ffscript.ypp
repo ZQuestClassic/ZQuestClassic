@@ -39,7 +39,7 @@ void yymsg(string const& message, int32_t row = yyrow, int32_t col = yycol, char
 void yywarn(string const& message, int32_t row = yyrow, int32_t col = yycol, char const* txt = yytext);
 void yyerrmsg(string const& message, int32_t row = yyrow, int32_t col = yycol, char const* txt = yytext);
 void yydb(string const& message, int32_t row = yyrow, int32_t col = yycol, char const* txt = yytext);
-std::string curfilename;
+ZScript::FileName curfilename;
 extern YYLTYPE noloc;
 
 #define push_front(v, elem) (v).insert((v).begin(), elem)

@@ -23,8 +23,6 @@ namespace ZScript
 
 ////////////////////////////////////////////////////////////////
 
-extern std::string curfilename;
-
 namespace ZScript
 {
 	////////////////////////////////////////////////////////////////
@@ -155,6 +153,37 @@ namespace ZScript
 		optional<uint> comment_id
 
 	//////////////////////////////////////////////////////////////////////////////
+	// The name of a source file. Every location in a file shares one copy of the name, so
+	// that making a location (there is one in every AST node) does not copy a string.
+	class FileName
+	{
+	public:
+		constexpr FileName() : str_(nullptr) {}
+		FileName(const std::string& name) : str_(intern(name)) {}
+		FileName(const char* name) : str_(intern(name)) {}
+
+		const std::string& str() const;
+		operator const std::string&() const {return str();}
+		bool empty() const {return !str_;}
+
+		bool operator==(const FileName& other) const {return str_ == other.str_;}
+		bool operator==(const std::string& other) const {return str() == other;}
+		bool operator==(const char* other) const {return str() == other;}
+
+	private:
+		static const std::string* intern(const std::string& name);
+
+		// Null for the empty name.
+		const std::string* str_;
+	};
+
+	std::ostream& operator<<(std::ostream& out, const FileName& name);
+}
+
+extern ZScript::FileName curfilename;
+
+namespace ZScript
+{
 	class LocationData
 	{
 	public:
@@ -162,7 +191,7 @@ namespace ZScript
 		int32_t last_line; // 1-indexed
 		int32_t first_column; // 1-indexed
 		int32_t last_column; // 1-indexed
-		std::string fname;
+		FileName fname;
 
 		LocationData()
 			: first_line(1), last_line(1),

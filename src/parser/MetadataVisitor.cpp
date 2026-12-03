@@ -354,7 +354,7 @@ void MetadataVisitor::caseImportDecl(ASTImportDecl& host, void* param)
 	auto prev = host.location;
 	host.location = {};
 	host.location.fname = (fs::current_path() / host.getFilename()).string();
-	appendIdentifier(fmt::format("import-{}", host.location.fname), &host, getSelectionRange(*host.getImportString()));
+	appendIdentifier(fmt::format("import-{}", host.location.fname.str()), &host, getSelectionRange(*host.getImportString()));
 	host.location = prev;
 
 	RecursiveVisitor::caseImportDecl(host, param);
