@@ -430,7 +430,7 @@ def create_compare_report(
     result = result.replace('/* CSS */', css)
     result = result.replace('// JAVASCRIPT', js)
     out_path = Path(f'{out_dir}/index.html')
-    out_path.write_text(result)
+    out_path.write_text(result, 'utf-8')
     print(f'report written to {out_path}')
 
 
