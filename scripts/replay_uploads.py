@@ -204,16 +204,13 @@ parser.add_argument(
     action='store_true',
     help='Save CSV of replay coverage across all database quests, using uploaded replays and test replays',
 )
-args = parser.parse_args()
-if args.refresh_known_good:
-    args.update = True
-    args.only_known_good = True
-if args.ci:
-    args.only_known_good = True
+
+# Both set by main().
+args = None
+db = None
 
 # The bucket players' replays are uploaded to.
 bucket = None
-db = database.Database()
 
 # The bucket of the known good baselines (see the header).
 baselines_bucket_name = 'zc-replay-baselines'
@@ -1239,13 +1236,27 @@ def debug_replay(replay_path: Path):
     tmp_trimmed_path.unlink()
 
 
-if args.coverage:
-    make_coverage_csv()
-elif args.update or args.assertmode or args.replay or args.ci:
-    run_replays()
-elif args.debug:
-    debug_replay(Path(args.debug))
-else:
-    print_info()
-    print('exiting (use --assert or --update to run replays)')
-    sys.exit()
+def main():
+    global args, db
+
+    args = parser.parse_args()
+    if args.refresh_known_good:
+        args.update = True
+        args.only_known_good = True
+    if args.ci:
+        args.only_known_good = True
+    db = database.Database()
+
+    if args.coverage:
+        make_coverage_csv()
+    elif args.update or args.assertmode or args.replay or args.ci:
+        run_replays()
+    elif args.debug:
+        debug_replay(Path(args.debug))
+    else:
+        print_info()
+        print('exiting (use --assert or --update to run replays)')
+
+
+if __name__ == '__main__':
+    main()
