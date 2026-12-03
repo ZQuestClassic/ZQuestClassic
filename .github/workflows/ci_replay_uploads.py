@@ -1,6 +1,5 @@
 """The commands of ci.py for the uploaded replays (see scripts/replay_uploads.py)."""
 
-import argparse
 import json
 import os
 import re
@@ -24,55 +23,18 @@ from ci_common import (
     tmp_dir,
     upsert_pr_comment,
 )
-from ci_test import extract_package
+from ci_test import (
+    BaselinePass,
+    collect_baseline_results,
+    get_run_jobs,
+    relabel_test_results,
+)
 
 
 # A shard of the uploaded replays, by its job name (which ends "Replay uploads
 # N/6"; their report job, "Replay uploads report", is not one).
 def _is_replay_uploads_shard(job: dict) -> bool:
     return re.search(r'Replay uploads \d+/\d+$', job['name']) is not None
-
-
-# The latest run of a branch that can be the compare baseline for the uploaded
-# replays, and its build artifact. They must have passed there: their baselines
-# are refreshed separately from the test suite's, so the run's overall
-# conclusion says nothing about them.
-def _find_baseline_run_for_replay_uploads(
-    gh, repo_str, branch, workflow_file, artifact_name, before: str
-):
-    sys.path.append(str(root_dir / 'tests'))
-    from run_test_workflow import find_workflow_run
-
-    # The run's build artifact, if the run can be the baseline.
-    def accept(run: dict):
-        # Only runs that had finished when this one began (`before`, a
-        # timestamp as the API gives them, which compare as text). Otherwise
-        # the shards of one run, which start minutes apart, could each pick a
-        # different baseline as newer runs of the branch finish.
-        if run['updated_at'] > before:
-            return None
-
-        # A pull request from a fork whose branch has this branch's name is
-        # listed here too. It runs no uploaded replays, and its build is not
-        # ours to run.
-        if (run.get('head_repository') or {}).get('full_name') != repo_str:
-            return None
-
-        if _replay_uploads_outcome(_get_run_jobs(gh, run)) != 'success':
-            return None
-
-        return next(
-            (
-                a
-                for a in _get_run_artifacts(gh, run)
-                if a['name'] == artifact_name and not a['expired']
-            ),
-            None,
-        )
-
-    return find_workflow_run(
-        gh, repo_str, workflow_file, branch, accept, limit=40, status='completed'
-    )
 
 
 @command(
@@ -87,25 +49,11 @@ def _find_baseline_run_for_replay_uploads(
     help="The commit that was tested, when it is not the run's own (a run of replay-uploads-fork.yml, which runs on the base branch)",
 )
 def compare_replay_uploads(ctx: CiContext, args):
-    """Unlike the test suite's compare workflow, which has to dispatch a
-    baseline run on the baseline commit, this runs in the failing job itself:
-    the uploaded replays and their quests are already on disk, and the baseline
-    build is the build artifact of the latest run of the base branch in which
-    the uploaded replays passed. The failing replays are re-run with that build
-    over the frames that differed, and both results go into the job's test
-    results artifact, from which report-replay-uploads builds one compare report for
-    every shard of the run.
+    """The baseline is the latest run of the base branch in which the uploaded
+    replays passed (see collect_baseline_results in ci_test.py). Both results
+    go into the job's test results artifact, from which report-replay-uploads
+    builds one compare report for every shard of the run.
     """
-    import dataclasses
-
-    sys.path.append(str(root_dir / 'tests'))
-    sys.path.append(str(root_dir / 'scripts'))
-    from github_helpers import _download_artifact
-    from run_test_workflow import (
-        find_baseline_branch_for_run,
-        get_args_for_collect_baseline_from_test_results,
-    )
-
     results_dir = Path(args.test_results).absolute()
     test_results_path = results_dir / 'test_results.json'
     if not test_results_path.exists():
@@ -129,99 +77,25 @@ def compare_replay_uploads(ctx: CiContext, args):
 
     write_summary()
 
-    # The failing replays as paths, plus the frames to snapshot around each
-    # failure. Raises when every failure was a crash or a stop without a frame:
-    # nothing to compare then, which is not an error of this step.
-    try:
-        replay_args = get_args_for_collect_baseline_from_test_results(
-            [test_results_path]
-        )
-    except Exception as e:
-        logger.warning(f"Nothing to compare: {e}")
-        summary['note'] = (
-            'Nothing to compare: every failure was a crash or a stop without a frame.'
-        )
-        write_summary()
+    # Their baselines are refreshed separately from the test suite's, so the
+    # baseline run must have passed them, whatever its overall conclusion.
+    def passed(gh, run: dict) -> bool:
+        return _replay_uploads_outcome(get_run_jobs(gh, run)) == 'success'
+
+    baseline_results = tmp_dir / 'replay_uploads_baseline/test_results'
+    summary['baseline'], summary['note'] = collect_baseline_results(
+        ctx,
+        [BaselinePass(test_results_path, baseline_results)],
+        args.runs_on,
+        args.run_id,
+        passed,
+        'the uploaded replays',
+        root_replays_folder=tmp_dir / 'replay_uploads',
+    )
+    write_summary()
+    if not summary['baseline']:
         return
 
-    baseline_dir = tmp_dir / 'replay_uploads_baseline'
-    if baseline_dir.exists():
-        shutil.rmtree(baseline_dir)
-    baseline_dir.mkdir(parents=True)
-
-    gh = github_from_env()
-
-    branch = find_baseline_branch_for_run(gh, ctx.repo, int(args.run_id))
-    artifact_name = f'build-{args.runs_on}-{ctx.arch}-{ctx.compiler}-{ctx.config}'
-    logger.info(f"Looking for a baseline build on {branch}: {artifact_name}")
-    this_run = gh.get(f'repos/{ctx.repo}/actions/runs/{int(args.run_id)}')
-    run, artifact = _find_baseline_run_for_replay_uploads(
-        gh,
-        ctx.repo,
-        branch,
-        'ci.yml',
-        artifact_name,
-        before=this_run['created_at'],
-    )
-    if not run:
-        logger.warning(
-            f"No recent CI run on {branch} passed the uploaded replays and still has {artifact_name}, so there is nothing to compare against."
-        )
-        summary['note'] = (
-            f'No compare report: no recent run on {branch} passed the uploaded replays and still has its build.'
-        )
-        write_summary()
-        return
-
-    baseline_run_id = run['id']
-    baseline_label = f"{branch} {run['head_sha'][:10]} (baseline)"
-    logger.info(f"Baseline: run {run['id']}, {run['head_sha']}")
-
-    artifact_dir = baseline_dir / 'artifact'
-    logger.info(f"Downloading {artifact['name']}...")
-    _download_artifact(gh, ctx.repo, artifact, artifact_dir)
-    package = next(p for p in artifact_dir.iterdir() if p.name != 'build.tar.gz')
-
-    baseline_ctx = dataclasses.replace(
-        ctx, build_folder_base=baseline_dir / 'zc-extracted'
-    )
-    extract_package(
-        baseline_ctx,
-        argparse.Namespace(package=str(package), artifact_name=str(artifact_dir)),
-    )
-    baseline_bin = baseline_ctx.get_binary_dir()
-
-    baseline_results = baseline_dir / 'test_results'
-    cmd = [
-        sys.executable,
-        '-Xutf8',
-        root_dir / 'tests/run_replay_tests.py',
-        '--assert',
-        f'--build_folder={baseline_bin}',
-        f'--build_type={ctx.config}',
-        f'--test_results_folder={baseline_results}',
-        f'--root_replays_folder={tmp_dir / "replay_uploads"}',
-        f'--ci={args.runs_on}_{ctx.arch}',
-        '--no_report_on_failure',
-        *replay_args,
-    ]
-    logger.info(f"Running: {shlex.join(str(c) for c in cmd)}")
-    # A replay that also fails on the baseline build still gets its snapshots,
-    # and the report shows it, so the exit code is not checked.
-    subprocess.run(cmd)
-    if not (baseline_results / 'test_results.json').exists():
-        logger.error("The baseline run produced no test results")
-        sys.exit(1)
-
-    # Both runs happened on this runner, so tell them apart in the report.
-    def relabel(path: Path, run_id, git_ref: str):
-        test_results = json.loads(path.read_text('utf-8'))
-        test_results['ci'] = True
-        test_results['workflow_run_id'] = run_id
-        test_results['git_ref'] = git_ref
-        path.write_text(json.dumps(test_results, indent=2), 'utf-8')
-
-    relabel(baseline_results / 'test_results.json', baseline_run_id, baseline_label)
     # A pull request's own ref is its merge commit (ex: 12/merge).
     current_ref = (
         (args.tested_ref or '')[:10]
@@ -229,12 +103,9 @@ def compare_replay_uploads(ctx: CiContext, args):
         or os.environ.get('GITHUB_REF_NAME')
         or 'current'
     )
-    relabel(test_results_path, args.run_id, f'{current_ref} (current)')
-
-    summary['baseline'] = baseline_label
-    write_summary()
+    relabel_test_results(test_results_path, args.run_id, f'{current_ref} (current)')
     logger.info(
-        f"Baseline results for the compare report: {baseline_results} ({baseline_label})"
+        f"Baseline results for the compare report: {baseline_results} ({summary['baseline']})"
     )
 
 
@@ -308,14 +179,6 @@ def _summarize_failing_uploaded_replays(test_results_path: Path) -> list[dict]:
             }
         )
     return failing
-
-
-def _get_run_jobs(gh, run: dict) -> list[dict]:
-    return list(gh.paginate(run['jobs_url'], list_item='jobs'))
-
-
-def _get_run_artifacts(gh, run: dict) -> list[dict]:
-    return list(gh.paginate(run['artifacts_url'], list_item='artifacts'))
 
 
 # Identifies the one comment a pull request gets, which later runs edit rather
@@ -426,7 +289,7 @@ def _sort_uploads_results_by_side(artifacts_dir: Path, work: Path):
         shutil.move(results_path.parent, dest)
 
 
-# The conclusions of a CI run's uploaded replay jobs (from _get_run_jobs),
+# The conclusions of a CI run's uploaded replay jobs (from get_run_jobs),
 # folded to one of: success (every job), failure (any job), none (no such job,
 # or only skipped ones: the platforms that don't run the uploaded replays still
 # list the job) or other (cancelled, ...).
@@ -495,7 +358,7 @@ def report_replay_uploads(ctx: CiContext, args):
     # The run of a fork's pull request is not on a branch that can be refreshed.
     from_fork = bool(pr) and _is_from_fork(pr, ctx.repo)
 
-    outcome = _replay_uploads_outcome(_get_run_jobs(gh, run))
+    outcome = _replay_uploads_outcome(get_run_jobs(gh, run))
     logger.info(f"Uploaded replays: {outcome}")
     if outcome != 'failure':
         if outcome == 'success' and pr:

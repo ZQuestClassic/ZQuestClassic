@@ -130,6 +130,81 @@ class TestReplayReport(unittest.TestCase):
         self.assertEqual(outcome([jobs[0], jobs[3]]), 'none')
         self.assertEqual(outcome([]), 'none')
 
+    def test_is_replays_job_of(self):
+        def is_job(name, platform=('ubuntu-22.04', 'x64', 'clang')):
+            return self.ci_test.is_replays_job_of({'name': name}, *platform)
+
+        self.assertTrue(
+            is_job('test (ubuntu-22.04, x64, clang, 4, RelWithDebInfo) / Replays 1/4')
+        )
+        # A release branch's matrix has no shard count.
+        self.assertTrue(
+            is_job('test (ubuntu-22.04, x64, clang, RelWithDebInfo) / Replays 6/6')
+        )
+        self.assertTrue(is_job('test (ubuntu-22.04, x64, clang) / Replays 1/1'))
+        # Other platforms, other jobs of the platform, and the same job when
+        # its build failed (its matrix name is left unexpanded).
+        for name in [
+            'test (ubuntu-22.04, x64, gcc, 1, RelWithDebInfo) / Replays 1/1',
+            'test (ubuntu-22.04-arm, aarch64, clang, 4, RelWithDebInfo) / Replays 1/4',
+            'test (ubuntu-22.04, x64, clang, 4, RelWithDebInfo) / Unit tests',
+            'test (ubuntu-22.04, x64, clang, 4, RelWithDebInfo) / Replay uploads 1/6',
+            'test (ubuntu-22.04, x64, clang, 4, RelWithDebInfo) / Replays ${{ matrix.shard_index }}/${{ matrix.num_shards }}',
+            'web',
+        ]:
+            self.assertFalse(is_job(name), name)
+
+    def test_find_baseline_build(self):
+        repo = 'owner/repo'
+
+        def Run(id, updated_at, artifacts, full_name=repo):
+            return {
+                'id': id,
+                'updated_at': updated_at,
+                'head_repository': {'full_name': full_name},
+                'artifacts_url': f'artifacts/{id}',
+                '_artifacts': [{'name': n, 'expired': e} for n, e in artifacts],
+            }
+
+        build = 'build-ubuntu-22.04-x64-clang-RelWithDebInfo'
+        runs = [
+            # Newest first, as the API lists them. Finished after this run began.
+            Run(6, '2026-01-06T00:00:00Z', [(build, False)]),
+            # A fork's pull request from a branch of the same name.
+            Run(5, '2026-01-05T00:00:00Z', [(build, False)], 'fork/repo'),
+            # Did not pass.
+            Run(4, '2026-01-04T00:00:00Z', [(build, False)]),
+            # Its build is gone, or was never made.
+            Run(3, '2026-01-03T00:00:00Z', [(build, True)]),
+            Run(2, '2026-01-02T00:00:00Z', [('build-other', False)]),
+            Run(1, '2026-01-01T00:00:00Z', [(build, False)]),
+        ]
+
+        class FakeGitHub:
+            def paginate(self, path, list_item=None, **params):
+                if path.startswith('artifacts/'):
+                    run_id = int(path.split('/')[1])
+                    return iter(next(r for r in runs if r['id'] == run_id)['_artifacts'])
+                return iter(runs)
+
+        asked = []
+
+        def passed(run):
+            asked.append(run['id'])
+            return run['id'] != 4
+
+        run, artifact = self.ci_test.find_baseline_build(
+            FakeGitHub(), repo, 'main', build, '2026-01-05T12:00:00Z', passed
+        )
+        self.assertEqual(run['id'], 1)
+        self.assertEqual(artifact['name'], build)
+        self.assertEqual(asked, [4, 3, 2, 1])
+
+        run, artifact = self.ci_test.find_baseline_build(
+            FakeGitHub(), repo, 'main', build, '2026-01-05T12:00:00Z', lambda run: False
+        )
+        self.assertEqual((run, artifact), (None, None))
+
     def test_sort_uploads_results_by_side(self):
         shard1 = 'replay-uploads-ubuntu-22.04-x64-clang-1-of-6'
         shard3 = 'replay-uploads-ubuntu-22.04-x64-clang-3-of-6'

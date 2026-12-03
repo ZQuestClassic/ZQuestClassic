@@ -122,8 +122,15 @@ jobs:
         # Expressions can't build a range, so look the shard list up.
         shard_index: ${{ fromJSON('{"1":[1],"2":[1,2],"3":[1,2,3],"4":[1,2,3,4],"5":[1,2,3,4,5],"6":[1,2,3,4,5,6],"7":[1,2,3,4,5,6,7],"8":[1,2,3,4,5,6,7,8]}')[format('{0}', inputs.num-shards || 6)] }}
       fail-fast: false
+    # ci.py finds a compare baseline by this name (is_replays_job_of), so keep it.
     name: Replays ${{ matrix.shard_index }}/${{ matrix.num_shards }}
     runs-on: ${{ inputs.runs-on }}
+    permissions:
+      # The baseline step finds the base branch's latest passing run and
+      # downloads its build.
+      actions: read
+      contents: read
+      pull-requests: read
     steps:
       - name: git clone
         uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
@@ -246,6 +253,26 @@ jobs:
           name: generated-source-files
           path: ${{ github.workspace }}/build/tmp-src
 
+      # Re-run the failing replays with the base branch's latest build for this
+      # platform that passed them, over the frames that differed. The compare
+      # workflow builds its report from these results and the ones above.
+      # Coverage and Asan runs have no such build to find.
+      - name: Collect a baseline for the failing replays
+        if: ${{ failure() && !contains(inputs.extra-args, '--update') && !contains(fromJSON('["Coverage", "Asan"]'), inputs.config) && hashFiles('.tmp/test_results/*/test_results.json') != '' }}
+        # The job has failed already, and its own results are worth more than
+        # whatever goes wrong here.
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py collect-replay-baseline
+          --repo ${{ github.repository }}
+          --arch ${{ inputs.arch }}
+          --compiler ${{ inputs.compiler }}
+          --config ${{ inputs.config }}
+          --runs-on ${{ inputs.runs-on }}
+          --run-id ${{ github.run_id }}
+
       - name: Archive test results
         if: (github.event_name == 'workflow_dispatch' && !contains(inputs.extra-args, '--update')) || failure()
         shell: bash
@@ -261,6 +288,24 @@ jobs:
         with:
           name: replays-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
           path: ${{ github.workspace }}/.tmp/test_results.tar
+
+      - name: Archive baseline results
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -d ".tmp/test_results_baseline" ]] ; then
+            cd .tmp/test_results_baseline
+            bash ../../.github/workflows/run_python.sh -m tarfile -c ../test_results_baseline.tar .
+          fi
+
+      # Not named replays-*: those are read as the failing run's own results.
+      - name: Upload baseline results
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: replay-baselines-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
+          path: ${{ github.workspace }}/.tmp/test_results_baseline.tar
+          if-no-files-found: ignore
 
       - name: Upload updated files
         uses: actions/upload-artifact@v7
@@ -325,11 +370,9 @@ jobs:
           ${{ inputs.replay-uploads-playback && '--replay' || '' }}
 
       # Re-run the failing replays with the latest build of the base branch that
-      # passed them, in this job: the replays and their quests are already here,
-      # and that build is a CI artifact, so there is no baseline run to dispatch,
-      # which is what the test suite's compare workflow has to do. The results
-      # go out with the test results below; the Replay uploads report job of
-      # ci.yml builds one compare report from every shard's.
+      # passed them, as the Replays job does. The results go out with the test
+      # results below; the Replay uploads report job of ci.yml builds one
+      # compare report from every shard's.
       # Not when the replays are only played back (see above): nothing was
       # asserted, so a failure is a crash, which has no frames to compare.
       - name: Compare failing uploaded replays against the base branch

@@ -1,9 +1,13 @@
 """The commands of ci.py that test.yml, coverage.yml and compare.yml run."""
 
+import argparse
+import dataclasses
 import json
 import os
+import re
 import shlex
 import shutil
+import subprocess
 import sys
 import tarfile
 import zipfile
@@ -176,6 +180,259 @@ def unit_tests(ctx: CiContext, args):
 
     logger.info("Running pytest unit tests...")
     run_python_cmd("-m pytest tests/test_replay_harness.py", env=env)
+
+
+# -----------------------------------------------------------------------------
+# The compare baseline of a failing replay job
+# -----------------------------------------------------------------------------
+#
+# A job whose replays fail re-runs them itself with the baseline branch's build
+# of its own platform, which is a CI artifact, over the frames that differed.
+# Those results leave the job as an artifact beside its own, and the compare
+# report is built from the two. Both the test suite's replays and the uploaded
+# ones (ci_replay_uploads.py) do this.
+
+
+def get_run_jobs(gh, run: dict) -> list[dict]:
+    return list(gh.paginate(run['jobs_url'], list_item='jobs'))
+
+
+def get_run_artifacts(gh, run: dict) -> list[dict]:
+    return list(gh.paginate(run['artifacts_url'], list_item='artifacts'))
+
+
+# Whether a job of a CI run is a shard of the test suite's replays on a
+# platform. Ex: "test (ubuntu-22.04, x64, clang, 4, RelWithDebInfo) / Replays 1/4".
+def is_replays_job_of(job: dict, runs_on: str, arch: str, compiler: str) -> bool:
+    platform = ', '.join(re.escape(part) for part in (runs_on, arch, compiler))
+    return (
+        re.match(rf'test \({platform}[,)]', job['name']) is not None
+        and re.search(r'/ Replays \d+/\d+$', job['name']) is not None
+    )
+
+
+# The latest CI run of a branch that can be a compare baseline, and its build
+# artifact. `passed` says whether a run passed the replays in question: the
+# run's overall conclusion is not asked for, since one platform's failure says
+# nothing about another's replays.
+def find_baseline_build(gh, repo_str, branch, artifact_name, before: str, passed):
+    sys.path.append(str(root_dir / 'tests'))
+    from run_test_workflow import find_workflow_run
+
+    # The run's build artifact, if the run can be the baseline.
+    def accept(run: dict):
+        # Only runs that had finished when this one began (`before`, a
+        # timestamp as the API gives them, which compare as text). Otherwise
+        # the shards of one run, which start minutes apart, could each pick a
+        # different baseline as newer runs of the branch finish.
+        if run['updated_at'] > before:
+            return None
+
+        # A pull request from a fork whose branch has this branch's name is
+        # listed here too, and its build is not ours to run.
+        if (run.get('head_repository') or {}).get('full_name') != repo_str:
+            return None
+
+        if not passed(run):
+            return None
+
+        return next(
+            (
+                a
+                for a in get_run_artifacts(gh, run)
+                if a['name'] == artifact_name and not a['expired']
+            ),
+            None,
+        )
+
+    return find_workflow_run(
+        gh, repo_str, 'ci.yml', branch, accept, limit=40, status='completed'
+    )
+
+
+# One test results file of a failing job to collect baseline results for, into
+# `baseline_results_dir`. `extra_args` are the flags its replays ran with that
+# the baseline has to run with too.
+@dataclasses.dataclass
+class BaselinePass:
+    test_results_path: Path
+    baseline_results_dir: Path
+    extra_args: list[str] = dataclasses.field(default_factory=list)
+
+
+# Re-runs the replays that failed in `passes` with the baseline branch's build
+# for this platform, over the frames that differed. Returns what the baseline
+# is, for people to read, and None; or None and why there is none.
+#
+# `passed` chooses the baseline run (see find_baseline_build), and `what` names
+# the replays it is about. `root_replays_folder` is where the replays are, when
+# they are not the test suite's.
+def collect_baseline_results(
+    ctx: CiContext,
+    passes: list[BaselinePass],
+    runs_on: str,
+    run_id,
+    passed,
+    what: str,
+    root_replays_folder: Path = None,
+) -> tuple:
+    sys.path.append(str(root_dir / 'tests'))
+    sys.path.append(str(root_dir / 'scripts'))
+    from github_helpers import _download_artifact
+    from run_test_workflow import (
+        find_baseline_branch_for_run,
+        get_args_for_collect_baseline_from_test_results,
+    )
+
+    # The failing replays, plus the frames to snapshot around each failure.
+    # Raises when every failure was a crash or a stop without a frame.
+    to_run = []
+    for p in passes:
+        try:
+            replay_args = get_args_for_collect_baseline_from_test_results(
+                [p.test_results_path], test_suite_only=root_replays_folder is None
+            )
+        except Exception as e:
+            logger.info(f"{p.test_results_path}: nothing to compare: {e}")
+            continue
+        to_run.append((p, replay_args))
+    if not to_run:
+        return (
+            None,
+            'Nothing to compare: every failure was a crash or a stop without a frame.',
+        )
+
+    gh = github_from_env()
+    branch = find_baseline_branch_for_run(gh, ctx.repo, int(run_id))
+    artifact_name = f'build-{runs_on}-{ctx.arch}-{ctx.compiler}-{ctx.config}'
+    logger.info(f"Looking for a baseline build on {branch}: {artifact_name}")
+    this_run = gh.get(f'repos/{ctx.repo}/actions/runs/{int(run_id)}')
+    run, artifact = find_baseline_build(
+        gh,
+        ctx.repo,
+        branch,
+        artifact_name,
+        before=this_run['created_at'],
+        passed=lambda run: passed(gh, run),
+    )
+    if not run:
+        logger.warning(
+            f"No recent CI run on {branch} passed {what} and still has {artifact_name}, so there is nothing to compare against."
+        )
+        return (
+            None,
+            f'No compare report: no recent run on {branch} passed {what} and still has its build.',
+        )
+
+    baseline_label = f"{branch} {run['head_sha'][:10]} (baseline)"
+    logger.info(f"Baseline: run {run['id']}, {run['head_sha']}")
+
+    build_dir = tmp_dir / 'replay_baseline_build'
+    if build_dir.exists():
+        shutil.rmtree(build_dir)
+    artifact_dir = build_dir / 'artifact'
+    logger.info(f"Downloading {artifact['name']}...")
+    _download_artifact(gh, ctx.repo, artifact, artifact_dir)
+    package = next(p for p in artifact_dir.iterdir() if p.name != 'build.tar.gz')
+
+    baseline_ctx = dataclasses.replace(ctx, build_folder_base=build_dir / 'zc-extracted')
+    extract_package(
+        baseline_ctx,
+        argparse.Namespace(package=str(package), artifact_name=str(artifact_dir)),
+    )
+
+    collected = False
+    for p, replay_args in to_run:
+        if p.baseline_results_dir.exists():
+            shutil.rmtree(p.baseline_results_dir)
+        cmd = [
+            sys.executable,
+            '-Xutf8',
+            root_dir / 'tests/run_replay_tests.py',
+            '--assert',
+            f'--build_folder={baseline_ctx.get_binary_dir()}',
+            f'--build_type={ctx.config}',
+            f'--test_results_folder={p.baseline_results_dir}',
+            f'--ci={runs_on}_{ctx.arch}',
+            '--no_report_on_failure',
+            *p.extra_args,
+        ]
+        if root_replays_folder:
+            cmd.append(f'--root_replays_folder={root_replays_folder}')
+        cmd += replay_args
+        logger.info(f"Running: {shlex.join(str(c) for c in cmd)}")
+        # A replay that also fails on the baseline build still gets its
+        # snapshots, and the report shows it, so the exit code is not checked.
+        subprocess.run(cmd)
+        results_path = p.baseline_results_dir / 'test_results.json'
+        if not results_path.exists():
+            logger.error(f"The baseline run produced no test results for {p.test_results_path}")
+            continue
+        # Both runs happened in this job, so tell them apart in the report.
+        relabel_test_results(results_path, run['id'], baseline_label)
+        collected = True
+
+    if not collected:
+        logger.error("The baseline run produced no test results")
+        sys.exit(1)
+    return baseline_label, None
+
+
+# Sets which workflow run and commit a test results file says it is from.
+def relabel_test_results(path: Path, run_id, git_ref: str):
+    test_results = json.loads(path.read_text('utf-8'))
+    test_results['ci'] = True
+    test_results['workflow_run_id'] = run_id
+    test_results['git_ref'] = git_ref
+    path.write_text(json.dumps(test_results, indent=2), 'utf-8')
+
+
+@command(
+    "collect-replay-baseline",
+    help="Re-run the failing replays of this job with a passing build of the base branch, for the compare report",
+)
+@argument("--runs-on", required=True)
+@argument("--run-id", required=True, help="Current GitHub Run ID")
+@argument(
+    "--test-results",
+    default=str(tmp_dir / "test_results"),
+    help="Where the job's replay steps left their results, one directory each",
+)
+@argument("--out", default=str(tmp_dir / "test_results_baseline"))
+def collect_replay_baseline(ctx: CiContext, args):
+    """Runs in a Replays job after a replay step failed. The baseline is the
+    latest CI run of the base branch in which this platform's replays passed.
+    Its results go to --out, a directory per replay step as in --test-results,
+    and leave the job as its replay-baselines-* artifact, from which the
+    compare workflow builds the report.
+    """
+    passes = []
+    for path in sorted(Path(args.test_results).absolute().glob('*/test_results.json')):
+        # The steps that run a few replays without the JIT or the ZASM
+        # optimizer (see replay_tests).
+        name = path.parent.name
+        extra_args = []
+        if '-nojit' in name:
+            extra_args.append('--no-jit')
+        if '-nooptimizezasm' in name:
+            extra_args.append('--no-optimize-zasm')
+        passes.append(BaselinePass(path, Path(args.out).absolute() / name, extra_args))
+
+    # A run that passed outright needs no look at its jobs.
+    def passed(gh, run: dict) -> bool:
+        if run['conclusion'] == 'success':
+            return True
+        jobs = [
+            j
+            for j in get_run_jobs(gh, run)
+            if is_replays_job_of(j, args.runs_on, ctx.arch, ctx.compiler)
+        ]
+        return bool(jobs) and all(j['conclusion'] == 'success' for j in jobs)
+
+    label, note = collect_baseline_results(
+        ctx, passes, args.runs_on, args.run_id, passed, 'the replays'
+    )
+    logger.info(f"Baseline: {label}" if label else note)
 
 
 # -----------------------------------------------------------------------------
