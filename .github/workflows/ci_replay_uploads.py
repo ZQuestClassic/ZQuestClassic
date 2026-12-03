@@ -4,7 +4,6 @@ import json
 import os
 import re
 import shlex
-import shutil
 import subprocess
 import sys
 
@@ -19,14 +18,15 @@ from ci_common import (
     logger,
     root_dir,
     run_cmd,
-    run_python_cmd,
     tmp_dir,
     upsert_pr_comment,
 )
 from ci_test import (
     BaselinePass,
+    build_compare_report,
     collect_baseline_results,
     get_run_jobs,
+    mark_baseline_test_results,
     relabel_test_results,
 )
 
@@ -227,66 +227,29 @@ def _table_cell(text) -> str:
 # One compare report for every uploaded replay that failed in a CI run, from
 # the shards' replay-uploads-* artifacts (downloaded one directory each, tars
 # extracted): each holds the shard's own test results and the baseline build's
-# (see compare-replay-uploads), which are sorted into one directory per side so
-# that compare_replays.py shows each side as one run. Returns the report's URL
-# on surge (None when it could not be published), its directory, and, when
-# there is no report, why (None otherwise).
+# (see compare-replay-uploads). Returns the report's URL on surge (None when
+# it could not be published), its directory, and, when there is no report, why
+# (None otherwise).
 def _build_uploads_compare_report(artifacts_dir: Path, run_id) -> tuple:
-    work = tmp_dir / 'replay_report/uploads_compare'
-    if work.exists():
-        shutil.rmtree(work)
-    _sort_uploads_results_by_side(artifacts_dir, work)
-    if not (work / 'baseline').exists():
+    def is_baseline(test_results_path: Path) -> bool:
+        return 'replay_uploads_baseline' in test_results_path.parts
+
+    results_paths = list(artifacts_dir.glob('replay-uploads-*/**/test_results.json'))
+    if not any(is_baseline(path) for path in results_paths):
         return None, None, 'No compare report.'
+    mark_baseline_test_results(artifacts_dir, is_baseline)
 
     report_dir = tmp_dir / 'replay_report/uploads_compare_report'
-    if report_dir.exists():
-        shutil.rmtree(report_dir)
-    report_dir.mkdir(parents=True)
-    try:
-        run_python_cmd(
-            [
-                'tests/compare_replays.py',
-                '--local',
-                work / 'baseline',
-                '--local',
-                work / 'current',
-                '--dest',
-                report_dir,
-            ]
-        )
-    except SystemExit:
-        logger.error("Building the compare report failed")
+    built, report_url = build_compare_report(
+        [artifacts_dir], report_dir, f"zc-replay-uploads-compare-{run_id}.surge.sh"
+    )
+    if not built:
         return (
             None,
             None,
             "No compare report: building it failed, see the Replay uploads report job's log.",
         )
-
-    report_url = None
-    if os.environ.get('SURGE_TOKEN'):
-        domain = f"zc-replay-uploads-compare-{run_id}.surge.sh"
-        try:
-            run_cmd(f"npx surge@0.23.1 {report_dir} {domain}")
-            report_url = f"https://{domain}"
-        except SystemExit:
-            # The workflow still attaches the report to the run as an artifact.
-            logger.error("Deploying the report to surge failed")
     return report_url, report_dir, None
-
-
-# Moves each shard's test results directories under work/<side>/<artifact name>.
-def _sort_uploads_results_by_side(artifacts_dir: Path, work: Path):
-    for results_path in list(
-        artifacts_dir.glob('replay-uploads-*/**/test_results.json')
-    ):
-        side = (
-            'baseline' if 'replay_uploads_baseline' in results_path.parts else 'current'
-        )
-        artifact_name = results_path.relative_to(artifacts_dir).parts[0]
-        dest = work / side / artifact_name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(results_path.parent, dest)
 
 
 # The conclusions of a CI run's uploaded replay jobs (from get_run_jobs),

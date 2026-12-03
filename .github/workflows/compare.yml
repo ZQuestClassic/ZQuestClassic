@@ -16,9 +16,11 @@ jobs:
   compare:
     if: github.event.workflow_run.conclusion == 'failure'
     runs-on: ubuntu-latest
-    # The compare tooling reads the failing run's artifacts, finds the PR it
-    # was for, creates a ref for the baseline commit, and starts (and reruns)
-    # a test.yml run there. It then comments on the PR with the report.
+    # The compare tooling reads the failing run's artifacts: the results of its
+    # failing replay jobs, and what those jobs got from the base branch's
+    # build. It builds the report from them and comments on the PR with it.
+    # For a run whose jobs collected no baseline it still creates a ref for
+    # the baseline commit, and starts (and reruns) a test.yml run there.
     permissions:
       actions: write
       contents: write
@@ -26,9 +28,9 @@ jobs:
     steps:
       # This checks out the default branch (main) regardless of which branch
       # the failing CI run was for - that is where the compare tooling lives.
-      # The baseline run itself is dispatched on the failing run's branch (see
-      # run_test_workflow.py), so nothing here may depend on this checkout
-      # matching that branch's layout.
+      # The results it reads are from the failing run's branch (as is the
+      # baseline run, see run_test_workflow.py), so nothing here may depend on
+      # this checkout matching that branch's layout.
       - name: git clone
         uses: actions/checkout@v7
         with:

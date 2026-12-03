@@ -9,13 +9,10 @@ import shlex
 import shutil
 import subprocess
 import sys
-import tarfile
-import zipfile
 
 from pathlib import Path
 
 import discord
-import requests
 
 from ci_common import (
     CiContext,
@@ -453,19 +450,45 @@ def coverage(ctx: CiContext, args):
 # -----------------------------------------------------------------------------
 
 
-def extract_nested_archives(src_dir: Path):
-    """Extracts downloaded zips, and then any inner tar files."""
-    for filepath in src_dir.rglob("*.zip"):
-        with zipfile.ZipFile(filepath, 'r') as zip_ref:
-            # Extract to a folder with the same name as the zip (minus extension).
-            extract_dir = filepath.parent / filepath.stem
-            zip_ref.extractall(extract_dir)
+# Says in every test results file under `directory` whether it is a baseline's,
+# which is how compare_replays.py knows the two sides apart. `is_baseline` can
+# be a function of the file's path. This goes by where the results came from
+# rather than by what they say: they may be from a job that ran a fork's code.
+def mark_baseline_test_results(directory: Path, is_baseline):
+    for path in directory.rglob('test_results.json'):
+        test_results = json.loads(path.read_text('utf-8'))
+        test_results['is_baseline'] = (
+            is_baseline(path) if callable(is_baseline) else is_baseline
+        )
+        path.write_text(json.dumps(test_results), 'utf-8')
 
-    # These come from the failing run, which may be a pull request from a fork.
-    # The 'data' filter rejects members that would land outside the folder.
-    for tar_path in src_dir.rglob("*.tar"):
-        with tarfile.open(tar_path, 'r') as tar_ref:
-            tar_ref.extractall(tar_path.parent, filter='data')
+
+# Builds a compare report in `report_dir` from the test results under
+# `results_dirs` (see mark_baseline_test_results), and publishes it to
+# `domain` on surge when there is a token for that. Returns whether the report
+# was built, and its URL if it was published; the workflows also attach the
+# report to the run, for when it was not.
+def build_compare_report(results_dirs: list[Path], report_dir: Path, domain: str):
+    if report_dir.exists():
+        shutil.rmtree(report_dir)
+    report_dir.mkdir(parents=True)
+    cmd = [root_dir / 'tests/compare_replays.py', '--dest', report_dir]
+    for results_dir in results_dirs:
+        cmd += ['--local', results_dir]
+    try:
+        run_python_cmd(cmd)
+    except SystemExit:
+        logger.error("Building the compare report failed")
+        return False, None
+
+    if not os.environ.get('SURGE_TOKEN'):
+        return True, None
+    try:
+        run_cmd(f"npx surge@0.23.1 {report_dir} {domain}")
+    except SystemExit:
+        logger.error("Deploying the report to surge failed")
+        return True, None
+    return True, f"https://{domain}"
 
 
 # Identifies the comment a pull request gets about the test suite's replays.
@@ -535,109 +558,96 @@ def compare_replays_passed(ctx: CiContext, args):
 @argument("--ref-name", default="unknown", help="Branch name for discord thread")
 @argument("--actor", default="unknown", help="GitHub Actor for discord notification")
 def compare_replays(ctx: CiContext, args):
+    """Runs in the compare workflow, for a CI run that failed. The run's
+    replays-* artifacts are the results of the Replays jobs that failed, and
+    its replay-baselines-* artifacts what the same jobs got from the base
+    branch's build (see collect-replay-baseline).
+    """
     logger.info("Starting replay comparison process...")
-    token = os.environ.get("GITHUB_TOKEN")
-    surge_token = os.environ.get("SURGE_TOKEN")
-    discord_webhook = os.environ.get("REPLAY_FAILURE_DISCORD_WEBHOOK")
+    sys.path.append(str(root_dir / 'scripts'))
+    from github_helpers import _download_artifact, extract_tars
 
-    if not token:
-        logger.error("GITHUB_TOKEN environment variable is required.")
-        sys.exit(1)
+    discord_webhook = os.environ.get("REPLAY_FAILURE_DISCORD_WEBHOOK")
+    gh = github_from_env()
 
     results_dir = root_dir / "test-results"
-    results_dir.mkdir(exist_ok=True)
-
-    # Fetch current run artifacts from test.yml
+    baselines_dir = root_dir / "test-results-baseline"
     logger.info(f"Fetching artifacts for current run: {args.run_id}")
-    url = (
-        f"https://api.github.com/repos/{ctx.repo}/actions/runs/{args.run_id}/artifacts"
+    artifacts = list(
+        gh.paginate(
+            f'repos/{ctx.repo}/actions/runs/{int(args.run_id)}/artifacts',
+            list_item='artifacts',
+        )
     )
-    headers = {
-        'Authorization': f'Bearer {token}',
-        'Accept': 'application/vnd.github.v3+json',
-    }
+    for prefix, dest in [('replays-', results_dir), ('replay-baselines-', baselines_dir)]:
+        dest.mkdir(exist_ok=True)
+        for artifact in artifacts:
+            if artifact['name'].startswith(prefix):
+                logger.info(f"Downloading {artifact['name']}...")
+                _download_artifact(gh, ctx.repo, artifact, dest / artifact['name'])
+        extract_tars(dest)
 
-    try:
-        # The default page is 30, and the builds, replay shards, unit tests and
-        # uploaded-replay shards of one run add up to more than that.
-        response = requests.get(url, headers=headers, params={'per_page': 100})
-        response.raise_for_status()
-        data = response.json()
-    except requests.RequestException as e:
-        logger.error(f"GitHub API Error: {e}")
-        sys.exit(1)
-
-    artifacts = [
-        a for a in data.get('artifacts', []) if a['name'].startswith('replays-')
-    ]
-    if not artifacts:
+    if not any(results_dir.rglob('test_results.json')):
         logger.error("No test_results found. Exiting.")
         sys.exit(1)
-
-    for artifact in artifacts:
-        logger.info(f"Downloading {artifact['name']}...")
-        dest = results_dir / f"{artifact['name']}.zip"
-        try:
-            with requests.get(
-                artifact['archive_download_url'], headers=headers, stream=True
-            ) as r:
-                r.raise_for_status()
-                with open(dest, 'wb') as f:
-                    shutil.copyfileobj(r.raw, f)
-        except requests.RequestException as e:
-            logger.error(f"Failed to download artifact {artifact['name']}: {e}")
-            sys.exit(1)
-
-    extract_nested_archives(results_dir)
-    # Before the baseline's results are collected.
     num_failing = _count_failing_replays(results_dir)
+    has_baseline = any(baselines_dir.rglob('test_results.json'))
 
-    # Collect baseline via run_test_workflow.py. The scripts read the token
-    # from GITHUB_TOKEN, which keeps it off their command lines.
-    gh_out_file = root_dir / ".tmp/github_output.txt"
-    gh_out_file.parent.mkdir(parents=True, exist_ok=True)
-    gh_out_file.write_text("")
-
-    env = os.environ.copy()
-    env['GITHUB_OUTPUT'] = str(gh_out_file.absolute())
-
-    # The baseline is the latest passing CI run of the branch the failing run
-    # belongs to (main, a release branch, or a PR's base branch).
-    run_python_cmd(
-        f"tests/run_test_workflow.py --test_results {results_dir} --baseline_for_run {args.run_id} --repo {ctx.repo}",
-        env=env,
-    )
-
-    baseline_run_id = None
-    for line in gh_out_file.read_text().splitlines():
-        if "baseline_run_id=" in line:
-            baseline_run_id = line.strip().split("=", 1)[1]
-
-    if not baseline_run_id:
-        logger.error("Failed to capture baseline_run_id")
-        sys.exit(1)
-
-    # Generate Report via compare_replays.py
-    run_python_cmd(
-        f"tests/compare_replays.py --workflow_run {baseline_run_id} --local {results_dir} --repo {ctx.repo}"
-    )
-
-    # Upload to surge.sh
     report_dir = root_dir / "tests/compare-report"
     domain = f"zc-replay-compare-{args.run_id}.surge.sh"
-
-    if surge_token:
-        logger.info("Deploying report to Surge...")
-        env['SURGE_TOKEN'] = surge_token
-        run_cmd(f"npx surge@0.23.1 {report_dir} {domain}", env=env)
-        report_url = f"https://{domain}"
+    if has_baseline:
+        mark_baseline_test_results(baselines_dir, True)
+        mark_baseline_test_results(results_dir, False)
+        built, report_url = build_compare_report(
+            [baselines_dir, results_dir], report_dir, domain
+        )
+        if not built:
+            sys.exit(1)
+        against = "against the base branch's latest build that passed, on each platform"
     else:
-        report_url = "No deployment (missing SURGE_TOKEN)"
+        # The run's branch has no baseline step (a release branch that was not
+        # given it yet, a pull request from before it), or the step found
+        # nothing. Have the baseline commit run the failing replays: the
+        # scripts read the token from GITHUB_TOKEN, which keeps it off their
+        # command lines.
+        logger.info("The run collected no baseline, starting a baseline run")
+        gh_out_file = root_dir / ".tmp/github_output.txt"
+        gh_out_file.parent.mkdir(parents=True, exist_ok=True)
+        gh_out_file.write_text("")
+
+        env = os.environ.copy()
+        env['GITHUB_OUTPUT'] = str(gh_out_file.absolute())
+
+        # The baseline is the latest passing CI run of the branch the failing run
+        # belongs to (main, a release branch, or a PR's base branch).
+        run_python_cmd(
+            f"tests/run_test_workflow.py --test_results {results_dir} --baseline_for_run {args.run_id} --repo {ctx.repo}",
+            env=env,
+        )
+
+        baseline_run_id = None
+        for line in gh_out_file.read_text().splitlines():
+            if "baseline_run_id=" in line:
+                baseline_run_id = line.strip().split("=", 1)[1]
+
+        if not baseline_run_id:
+            logger.error("Failed to capture baseline_run_id")
+            sys.exit(1)
+
+        run_python_cmd(
+            f"tests/compare_replays.py --workflow_run {baseline_run_id} --local {results_dir} --repo {ctx.repo}"
+        )
+        report_url = None
+        if os.environ.get('SURGE_TOKEN'):
+            logger.info("Deploying report to Surge...")
+            run_cmd(f"npx surge@0.23.1 {report_dir} {domain}")
+            report_url = f"https://{domain}"
+        against = 'against the latest passing run of the base branch'
 
     # Comment on the pull request. Not worth failing over: the report exists,
     # and Discord gets it either way.
     def comment_body(run: dict) -> str:
-        if surge_token:
+        if report_url:
             report = f'[Compare report]({report_url})'
         else:
             report = (
@@ -645,7 +655,7 @@ def compare_replays(ctx: CiContext, args):
             )
         return (
             f"## Replays (test suite): {num_failing} failed on {run['head_sha'][:10]}\n\n"
-            f"{report}, against the latest passing run of the base branch. "
+            f"{report}, {against}. "
             f"[CI run]({run['html_url']})."
         )
 
@@ -659,7 +669,7 @@ def compare_replays(ctx: CiContext, args):
         try:
             webhook = discord.SyncWebhook.from_url(discord_webhook)
             webhook.send(
-                f"Report: {report_url}\nCI: https://github.com/{ctx.repo}/actions/runs/{args.run_id}\nActor: {args.actor}",
+                f"Report: {report_url or 'No deployment (missing SURGE_TOKEN)'}\nCI: https://github.com/{ctx.repo}/actions/runs/{args.run_id}\nActor: {args.actor}",
                 thread_name=f"Replay tests failed for {args.ref_name}",
                 wait=True,
             )
