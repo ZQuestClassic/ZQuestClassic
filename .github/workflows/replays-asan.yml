@@ -40,28 +40,10 @@ jobs:
           fetch-depth: 0
           lfs: false
       - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          if [[ "$EVENT_NAME" != "schedule" ]]; then
-            echo "Manually triggered, running."
-            echo "should-run=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          last_sha=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow replays-asan.yml \
-            --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
-          if [[ -z "$last_sha" ]] || ! git cat-file -e "$last_sha^{commit}" 2>/dev/null; then
-            echo "No usable previous successful run ('$last_sha'), running."
-            echo "should-run=true" >> "$GITHUB_OUTPUT"
-          elif git diff --quiet "$last_sha" HEAD -- src; then
-            echo "No changes to src/ since $last_sha, skipping."
-            echo "should-run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "src/ changed since $last_sha, running."
-            echo "should-run=true" >> "$GITHUB_OUTPUT"
-          fi
+        uses: ./.github/actions/changed-since-last-success
+        with:
+          workflow: replays-asan.yml
+          paths: src
 
   test:
     needs: check-changes

@@ -1,0 +1,50 @@
+name: Changed since the last successful run
+description: >
+  For a scheduled workflow that is expensive to run: whether any of the given
+  paths changed since the workflow's last successful run on main. Always true
+  for a run that was not started by the schedule. Needs a checkout with full
+  history, and `actions: read`.
+
+inputs:
+  workflow:
+    description: The calling workflow's file name (ex. coverage.yml)
+    required: true
+  paths:
+    description: The paths to look for changes in, separated by spaces
+    required: true
+
+outputs:
+  should-run:
+    description: "'true' or 'false'"
+    value: ${{ steps.check.outputs.should-run }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        EVENT_NAME: ${{ github.event_name }}
+        WORKFLOW: ${{ inputs.workflow }}
+        PATHS: ${{ inputs.paths }}
+      run: |
+        if [[ "$EVENT_NAME" != "schedule" ]]; then
+          echo "Manually triggered, running."
+          echo "should-run=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        last_sha=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$WORKFLOW" \
+          --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+        if [[ -z "$last_sha" ]] || ! git cat-file -e "$last_sha^{commit}" 2>/dev/null; then
+          echo "No usable previous successful run ('$last_sha'), running."
+          echo "should-run=true" >> "$GITHUB_OUTPUT"
+        # $PATHS is unquoted on purpose: one argument per path.
+        elif git diff --quiet "$last_sha" HEAD -- $PATHS; then
+          echo "No changes to $PATHS since $last_sha, skipping."
+          echo "should-run=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "$PATHS changed since $last_sha, running."
+          echo "should-run=true" >> "$GITHUB_OUTPUT"
+        fi
