@@ -55,16 +55,7 @@ def _find_baseline_run_for_replay_uploads(
         if (run.get('head_repository') or {}).get('full_name') != repo_str:
             return None
 
-        # The platforms that don't run the uploaded replays still list the job,
-        # skipped.
-        uploads_jobs = [
-            job
-            for job in _get_run_jobs(gh, run)
-            if _is_replay_uploads_shard(job) and job['conclusion'] != 'skipped'
-        ]
-        if not uploads_jobs or any(
-            job['conclusion'] != 'success' for job in uploads_jobs
-        ):
+        if _replay_uploads_outcome(_get_run_jobs(gh, run)) != 'success':
             return None
 
         return next(
