@@ -1,4 +1,5 @@
 #include "base/zapp.h"
+#include "base/about.h"
 #include "base/zc_alleg.h"
 #include "zconfig.h"
 #include "base/zsys.h"
@@ -76,7 +77,7 @@ static void init_sentry(App id)
     sentry_options_t *options = sentry_options_new();
     sentry_options_set_dsn(options, "https://133f371c936a4bc4bddec532b1d1304a@o1313474.ingest.sentry.io/6563738");
     sentry_options_set_database_path(options, ".sentry_native");
-    sentry_options_set_release(options, "zelda-classic@" RELEASE_TAG);
+    sentry_options_set_release(options, (std::string("zelda-classic@") + getReleaseTag()).c_str());
     sentry_options_add_attachment(options, crash_screenshot_path);
     sentry_options_set_on_crash(options, on_crash_callback, NULL);
 	// Only track sessions for the main apps.
