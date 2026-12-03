@@ -11,6 +11,13 @@ on:
 permissions:
   contents: read
 
+# A push supersedes the CI run of an earlier push to the same branch, so
+# merging several pull requests in a row costs one run. Other events get a
+# group of their own, so they are never queued or cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 env:
   PYTHONUNBUFFERED: '1'
   CCACHE_BASEDIR: ${{ github.workspace }}
