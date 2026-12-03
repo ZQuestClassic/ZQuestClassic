@@ -850,8 +850,10 @@ def collect_replay_baseline(ctx: CiContext, args):
     elif (this_run['head_branch'] or '').startswith('releases/'):
         branch = this_run['head_branch']
 
-    artifact_name = f'build-{args.runs_on}-{ctx.arch}-{ctx.compiler}-{ctx.config}'
-    logger.info(f"Looking for a baseline build on {branch}: {artifact_name}")
+    # Whatever config that run built with: a run of the Test workflow started by
+    # hand does not build with the config CI does.
+    artifact_name = f'build-{args.runs_on}-{ctx.arch}-{ctx.compiler}-'
+    logger.info(f"Looking for a baseline build on {branch}: {artifact_name}*")
 
     # The run's build artifact, if the run can be the baseline.
     def accept(run: dict):
@@ -877,7 +879,7 @@ def collect_replay_baseline(ctx: CiContext, args):
                 return None
         artifacts = get(run['artifacts_url'], per_page=100).json()['artifacts']
         return next(
-            (a for a in artifacts if a['name'] == artifact_name and not a['expired']),
+            (a for a in artifacts if a['name'].startswith(artifact_name) and not a['expired']),
             None,
         )
 
@@ -895,7 +897,7 @@ def collect_replay_baseline(ctx: CiContext, args):
             break
     if not baseline_run:
         logger.warning(
-            f"No recent CI run on {branch} passed the replays and still has {artifact_name}, so there is nothing to compare against."
+            f"No recent CI run on {branch} passed the replays and still has a {artifact_name}* build, so there is nothing to compare against."
         )
         return
 
