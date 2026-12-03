@@ -142,7 +142,9 @@ def collect_many_test_results_from_dir(directory: Path) -> list[ReplayTestResult
     test_runs: list[ReplayTestResults] = []
 
     extract_tars(directory)
-    for test_results_path in directory.rglob('test_results.json'):
+    # Sorted, so the report does not depend on the order the file system lists
+    # them in.
+    for test_results_path in sorted(directory.rglob('test_results.json')):
         test_run_dir = test_results_path.parent
         test_runs.append(collect_test_results_from_dir(test_run_dir))
 
