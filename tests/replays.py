@@ -434,6 +434,9 @@ class RunReplayTestsContext:
     jit: bool
     extra_args: list[str]
     optimize_zasm: bool = True
+    # With `debugger`: run plainly, and again under the debugger only after a
+    # crash.
+    lazy_debugger: bool = False
     # Set whenever a replay process exits, so the scheduler can start the next replay
     # right away instead of at its next tick.
     wake: threading.Event = field(default_factory=threading.Event)
@@ -530,6 +533,7 @@ class CLIPlayerInterface:
                 **os.environ,
                 'ALLEGRO_LEGACY_TRACE': str(allegro_log_path),
                 'BUILD_FOLDER': str(ctx.build_folder.absolute()),
+                **({'ZC_RUN_TARGET_LAZY_DEBUGGER': '1'} if ctx.lazy_debugger else {}),
             },
             stdout=open(output_dir / 'stdout.txt', 'w'),
             stderr=open(output_dir / 'stderr.txt', 'w'),
@@ -1055,10 +1059,12 @@ def run_replays(
         if i != 0:
             print('\nretrying failures...\n')
 
-        # Launching under lldb is slow (~30s per replay on CI's mac runners), so when
-        # there are retries only use the debugger for them: a crash that reproduces
-        # still gets a backtrace.
+        # Launching under lldb is slow (~30s per replay on CI's mac runners), so the
+        # first attempt runs plainly. With retries they use the debugger: a crash
+        # that reproduces still gets a backtrace. Without, a replay that crashes is
+        # run again under it right away (see run_target.py).
         use_debugger = debugger and (i > 0 or retries == 0)
+        lazy_debugger = use_debugger and i == 0
 
         runs_dir = test_results_dir / str(i)
         results = _run_replays(
@@ -1077,6 +1083,7 @@ def run_replays(
                 jit,
                 extra_args,
                 optimize_zasm,
+                lazy_debugger,
             ),
             on_update,
         )
