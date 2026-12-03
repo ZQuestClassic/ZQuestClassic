@@ -26,6 +26,8 @@ int32_t doImportStr = 0;
 enum {st_none, st_case};
 int32_t special_state = st_none;
 std::ostringstream comment_str;
+// The contents of the string literal being lexed.
+std::ostringstream qstr;
 // Resets every newline. Used to attach comments on the same line (but after) a declaration.
 ZScript::AST* first_identifier_for_line = nullptr;
 
@@ -43,7 +45,6 @@ void yydb(std::string const& message, int32_t row = yyrow, int32_t col = yycol, 
 using namespace ZScript;
 
 int32_t srow, scol;
-std::ostringstream qstr;
 
 #define NEWLINE ++yyrow; yycol = 1; doImportStr = 0
 #define ADVANCE yycol += yyleng
