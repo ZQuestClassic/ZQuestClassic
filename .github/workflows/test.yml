@@ -193,8 +193,11 @@ jobs:
 
       # Just run a few replays with JIT disabled.
       # Also, without headless.
+      # Only on Linux x64 (and once: not for gcc too): the interpreter is the
+      # same code on every platform, and without headless this takes 6-10
+      # minutes on the mac and Linux arm runners (about 1 here).
       - name: Test w/o JIT
-        if: ${{ matrix.shard_index == 1 && inputs.from-ci-workflow && inputs.compiler != 'msvc' }}
+        if: ${{ matrix.shard_index == 1 && inputs.from-ci-workflow && runner.os == 'Linux' && runner.arch == 'X64' && inputs.compiler == 'clang' }}
         # EXTRA_ARGS is read with bash syntax; Windows defaults to PowerShell.
         shell: bash
         env:
@@ -213,8 +216,10 @@ jobs:
 
       # Run the same subset with the ZASM optimizer disabled. Some JIT bugs only
       # surface when the optimizer isn't rewriting the ZASM beforehand.
+      # Only on Linux, which has both JIT backends (x64 and arm64) between its
+      # runners, and once for each (not for gcc too).
       - name: Test w/o ZASM optimizer
-        if: ${{ matrix.shard_index == 1 && inputs.from-ci-workflow && inputs.compiler != 'msvc' }}
+        if: ${{ matrix.shard_index == 1 && inputs.from-ci-workflow && runner.os == 'Linux' && inputs.compiler == 'clang' }}
         # EXTRA_ARGS is read with bash syntax; Windows defaults to PowerShell.
         shell: bash
         env:
