@@ -32,7 +32,7 @@ from ci_test import (
 
 
 # A shard of the uploaded replays, by its job name (which ends "Replay uploads
-# N/6"; their report job, "Replay uploads report", is not one).
+# N/M"; their report job, "Replay uploads report", is not one).
 def _is_replay_uploads_shard(job: dict) -> bool:
     return re.search(r'Replay uploads \d+/\d+$', job['name']) is not None
 

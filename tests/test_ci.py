@@ -109,11 +109,11 @@ class TestReplayReport(unittest.TestCase):
         windows = 'test (windows-2022, x64, msvc, 5, Release) / '
         jobs = [
             Job(linux + 'Replays 1/4', 'failure'),
-            Job(linux + 'Replay uploads 1/6', 'success'),
-            Job(linux + 'Replay uploads 2/6', 'success'),
+            Job(linux + 'Replay uploads 1/4', 'success'),
+            Job(linux + 'Replay uploads 2/4', 'success'),
             # The platforms without uploaded replays list the job skipped,
             # with its matrix name unexpanded.
-            Job(windows + 'Replay uploads ${{ matrix.shard_index }}/6', 'skipped'),
+            Job(windows + 'Replay uploads ${{ matrix.shard_index }}/${{ matrix.num_shards }}', 'skipped'),
             # The job asking, still running.
             Job('Replay uploads report', None),
             Job('web', 'failure'),

@@ -328,12 +328,15 @@ jobs:
     needs: build
     if: inputs.replay-uploads
     strategy:
+      # The weekly Asan run plays them back several times slower, so it gets
+      # more shards.
       matrix:
-        shard_index: [1, 2, 3, 4, 5, 6]
+        shard_index: ${{ fromJSON(inputs.replay-uploads-playback && '[1,2,3,4,5,6]' || '[1,2,3,4]') }}
+        num_shards: ${{ fromJSON(inputs.replay-uploads-playback && '[6]' || '[4]') }}
       fail-fast: false
     # tests/run_test_workflow.py ignores jobs with this name when looking for a
     # compare baseline, so keep it.
-    name: Replay uploads ${{ matrix.shard_index }}/6
+    name: Replay uploads ${{ matrix.shard_index }}/${{ matrix.num_shards }}
     runs-on: ${{ inputs.runs-on }}
     permissions:
       # The compare step finds the base branch's latest passing run and
@@ -357,8 +360,8 @@ jobs:
           package-name: ${{ needs.build.outputs.package-name }}
           config: ${{ inputs.config }}
 
-      # Every replay runs to its end. The longest sets the least a shard can
-      # take, however many shards there are.
+      # Every replay runs to its end, which is a million frames at most (see
+      # max_frames in the script).
       # With replay-uploads-playback (the weekly Asan run) they are played back
       # without asserting.
       - name: Run known good uploaded replays
@@ -370,7 +373,7 @@ jobs:
         run: >
           bash .github/workflows/run_python.sh scripts/replay_uploads.py
           --ci ${{ inputs.runs-on }}_${{ inputs.arch }}
-          --shard ${{ matrix.shard_index }}/6
+          --shard ${{ matrix.shard_index }}/${{ matrix.num_shards }}
           --build_folder zc-extracted/bin
           ${{ inputs.replay-uploads-playback && '--replay' || '' }}
 
@@ -414,7 +417,7 @@ jobs:
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: replay-uploads-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ matrix.shard_index }}-of-6
+          name: replay-uploads-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
           path: ${{ github.workspace }}/.tmp/replay_uploads_test_results.tar
 
   # Its own job, so the unit tests run alongside the replay shards.

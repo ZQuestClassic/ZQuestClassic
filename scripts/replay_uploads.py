@@ -61,7 +61,8 @@
 # json. New and re-uploaded replays are added, and failing ones dropped. A pin also
 # records how much of the replay was validated, so that everyone runs the same thing
 # after the player uploads a longer version; a replay whose newly uploaded part fails
-# falls back to its previous pin.
+# falls back to its previous pin. No more than the first million frames of a replay
+# are used (see max_frames).
 #
 #   python scripts/replay_uploads.py --update --update_known_good
 #
@@ -190,7 +191,7 @@ parser.add_argument(
 )
 parser.add_argument(
     '--shard',
-    help='Run only this part of the known good replays, ex: 2/6. Shards hold whole quests and are balanced by frame count',
+    help='Run only this part of the known good replays, ex: 2/4. Shards hold whole quests and are balanced by frame count',
 )
 parser.add_argument(
     '--extra_args',
@@ -331,6 +332,11 @@ def read_replay(path: Path) -> tuple[dict[str, str], list[str]]:
 # the idling. Playback ends at the last step, so the idle frames are never run.
 max_idle_tail_frames = 60 * 60 * 5
 
+# No more than this much of a replay is used (4.6 hours of play): a few of the
+# hundreds of uploaded replays are several times longer, and took half of the
+# time it takes to run all of them.
+max_frames = 1_000_000
+
 
 def get_step_frame(step: str) -> int:
     return int(step.split(' ', 2)[1])
@@ -377,6 +383,19 @@ def get_replay_pin(key: str) -> dict:
     last_frame = get_step_frame(steps[last_index])
     if pin['frames'] - last_frame > max_idle_tail_frames:
         pin = {'length': last_index + 1, 'frames': last_frame}
+
+    if pin['frames'] > max_frames:
+        # Cut it off at its last step within the limit that isn't a quit.
+        while last_index >= 0 and (
+            get_step_frame(steps[last_index]) > max_frames
+            or steps[last_index].startswith('Q')
+        ):
+            last_index -= 1
+        if last_index >= 0:
+            pin = {
+                'length': last_index + 1,
+                'frames': get_step_frame(steps[last_index]),
+            }
 
     return pin
 
