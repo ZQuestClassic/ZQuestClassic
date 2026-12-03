@@ -87,9 +87,9 @@ class TestReplayReport(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         sys.path.append(str((root_dir / '.github/workflows').absolute()))
-        import ci
+        import ci_replay_uploads
 
-        cls.ci = ci
+        cls.ci = ci_replay_uploads
 
     def setUp(self):
         self.maxDiff = None

@@ -46,7 +46,7 @@ jobs:
           # A pull request is compared from where it left its base branch.
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-          PATTERN: '^(src/|resources/|third_party/|cmake/|include/|modules/|CMakeLists\.txt$|requirements\.txt$|scripts/(replay_uploads|database|github_helpers|common|archives|run_target|git_helpers|s3_helpers)|tests/(replays|run_replay_tests|run_test_workflow|compare_replays)\.py$|tests/lib/|\.github/workflows/(ci\.yml|test\.yml|build\.yml|ci\.py|run_python\.sh)$|\.github/actions/)'
+          PATTERN: '^(src/|resources/|third_party/|cmake/|include/|modules/|CMakeLists\.txt$|requirements\.txt$|scripts/(replay_uploads|database|github_helpers|common|archives|run_target|git_helpers|s3_helpers)|tests/(replays|run_replay_tests|run_test_workflow|compare_replays)\.py$|tests/lib/|\.github/workflows/(ci\.yml|test\.yml|build\.yml|ci[a-z_]*\.py|run_python\.sh)$|\.github/actions/)'
         run: |
           run=true
           if [[ "$EVENT_NAME" == "push" || "$EVENT_NAME" == "pull_request" ]] && [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then
