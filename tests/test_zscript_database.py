@@ -295,9 +295,12 @@ class TestZScriptDatabase(ZCTestCase):
                 ],
                 stderr=subprocess.DEVNULL,
             )
-        subprocess.check_call(
-            ['git', 'fetch'], cwd=database_dir, stderr=subprocess.DEVNULL
-        )
+        # Only fetch if needed.
+        has_commit = ['git', 'cat-file', '-e', f'{ZSCRIPT_DATABASE_COMMIT}^{{commit}}']
+        if subprocess.call(has_commit, cwd=database_dir, stderr=subprocess.DEVNULL):
+            subprocess.check_call(
+                ['git', 'fetch'], cwd=database_dir, stderr=subprocess.DEVNULL
+            )
         subprocess.check_call(
             ['git', 'checkout', ZSCRIPT_DATABASE_COMMIT],
             cwd=database_dir,
