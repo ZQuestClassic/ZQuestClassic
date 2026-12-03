@@ -135,6 +135,9 @@ class ReplayTestResults:
     runs: list[list[RunResult]]
     # Only for compare report.
     label: str = None
+    # Whether the other test results of its platform are compared against this
+    # one. When none says so, the first is the baseline.
+    is_baseline: bool = False
 
     def __post_init__(self):
         if self.runs and isinstance(self.runs[0][0], dict):

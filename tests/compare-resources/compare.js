@@ -107,10 +107,13 @@ const observer = new IntersectionObserver((entries) => {
         const trackFrameEls = findAll('.track-frame-present, .track-frame-missing', entry.target);
 
         if (options.showDiff) {
-            for (let i = 1; i < tracks.length; i++) {
+            for (let i = 0; i < tracks.length; i++) {
+                const baselineIndex = tracks[i].baselineIndex;
+                if (i === baselineIndex) continue;
+
                 (async function () {
                     const [img1, img2] = await Promise.all([
-                        loadImageFromTrack(frameIndex, 0),
+                        loadImageFromTrack(frameIndex, baselineIndex),
                         loadImageFromTrack(frameIndex, i),
                     ]);
 
@@ -267,13 +270,16 @@ function renderTracks(options) {
     showOptions('tracks');
 
     tracks = [];
+    // Test runs can say that they are a baseline, and then there may be one per platform.
+    // Otherwise the first test run is the baseline.
+    const hasMarkedBaselines = testRuns.some(testResults => testResults.is_baseline);
     for (const testResults of testRuns) {
         for (const run of testResults.runs) {
             if (run.name === options.replay) {
                 tracks.push({
                     source: testResults.label,
-                    // The first test run is the baseline.
-                    isBaseline: testResults === testRuns[0],
+                    platform: `${testResults.runs_on} ${testResults.arch}`,
+                    isBaseline: hasMarkedBaselines ? !!testResults.is_baseline : testResults === testRuns[0],
                     ...run,
                 });
             }
@@ -295,6 +301,12 @@ function renderTracks(options) {
     const allRuns = tracks;
     const nonGraphicalFailures = tracks.filter(t => !(t.snapshots && t.snapshots.length) && !t.success);
     tracks = tracks.filter(t => t.snapshots && t.snapshots.length > 0);
+    // What each track is diffed against: its platform's baseline, or else the first baseline.
+    for (const track of tracks) {
+        let index = tracks.findIndex(t => t.isBaseline && t.platform === track.platform);
+        if (index === -1) index = tracks.findIndex(t => t.isBaseline);
+        track.baselineIndex = Math.max(index, 0);
+    }
     if (nonGraphicalFailures.length) {
         const noteEl = createNonGraphicalFailureNote(nonGraphicalFailures);
         tracksEl.parentElement.insertBefore(noteEl, tracksEl);
@@ -678,7 +690,7 @@ async function showFrameView(frameIndex, trackIndex, options) {
 
     if (options.showDiff) {
         const [img1, img2] = await Promise.all([
-            loadImageFromTrack(frameIndex, 0),
+            loadImageFromTrack(frameIndex, tracks[trackIndex].baselineIndex),
             loadImageFromTrack(frameIndex, trackIndex),
         ]);
 

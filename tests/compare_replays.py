@@ -152,9 +152,10 @@ def collect_many_test_results_from_dir(directory: Path) -> list[ReplayTestResult
     if len(test_runs) == 1:
         return test_runs
 
+    # A platform's baseline results are a test run of their own.
     runs_by_platform = {}
     for test_results in test_runs:
-        key = (test_results.runs_on, test_results.arch)
+        key = (test_results.runs_on, test_results.arch, test_results.is_baseline)
         if key not in runs_by_platform:
             runs_by_platform[key] = test_results
             continue
@@ -170,7 +171,22 @@ def collect_many_test_results_from_dir(directory: Path) -> list[ReplayTestResult
             seen.add((run.name, run.directory))
             existing.append(run)
 
-    return runs_by_platform.values()
+    return list(runs_by_platform.values())
+
+
+# When test runs say which of them are baselines, there can be one per
+# platform. Puts each platform's baseline right before its other test runs.
+def order_baselines_first(test_runs: list[ReplayTestResults]):
+    if not any(t.is_baseline for t in test_runs):
+        return test_runs
+
+    # In the order the platforms first appear.
+    order = {}
+    for t in test_runs:
+        order.setdefault((t.runs_on, t.arch), len(order))
+    return sorted(
+        test_runs, key=lambda t: (order[(t.runs_on, t.arch)], not t.is_baseline)
+    )
 
 
 def collect_many_test_results_from_ci(
@@ -239,6 +255,7 @@ def create_compare_report(
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
+    test_runs = order_baselines_first(list(test_runs))
 
     def count_images():
         hashes = set()
@@ -260,7 +277,11 @@ def create_compare_report(
 
             image_budget = max_image_count
             hashes_to_keep = set()
-            replay_names = [r.name for r in test_runs[0].runs[0]]
+            # Not only the first test run's: each platform's baseline has
+            # just the replays that failed there.
+            replay_names = list(
+                dict.fromkeys(r.name for t in test_runs for r in t.runs[0])
+            )
             print('! num_replays', len(replay_names))
 
             replay_index = 0
