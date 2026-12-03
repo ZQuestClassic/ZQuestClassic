@@ -500,6 +500,17 @@ jobs:
           path: ${{ github.workspace }}/vscode-extension/.vscode-test/vscode-*
           key: vscode-test-cache-${{ inputs.runs-on }}-${{ runner.arch }}-${{ hashFiles('vscode-extension/client/src/test/runTest.ts') }}
 
+      # The vscode extension test runs `npm install` (about 50 seconds), which
+      # has nothing to do when these are already there.
+      - name: VS Code extension node_modules cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ github.workspace }}/vscode-extension/node_modules
+            ${{ github.workspace }}/vscode-extension/client/node_modules
+            ${{ github.workspace }}/vscode-extension/server/node_modules
+          key: vscode-extension-node-modules-${{ inputs.runs-on }}-${{ runner.arch }}-${{ hashFiles('vscode-extension/package-lock.json', 'vscode-extension/client/package-lock.json', 'vscode-extension/server/package-lock.json') }}
+
       - name: Checkout zscript database
         if: ${{ env.HAS_ZSCRIPT_DATABASE_TOKEN == 'true' }}
         uses: actions/checkout@v7
