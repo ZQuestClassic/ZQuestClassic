@@ -62,7 +62,8 @@
 # records how much of the replay was validated, so that everyone runs the same thing
 # after the player uploads a longer version; a replay whose newly uploaded part fails
 # falls back to its previous pin. No more than the first million frames of a replay
-# are used (see max_frames).
+# are used (see max_frames), and nothing from where it sits idle for half an hour
+# (see max_idle_frames).
 #
 #   python scripts/replay_uploads.py --update --update_known_good
 #
@@ -332,6 +333,12 @@ def read_replay(path: Path) -> tuple[dict[str, str], list[str]]:
 # the idling. Playback ends at the last step, so the idle frames are never run.
 max_idle_tail_frames = 60 * 60 * 5
 
+# A replay with this long between two of its steps (the player walked away, and
+# came back) is cut off at the first such gap. Not as short as for the tail:
+# this drops whatever was played after, and nothing can be dropped from the
+# middle of a replay.
+max_idle_frames = 60 * 60 * 30
+
 # No more than this much of a replay is used (4.6 hours of play): a few of the
 # hundreds of uploaded replays are several times longer, and took half of the
 # time it takes to run all of them.
@@ -367,35 +374,37 @@ def strip_raw_key_steps_from_file(path: Path) -> int:
     return len(steps) - len(stripped)
 
 
+# The index of the last step up to `index` that isn't a quit, or -1.
+def last_play_step(steps: list[str], index: int) -> int:
+    while index >= 0 and steps[index].startswith('Q'):
+        index -= 1
+    return index
+
+
 def get_replay_pin(key: str) -> dict:
     """The length (number of steps) and frames of the local copy of an uploaded replay."""
     meta, steps = read_replay(get_replay_path(key))
     # The api server only accepts a replay whose length meta matches its steps.
     pin = {'length': int(meta['length']), 'frames': int(meta['frames'])}
 
-    # Find the last step that isn't a quit.
-    last_index = len(steps) - 1
-    while last_index >= 0 and steps[last_index].startswith('Q'):
-        last_index -= 1
+    last_index = last_play_step(steps, len(steps) - 1)
     if last_index < 0:
         return pin
 
-    last_frame = get_step_frame(steps[last_index])
-    if pin['frames'] - last_frame > max_idle_tail_frames:
-        pin = {'length': last_index + 1, 'frames': last_frame}
+    # End before the first long gap, or the limit.
+    end_index = last_index
+    for index in range(1, last_index + 1):
+        frame = get_step_frame(steps[index])
+        previous_frame = get_step_frame(steps[index - 1])
+        if frame > max_frames or frame - previous_frame > max_idle_frames:
+            end_index = last_play_step(steps, index - 1)
+            break
+    if end_index < 0:
+        end_index = last_index
 
-    if pin['frames'] > max_frames:
-        # Cut it off at its last step within the limit that isn't a quit.
-        while last_index >= 0 and (
-            get_step_frame(steps[last_index]) > max_frames
-            or steps[last_index].startswith('Q')
-        ):
-            last_index -= 1
-        if last_index >= 0:
-            pin = {
-                'length': last_index + 1,
-                'frames': get_step_frame(steps[last_index]),
-            }
+    end_frame = get_step_frame(steps[end_index])
+    if end_index < last_index or pin['frames'] - end_frame > max_idle_tail_frames:
+        pin = {'length': end_index + 1, 'frames': end_frame}
 
     return pin
 
