@@ -92,7 +92,7 @@ jobs:
           - runs-on: windows-11-arm
             arch: arm64
             compiler: msvc
-            num-shards: 5
+            num-shards: 3
             config: RelWithDebInfo
           - runs-on: macos-15-intel
             arch: intel
