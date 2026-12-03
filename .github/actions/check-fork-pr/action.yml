@@ -1,0 +1,39 @@
+name: Check a fork's pull request
+description: >
+  For a workflow that someone dispatches to run a fork's pull request with
+  secrets: fails unless the given commit is that pull request's head. The
+  commit is the one the person reviewed, so a push they have not seen is
+  never what runs. Needs `pull-requests: read`.
+
+inputs:
+  pr:
+    description: The pull request's number
+    required: true
+  sha:
+    description: The commit that was reviewed (all 40 characters)
+    required: true
+  github-token:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ inputs.pr }}
+        SHA: ${{ inputs.sha }}
+      run: |
+        if [[ ! "$PR" =~ ^[0-9]+$ || ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::Give the pull request's number and the full commit that you reviewed."
+          exit 1
+        fi
+        read -r head repo < <(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '"\(.head.sha) \(.head.repo.full_name)"')
+        if [[ "$head" != "$SHA" ]]; then
+          echo "::error::#$PR is at $head, not $SHA. Review what was pushed, then run this again with that commit."
+          exit 1
+        fi
+        if [[ "$repo" == "$GITHUB_REPOSITORY" ]]; then
+          echo "::error::#$PR is from a branch of this repository. CI runs its uploaded replays, and the refresh workflow is run on the branch itself."
+          exit 1
+        fi

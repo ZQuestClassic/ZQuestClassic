@@ -17,6 +17,11 @@ on:
       cache:
         type: boolean
         default: true
+      # The commit to build (default: the one the workflow runs on). For a
+      # fork's pull request, whose workflows are run on the base branch.
+      ref:
+        type: string
+        default: ''
       debug-info:
         type: boolean
         default: false
@@ -66,6 +71,7 @@ jobs:
       - name: git clone
         uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
         with:
+          ref: ${{ inputs.ref }}
           include: 'resources/**/*'
           enableCrossOsArchive: true
       # Packaging generates a changelog from the history, tags and branches, but

@@ -1,0 +1,109 @@
+name: Uploaded replays (fork pull request)
+run-name: 'Uploaded replays for #${{ inputs.pr }} at ${{ inputs.sha }}'
+
+# CI does not run the uploaded replays for a pull request from a fork: such a
+# run gets no secrets, so it cannot read their baselines. A maintainer who has
+# reviewed the pull request's code runs them with this instead, on the base
+# branch:
+#
+#   gh workflow run replay-uploads-fork.yml -f pr=<number> -f sha=<commit>
+#
+# It reports like CI does: a compare report, and a comment on the pull
+# request, which says how to accept the changes.
+#
+# SECURITY: this builds and runs the pull request's code with the read key of
+# the baselines bucket. Running it is saying that the code at `sha` was
+# reviewed and is safe to run. It refuses to run if the pull request has moved
+# on from that commit.
+#
+# What limits the damage if it is not safe after all:
+#   - The jobs that run the pull request's code get a read-only token, and no
+#     secret but that key, which reads one bucket of replay baselines.
+#   - No job can save a cache (cache-mode), which later runs of the branch
+#     would restore.
+#   - The report job, which can comment on the pull request, runs this
+#     branch's code. It reads the other jobs' results as data only.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        type: string
+        required: true
+        description: "The fork's pull request (its number)"
+      sha:
+        type: string
+        required: true
+        description: 'The commit of it that you reviewed (all 40 characters)'
+
+permissions:
+  contents: read
+
+cache-mode: read
+
+env:
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions
+      - uses: ./.github/actions/check-fork-pr
+        with:
+          pr: ${{ inputs.pr }}
+          sha: ${{ inputs.sha }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  uploads:
+    needs: check
+    uses: ./.github/workflows/test.yml
+    # What test.yml's uploaded replay jobs ask for (a called workflow gets no
+    # more than its caller has).
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    with:
+      # The platform CI asserts them on, which the compare step takes its
+      # baseline build from.
+      runs-on: ubuntu-22.04
+      arch: x64
+      compiler: clang
+      config: RelWithDebInfo
+      ref: ${{ inputs.sha }}
+      replay-uploads: true
+      only-replay-uploads: true
+    secrets:
+      ZC_REPLAYS_READ_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID }}
+      ZC_REPLAYS_READ_SECRET_ACCESS_KEY: ${{ secrets.ZC_REPLAYS_READ_SECRET_ACCESS_KEY }}
+
+  report:
+    needs: uploads
+    if: ${{ always() && (needs.uploads.result == 'success' || needs.uploads.result == 'failure') }}
+    name: Replay uploads report
+    runs-on: ubuntu-latest
+    permissions:
+      # Read the run's jobs, comment on the pull request.
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      # This branch: nothing of the pull request's runs in this job.
+      - name: git clone
+        uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
+        with:
+          include: ''
+          enableCrossOsArchive: true
+
+      - uses: ./.github/actions/replay-uploads-report
+        with:
+          pr: ${{ inputs.pr }}
+          head-sha: ${{ inputs.sha }}
+          comment-on-success: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          surge-token: ${{ secrets.SURGE_TOKEN }}

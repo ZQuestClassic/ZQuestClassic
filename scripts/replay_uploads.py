@@ -49,11 +49,11 @@
 #
 # To re-record baselines after a change that intentionally alters gameplay or
 # graphics, dispatch .github/workflows/replay-uploads-refresh.yml on your branch. Give
-# it a failing CI run's id to re-record only what failed there. It records on Linux
-# x64 and commits the new pins. The local equivalent is below, but it uploads
-# baselines recorded on your platform. Every replay must still pass, otherwise nothing
-# is written: one that no longer passes is a bug to investigate, not something to drop
-# silently.
+# it a failing CI run's id to re-record only what failed there (the report comment on a
+# pull request has the command). It records on Linux x64 and commits the new pins. The
+# local equivalent is below, but it uploads baselines recorded on your platform. Every
+# replay must still pass, otherwise nothing is written: one that no longer passes is a
+# bug to investigate, not something to drop silently.
 #
 #   python scripts/replay_uploads.py --refresh_known_good [--only <key> ...]
 #
@@ -78,7 +78,9 @@
 # --ci, which downloads just the pinned baselines and their qst files. It has no
 # ~/.aws profile: it provides a key for the baselines bucket as AWS_ACCESS_KEY_ID /
 # AWS_SECRET_ACCESS_KEY. That key cannot reach the originals, which still have their
-# raw key events; that is why the baselines have their own bucket.
+# raw key events; that is why the baselines have their own bucket. A pull request
+# from a fork gets no key, so its uploaded replays run only when a maintainer runs
+# .github/workflows/replay-uploads-fork.yml for it.
 
 import argparse
 import csv

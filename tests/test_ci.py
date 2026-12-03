@@ -171,10 +171,38 @@ class TestReplayReport(unittest.TestCase):
             self.assertEqual(results, {'side': side})
         self.assertTrue(summary.exists())
 
+    def test_read_moved_pins(self):
+        key = '00DB859E3DE649356F33ABF6C6B4F5E9/82d4e8f7-37d0-4724-88f6-f79d361e162c.zplay'
+        pin = {'length': 10, 'frames': 9, 'baseline': 'ab' * 32}
+        path = self.work_dir / 'refresh.json'
+
+        def read(moved):
+            path.write_text(json.dumps({'moved': moved}), 'utf-8')
+            return self.ci._read_moved_pins(path)
+
+        self.assertEqual(read({}), {})
+        self.assertEqual(read({key: pin}), {key: pin})
+        # The file can come from a job that ran a fork's code.
+        for bad_key, bad_pin in [
+            ('../' + key, pin),
+            (key, {**pin, 'baseline': 'not a sha'}),
+            (key, {**pin, 'frames': '9'}),
+            (key, {**pin, 'extra': 1}),
+            (key, 'pin'),
+        ]:
+            with self.assertRaises(SystemExit), self.assertLogs(level='ERROR') as logs:
+                read({bad_key: bad_pin})
+            self.assertIn('Not a known good replay pin', logs.output[0])
+
     def test_table_cell(self):
         self.assertEqual(
             self.ci._table_cell('CHECK failed at x.cpp:1 f: a || b'),
             'CHECK failed at x.cpp:1 f: a \\|\\| b',
+        )
+        # A title can come from a job that ran a fork's code.
+        self.assertEqual(
+            self.ci._table_cell('[x](http://e) @all\n<b>'),
+            '\\[x\\]\\(http://e\\) &#64;all &lt;b\\>',
         )
 
 

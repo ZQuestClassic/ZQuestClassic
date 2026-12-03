@@ -1,0 +1,76 @@
+name: Uploaded replays report
+description: >
+  Once the uploaded replay jobs of a run are done: builds one compare report
+  from every shard's results and puts what failed in the job summary and in
+  one comment on the pull request (see ci.py report-replay-uploads). Needs a
+  checkout, `actions: read`, and `pull-requests: write` to comment.
+
+inputs:
+  pr:
+    description: The pull request to comment on (0 for none)
+    default: '0'
+  head-sha:
+    description: The commit that was tested, when it is not the run's own (replay-uploads-fork.yml, which runs on the base branch)
+    default: ''
+  comment-on-success:
+    description: Comment when every replay passed even if the pull request has no comment yet
+    default: 'false'
+  github-token:
+    required: true
+  surge-token:
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+        cache: pip
+
+    - name: Install Python dependencies
+      shell: bash
+      run: pip install -r requirements.txt
+
+    # The results of the failing shards (none when every replay passed).
+    - name: Download uploaded replay results
+      uses: actions/download-artifact@v8
+      with:
+        pattern: replay-uploads-*
+        path: .tmp/replay_report/artifacts
+
+    - name: Report
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        SURGE_TOKEN: ${{ inputs.surge-token }}
+        PR: ${{ inputs.pr }}
+        HEAD_SHA: ${{ inputs.head-sha }}
+        COMMENT_ON_SUCCESS: ${{ inputs.comment-on-success }}
+      run: >
+        bash .github/workflows/run_python.sh .github/workflows/ci.py report-replay-uploads
+        --repo "$GITHUB_REPOSITORY"
+        --run-id "$GITHUB_RUN_ID"
+        --pr "$PR"
+        ${HEAD_SHA:+--head-sha "$HEAD_SHA"}
+        $([[ "$COMMENT_ON_SUCCESS" == "true" ]] && echo --comment-on-success)
+
+    # In case publishing it to surge failed.
+    - name: Upload compare report
+      uses: actions/upload-artifact@v7
+      with:
+        name: replay-uploads-compare-report
+        path: ${{ github.workspace }}/.tmp/replay_report/uploads_compare_report
+        if-no-files-found: ignore
+        # Re-running this job uploads it again.
+        overwrite: true
+
+    # What failed, for the refresh workflow.
+    - name: Upload summary
+      uses: actions/upload-artifact@v7
+      with:
+        name: replay-report
+        path: ${{ github.workspace }}/.tmp/replay_report/summary.json
+        if-no-files-found: ignore
+        overwrite: true

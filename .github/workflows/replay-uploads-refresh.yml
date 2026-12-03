@@ -1,48 +1,91 @@
 name: Refresh uploaded replay baselines
 
 # Re-records the baselines of known good uploaded replays with a fresh build of
-# the branch it is dispatched on (see scripts/replay_uploads.py
-# --refresh_known_good), uploads them to the baselines bucket, and commits the
-# refreshed scripts/replay_uploads_known_good_replays.json to that branch. Run
-# this after a change that intentionally alters gameplay or graphics in a way
-# the uploaded replays pick up - the same situation where the test suite's
-# replays get updated.
+# a branch (see scripts/replay_uploads.py --refresh_known_good), uploads them
+# to the baselines bucket, and commits the refreshed
+# scripts/replay_uploads_known_good_replays.json to that branch. Run this after
+# a change that intentionally alters gameplay or graphics in a way the
+# uploaded replays pick up - the same situation where the test suite's replays
+# get updated.
 #
-# Give it the id of a CI run to re-record only the replays that failed there
-# (the report of a failing run has the command); without one, every known good
-# replay is re-recorded. Either way, nothing is written unless every replay it
-# re-records still plays through.
+# Run it on the branch, with the id of a CI run to re-record only the replays
+# that failed there (the report of a failing run has the command); without
+# one, every known good replay is re-recorded. Either way, nothing is written
+# unless every replay it re-records still plays through.
 #
-# A push by this workflow starts no CI run. On a pull request branch, pull the
-# commit, fold it into yours and push.
+#   gh workflow run replay-uploads-refresh.yml --ref <branch> -f run-id=<run>
 #
-# This is the one place the bucket's write key is used; the uploads job in
-# test.yml only reads.
+# A push by a workflow starts no CI run of its own, so after pushing, this
+# starts one on the branch.
+#
+# A fork's branch cannot be run on or pushed to. For a fork's pull request,
+# run this on the base branch with the pull request, the commit of it that you
+# reviewed, and its run of replay-uploads-fork.yml. The pull request gets a
+# comment with the command that fetches the refreshed json.
+#
+#   gh workflow run replay-uploads-refresh.yml -f pr=<number> -f sha=<commit> -f run-id=<run>
+#
+# SECURITY: that builds and runs the pull request's code with the write key of
+# the baselines bucket. Running it is saying that the code at `sha` was
+# reviewed and is safe to run with it. It refuses to run if the pull request
+# has moved on from that commit.
+#
+# So the work is split in two. `refresh` runs the branch's or pull request's
+# code: it has the bucket's write key, a read-only token, and no other secret.
+# `apply` has the token that can push and comment, runs this branch's code,
+# and takes only the changed pins from `refresh`, as data. No job can save a
+# cache (cache-mode). The bucket is content-addressed and holds nothing but
+# replay baselines, which is the most a leaked write key reaches.
 
 on:
   workflow_dispatch:
     inputs:
       run-id:
         type: string
-        description: 'Only the uploaded replays that failed in this CI run (empty: all of them)'
+        description: 'Only the uploaded replays that failed in this run (empty: all of them)'
       commit:
         type: boolean
         description: 'Commit the refreshed json to this branch (otherwise it is only an artifact)'
         default: true
-
-# Two refreshes of a branch would race on it.
-concurrency:
-  group: replay-uploads-refresh-${{ github.ref }}
-  cancel-in-progress: false
+      pr:
+        type: string
+        description: "For a fork's pull request, run on its base branch: the pull request's number"
+      sha:
+        type: string
+        description: 'With that: the commit of it that you reviewed (all 40 characters)'
 
 permissions:
   contents: read
+
+cache-mode: read
 
 env:
   PYTHONUNBUFFERED: '1'
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      # The commit to build and re-record with, when it is not the one the
+      # workflow runs on.
+      ref: ${{ inputs.pr && inputs.sha || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        if: ${{ inputs.pr || inputs.sha }}
+        with:
+          sparse-checkout: .github/actions
+      - uses: ./.github/actions/check-fork-pr
+        if: ${{ inputs.pr || inputs.sha }}
+        with:
+          pr: ${{ inputs.pr }}
+          sha: ${{ inputs.sha }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
   build:
+    needs: check
     uses: ./.github/workflows/build.yml
     with:
       runs-on: ubuntu-22.04
@@ -50,20 +93,27 @@ jobs:
       compiler: clang
       config: RelWithDebInfo
       debug-info: true
+      ref: ${{ needs.check.outputs.ref }}
 
   refresh:
-    needs: build
+    needs: [check, build]
     name: Replay uploads refresh
     runs-on: ubuntu-22.04
     timeout-minutes: 300
+    # Two refreshes of a branch would race on it.
+    concurrency:
+      group: replay-uploads-refresh-${{ inputs.pr || github.ref }}
+      cancel-in-progress: false
     permissions:
-      # Read the given run's report, push the refreshed json.
+      # Read the report of the run to refresh from.
       actions: read
-      contents: write
+      contents: read
     steps:
       - name: git clone
         uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
         with:
+          ref: ${{ needs.check.outputs.ref }}
+          persist-credentials: false
           enableCrossOsArchive: true
 
       - name: Set up with the build
@@ -79,8 +129,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ inputs.run-id }}
-        run: gh run download "$RUN_ID" --repo ${{ github.repository }} --name replay-report --dir .tmp/replay_report
+        run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name replay-report --dir .tmp/replay_report
 
+      # The one step with the bucket's write key.
       - name: Refresh known good replays
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_WRITE_ACCESS_KEY_ID }}
@@ -94,11 +145,17 @@ jobs:
           --compiler clang
           --build-folder zc-extracted
           ${{ inputs.run-id != '' && '--summary .tmp/replay_report/summary.json' || '' }}
-          ${{ inputs.commit && ' ' || '--no-commit' }}
 
-      # Also when the step above failed: the new baselines are in the bucket
-      # before the json is committed, so if the push is refused (someone else
-      # pushed to the branch meanwhile, or it is protected) this is the only
+      # The pins that changed, for the apply job.
+      - name: Upload the changed pins
+        uses: actions/upload-artifact@v7
+        with:
+          name: replay-uploads-refresh
+          path: ${{ github.workspace }}/.tmp/replay_uploads_refresh/refresh.json
+
+      # The whole refreshed json. Also when the step above failed: the new
+      # baselines are in the bucket before the pins are committed, so if the
+      # commit never happens (a fork's branch, a refused push) this is the only
       # copy of the pins that point at them.
       - name: Upload known good replays json
         if: ${{ !cancelled() }}
@@ -114,10 +171,52 @@ jobs:
           cd .tmp
           bash ../.github/workflows/run_python.sh -m tarfile -c replay_uploads_test_results.tar replay_uploads_test_results*
 
-      # Not named replays-*: the compare report collects those as test suite shards.
       - name: Upload test results
         uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: replay-uploads-refresh-test-results
           path: ${{ github.workspace }}/.tmp/replay_uploads_test_results.tar
+
+  apply:
+    needs: [check, refresh]
+    if: ${{ inputs.commit }}
+    name: Replay uploads refresh apply
+    runs-on: ubuntu-latest
+    permissions:
+      # Start a CI run, push the refreshed json, edit the pull request's
+      # comment.
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      # This branch, also for a fork's pull request.
+      - name: git clone
+        uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
+        with:
+          include: ''
+          enableCrossOsArchive: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: replay-uploads-refresh
+          path: .tmp/replay_uploads_refresh
+
+      - name: Apply
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py apply-replay-uploads-refresh
+          --repo ${{ github.repository }}
+          --run-id ${{ github.run_id }}
+          --branch "$GITHUB_REF_NAME"
+          --pr "${{ inputs.pr || 0 }}"

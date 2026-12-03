@@ -142,10 +142,13 @@ jobs:
   # them, built from every shard's results, with what failed and how to accept
   # it in this job's summary and, for a pull request, in one comment on it
   # (edited in place by later runs, and by a passing run after a failing one).
-  # A pull request from a fork runs no uploaded replays, and gets no comment.
+  # A run dispatched on a branch, as the refresh workflow does after it pushes,
+  # reports to the branch's pull request too.
+  # A pull request from a fork runs no uploaded replays here, and gets no
+  # comment (see replay-uploads-fork.yml).
   replay-uploads-report:
     needs: test
-    if: ${{ always() && (needs.test.result == 'failure' || (needs.test.result == 'success' && github.event_name == 'pull_request')) }}
+    if: ${{ always() && (needs.test.result == 'failure' || (needs.test.result == 'success' && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'))) }}
     name: Replay uploads report
     runs-on: ubuntu-latest
     permissions:
@@ -160,50 +163,11 @@ jobs:
           include: ''
           enableCrossOsArchive: true
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
+      - uses: ./.github/actions/replay-uploads-report
         with:
-          python-version: '3.12'
-          cache: pip
-
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
-
-      # The results of the failing shards (none when every replay passed).
-      - name: Download uploaded replay results
-        uses: actions/download-artifact@v8
-        with:
-          pattern: replay-uploads-*
-          path: .tmp/replay_report/artifacts
-
-      - name: Report
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
-        run: >
-          bash .github/workflows/run_python.sh .github/workflows/ci.py report-replay-uploads
-          --repo ${{ github.repository }}
-          --run-id ${{ github.run_id }}
-          --pr ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number || 0 }}
-
-      # In case publishing it to surge failed.
-      - name: Upload compare report
-        uses: actions/upload-artifact@v7
-        with:
-          name: replay-uploads-compare-report
-          path: ${{ github.workspace }}/.tmp/replay_report/uploads_compare_report
-          if-no-files-found: ignore
-          # Re-running this job uploads it again.
-          overwrite: true
-
-      # What failed, for the refresh workflow.
-      - name: Upload summary
-        uses: actions/upload-artifact@v7
-        with:
-          name: replay-report
-          path: ${{ github.workspace }}/.tmp/replay_report/summary.json
-          if-no-files-found: ignore
-          overwrite: true
+          pr: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number || 0 }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          surge-token: ${{ secrets.SURGE_TOKEN }}
 
   web:
     needs: warm-lfs-cache
