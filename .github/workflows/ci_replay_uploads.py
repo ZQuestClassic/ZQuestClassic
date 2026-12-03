@@ -391,13 +391,10 @@ def _build_uploads_compare_report(artifacts_dir: Path, run_id) -> tuple:
         )
 
     report_url = None
-    surge_token = os.environ.get('SURGE_TOKEN')
-    if surge_token:
+    if os.environ.get('SURGE_TOKEN'):
         domain = f"zc-replay-uploads-compare-{run_id}.surge.sh"
-        env = os.environ.copy()
-        env['SURGE_TOKEN'] = surge_token
         try:
-            run_cmd(f"npx surge@0.23.1 {report_dir} {domain}", env=env)
+            run_cmd(f"npx surge@0.23.1 {report_dir} {domain}")
             report_url = f"https://{domain}"
         except SystemExit:
             # The workflow still attaches the report to the run as an artifact.
@@ -552,10 +549,7 @@ def report_replay_uploads(ctx: CiContext, args):
     summary_path = tmp_dir / 'replay_report/summary.json'
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     summary_path.write_text(
-        json.dumps(
-            {'run_id': run['id'], 'failing': failing, 'report_url': report_url},
-            indent=2,
-        ),
+        json.dumps({'run_id': run['id'], 'failing': failing}, indent=2),
         'utf-8',
     )
 
