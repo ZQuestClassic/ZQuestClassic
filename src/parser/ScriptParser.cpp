@@ -74,7 +74,7 @@ extern std::string metadata_tmp_path;
 extern uint32_t zscript_failcode;
 extern std::vector<Diagnostic>* current_diagnostics;
 extern bool zscript_error_out;
-extern bool delay_asserts, ignore_asserts;
+extern bool delay_asserts, ignore_asserts, skip_teardown;
 vector<ZScript::BasicCompileError> casserts;
 
 static void _fill_metadata(std::string filename, Program* program, ScriptsData* result)
@@ -84,6 +84,20 @@ static void _fill_metadata(std::string filename, Program* program, ScriptsData* 
 	if (zscript_error_out || md.hasFailed()) return;
 
 	result->metadata = md.takeOutput();
+}
+
+// When the process is about to exit anyway, the AST and the scopes are parked here rather
+// than freed. Being reachable from a global keeps leak checkers quiet, and it is never
+// destroyed.
+struct KeptAlive
+{
+	shared_ptr<ASTFile> root;
+	unique_ptr<Program> program;
+};
+static KeptAlive& kept_alive()
+{
+	static KeptAlive* instance = new KeptAlive();
+	return *instance;
 }
 
 static unique_ptr<ScriptsData> _compile_helper(string const& filename, bool include_metadata, bool include_docs)
@@ -107,13 +121,18 @@ static unique_ptr<ScriptsData> _compile_helper(string const& filename, bool incl
 		extern std::string metadata_orig_path;
 		extern std::string metadata_tmp_path;
 		shared_ptr<ASTFile> root(ScriptParser::parse_from_root(filename, metadata_orig_path, metadata_tmp_path));
+		if (skip_teardown)
+			kept_alive().root = root;
 		if (zscript_error_out || !root) return result;
 
 		zconsole_info("%s", "Pass 2: Preprocessing");
 		zconsole_idle();
 
 		SimpleCompileErrorHandler handler(result.get());
-		Program program(*root, &handler);
+		auto program_owner = std::make_unique<Program>(*root, &handler);
+		Program& program = *program_owner;
+		if (skip_teardown)
+			kept_alive().program = std::move(program_owner);
 
 		if (handler.hasError())
 			return result;

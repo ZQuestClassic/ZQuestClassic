@@ -306,6 +306,7 @@ static void fill_result(ordered_json& data, int code, ZScript::ScriptsData* resu
 }
 
 bool delay_asserts = false, ignore_asserts = false, is_json_output = false, emit_inlined_functions = true, codegen = true;
+bool skip_teardown = false;
 std::vector<std::filesystem::path> force_ignores;
 int32_t main(int32_t argc, char **argv)
 {
@@ -368,6 +369,10 @@ int32_t main(int32_t argc, char **argv)
 	emit_inlined_functions = get_flag_bool("-emit-inlined-functions").value_or(true);
 
 	codegen = get_flag_bool("-codegen").value_or(true);
+
+	// This process exits right after compiling, so freeing the AST and scopes one node at
+	// a time is wasted work.
+	skip_teardown = true;
 
 	if(auto index = used_switch(argc, argv, "-force_ignore"))
 	{
