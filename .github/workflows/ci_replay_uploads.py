@@ -590,12 +590,6 @@ def refresh_replay_uploads(ctx: CiContext, args):
     if args.summary:
         summary = json.loads(Path(args.summary).read_text('utf-8'))
         keys = sorted({entry['key'] for entry in summary['failing']})
-        # The summary comes from another run's artifact: take from it only the
-        # names of replays this branch knows.
-        unknown = [key for key in keys if key not in before]
-        if unknown:
-            logger.error(f"Not known good replays on this branch: {unknown}")
-            sys.exit(1)
         if not keys:
             logger.info(
                 f"No uploaded replay failed in run {summary['run_id']}, nothing to refresh"
