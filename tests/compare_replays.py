@@ -387,7 +387,7 @@ def create_compare_report(
                 dest = snapshots_dir / filename
                 if not dest.exists():
                     shutil.copy2(snapshot['path'].absolute(), dest)
-                snapshot['path'] = str(dest.relative_to(out_dir))
+                snapshot['path'] = dest.relative_to(out_dir).as_posix()
 
     index_content = Path(f'{script_dir}/compare-resources/compare.html').read_text(
         'utf-8'
