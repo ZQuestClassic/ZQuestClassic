@@ -166,7 +166,8 @@ class TestReplayReport(unittest.TestCase):
                 '_artifacts': [{'name': n, 'expired': e} for n, e in artifacts],
             }
 
-        build = 'build-ubuntu-22.04-x64-clang-RelWithDebInfo'
+        prefix = 'build-ubuntu-22.04-x64-clang-'
+        build = prefix + 'RelWithDebInfo'
         runs = [
             # Newest first, as the API lists them. Finished after this run began.
             Run(6, '2026-01-06T00:00:00Z', [(build, False)]),
@@ -189,19 +190,19 @@ class TestReplayReport(unittest.TestCase):
 
         asked = []
 
-        def passed(run):
+        def passed(gh, run):
             asked.append(run['id'])
             return run['id'] != 4
 
         run, artifact = self.ci_test.find_baseline_build(
-            FakeGitHub(), repo, 'main', build, '2026-01-05T12:00:00Z', passed
+            FakeGitHub(), repo, 'main', prefix, '2026-01-05T12:00:00Z', passed
         )
         self.assertEqual(run['id'], 1)
         self.assertEqual(artifact['name'], build)
         self.assertEqual(asked, [4, 3, 2, 1])
 
         run, artifact = self.ci_test.find_baseline_build(
-            FakeGitHub(), repo, 'main', build, '2026-01-05T12:00:00Z', lambda run: False
+            FakeGitHub(), repo, 'main', prefix, '2026-01-05T12:00:00Z', lambda gh, run: False
         )
         self.assertEqual((run, artifact), (None, None))
 

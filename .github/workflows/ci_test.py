@@ -211,8 +211,9 @@ def is_replays_job_of(job: dict, runs_on: str, arch: str, compiler: str) -> bool
 # The latest CI run of a branch that can be a compare baseline, and its build
 # artifact. `passed` says whether a run passed the replays in question: the
 # run's overall conclusion is not asked for, since one platform's failure says
-# nothing about another's replays.
-def find_baseline_build(gh, repo_str, branch, artifact_name, before: str, passed):
+# nothing about another's replays. The build artifact is the one whose name
+# starts with `artifact_prefix`.
+def find_baseline_build(gh, repo_str, branch, artifact_prefix, before: str, passed):
     sys.path.append(str(root_dir / 'tests'))
     from run_test_workflow import find_workflow_run
 
@@ -230,14 +231,14 @@ def find_baseline_build(gh, repo_str, branch, artifact_name, before: str, passed
         if (run.get('head_repository') or {}).get('full_name') != repo_str:
             return None
 
-        if not passed(run):
+        if not passed(gh, run):
             return None
 
         return next(
             (
                 a
                 for a in get_run_artifacts(gh, run)
-                if a['name'] == artifact_name and not a['expired']
+                if a['name'].startswith(artifact_prefix) and not a['expired']
             ),
             None,
         )
@@ -301,8 +302,10 @@ def collect_baseline_results(
 
     gh = github_from_env()
     branch = find_baseline_branch_for_run(gh, ctx.repo, int(run_id))
-    artifact_name = f'build-{runs_on}-{ctx.arch}-{ctx.compiler}-{ctx.config}'
-    logger.info(f"Looking for a baseline build on {branch}: {artifact_name}")
+    # Whatever config that run built with: a run of the Test workflow started by
+    # hand does not build with the config CI does.
+    artifact_name = f'build-{runs_on}-{ctx.arch}-{ctx.compiler}-'
+    logger.info(f"Looking for a baseline build on {branch}: {artifact_name}*")
     this_run = gh.get(f'repos/{ctx.repo}/actions/runs/{int(run_id)}')
     run, artifact = find_baseline_build(
         gh,
@@ -310,11 +313,11 @@ def collect_baseline_results(
         branch,
         artifact_name,
         before=this_run['created_at'],
-        passed=lambda run: passed(gh, run),
+        passed=passed,
     )
     if not run:
         logger.warning(
-            f"No recent CI run on {branch} passed {what} and still has {artifact_name}, so there is nothing to compare against."
+            f"No recent CI run on {branch} passed {what} and still has a {artifact_name}* build, so there is nothing to compare against."
         )
         return (
             None,
