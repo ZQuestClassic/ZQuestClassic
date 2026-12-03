@@ -18482,7 +18482,8 @@ bool HeroClass::movexy(zfix dx, zfix dy, bool kb, bool ign_sv, bool shove, bool 
 			{
 				if (no_pit_sidefx) // no side effects
 				{
-					if (check_pitslide() == -2 || onWater(true))
+					// Like try_drown(), walking through walls never drowns.
+					if (check_pitslide() == -2 || (!toogam && onWater(true)))
 						return true;
 				}
 				else
