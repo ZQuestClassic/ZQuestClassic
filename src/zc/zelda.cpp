@@ -4292,6 +4292,11 @@ int main(int argc, char **argv)
 
 	if (used_switch(argc,argv,"-test-zc"))
 	{
+		// Allegro's file functions read its per-thread state, which on macOS is garbage until
+		// Allegro is installed.
+		if (!al_init() || allegro_init() != 0)
+			Z_error_fatal("Failed Init!");
+
 		bool verbose = used_switch(argc, argv, "-verbose") || used_switch(argc, argv, "-v");
 		bool success = true;
 		if (!saves_test())

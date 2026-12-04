@@ -25435,6 +25435,11 @@ static void do_copy_qst_command(const char* input_filename, const char* output_f
 {
 	set_headless_mode();
 
+	// Allegro's file functions read its per-thread state, which on macOS is garbage until
+	// Allegro is installed.
+	if (!al_init() || allegro_init() != 0)
+		Z_error_fatal("Failed Init!");
+
 	// We need to init some stuff before loading a quest file will work.
 	int fake_errno = 0;
 	allegro_errno = &fake_errno;
