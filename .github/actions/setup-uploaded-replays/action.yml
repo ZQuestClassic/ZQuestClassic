@@ -27,7 +27,7 @@ runs:
 
     - name: Install Python dependencies
       shell: bash
-      run: pip install -r requirements.txt
+      run: pip install uv && uv pip install --system -r requirements.txt
 
     # llvm provides llvm-symbolizer, without which ASan reports have no symbols.
     - name: Install Linux Test Dependencies

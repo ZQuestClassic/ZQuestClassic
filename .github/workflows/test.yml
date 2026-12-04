@@ -147,7 +147,7 @@ jobs:
           cache: pip
 
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: pip install uv && uv pip install --system -r requirements.txt
 
       - name: Install Linux Test Dependencies
         if: ${{ contains(inputs.runs-on, 'ubuntu') }}
@@ -449,7 +449,7 @@ jobs:
           cache: pip
 
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: pip install uv && uv pip install --system -r requirements.txt
 
       - name: Install Linux Test Dependencies
         if: ${{ contains(inputs.runs-on, 'ubuntu') }}

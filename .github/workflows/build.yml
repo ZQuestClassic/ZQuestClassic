@@ -91,7 +91,7 @@ jobs:
           cache: pip
 
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: pip install uv && uv pip install --system -r requirements.txt
 
       - name: Setup MSVC (Windows only)
         if: ${{ contains(inputs.runs-on, 'windows') }}
