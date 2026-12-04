@@ -436,8 +436,8 @@ jobs:
         uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
         with:
           enableCrossOsArchive: true
-      # For test_zscript_version_docs.
-      - run: git fetch origin releases/2.55
+      # For test_zscript_version_docs, which only reads files at the branch's tip.
+      - run: git fetch --depth=1 origin releases/2.55
 
       - name: Setup Python
         uses: actions/setup-python@v7
