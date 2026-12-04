@@ -835,7 +835,12 @@ def collect_replay_baseline(ctx: CiContext, args):
     def get(url, **params):
         if not url.startswith('https://'):
             url = f'https://api.github.com/{url}'
-        r = requests.get(url, headers=headers, params=params, timeout=60)
+        # GitHub's API has the odd 5xx, and one should not cost the baseline.
+        for attempt in range(4):
+            r = requests.get(url, headers=headers, params=params, timeout=60)
+            if r.status_code < 500 or attempt == 3:
+                break
+            time.sleep(5 * (attempt + 1))
         r.raise_for_status()
         return r
 
