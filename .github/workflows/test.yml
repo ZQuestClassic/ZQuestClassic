@@ -60,8 +60,11 @@ jobs:
     needs: ["build"]
     strategy:
       matrix:
-        num_shards: [6]
-        shard_index: [1, 2, 3, 4, 5, 6]
+        # Shard 1 also runs the no-JIT pass and the Python tests, and takes
+        # longer than the rest of the replays split in two. More shards only
+        # add jobs to wait for a runner, each with minutes of setup.
+        num_shards: [3]
+        shard_index: [1, 2, 3]
       fail-fast: false
     # ci.py finds a compare baseline by this name (is_replays_job_of), so keep it.
     name: Replays ${{ matrix.shard_index }}/${{ matrix.num_shards }}
