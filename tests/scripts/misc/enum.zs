@@ -5,6 +5,8 @@ namespace A
 		A, B, C, D, E
 	};
 	CONST_ASSERT(A == 0 && B == 1 && C == 2 && D == 3 && E == 4);
+	// An enum value mixes with plain numbers for a template type, in any order.
+	CONST_ASSERT(Min(D, 2) == 2 && Min(2, D) == 2 && Max(B, 2, E) == 4);
 }
 
 namespace B

@@ -1,0 +1,134 @@
+stderr:
+
+Compiling 'errors_enum_templates.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+errors_enum_templates.zs Line 28 @ Columns 11-14 - Error T021: Function Max(const Fruit, const Tool) has not been declared.
+
+26    
+27            // Error: different enums, with no number to settle on.
+28            int c = Max(PEAR, RASP);
+                      ^~~
+
+
+errors_enum_templates.zs Line 30 @ Columns 9-10 - Error T017: Cannot cast from int to Fruit.
+
+28    int c = Max(PEAR, RASP);
+29    // Error: the result is a number, not the enum.
+30    Fruit d = Pick(FIG, 2);
+            ^
+
+
+errors_enum_templates.zs Line 32 @ Columns 3-16 - Error T021: Function ArrayPushBack(Fruit[], int) has not been declared.
+
+30    Fruit d = Pick(FIG, 2);
+31    // Error: an array of enum values does not take numbers.
+32    ArrayPushBack(fruits, 99);
+      ^~~~~~~~~~~~~
+
+
+errors_enum_templates.zs Line 33 @ Columns 3-12 - Error T021: Function ArrayCopy(Fruit[], int[]) has not been declared.
+
+31    // Error: an array of enum values does not take numbers.
+32    ArrayPushBack(fruits, 99);
+33    ArrayCopy(fruits, numbers);
+      ^~~~~~~~~
+
+
+errors_enum_templates.zs Line 34 @ Columns 3-7 - Error T021: Function Fill(const Fruit, int[]) has not been declared.
+
+32    ArrayPushBack(fruits, 99);
+33    ArrayCopy(fruits, numbers);
+34    Fill(PLUM, numbers);
+      ^~~~
+
+
+Failure!
+Compile finished with exit code '21' (compiled with errors)
+
+stdout:
+
+{
+  "success": false,
+  "code": 21,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 27,
+          "character": 10
+        },
+        "end": {
+          "line": 27,
+          "character": 13
+        }
+      },
+      "severity": 1,
+      "message": "T021: Function Max(const Fruit, const Tool) has not been declared."
+    },
+    {
+      "range": {
+        "start": {
+          "line": 29,
+          "character": 8
+        },
+        "end": {
+          "line": 29,
+          "character": 9
+        }
+      },
+      "severity": 1,
+      "message": "T017: Cannot cast from int to Fruit."
+    },
+    {
+      "range": {
+        "start": {
+          "line": 31,
+          "character": 2
+        },
+        "end": {
+          "line": 31,
+          "character": 15
+        }
+      },
+      "severity": 1,
+      "message": "T021: Function ArrayPushBack(Fruit[], int) has not been declared."
+    },
+    {
+      "range": {
+        "start": {
+          "line": 32,
+          "character": 2
+        },
+        "end": {
+          "line": 32,
+          "character": 11
+        }
+      },
+      "severity": 1,
+      "message": "T021: Function ArrayCopy(Fruit[], int[]) has not been declared."
+    },
+    {
+      "range": {
+        "start": {
+          "line": 33,
+          "character": 2
+        },
+        "end": {
+          "line": 33,
+          "character": 6
+        }
+      },
+      "severity": 1,
+      "message": "T021: Function Fill(const Fruit, int[]) has not been declared."
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 21,
+    "symbols": 25,
+    "identifiers": 51,
+    "elided": true
+  }
+}

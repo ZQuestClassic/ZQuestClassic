@@ -1,4 +1,4 @@
-692 / 839 (82%) passed
+694 / 839 (82%) passed
 
 Failures:
 	00026-deku-leaf/script.zs
@@ -16,7 +16,6 @@ Failures:
 	00156-jump-drown-spawn/merge jumppit.z
 	00170-the-river-of-destiny-custom-maps/MapGlobal.z
 	00175-scripted-traps/script.zs
-	00188-solid-ffc/script.zs
 	00196-links-awakening-alpha-0-63/LinksAwakening_0.63_Dist.z
 	00196-links-awakening-alpha-0-63/ffcscript_LA.zh
 	00196-links-awakening-alpha-0-63/stdExtra.zh
@@ -133,7 +132,6 @@ Failures:
 	00500-2-55-monarch-ascendant/MonarchAscendant.zs
 	00520-poker-monsters/NofaKind.z
 	00523-geldarm-z2-geldarm/z2geldarm.z
-	00532-status-effects/statusEffects.zs
 	00533-test-play-init-data-backups/script.zs
 	00536-poker-combos/pokercombos.z
 	00536-poker-combos/script.zs
@@ -1960,222 +1958,6 @@ script.zs Line 346 - Error P083: Could not find included file 'ghost_zh/scripts.
 
 Failure!
 Compile finished with exit code '-1' (compiled with warnings)
-
-=== 00188-solid-ffc/script.zs
-Pass 1: Parsing
-Pass 2: Preprocessing
-Pass 3: Registration
-Pass 4: Analyzing Code
-script.zs Line 58 - Error T021: Function Cond(bool, const ComboType, const int) has not been declared.
-
-56    {
-57        int ct = Screen->ComboT[ComboAt(CenterLinkX(),CenterLinkY())];
-58        return (ct == Cond(CT_LADDER==0,CT_RIGHTSTATUE,CT_LADDER));
-                        ^~~~
-
-
-script.zs Line 288 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-286    bool crush; //Canwalk sucks, do it yourself guys. :)
-287    if(!IsSideview()) dragged = false;
-288    if(edge[0]==DIR_UP)
-          ^~~~~~~
-
-
-script.zs Line 290 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-288    if(edge[0]==DIR_UP)
-289    {
-290         crush = isSolid(Floor(CenterLinkX()), Floor(Link->Y+Cond(BIG_LINK || IsSideview(), 0,8)+edge[1])) && !dragged;
-                                                                                                    ^~~~~~~
-
-
-script.zs Line 291 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-289    {
-290         crush = isSolid(Floor(CenterLinkX()), Floor(Link->Y+Cond(BIG_LINK || IsSideview(), 0,8)+edge[1])) && !dragged;
-291         if(IsSideview() && crush) crush = (Floor(Link->Y)+16+edge[1]>=HitboxTop(f)); //Squash Bug Fix.
-                                                                 ^~~~~~~
-
-
-script.zs Line 293 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-291         if(IsSideview() && crush) crush = (Floor(Link->Y)+16+edge[1]>=HitboxTop(f)); //Squash Bug Fix.
-292    }
-293    else if(edge[0]==DIR_DOWN)
-               ^~~~~~~
-
-
-script.zs Line 294 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-292    }
-293    else if(edge[0]==DIR_DOWN)
-294         crush = isSolid(Floor(CenterLinkX()), Floor(Link->Y+15+edge[1]));
-                                                                   ^~~~~~~
-
-
-script.zs Line 295 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-293    else if(edge[0]==DIR_DOWN)
-294         crush = isSolid(Floor(CenterLinkX()), Floor(Link->Y+15+edge[1]));
-295    else if(edge[0]==DIR_LEFT)
-               ^~~~~~~
-
-
-script.zs Line 296 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-294         crush = isSolid(Floor(CenterLinkX()), Floor(Link->Y+15+edge[1]));
-295    else if(edge[0]==DIR_LEFT)
-296         crush = isSolid(Floor(Link->X+edge[1]), Floor(Link->Y+Cond(BIG_LINK || IsSideview(), 0,8)));
-                                          ^~~~~~~
-
-
-script.zs Line 297 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-295    else if(edge[0]==DIR_LEFT)
-296         crush = isSolid(Floor(Link->X+edge[1]), Floor(Link->Y+Cond(BIG_LINK || IsSideview(), 0,8)));
-297    else if(edge[0]==DIR_RIGHT)
-               ^~~~~~~
-
-
-script.zs Line 298 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-296         crush = isSolid(Floor(Link->X+edge[1]), Floor(Link->Y+Cond(BIG_LINK || IsSideview(), 0,8)));
-297    else if(edge[0]==DIR_RIGHT)
-298         crush = isSolid(Floor(Link->X+15+edge[1]), Floor(Link->Y+Cond(BIG_LINK || IsSideview(), 0,8)));
-                                             ^~~~~~~
-
-
-script.zs Line 304 - Warning S108: Arrays should be explicitly typed - change `bool` to `bool[]`
-
-302    for(int i; i < 4; i++)
-303    {
-304        if(linkmoved[i] && i==OppositeDir(edge[0]))
-              ^~~~~~~~~~~~
-
-
-script.zs Line 304 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-302    for(int i; i < 4; i++)
-303    {
-304        if(linkmoved[i] && i==OppositeDir(edge[0]))
-                                             ^~~~~~~
-
-
-script.zs Line 231 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-229    if(CenterLinkX() < CenterX(f)) // Left Side
-230    {
-231        edge[0]=DIR_LEFT;
-           ^~~~~~~
-
-
-script.zs Line 236 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-234    else //Right Side
-235    {
-236        edge[0]=DIR_RIGHT;
-           ^~~~~~~
-
-
-script.zs Line 245 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-243    if(CenterLinkY() < CenterY(f)) // Top Side
-244    {
-245        edge[0]=DIR_UP;
-           ^~~~~~~
-
-
-script.zs Line 251 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-249    else //Bottom Side
-250    {
-251        edge[0]=DIR_DOWN;
-           ^~~~~~~
-
-
-script.zs Line 268 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-266    bool ret = SFFC_LinkCollision(f, edge);
-267    //If we get here we know he didn't walk on the ffc and we got stuff to do.
-268    if(edge[0]==DIR_UP) edge[1] = -Abs(HitboxTop(f)-(Link->Y+15));
-          ^~~~~~~
-
-
-script.zs Line 268 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-266    bool ret = SFFC_LinkCollision(f, edge);
-267    //If we get here we know he didn't walk on the ffc and we got stuff to do.
-268    if(edge[0]==DIR_UP) edge[1] = -Abs(HitboxTop(f)-(Link->Y+15));
-                           ^~~~~~~
-
-
-script.zs Line 269 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-267    //If we get here we know he didn't walk on the ffc and we got stuff to do.
-268    if(edge[0]==DIR_UP) edge[1] = -Abs(HitboxTop(f)-(Link->Y+15));
-269    else if(edge[0]==DIR_DOWN) edge[1] = Abs(HitboxBottom(f)-(Link->Y+Cond(BIG_LINK || IsSideview(),0,8)));
-               ^~~~~~~
-
-
-script.zs Line 269 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-267    //If we get here we know he didn't walk on the ffc and we got stuff to do.
-268    if(edge[0]==DIR_UP) edge[1] = -Abs(HitboxTop(f)-(Link->Y+15));
-269    else if(edge[0]==DIR_DOWN) edge[1] = Abs(HitboxBottom(f)-(Link->Y+Cond(BIG_LINK || IsSideview(),0,8)));
-                                  ^~~~~~~
-
-
-script.zs Line 270 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-268    if(edge[0]==DIR_UP) edge[1] = -Abs(HitboxTop(f)-(Link->Y+15));
-269    else if(edge[0]==DIR_DOWN) edge[1] = Abs(HitboxBottom(f)-(Link->Y+Cond(BIG_LINK || IsSideview(),0,8)));
-270    else if(edge[0]==DIR_LEFT) edge[1] = -Abs(HitboxLeft(f)-(Link->X+15));
-               ^~~~~~~
-
-
-script.zs Line 270 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-268    if(edge[0]==DIR_UP) edge[1] = -Abs(HitboxTop(f)-(Link->Y+15));
-269    else if(edge[0]==DIR_DOWN) edge[1] = Abs(HitboxBottom(f)-(Link->Y+Cond(BIG_LINK || IsSideview(),0,8)));
-270    else if(edge[0]==DIR_LEFT) edge[1] = -Abs(HitboxLeft(f)-(Link->X+15));
-                                  ^~~~~~~
-
-
-script.zs Line 271 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-269    else if(edge[0]==DIR_DOWN) edge[1] = Abs(HitboxBottom(f)-(Link->Y+Cond(BIG_LINK || IsSideview(),0,8)));
-270    else if(edge[0]==DIR_LEFT) edge[1] = -Abs(HitboxLeft(f)-(Link->X+15));
-271    else if(edge[0]==DIR_RIGHT) edge[1] = Abs(HitboxRight(f)-Link->X);
-               ^~~~~~~
-
-
-script.zs Line 271 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-269    else if(edge[0]==DIR_DOWN) edge[1] = Abs(HitboxBottom(f)-(Link->Y+Cond(BIG_LINK || IsSideview(),0,8)));
-270    else if(edge[0]==DIR_LEFT) edge[1] = -Abs(HitboxLeft(f)-(Link->X+15));
-271    else if(edge[0]==DIR_RIGHT) edge[1] = Abs(HitboxRight(f)-Link->X);
-                                   ^~~~~~~
-
-
-script.zs Line 272 - Warning S108: Arrays should be explicitly typed - change `bool` to `bool[]`
-
-270    else if(edge[0]==DIR_LEFT) edge[1] = -Abs(HitboxLeft(f)-(Link->X+15));
-271    else if(edge[0]==DIR_RIGHT) edge[1] = Abs(HitboxRight(f)-Link->X);
-272    linkmoved[edge[0]] = true;
-       ^~~~~~~~~~~~~~~~~~
-
-
-script.zs Line 272 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-270    else if(edge[0]==DIR_LEFT) edge[1] = -Abs(HitboxLeft(f)-(Link->X+15));
-271    else if(edge[0]==DIR_RIGHT) edge[1] = Abs(HitboxRight(f)-Link->X);
-272    linkmoved[edge[0]] = true;
-                 ^~~~~~~
-
-
-Failure!
-Compile finished with exit code '21' (compiled with errors)
 
 === 00196-links-awakening-alpha-0-63/LinksAwakening_0.63_Dist.z
 Pass 1: Parsing
@@ -13063,81 +12845,6 @@ z2geldarm.z Line 58 - Error S009: Variable GELDARM_FLASH_CSET has not been decla
 
 Failure!
 Compile finished with exit code '9' (compiled with errors)
-
-=== 00532-status-effects/statusEffects.zs
-Pass 1: Parsing
-Pass 2: Preprocessing
-Pass 3: Registration
-Pass 4: Analyzing Code
-statusEffects.zs Line 84 - Error T021: Function Min(const Status, int) has not been declared.
-
-82    if(int arr = weap->Misc[EWMISC_STATUS])
-83    {
-84        int sz = Min(NUM_STATS, SizeOfArray(arr));
-                   ^~~
-
-
-statusEffects.zs Line 85 - Error S009: Variable sz has not been declared.
-
-83    {
-84        int sz = Min(NUM_STATS, SizeOfArray(arr));
-85        for(int q = 0; q < sz; ++q)
-                             ^~
-
-
-statusEffects.zs Line 201 - Warning S094: Function 'QuitNoKill()' is deprecated, and should not be used.
-
-199    {
-200        Status::set_ew_status(this, Status::ONFIRE, 60*seconds);
-201        QuitNoKill();
-           ^~~~~~~~~~
-
-
-INFO: Since 3.0, no longer necessary because of the garbage collector.
-statusEffects.zs Line 212 - Warning S094: Function 'QuitNoKill()' is deprecated, and should not be used.
-
-210    {
-211        Status::set_ew_status(this, Status::SLOW, 60*seconds);
-212        QuitNoKill();
-           ^~~~~~~~~~
-
-
-INFO: Since 3.0, no longer necessary because of the garbage collector.
-statusEffects.zs Line 223 - Warning S094: Function 'QuitNoKill()' is deprecated, and should not be used.
-
-221    {
-222        Status::set_ew_status(this, Status::BUNNY, 60*seconds);
-223        QuitNoKill();
-           ^~~~~~~~~~
-
-
-INFO: Since 3.0, no longer necessary because of the garbage collector.
-statusEffects.zs Line 158 - Warning S108: Array mismatch for types int[] and int
-
-156    {
-157        int new_arr[NUM_STATS];
-158        arrptr = new_arr;
-           ^~~~~~~~~~~~~~~~
-
-
-statusEffects.zs Line 171 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-169    for(int q = 0; q < sz; q += 2)
-170    {
-171        arrptr[arr[q]] = arr[q+1];
-           ^~~~~~~~~~~~~~
-
-
-statusEffects.zs Line 177 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
-
-175    {
-176        int arrptr = make_status_arr(ew);
-177        arrptr[status] = duration;
-           ^~~~~~~~~~~~~~
-
-
-Failure!
-Compile finished with exit code '21' (compiled with errors)
 
 === 00533-test-play-init-data-backups/script.zs
 Pass 1: Parsing

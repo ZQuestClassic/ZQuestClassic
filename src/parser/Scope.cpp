@@ -925,6 +925,68 @@ static bool bind_tmpl_arg(DataType const*& bound_t, DataType const* el_type,
 	return el_type->canCastTo(*bound_t, false);
 }
 
+// A template type binds to the first argument given for it, and the rest must cast to
+// that. But an enum can be cast to a number and not the other way around, so a leading
+// enum value would reject every number after it (ex: `Min(SOME_ENUM, 5)`). For that case,
+// returns the type of the first plain value given for the template type instead - the
+// type that would have been bound were the enum values not in front. Otherwise nullptr.
+//
+// Only arguments for a plain `T` parameter count. A type bound from an array or a class
+// (ex: `T[]`, `stack<T>`) describes what those hold, and must not be widened.
+static DataType const* tmpl_type_past_leading_enum(
+	Function* function,
+	DataTypeTemplate const& tmpl_ty,
+	std::vector<DataType const *> const &parameter_types,
+	size_t num_params)
+{
+	DataType const* leading_enum = nullptr;
+	// Returns the type to bind, or nullptr to keep looking. Sets `done` to stop.
+	bool done = false;
+	auto visit = [&](DataType const* arg, bool plain) -> DataType const*
+	{
+		if (arg->isConstant())
+			arg = arg->getMutType();
+		if (!leading_enum)
+		{
+			if (plain && arg->isEnum())
+				leading_enum = arg;
+			else
+				done = true;
+			return nullptr;
+		}
+		if (!plain || arg->isEnum() || arg->isUntyped())
+			return nullptr;
+		done = true;
+		return leading_enum->canCastTo(*arg, false) ? arg : nullptr;
+	};
+
+	for (size_t i = 0; i < num_params && !done; ++i)
+	{
+		auto ty = function->paramTypes[i];
+		bool direct = match_tmpl_type(tmpl_ty, *ty);
+		if (!direct && !match_class_tmpl_type(tmpl_ty, *ty))
+			continue; // Not a parameter of this template type.
+		bool plain = direct && !ty->isArray();
+		if (auto result = visit(parameter_types[i], plain))
+			return result;
+	}
+
+	if (!done && function->getFlag(FUNCFLAG_VARARGS))
+	{
+		auto last_param_type = function->paramTypes.back();
+		if (match_tmpl_type(tmpl_ty, *last_param_type))
+		{
+			// Variadic arguments are wrapped in an array, so `...T[]` takes plain values.
+			bool plain = last_param_type->getArrayDepth() == 1;
+			for (size_t i = num_params; i < parameter_types.size() && !done; ++i)
+				if (auto result = visit(parameter_types[i], plain))
+					return result;
+		}
+	}
+
+	return nullptr;
+}
+
 // Applies a function's template types to the provided parameter types, and sets
 // the out-param `out_resolved_function` to the derived result if a match is successful.
 // Returns APPLY_TEMPLATE_RET_UNSATISFIABLE if the template types could not be satisfied.
@@ -951,7 +1013,7 @@ static int applyTemplateTypes(
 	for(uint tmpl_id = 0; tmpl_id < num_templates; ++tmpl_id)
 	{
 		auto& tmpl_ty = *tys[tmpl_id].get();
-		const DataType* bound_t = nullptr;
+		const DataType* bound_t = tmpl_type_past_leading_enum(function, tmpl_ty, parameter_types, num_params);
 		for (size_t i = 0; i < num_params; ++i)
 		{
 			auto ty = function->paramTypes[i];
