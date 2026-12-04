@@ -86,9 +86,12 @@ jobs:
           - runs-on: windows-2022
             arch: win32
             compiler: msvc
-            num-shards: 4
+            num-shards: 2
             config: RelWithDebInfo
-            extra-args: --max_duration 60
+            # win32 is here for the 32-bit build and, having no JIT, the
+            # interpreter under MSVC. What breaks those shows early and in many
+            # quests, so run every replay, but only its first 20 seconds or so.
+            extra-args: --max_duration 20
           - runs-on: windows-11-arm
             arch: arm64
             compiler: msvc
