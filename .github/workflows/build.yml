@@ -156,6 +156,7 @@ jobs:
           --compiler ${{ inputs.compiler }}
 
       - name: Build
+        id: build
         run: >
           bash .github/workflows/run_python.sh .github/workflows/ci.py build
           --arch ${{ inputs.arch }}
@@ -168,9 +169,10 @@ jobs:
           ${{ !inputs.cache && '--no-cache' || '' }}
 
       # Every save is a new key, so saves from other branches would evict main's
-      # caches (the repo's cache storage is capped).
+      # caches (the repo's cache storage is capped). For the same reason, not
+      # when nearly every compile was a cache hit (see ci_build.py).
       - name: Save ccache
-        if: inputs.cache && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/releases/'))
+        if: inputs.cache && steps.build.outputs.ccache-save != 'false' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/releases/'))
         uses: actions/cache/save@v6
         with:
           path: .ccache

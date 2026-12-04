@@ -356,6 +356,36 @@ def merge_mac_binaries(primary_dir: Path, secondary_dir: Path):
     run_cmd(['lipo', '-info', merged[0]])
 
 
+# Below this many compiles that missed the cache, the build job does not save
+# its cache: it would be the one it restored again.
+CCACHE_SAVE_MIN_MISSES = 30
+
+
+# Tells the workflow (the `ccache-save` step output) whether this build added
+# enough to the compiler cache for it to be worth saving. Every save is a new
+# cache of several hundred MB on each platform, next to the one it was restored
+# from, and the repo's cache storage is capped: saving after every build
+# evicted the caches the test jobs rely on.
+def report_ccache_worth_saving(env):
+    output_path = os.environ.get('GITHUB_OUTPUT')
+    if not output_path:
+        return
+
+    try:
+        stats = subprocess.check_output(
+            ['ccache', '--print-stats'], env=env, encoding='utf-8'
+        )
+        misses = int(dict(line.split('\t') for line in stats.splitlines())['cache_miss'])
+    except Exception as e:
+        logger.warning(f"Could not read the ccache stats, so saving the cache: {e}")
+        return
+
+    save = misses >= CCACHE_SAVE_MIN_MISSES
+    logger.info(f"ccache misses: {misses}, {'saving' if save else 'not saving'} the cache")
+    with open(output_path, 'a') as f:
+        f.write(f"ccache-save={'true' if save else 'false'}\n")
+
+
 @command("build", help="Configure and build the project")
 @argument("--no-cache", dest="cache", action="store_false", help="Disable ccache")
 @argument("--official", action="store_true", help="Mark as an official build")
@@ -487,6 +517,7 @@ def build(ctx: CiContext, args):
 
     if args.cache:
         run_cmd("ccache -s", env=env)
+        report_ccache_worth_saving(env)
 
     if len(build_dirs) > 1:
         logger.info("Merging builds into universal binaries...")

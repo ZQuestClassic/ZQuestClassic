@@ -288,9 +288,15 @@ jobs:
           sudo swapon /mnt/swapfile
           free -h
       - run: cmake --build build_emscripten --config RelWithDebInfo -t web
-      - run: ccache -s
+      # Not worth a new cache when nearly every compile was a hit (see
+      # report_ccache_worth_saving in ci_build.py).
+      - id: ccache-stats
+        run: |
+          ccache -s
+          misses=$(ccache --print-stats | awk -F'\t' '$1 == "cache_miss" { print $2 }')
+          echo "save=$([[ "${misses:-30}" -ge 30 ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: Save ccache
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/releases/')
+        if: steps.ccache-stats.outputs.save == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/releases/'))
         uses: actions/cache/save@v6
         with:
           path: .ccache
