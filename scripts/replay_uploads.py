@@ -29,7 +29,8 @@
 # elsewhere. To rule that out, record your own on the commit before your change with
 # the command below, then build your change and assert as above. Your recorded copies
 # are asserted in place of the baselines (with a warning), and --use_pinned_baselines
-# switches back:
+# switches back. The same goes for a local copy left from before a baseline was
+# re-pinned, which the warning tells apart:
 #
 #   python scripts/replay_uploads.py --update --only_known_good
 #
@@ -422,6 +423,21 @@ def read_updated_replay_pin(path: Path) -> dict | None:
 
 def baseline_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+# Whether an earlier commit of the known good file pinned a replay to this
+# baseline, which tells a stale local copy from one recorded locally.
+def was_pinned_baseline(sha: str) -> bool:
+    try:
+        return bool(
+            subprocess.check_output(
+                ['git', 'log', '--format=%h', '-1', f'-S{sha}', '--', args.known_good_file],
+                cwd=root_dir,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        )
+    except (subprocess.CalledProcessError, OSError):
+        return False
 
 
 def baseline_bucket_key(sha: str) -> str:
@@ -883,9 +899,14 @@ def prepare_known_good_replays(wanted_keys: list[str], known_good: dict) -> list
             # the --assert that follows it (see the top of this file).
             download = args.use_pinned_baselines
             if not download and args.assertmode:
-                print(
-                    f'warning: {key} is not the pinned baseline (run with --use_pinned_baselines to restore it)'
-                )
+                if was_pinned_baseline(baseline_sha(updated_path)):
+                    print(
+                        f'warning: {key} is an older pinned baseline, and the pin has changed since (run with --use_pinned_baselines to get the new one)'
+                    )
+                else:
+                    print(
+                        f'warning: {key} is not the pinned baseline, probably from a local --update (run with --use_pinned_baselines to restore it)'
+                    )
         if download:
             print(f'downloading baseline: {key}')
             download_baseline(pin['baseline'], updated_path)
