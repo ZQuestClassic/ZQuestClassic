@@ -10,15 +10,16 @@
 #
 # To debug a particular script, just find it in `.tmp/test_zscript_database`.
 
-# TODO failures worth investigating
-#   00310-newbie-item/script.zs
+# TODO These compile on mac, but are ignored below for differing across platforms.
+# Find out how they differ.
 #   00462-dark-souls-status-effects
 #   00531-example-enemy-2-55/ExampleEnemyGhost.zs
-#   00532-status-effects/statusEffects.zs
 
 # TODO Errors in authored code, report to author
 #   00096-shallow-water-splash-and-tall-grass-sfx
 #   00431-no-cycle-spinning-tiles-2-55
+#   00531-example-enemy-2-55/ExampleEnemyNPCAnim.zs (calls NPCAnim::CustomMovement
+#     functions with only `using namespace NPCAnim`; fails in 2.55 too)
 
 import argparse
 import os
@@ -83,6 +84,9 @@ def intuit_imports(database_dir: Path, script_path: Path):
     if '00246-ghost-zh' in str(script_path):
         imports.append(database_dir / '00246-ghost-zh/header/ghost.zh')
         include_paths.append(database_dir / '00246-ghost-zh/header')
+
+    if '00310-newbie-item' in script_path.as_posix():
+        imports.append(database_dir / '00306-drawlayerfix-zh/DrawLayerFix.zh')
 
     if re.search(r'tango', code, re.IGNORECASE):
         imports.append('tango.zh')
