@@ -16,6 +16,8 @@ docs_generated_html_path = root_dir / 'docs-www/build/html'
 sys.path.append(str((root_dir / 'scripts').absolute()))
 import run_target
 
+from common import skip_unless_ci_platform
+
 
 class TestDocs(unittest.TestCase):
 
@@ -25,11 +27,10 @@ class TestDocs(unittest.TestCase):
     def test_generate_docs(self):
         if 'emscripten' in str(run_target.get_build_folder()):
             raise unittest.SkipTest('unsupported platform')
-        # The docs come out the same on every platform, and CI's mac runners are the
-        # slowest and costliest, so the other platforms cover this. (zscript itself is
-        # still tested on mac by test_zscript.)
-        if 'CI' in os.environ and platform.system() == 'Darwin':
-            raise unittest.SkipTest('covered by the other platforms in CI')
+        # The docs come out the same on every platform, so one Linux and one
+        # Windows runner cover this. (zscript itself is still tested on each by
+        # test_zscript.)
+        skip_unless_ci_platform('Linux-x64-clang', 'Windows-x64-msvc')
 
         if docs_generated_html_path.exists():
             shutil.rmtree(docs_generated_html_path)

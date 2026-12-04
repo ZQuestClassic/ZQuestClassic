@@ -19,6 +19,26 @@ def get_test_concurrency() -> int:
     return max(1, (os.cpu_count() or 1) - 1)
 
 
+# The platform a CI unit test job runs on, as "<system>-<arch>-<compiler>" (ex:
+# "Linux-x64-clang", "Windows-win32-msvc"), or None outside of CI.
+def get_ci_platform() -> str | None:
+    if 'CI' not in os.environ or 'ZC_CI_ARCH' not in os.environ:
+        return None
+    return f"{platform.system()}-{os.environ['ZC_CI_ARCH']}-{os.environ.get('CXX', '')}"
+
+
+def skip_unless_ci_platform(*platforms: str):
+    """
+    Skips the calling test in CI on every platform but these (see
+    get_ci_platform). For slow tests of things that are the same on every
+    platform, which cost runner time on each of them for nothing. Everywhere
+    else (a developer's machine) the test runs.
+    """
+    ci_platform = get_ci_platform()
+    if ci_platform and ci_platform not in platforms:
+        raise unittest.SkipTest(f'in CI, only runs on: {", ".join(platforms)}')
+
+
 def submit_all(fn, items):
     """
     Submit fn(item) for every item to a thread pool (sized to the machine),

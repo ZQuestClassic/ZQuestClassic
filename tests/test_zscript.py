@@ -21,7 +21,7 @@ import unittest
 
 from pathlib import Path
 
-from common import ZCTestCase, parse_json, submit_all
+from common import ZCTestCase, parse_json, skip_unless_ci_platform, submit_all
 
 CI = 'CI' in os.environ
 
@@ -78,6 +78,11 @@ class TestZScript(ZCTestCase):
     def test_zscript_vscode_extension(self):
         if 'emscripten' in str(run_target.get_build_folder()):
             return
+        # Nearly all of this is the extension's own TypeScript, and it is the
+        # slowest unit test there is (2-4 minutes on each platform). One Linux
+        # and one Windows runner cover what differs: file paths, and how the
+        # compiler is launched.
+        skip_unless_ci_platform('Linux-x64-clang', 'Windows-x64-msvc')
 
         exe_name = 'npm.cmd' if platform.system() == 'Windows' else 'npm'
         subprocess.check_call(

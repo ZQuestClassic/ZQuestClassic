@@ -164,6 +164,9 @@ def unit_tests(ctx: CiContext, args):
     # reveal the config in CI).
     env['BUILD_TYPE'] = ctx.config
     env['CXX'] = ctx.compiler
+    # For tests that only some of CI's platforms run (see
+    # skip_unless_ci_platform in tests/common.py).
+    env['ZC_CI_ARCH'] = ctx.arch
 
     if ctx.config != 'Coverage':
         logger.info("Updating auto script tests...")
