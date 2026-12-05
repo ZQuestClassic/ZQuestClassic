@@ -1293,8 +1293,9 @@ int32_t readmapscreen_old(PACKFILE *f, zquestheader *Header, mapscr *temp_mapscr
 		int16_t m;
 		if(!p_igetw(&m, f))
 			return qe_invalid;
+		// -1 is "use the dmap's music". Every other value of 0 or less played nothing.
 		if (m <= 0)
-			temp_mapscr->music = vbound(m, 0, -1);
+			temp_mapscr->music = m == -1 ? -1 : 0;
 		else if (!keep_music) // can't safely convert without modifying quest_music, so just use -1
 			temp_mapscr->music = -1;
 		else temp_mapscr->music = find_or_make_midi_music(convert_from_old_midi_id(m + (MIDIOFFSET_MAPSCR - MIDIOFFSET_ZSCRIPT),true));
@@ -2030,8 +2031,9 @@ int32_t readmapscreen(PACKFILE *f, zquestheader *Header, mapscr *temp_mapscr, wo
 				int16_t m;
 				if(!p_igetw(&m, f))
 					return qe_invalid;
+				// -1 is "use the dmap's music". Every other value of 0 or less played nothing.
 				if (m <= 0)
-					temp_mapscr->music = vbound(m, 0, -1);
+					temp_mapscr->music = m == -1 ? -1 : 0;
 				else if (!keep_music) // can't safely convert without modifying quest_music, so just use -1
 					temp_mapscr->music = -1;
 				else temp_mapscr->music = find_or_make_midi_music(convert_from_old_midi_id(m + (MIDIOFFSET_MAPSCR - MIDIOFFSET_ZSCRIPT), true));
