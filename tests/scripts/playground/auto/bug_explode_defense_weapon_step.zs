@@ -6,6 +6,10 @@
 // weapon, so for an enemy that shoots (an octorok, say) the blast flew off
 // across the screen instead of going off where the enemy stood, and never
 // hurt anything.
+//
+// It also played the sound of the enemy's weapon instead of the bomb blast
+// sound. The replay of this test is recorded in debug mode, which records each
+// sound played ("sfx Bomb blast"), so it checks that too.
 generic script bug_explode_defense_weapon_step
 {
 	void testExplosion(int defense, int weaponId, char32[] name)

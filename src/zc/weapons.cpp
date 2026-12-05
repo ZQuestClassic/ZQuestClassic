@@ -1697,7 +1697,14 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 	}
 	
 	if(e && !isLWeapon)
-		specialsfx = e->specialsfx;
+	{
+		// The enemy's sound is for the weapon it fires. A blast made directly (when the
+		// enemy explodes, say) only uses it if that weapon is a bomb.
+		bool is_blast = id == ewBomb || id == ewSBomb;
+		bool fires_bombs = e->wpn == ewBomb || e->wpn == ewSBomb || e->wpn == ewLitBomb || e->wpn == ewLitSBomb;
+		if (!is_blast || fires_bombs)
+			specialsfx = e->specialsfx;
+	}
 
 	light_rads[WPNSPR_BASE] = glowRad;
 

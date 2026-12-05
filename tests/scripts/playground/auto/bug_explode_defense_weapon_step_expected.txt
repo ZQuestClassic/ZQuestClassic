@@ -5,11 +5,11 @@ Pass 1: Parsing
 Pass 2: Preprocessing
 Pass 3: Registration
 Pass 4: Analyzing Code
-bug_explode_defense_weapon_step.zs Line 43 @ Columns 17-36 - Warning S094: Function 'screendata::NumEWeapons()' is deprecated, and should not be used.
+bug_explode_defense_weapon_step.zs Line 47 @ Columns 17-36 - Warning S094: Function 'screendata::NumEWeapons()' is deprecated, and should not be used.
 
-41    {
-42        Waitframe();
-43        for (int j = Screen->NumEWeapons(); j > 0; j--)
+45    {
+46        Waitframe();
+47        for (int j = Screen->NumEWeapons(); j > 0; j--)
                        ^~~~~~~~~~~~~~~~~~~
 
 
@@ -29,11 +29,11 @@ stdout:
     {
       "range": {
         "start": {
-          "line": 42,
+          "line": 46,
           "character": 16
         },
         "end": {
-          "line": 42,
+          "line": 46,
           "character": 35
         }
       },
