@@ -5,6 +5,7 @@
 #include "base/version.h"
 #include "base/zapp.h"
 #include "zc/zc_sys.h"
+#include "music_playback.h"
 #include "zalleg/render.h"
 #include "zalleg/zalleg.h"
 #include "base/util.h"
@@ -107,6 +108,10 @@ struct ReplayState
 	bool version_use_latest = false;
 	bool debug = false;
 	bool sync_rng = false;
+	// Record the music the engine and scripts ask for. See replay_step_music.
+	bool music_comments = false;
+	// The last music request recorded, so repeating it is not recorded again.
+	std::string last_music_request;
 	int frame_arg = 0;
 	std::filesystem::path replay_path;
 	std::map<std::string, std::string> meta_map;
@@ -1238,6 +1243,7 @@ static bool load_replay(std::string& buffer, std::map<std::string, std::string>&
     }
     rs.debug = replay_get_meta_bool("debug");
     rs.sync_rng = replay_get_meta_bool("sync_rng");
+    rs.music_comments = replay_get_meta_bool("music_comments");
 
     if (rs.mode == ReplayMode::Assert || rs.mode == ReplayMode::Update)
     {
@@ -1710,6 +1716,7 @@ bool replay_start(ReplayMode mode_, std::filesystem::path path, int frame)
     ASSERT(rs.mode == ReplayMode::Off);
     rs = ReplayState{};
     rs.mode = mode_;
+    music_request_recorder = replay_step_music;
     rs.time_started = std::chrono::steady_clock::now();
     rs.time_started_system = std::chrono::system_clock::now();
     rs.replay_path = path;
@@ -1732,6 +1739,8 @@ bool replay_start(ReplayMode mode_, std::filesystem::path path, int frame)
         std::time_t ct = std::time(0);
         replay_set_meta("time_created", strtok(ctime(&ct), "\n"));
         replay_set_meta("zc_version_created", getVersionString());
+        rs.music_comments = true;
+        replay_set_meta_bool("music_comments", true);
         KeyMapReplayStep::current = KeyMapReplayStep::make(0);
         break;
     }
@@ -1780,6 +1789,7 @@ void replay_continue(std::filesystem::path path)
     ASSERT(rs.mode == ReplayMode::Off);
     rs = ReplayState{};
     rs.frame_arg = -1;
+    music_request_recorder = replay_step_music;
     rs.replay_path = path;
     replay_forget_input();
     // Not recording until the replay has loaded: loading has CHECKs, and if one fails while
@@ -2370,6 +2380,15 @@ void replay_step_comment(std::string comment)
         if (rs.mode == ReplayMode::Assert)
             check_assert();
     }
+}
+
+void replay_step_music(std::string request)
+{
+	if (!replay_is_recording() || !rs.music_comments || request == rs.last_music_request)
+		return;
+
+	rs.last_music_request = request;
+	replay_step_comment(fmt::format("music {}", request));
 }
 
 void replay_step_comment_loadscr(int screen)

@@ -8992,6 +8992,8 @@ void FFScript::do_adjustvolume(const bool v)
 		}
 		else if (unsigned(currmidi) < MAXMIDIS)
 		{
+			// Restarts what was playing, which a replay can't know.
+			MusicRequestScope unrecorded(std::nullopt);
 			jukebox(currmidi);
 			master_volume(digi_volume, midi_volume);
 		}

@@ -61,6 +61,10 @@ void replay_save_crash(std::string reason);
 
 void replay_step_comment(std::string comment);
 void replay_step_comment_loadscr(int screen);
+// Records a request for music, if the replay has the "music_comments" meta. Records what was
+// asked for rather than what plays, which depends on whether the music files are present.
+// Only a change from the last request is recorded.
+void replay_step_music(std::string request);
 void replay_step_gfx(uint32_t gfx_hash);
 void replay_step_quit(int quit_state);
 void replay_step_cheat(Cheat cheat, int arg1, int arg2, std::string arg3);

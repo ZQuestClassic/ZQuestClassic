@@ -24537,7 +24537,10 @@ RaftingStuff:
 				// Invalid music is left for playLevelMusic() to stop later.
 				int amusic = resolve_screen_music(tdm, base_scr->tilewarpscr[index] + DMaps[tdm].xoff);
 				if (unsigned(amusic - 1) < quest_music.size() && !quest_music[amusic-1].is_playing(true))
+				{
+					MusicRequestScope unrecorded(std::nullopt);
 					music_stop();
+				}
 			}
 		}
 		
@@ -24957,7 +24960,11 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 			// set; skip the stop when it's the same track already playing.
 			bool keep_music = get_qr(qr_SCREEN80_OWN_MUSIC) && screen_music_is_playing(wdmap, destscr);
 			if ((updatemusic || !musicnocut || !get_qr(qr_SCREEN80_OWN_MUSIC)) && !keep_music)
+			{
+				// With SCREEN80_OWN_MUSIC, whether this happens depends on what is playing.
+				MusicRequestScope request(get_qr(qr_SCREEN80_OWN_MUSIC) ? std::nullopt : std::optional<std::string>("stop"));
 				music_stop();
+			}
 			kill_sfx();
 			
 			//lighting(2,dir);
@@ -25151,7 +25158,10 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		// Skip the stop when the destination screen keeps the same track
 		// playing, otherwise it would audibly restart.
 		if((updatemusic||!musicnocut) && !screen_music_is_playing(wdmap, wscr + DMaps[wdmap].xoff))
+		{
+			MusicRequestScope unrecorded(std::nullopt);
 			music_stop();
+		}
 		kill_sfx();
 		blackscr(30,false);
 		handle_region_unload_trigger();

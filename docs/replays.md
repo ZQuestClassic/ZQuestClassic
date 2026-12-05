@@ -34,6 +34,12 @@ In CI, when replays fail, the replays are ran on a working baseline commit (the 
 
 To check that this pipeline works end to end, `tests/run_compare_selftest.py` runs one replay in CI with the `-replay-debug-corrupt-frame` zplayer flag (which makes it fail on a chosen frame) and builds a compare report for it.
 
+### Music comments
+
+Replays don't play audio, and the player normally skips music entirely when headless. A replay with the meta line `M music_comments true` instead records each change to the music the engine or a script asks for, as comments like `C 80 music stop` or `C 6521 music enhanced "file.nsf" track 0 or midi 19`. Asserting the replay then checks those requests, so a change to what music plays where (for example, from how an older quest's music settings are loaded) fails the replay.
+
+What is recorded is the request, not what plays, since that depends on whether the music files are present. New recordings set `music_comments`. Updating a replay keeps its setting, so to cover an existing replay, add the meta line by hand and update it.
+
 TODO: there's a lot more to say about how it actually works. replay versions, zplay format, assert mode, snapshots, etc...
 
 ## Test coverage

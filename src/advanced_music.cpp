@@ -5,6 +5,7 @@
 #include "core/qst.h"
 #include "core/dmap.h"
 #include "zalleg/packfile.h"
+#include <fmt/format.h>
 
 void mark_save_dirty();
 extern ZCMUSIC* zcmusic;
@@ -36,6 +37,7 @@ size_t active_music_index = 0;
 
 void music_stop()
 {
+	MusicRequestScope request("stop");
 	zcmusic_stop(zcmusic);
 	zcmusic_unload_file(zcmusic);
 	if (zcmixer->oldtrack)
@@ -174,8 +176,19 @@ void AdvancedMusic::clear()
 {
 	*this = AdvancedMusic();
 }
+std::string AdvancedMusic::describe_request() const
+{
+	// Which of these plays depends on whether the enhanced music file is present.
+	std::string request;
+	if (!enhanced.is_empty())
+		request = describe_enhanced_music_request(enhanced.path.c_str(), enhanced.track);
+	if (int m = get_real_midi(); m >= 0)
+		request += fmt::format("{}midi {}", request.empty() ? "" : " or ", m);
+	return request.empty() ? "stop" : request;
+}
 void AdvancedMusic::play() const
 {
+	MusicRequestScope request(describe_request());
 	if (enhanced.play())
 	{
 		engine_music_active = false;

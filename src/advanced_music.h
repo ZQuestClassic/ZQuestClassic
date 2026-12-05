@@ -46,6 +46,8 @@ struct AdvancedMusic
 	void play() const;
 	
 	int get_real_midi() const;
+	// For replays. See MusicRequestScope.
+	std::string describe_request() const;
 	
 	bool is_playing(bool same_song) const;
 	

@@ -3024,6 +3024,8 @@ void game_loop()
 			
 				get_volume(&digi_vol, &midi_vol);
 				zc_stop_midi();
+				// Resumes what was playing, which a replay can't know.
+				MusicRequestScope unrecorded(std::nullopt);
 				jukebox(currmidi);
 				zc_set_volume(digi_vol, midi_vol);
 				zc_midi_seek(paused_midi_pos);

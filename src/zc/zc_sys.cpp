@@ -6145,13 +6145,18 @@ void set_zcmusicloop(double start, double end)
 
 void jukebox(int index, int loop)
 {
-	if (is_headless())
-		return;
-
+	MusicRequestScope request(fmt::format("midi {}", index));
 	music_stop();
 	
 	if (index < 0 || index >= MAXMIDIS)
 		return;
+
+	if (is_headless())
+	{
+		// Nothing can play, but leave the same state behind as playing it does.
+		currmidi = index;
+		return;
+	}
 	
 	// Allegro's DIGMID driver (the one normally used on on Linux) gets
 	// stuck notes when a song stops. This fixes it.
@@ -6174,8 +6179,9 @@ void jukebox(int index, int loop)
 
 void jukebox(int index)
 {
-	// do nothing if it's already playing
-	if (index == currmidi && midi_pos >= 0)
+	MusicRequestScope request(fmt::format("midi {}", index));
+	// do nothing if it's already playing (which, when headless, it is as far as anything knows)
+	if (index == currmidi && (midi_pos >= 0 || is_headless()))
 		return;
 	int loop = 0;
 	if (unsigned(index) < MAXMIDIS)
@@ -6202,26 +6208,29 @@ bool screen_music_is_playing(int dmap, int screen)
 
 void playLevelMusic()
 {
-	if (is_headless())
-		return;
-
 	int32_t m = hero_scr->music;
-
-	switch(m)
+	if (m == -2)
 	{
-	case -2:
 		music_stop();
 		return;
-		
-	case -1:
-		m = DMaps[cur_dmap].music;
-	[[fallthrough]];
-	default:
-		if (m > 0 && m <= quest_music.size())
-			quest_music[m-1].play();
-		else
-			music_stop();
 	}
+
+	if (m == -1)
+		m = DMaps[cur_dmap].music;
+	if (m > 0 && m <= quest_music.size())
+	{
+		auto& amus = quest_music[m-1];
+		MusicRequestScope request(amus.describe_request());
+		if (is_headless())
+		{
+			// Nothing can play, but leave the same state behind as playing it does: scripts
+			// can read it, so it must not differ from when the replay was recorded.
+			clear_current_music_data();
+			active_music_index = amus.id;
+		}
+		else amus.play();
+	}
+	else music_stop();
 	engine_music_active = true;
 }
 

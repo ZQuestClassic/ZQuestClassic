@@ -1,5 +1,6 @@
 #include "zc/scripting/types/musicdata.h"
 #include "components/zasm/defines.h"
+#include "music_playback.h"
 #include "zc/ffscript.h"
 #include "zc/scripting/arrays.h"
 #include "zc/scripting/zasm_check.h"
@@ -105,6 +106,16 @@ int32_t musicdata_get_register(int32_t reg)
 	return ret;
 }
 
+// Plays a music again after it was changed while playing, keeping whether the engine controls the music.
+static void restart_playing_music(const AdvancedMusic* amus)
+{
+	bool ema = engine_music_active;
+	// Whether this happens depends on what is playing, which a replay can't know.
+	MusicRequestScope unrecorded(std::nullopt);
+	amus->play();
+	engine_music_active = ema;
+}
+
 void musicdata_set_register(int32_t reg, int32_t value)
 {
 	int ref = GET_REF(musicref);
@@ -120,11 +131,7 @@ void musicdata_set_register(int32_t reg, int32_t value)
 				{
 					amus->midi = v;
 					if (amus->is_playing(false) && !zcmusic) // changing currently-playing midi
-					{
-						bool ema = engine_music_active;
-						amus->play();
-						engine_music_active = ema;
-					}
+						restart_playing_music(amus);
 				}
 			}
 			break;
@@ -138,11 +145,7 @@ void musicdata_set_register(int32_t reg, int32_t value)
 				{
 					amus->enhanced.track = v;
 					if (amus->is_playing(false) && zcmusic) // changing currently-playing track
-					{
-						bool ema = engine_music_active;
-						amus->play();
-						engine_music_active = ema;
-					}
+						restart_playing_music(amus);
 				}
 			}
 			break;
@@ -246,11 +249,7 @@ std::optional<int32_t> musicdata_run_command(word command)
 				{
 					amus->enhanced.path = newpath;
 					if (amus->is_playing(false) && (zcmusic || !newpath.empty())) // changing enhanced music of currently playing music
-					{
-						bool ema = engine_music_active;
-						amus->play();
-						engine_music_active = ema;
-					}
+						restart_playing_music(amus);
 				}
 			}
 			break;

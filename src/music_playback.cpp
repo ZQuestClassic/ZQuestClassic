@@ -6,14 +6,37 @@
 #include "core/qrs.h"
 #include "zc/zc_sys.h"
 #include "advanced_music.h"
+#include <fmt/format.h>
 
 extern ZCMUSIC* zcmusic;
 extern ZCMIXER* zcmixer;
+
+void (*music_request_recorder)(std::string request) = nullptr;
+
+static int music_request_depth = 0;
+
+MusicRequestScope::MusicRequestScope(std::optional<std::string> request)
+{
+	if (music_request_depth == 0 && request && music_request_recorder)
+		music_request_recorder(std::move(*request));
+	music_request_depth++;
+}
+
+MusicRequestScope::~MusicRequestScope()
+{
+	music_request_depth--;
+}
+
+std::string describe_enhanced_music_request(const char* filename, int32_t track)
+{
+	return fmt::format("enhanced \"{}\" track {}", filename, track);
+}
 
 // Run an NSF, or a MIDI if the NSF is missing somehow.
 bool try_zcmusic(const char* filename, const char* path, int32_t track, int32_t midi, int32_t vol, int32_t fadeoutframes)
 {
 	(void)midi;
+	MusicRequestScope request(describe_enhanced_music_request(filename, track));
 
 	clear_current_music_data();
 	ZCMUSIC* newzcmusic = zcmusic_load_for_quest(filename, path).first;
@@ -49,6 +72,7 @@ bool try_zcmusic(const char* filename, const char* path, int32_t track, int32_t 
 
 bool play_enh_music_crossfade(const char* name, const char* path, int32_t track, int32_t vol, int32_t fadeinframes, int32_t fadeoutframes, int32_t fademiddleframes, int32_t startpos, bool revertonfail)
 {
+	MusicRequestScope request(name ? describe_enhanced_music_request(name, track) : "stop");
 	clear_current_music_data();
 	double fadeoutpct = 1.0;
 	// If there was an old fade going, use that as a multiplier for the new fade out
