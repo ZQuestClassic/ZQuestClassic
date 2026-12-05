@@ -40,6 +40,25 @@ Replays don't play audio, and the player normally skips music entirely when head
 
 What is recorded is the request, not what plays, since that depends on whether the music files are present. New recordings set `music_comments`. Updating a replay keeps its setting, so to cover an existing replay, add the meta line by hand and update it.
 
+### Deferred bulk update
+
+Some cleanups would change nearly every replay, so they wait for a change that has to update the whole corpus anyway. Every update rewrites the replays' Git LFS files and needs the uploaded replays (`scripts/replay_uploads.py`) re-baselined, so doing these on their own isn't worth it. When such an update happens, do these with it. They are marked `TODO(replays)` in the code (`grep -rn "TODO(replays)" src`):
+
+- Comment text only:
+  - `sfx_replay_comment` (zcsfx.cpp): drop the old "Player is hit" / "Player dies" sound names.
+  - `trigger_secrets_for_screen_internal` (maps.cpp): remove `do_replay_comment`, and log `screen`.
+- Visual only (remove the compat code):
+  - `gamedata::should_show_time`: game time hidden for replay versions below 33.
+  - Two draw offsets in zc_sprite.cpp, for replay versions below 37.
+  - `currscr_for_passive_subscr = 0x81` for passageway warps (hero.cpp).
+  - Darkroom bitmaps not cleared after scrolling during replays (hero.cpp, end of scrolling).
+- Visible to scripts, so check by hand: the `crucible_quest_compat` special case for `Game->Scrolling` data (hero.cpp).
+- Add `M music_comments true` to every replay (see above).
+
+None of this needs bumping a replay's version. That would turn on every behavior change since that version, not just the one being cleaned up. Delete the code and update instead: replays keep their version and only the affected output is re-recorded.
+
+`--update` only refuses a change when the frames that screens load on move. Any other changed comment is accepted silently. So make each item its own commit, and check it on its own by updating a scratch copy of the replays (`--root_replays_folder`): the changes should be only `g` lines for a visual item, or only the expected comments for a comment item. Then update the real replays once, from a commit where every replay passes, and commit them together.
+
 TODO: there's a lot more to say about how it actually works. replay versions, zplay format, assert mode, snapshots, etc...
 
 ## Test coverage
