@@ -213,15 +213,15 @@ class TestReplayUploads(unittest.TestCase):
         self.assertEqual(copied, steps)
 
     def test_get_shard(self):
-        known_good = {
-            'A/1.zplay': {'frames': 500},
-            'A/2.zplay': {'frames': 500},
-            'B/1.zplay': {'frames': 900},
-            'C/1.zplay': {'frames': 300},
-            'D/1.zplay': {'frames': 200},
+        costs = {
+            'A/1.zplay': 500,
+            'A/2.zplay': 500,
+            'B/1.zplay': 900,
+            'C/1.zplay': 300,
+            'D/1.zplay': 200,
         }
-        keys = list(known_good)
-        shards = [replay_uploads.get_shard(keys, known_good, f'{i}/2') for i in (1, 2)]
+        keys = list(costs)
+        shards = [replay_uploads.get_shard(keys, costs, f'{i}/2') for i in (1, 2)]
         # A quest's replays stay together, largest quest first into the
         # lightest shard.
         self.assertEqual(
@@ -230,13 +230,13 @@ class TestReplayUploads(unittest.TestCase):
         )
         # However the keys are listed, every shard works out the same split.
         self.assertEqual(
-            [replay_uploads.get_shard(keys[::-1], known_good, f'{i}/2') for i in (1, 2)],
+            [replay_uploads.get_shard(keys[::-1], costs, f'{i}/2') for i in (1, 2)],
             [['A/2.zplay', 'A/1.zplay', 'D/1.zplay'], ['B/1.zplay', 'C/1.zplay']],
         )
-        self.assertEqual(replay_uploads.get_shard(keys, known_good, '1/1'), keys)
+        self.assertEqual(replay_uploads.get_shard(keys, costs, '1/1'), keys)
         for shard in ('0/2', '3/2'):
             with self.assertRaises(ValueError):
-                replay_uploads.get_shard(keys, known_good, shard)
+                replay_uploads.get_shard(keys, costs, shard)
 
     def prepare_known_good(self, known_good: dict) -> tuple[list[str], list[str]]:
         """Returns the keys that are ready to run, and the baselines downloaded."""

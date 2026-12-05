@@ -59,7 +59,9 @@
 #   python scripts/replay_uploads.py --refresh_known_good [--only <key> ...]
 #
 # To rebuild the list from scratch, run the command below and commit the resulting
-# json. New and re-uploaded replays are added, and failing ones dropped. A pin also
+# json. New and re-uploaded replays are added, and failing ones dropped. A known
+# good replay that was not uploaded again is updated from its baseline, not from
+# the original, so that its baseline only changes when what it records does. A pin also
 # records how much of the replay was validated, so that everyone runs the same thing
 # after the player uploads a longer version; a replay whose newly uploaded part fails
 # falls back to its previous pin. No more than the first million frames of a replay
@@ -67,6 +69,11 @@
 # (see max_idle_frames).
 #
 #   python scripts/replay_uploads.py --update --update_known_good
+#
+# .github/workflows/replay-uploads-update.yml does that once a week on Linux x64, in
+# shards (--shard), and opens a pull request with the result. A shard writes only
+# its own part of the list, for the workflow to put together, and runs with just the
+# qst of each quest.
 #
 # Two things keep a baseline trustworthy. First, --update records with the JIT and
 # ZASM optimizer disabled. When building or refreshing the list, each replay that
@@ -193,7 +200,7 @@ parser.add_argument(
 )
 parser.add_argument(
     '--shard',
-    help='Run only this part of the known good replays, ex: 2/4. Shards hold whole quests and are balanced by frame count',
+    help='Run only this part of the replays, ex: 2/4. Shards hold whole quests, and are balanced by frame count (by file size when not --only_known_good)',
 )
 parser.add_argument(
     '--extra_args',
@@ -237,10 +244,33 @@ def prepare_and_get_replay_keys():
     sizes_by_key = {obj.key: obj.size for obj in bucket.objects.all()}
     # Note: currently no plans to actual upload updated replays back to bucket.
     original_keys = [key for key in sizes_by_key if updated_suffx not in key]
+    num_uploaded = len(original_keys)
+
+    # The upload service only takes replays of quests in the database, but a
+    # quest can leave it later.
+    for qst_hash in sorted({key.split('/')[0] for key in original_keys}):
+        if qst_hash not in get_qst_keys_by_hash:
+            print(f'warning: no quest {qst_hash} in the database, skipping its replays')
+    original_keys = [
+        k for k in original_keys if k.split('/')[0] in get_qst_keys_by_hash
+    ]
+
+    # Shard first, so each shard downloads only what it runs.
+    if args.shard:
+        costs = {key: sizes_by_key[key] for key in original_keys}
+        original_keys = get_shard(original_keys, costs, args.shard)
+    wanted_keys = set(original_keys)
+    sizes_by_key = {
+        key: size
+        for key, size in sizes_by_key.items()
+        if key.replace(updated_suffx, '.zplay') in wanted_keys
+    }
 
     print('All replays downloaded from the upload bucket\n')
     print(f'Directory: {replays_dir}')
-    print(f'Total: {len(original_keys)}')
+    print(f'Total: {num_uploaded}')
+    if args.shard:
+        print(f'In shard {args.shard}: {len(original_keys)}')
 
     # Download everything. A replay can be re-uploaded with more frames appended
     # (same key), so also re-download any local copy whose size doesn't match.
@@ -261,7 +291,10 @@ def prepare_and_get_replay_keys():
     # Copy qst files.
     for qst_hash in keys_by_qst_hash.keys():
         qst_key, qst_release = get_qst_keys_by_hash[qst_hash]
-        db.download_release(qst_release)
+        # The rest of a release (music etc) is for watching a replay. A shard
+        # is a CI job, which like the assert there runs with the qst alone.
+        if not args.shard:
+            db.download_release(qst_release)
         qst_path = db.download(qst_key)
 
         qst_replays_dir = replays_dir / qst_hash
@@ -269,7 +302,18 @@ def prepare_and_get_replay_keys():
         if not copied_qst_path.exists():
             shutil.copyfile(qst_path, copied_qst_path)
 
+    # A known good replay starts from its pinned baseline, unless more of it
+    # was uploaded since. Made anew from the original it would differ from the
+    # baseline in when and with what version it was updated, if in nothing
+    # else, and so get a new baseline with every update of the list.
+    known_good = get_known_good_replays()
     for key in original_keys:
+        pin = known_good.get(key)
+        updated_path = get_replay_path(get_updated_key(key))
+        if pin and not updated_path.exists():
+            if get_replay_pin(key) == {'length': pin['length'], 'frames': pin['frames']}:
+                print(f'downloading baseline: {key}')
+                download_baseline(pin['baseline'], updated_path)
         init_updated_replay(key, None)
 
     return original_keys
@@ -647,7 +691,8 @@ def run_replays():
         wanted_keys = args.only or list(known_good)
         # Shard first, so each shard downloads only what it runs.
         if args.shard:
-            wanted_keys = get_shard(wanted_keys, known_good, args.shard)
+            costs = {key: known_good[key]['frames'] for key in wanted_keys}
+            wanted_keys = get_shard(wanted_keys, costs, args.shard)
         original_keys = prepare_known_good_replays(wanted_keys, known_good)
         # A known good replay whose quest went missing from the database would
         # otherwise drop out of CI, or of a refresh, without anyone noticing.
@@ -825,7 +870,8 @@ def write_known_good(
     shas = upload_baselines(good_paths)
 
     # A refresh of some replays (--only) leaves the others' pins as they are;
-    # --update_known_good rebuilds the list from what ran.
+    # --update_known_good rebuilds the list from what ran (for a shard, that
+    # is only its part of the list).
     known_good = get_known_good_replays() if args.refresh_known_good else {}
     for index, path in enumerate(updated_paths):
         if path in shas:
@@ -915,16 +961,17 @@ def prepare_known_good_replays(wanted_keys: list[str], known_good: dict) -> list
     return keys
 
 
-# Splits the known good replays into `count` shards that take about as long as
-# each other, and returns the one at `index` (1-based). Same greedy packing as
+# Splits the replays into `count` shards that take about as long as each
+# other, going by each replay's cost, and returns the one at `index`
+# (1-based). Same greedy packing as
 # the test suite uses, largest first and each into the lightest shard so far,
 # but of whole quests: a quest's replays stay together, so that only one shard
 # has to download its qst.
 #
-# A replay's cost is its frame count. Quests differ a lot in how fast a frame
-# runs, but balancing by measured time came out no better: the slowest shard
-# is the one holding the longest replay either way.
-def get_shard(keys: list[str], known_good: dict, shard: str) -> list[str]:
+# The cost of a known good replay is its frame count. Quests differ a lot in
+# how fast a frame runs, but balancing by measured time came out no better:
+# the slowest shard is the one holding the longest replay either way.
+def get_shard(keys: list[str], costs: dict[str, int], shard: str) -> list[str]:
     index, count = (int(s) for s in shard.split('/'))
     if index > count or index <= 0 or count <= 0:
         raise ValueError('invalid --shard')
@@ -932,17 +979,15 @@ def get_shard(keys: list[str], known_good: dict, shard: str) -> list[str]:
     keys_by_qst = {}
     for key in keys:
         keys_by_qst.setdefault(key.split('/')[0], []).append(key)
-    costs = {
-        qst: sum(known_good[k]['frames'] for k in ks) for qst, ks in keys_by_qst.items()
-    }
+    qst_costs = {qst: sum(costs[k] for k in ks) for qst, ks in keys_by_qst.items()}
 
     shards = [[] for _ in range(count)]
     loads = [0] * count
     # Ties broken by name, so that every shard works out the same split.
-    for qst in sorted(keys_by_qst, key=lambda q: (-costs[q], q)):
+    for qst in sorted(keys_by_qst, key=lambda q: (-qst_costs[q], q)):
         i = loads.index(min(loads))
         shards[i] += keys_by_qst[qst]
-        loads[i] += costs[qst]
+        loads[i] += qst_costs[qst]
     return shards[index - 1]
 
 
