@@ -892,12 +892,8 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 		set_qr(qr_NO_FLASHING_MSG_MORE, 1);
 		set_qr(qr_BROKEN_LENS_HINTS_SECRETS, 1);
 	}
-	if (compatrule_version < 115)
-		set_qr(qr_CHESTS_SIGNS_LOCKBLOCKS_ABOVE_2, 1);
 	if (compatrule_version < 116)
 		set_qr(qr_OLD_SUMMONER_COUNTS, 1);
-	if (compatrule_version < 117)
-		set_qr(qr_BROKEN_LARGE_ARMOS_ANIM, 1);
 	if (compatrule_version < 119)
 		set_qr(qr_OLD_LONG_SCC_ARGS, 1);
 	if (compatrule_version < 120)
@@ -967,7 +963,10 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 		{
 			set_qr(qr_KNOCKBACK_THROUGH_PLATFORMS, 1);
 			set_qr(qr_BROKEN_SIDEVIEW_SOLID_FFC_COLLISION, 1);
+			set_qr(qr_CHESTS_SIGNS_LOCKBLOCKS_ABOVE_2, 1);
 		}
+		if (compatrule_version < 117)
+			set_qr(qr_BROKEN_LARGE_ARMOS_ANIM, 1);
 		if (compatrule_version < 118)
 			set_qr(qr_BROKEN_SCC_MAP_ARGS, 1);
 		if (compatrule_version < 122)
@@ -1042,6 +1041,8 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 			set_qr(qr_KNOCKBACK_THROUGH_PLATFORMS, 1);
 			set_qr(qr_BROKEN_SIDEVIEW_SOLID_FFC_COLLISION, 1);
 			set_qr(qr_BROKEN_SCC_MAP_ARGS, 1);
+			set_qr(qr_CHESTS_SIGNS_LOCKBLOCKS_ABOVE_2, 1);
+			set_qr(qr_BROKEN_LARGE_ARMOS_ANIM, 1);
 		}
 
 		// Older than 2.55.17?
