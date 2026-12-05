@@ -1,7 +1,14 @@
 #include "zconfig.h"
 #include "base/zc_alleg.h"
 #include "base/headers.h"
+#include <fmt/format.h>
 #include <string>
+#ifdef _WIN32
+#include <process.h>
+#define getpid _getpid
+#else
+#include <unistd.h>
+#endif
 
 #if defined(IS_PLAYER) or defined(IS_EDITOR)
 #include "base/jwinfsel.h"
@@ -251,7 +258,27 @@ bool zc_a5_cfg::save()
 	if (path.empty()) return false;
 	if (!data) return false;
 	if (!dirty) return true; // nothing to save
-	if (al_save_config_file(path.c_str(), data))
+
+	// Another copy of the program can be loading this file right now. Saving in
+	// place empties the file first, so that copy would load an empty or cut off
+	// config, and save that back later. Instead write a temporary file and move
+	// it over the real one. Saving in place is kept as a fallback, for when the
+	// temporary file can't be created or moved.
+	std::string tmp_path = fmt::format("{}.{}.tmp", path, (int)getpid());
+	bool saved = false;
+	bool in_place = true;
+	if (al_save_config_file(tmp_path.c_str(), data))
+		saved = _al_replace_file(tmp_path.c_str(), path.c_str()) == 0;
+	else if (al_filename_exists(tmp_path.c_str()))
+		in_place = false; // Writing failed (a full disk?), and would again - after emptying the real file.
+	if (!saved)
+	{
+		al_remove_filename(tmp_path.c_str());
+		if (in_place)
+			saved = al_save_config_file(path.c_str(), data);
+	}
+
+	if (saved)
 	{
 		dirty = false;
 		return true;
