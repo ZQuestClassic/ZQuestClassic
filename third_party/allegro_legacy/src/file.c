@@ -2977,6 +2977,16 @@ static int normal_refill_buffer(PACKFILE *f)
 	 if ((sz < 0) && ((errno != EINTR) && (errno != EAGAIN)))
 	    goto Error;
 
+	 // local edit
+	 // A read of 0 bytes is the end of the file: it is now shorter than it
+	 // was when opened (another process truncated it). Stop there, instead
+	 // of asking for the missing bytes forever.
+	 if (sz == 0) {
+	    /* what was read so far is all there is: nothing is left after it */
+	    f->normal.buf_size = f->normal.todo = done;
+	    break;
+	 }
+
 	 if (sz > 0)
 	    done += sz;
 
