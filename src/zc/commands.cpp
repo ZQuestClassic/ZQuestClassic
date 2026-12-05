@@ -127,6 +127,9 @@ void zplayer_handle_commands()
 		extern TestResults test_config_shared_file(bool);
 		if (!run_tests(test_config_shared_file, "test_config_shared_file", verbose)) success = false;
 
+		extern TestResults test_config_unchanged_set(bool);
+		if (!run_tests(test_config_unchanged_set, "test_config_unchanged_set", verbose)) success = false;
+
 #ifndef __EMSCRIPTEN__
 		// These load a quest from the tests folder on the host, which the web build can't reach.
 		extern TestResults test_title_reload(bool);

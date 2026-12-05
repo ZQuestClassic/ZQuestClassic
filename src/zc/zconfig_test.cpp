@@ -1,6 +1,7 @@
 // Checks that per-quest settings survive a round trip through the config file,
-// whose parser ends section and key names at characters like '#' and '=', and
-// that rewriting a config file doesn't disturb another program reading it.
+// whose parser ends section and key names at characters like '#' and '=', that
+// rewriting a config file doesn't disturb another program reading it, and that
+// a config file is only rewritten when something in it changed.
 //
 // Run with `zplayer -test-zc <tests dir>`.
 
@@ -150,6 +151,91 @@ TestResults test_config_shared_file([[maybe_unused]] bool verbose)
 	for ([[maybe_unused]] auto& entry : std::filesystem::directory_iterator(dir))
 		num_files++;
 	check("no temporary files left behind", num_files == 2);
+
+	std::filesystem::remove_all(dir);
+	return tr;
+}
+
+// Setting a value to what it already is should not write the config file out
+// again. Every write is a chance for another program to lose a change it made
+// in between, and the player sets a few values every time it closes.
+TestResults test_config_unchanged_set([[maybe_unused]] bool verbose)
+{
+	TestResults tr{};
+
+	auto check = [&](const char* what, bool ok) {
+		tr.total++;
+		if (!ok)
+		{
+			fmt::println("failed: {}", what);
+			tr.failed++;
+		}
+	};
+
+	auto dir = std::filesystem::temp_directory_path() / "zc_config_unchanged_set_test";
+	std::filesystem::remove_all(dir);
+	std::filesystem::create_directories(dir);
+	auto cfg_path = dir / "test.cfg";
+	std::string cfg_path_str = cfg_path.string();
+
+	// Stands in for the file having been written by someone else: if the next
+	// flush writes the config, this is gone.
+	const std::string marker = "[other]\nwritten_by = someone else\n";
+	auto put_marker = [&] {
+		std::ofstream(cfg_path, std::ios::binary | std::ios::trunc) << marker;
+	};
+	auto has_marker = [&] {
+		std::ifstream in(cfg_path, std::ios::binary);
+		return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()) == marker;
+	};
+	// Loads the config, runs `set`, swaps in the marker file, and flushes.
+	// Returns whether the flush wrote the config.
+	auto writes = [&](auto set) {
+		std::ofstream(cfg_path, std::ios::binary | std::ios::trunc)
+			<< "[section]\ntext = hello world\nnumber = 5\nHex=0x1F\n";
+		set_config_file(cfg_path_str.c_str());
+		set();
+		put_marker();
+		flush_config_file();
+		return !has_marker();
+	};
+
+	push_config_state();
+
+	check("same string is not written", !writes([] { set_config_string("section", "text", "hello world"); }));
+	check("same int is not written", !writes([] { set_config_int("section", "number", 5); }));
+	check("names match without regard to case", !writes([] { set_config_int("SECTION", "Number", 5); }));
+	check("deleting a missing key is not written", !writes([] { set_config_string("section", "missing", nullptr); }));
+	check("deleting from a missing section is not written", !writes([] { set_config_string("nowhere", "missing", ""); }));
+
+	check("different string is written", writes([] { set_config_string("section", "text", "hello"); }));
+	check("string differing in case is written", writes([] { set_config_string("section", "text", "Hello World"); }));
+	check("different int is written", writes([] { set_config_int("section", "number", 6); }));
+	// The same number, but not as it is stored in the file.
+	check("same value in another form is written", writes([] { set_config_int("section", "hex", 31); }));
+	check("new key is written", writes([] { set_config_int("section", "new", 5); }));
+	check("same key in another section is written", writes([] { set_config_int("section2", "number", 5); }));
+	check("deleting a key is written", writes([] { set_config_string("section", "number", nullptr); }));
+	// One real change is enough, whatever else was set.
+	check("a change among unchanged sets is written", writes([] {
+		set_config_int("section", "number", 5);
+		set_config_string("section", "text", "bye");
+		set_config_string("section", "missing", nullptr);
+	}));
+
+	// A file that doesn't exist yet is created by the first real value.
+	std::filesystem::remove(cfg_path);
+	set_config_file(cfg_path_str.c_str());
+	set_config_string("section", "missing", nullptr);
+	flush_config_file();
+	check("deleting a key doesn't create the file", !std::filesystem::exists(cfg_path));
+	set_config_int("section", "number", 5);
+	flush_config_file();
+	check("a new value creates the file", std::filesystem::exists(cfg_path));
+
+	// Leave a config that has nothing to write behind, for the pop.
+	set_config_file(cfg_path_str.c_str());
+	pop_config_state();
 
 	std::filesystem::remove_all(dir);
 	return tr;
