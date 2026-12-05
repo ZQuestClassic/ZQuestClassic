@@ -833,6 +833,77 @@ int delete_file(AL_CONST char *filename)
 
 
 
+// local edit
+/* _al_replace_file:
+ *  Moves a file over another one, replacing it in a single step: anything
+ *  reading the destination sees either its old contents or the new ones,
+ *  never a mix. Returns zero on success.
+ */
+int _al_replace_file(AL_CONST char *from, AL_CONST char *to)
+{
+   char tmp_from[1024], tmp_to[1024];
+   ASSERT(from);
+   ASSERT(to);
+
+   /* these only use the buffers if a conversion is needed */
+   from = uconvert_tofilename(from, tmp_from);
+   to = uconvert_tofilename(to, tmp_to);
+
+#ifdef ALLEGRO_LEGACY_WINDOWS
+   {
+      int tries;
+
+      /* The move is refused while another process has the destination open,
+       * which for a reader is only a moment. Give it a few chances: about
+       * 100 ms in all, as Allegro 5 asks Windows for a 1 ms timer (it is
+       * closer to a second without that).
+       */
+      for (tries=0; tries<50; tries++) {
+	 BOOL ok;
+	 DWORD err;
+
+	 if (get_filename_encoding() != U_UNICODE)
+	    ok = MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING);
+	 else
+	    ok = MoveFileExW((AL_CONST wchar_t*)from, (AL_CONST wchar_t*)to, MOVEFILE_REPLACE_EXISTING);
+
+	 if (ok)
+	    return 0;
+
+	 err = GetLastError();
+	 if ((err != ERROR_ACCESS_DENIED) && (err != ERROR_SHARING_VIOLATION))
+	    break;
+
+	 Sleep(2);
+      }
+
+      *allegro_errno = EACCES;
+      return -1;
+   }
+#else
+   {
+      struct stat st;
+
+      /* Moving a file over a symbolic link would replace the link, not the
+       * file it points at.
+       */
+      if ((lstat(to, &st) == 0) && S_ISLNK(st.st_mode)) {
+	 *allegro_errno = EPERM;
+	 return -1;
+      }
+   }
+
+   if (rename(from, to) != 0) {
+      *allegro_errno = errno;
+      return -1;
+   }
+
+   return 0;
+#endif
+}
+
+
+
 /* for_each_file:
  *  Finds all the files on the disk which match the given wildcard
  *  specification and file attributes, and executes callback() once for

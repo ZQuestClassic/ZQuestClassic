@@ -23,6 +23,15 @@
 #include "allegro.h"
 #include "allegro/internal/aintern.h"
 
+// local edit
+#ifdef ALLEGRO_LEGACY_WINDOWS
+   #include <process.h>
+   #define config_getpid()   ((int)_getpid())
+#else
+   #include <unistd.h>
+   #define config_getpid()   ((int)getpid())
+#endif
+
 
 
 typedef struct CONFIG_ENTRY
@@ -70,48 +79,127 @@ static bool al_defaulted_config = false;
 
 
 
+// local edit
+/* write_config:
+ *  Writes out a config structure to the given file. Returns zero on
+ *  success, -1 if the file could not be opened, and 1 if writing failed.
+ */
+static int write_config(CONFIG *cfg, AL_CONST char *filename)
+{
+   CONFIG_ENTRY *pos;
+   PACKFILE *f;
+   char cr[16];
+   int failed;
+
+   usetc(cr+usetc(cr, '\n'), 0);
+
+   f = pack_fopen(filename, F_WRITE);
+   if (!f)
+      return -1;
+
+   pos = cfg->head;
+
+   while (pos) {
+      if (pos->name) {
+	 pack_fputs(pos->name, f);
+
+	 if (ugetc(pos->name) != '[') {
+	    pack_putc(' ', f);
+	    pack_putc('=', f);
+	    pack_putc(' ', f);
+	 }
+      }
+
+      if (pos->data)
+	 pack_fputs(pos->data, f);
+
+      pack_fputs(cr, f);
+
+      pos = pos->next;
+   }
+
+   failed = pack_ferror(f);
+   if (pack_fclose(f) != 0)
+      failed = TRUE;
+
+   return failed ? 1 : 0;
+}
+
+
+
 /* flush_config:
  *  Writes out a config structure to disk if the contents
  *  have changed.
  */
 static void flush_config(CONFIG *cfg)
 {
-   CONFIG_ENTRY *pos;
-   PACKFILE *f;
-   char cr[16];
-
-   usetc(cr+usetc(cr, '\n'), 0);
+   // local edit
+   // Several programs (or several copies of one, like a parallel test run)
+   // can share a config file. Writing it in place empties it first, so one
+   // of the others reading at that moment would load an empty or cut off
+   // config, and write that back later. Instead write a temporary file and
+   // move it over the real one. Writing in place is kept as a fallback, for
+   // when the temporary file can't be created or moved.
+   char tmpname[1024];
+   char tmp[32];
+   int ret;
 
    if (cfg && cfg->filename && cfg->dirty) {
-      /* write changed data to disk */
-      f = pack_fopen(cfg->filename, F_WRITE);
+      uszprintf(tmpname, sizeof(tmpname), uconvert_ascii("%s.%d.tmp", tmp), cfg->filename, config_getpid());
+      ret = write_config(cfg, tmpname);
 
-      if (f) {
-	 pos = cfg->head;
-
-	 while (pos) {
-	    if (pos->name) {
-	       pack_fputs(pos->name, f);
-
-	       if (ugetc(pos->name) != '[') {
-		  pack_putc(' ', f);
-		  pack_putc('=', f);
-		  pack_putc(' ', f);
-	       }
-	    }
-
-	    if (pos->data)
-	       pack_fputs(pos->data, f);
-
-	    pack_fputs(cr, f);
-
-	    pos = pos->next;
-         }
-
-	 pack_fclose(f);
-	 cfg->dirty = FALSE;
+      if (ret == 0) {
+	 if (_al_replace_file(tmpname, cfg->filename) != 0)
+	    ret = -1;
       }
+
+      if (ret != 0)
+	 delete_file(tmpname);
+
+      /* could not create or move the temporary file */
+      if (ret < 0)
+	 ret = write_config(cfg, cfg->filename);
+
+      if (ret >= 0)
+	 cfg->dirty = FALSE;
    }
+
+   // CONFIG_ENTRY *pos;
+   // PACKFILE *f;
+   // char cr[16];
+   //
+   // usetc(cr+usetc(cr, '\n'), 0);
+   //
+   // if (cfg && cfg->filename && cfg->dirty) {
+   //    /* write changed data to disk */
+   //    f = pack_fopen(cfg->filename, F_WRITE);
+   //
+   //    if (f) {
+   //       pos = cfg->head;
+   //
+   //       while (pos) {
+   //          if (pos->name) {
+   //             pack_fputs(pos->name, f);
+   //
+   //             if (ugetc(pos->name) != '[') {
+   //                pack_putc(' ', f);
+   //                pack_putc('=', f);
+   //                pack_putc(' ', f);
+   //             }
+   //          }
+   //
+   //          if (pos->data)
+   //             pack_fputs(pos->data, f);
+   //
+   //          pack_fputs(cr, f);
+   //
+   //          pos = pos->next;
+   //       }
+   //
+   //       pack_fclose(f);
+   //       cfg->dirty = FALSE;
+   //    }
+   // }
 }
 
 
@@ -472,10 +560,22 @@ static void load_config_file(CONFIG **config, AL_CONST char *filename, AL_CONST 
       PACKFILE *f = pack_fopen(filename, F_READ);
 
       if (f) {
+	 // local edit
+	 // The size above was measured before the file was opened, and another
+	 // process can replace or shorten the file in between. Go by the size
+	 // of the file that was opened, and by how much of it could be read, so
+	 // that a config is never loaded cut off (or padded with garbage) and
+	 // then written back that way.
+	 // tmp = _AL_MALLOC_ATOMIC(length+1);
+	 //
+	 // if (tmp) {
+	 //    pack_fread(tmp, length, f);
+	 //    tmp[length] = 0;
+	 length = f->normal.todo;
 	 tmp = _AL_MALLOC_ATOMIC(length+1);
 
 	 if (tmp) {
-	    pack_fread(tmp, length, f);
+	    length = pack_fread(tmp, length, f);
 	    tmp[length] = 0;
 
 	    if (need_uconvert(tmp, U_UTF8, U_CURRENT)) {
