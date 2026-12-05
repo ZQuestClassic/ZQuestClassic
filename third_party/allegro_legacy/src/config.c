@@ -1224,6 +1224,13 @@ void set_config_string(AL_CONST char *section, AL_CONST char *name, AL_CONST cha
 
       if (p) {
 	 if ((val) && (ugetc(val))) {
+	    // local edit
+	    // Setting a variable to the value it already has changes nothing.
+	    // Don't mark the config as changed for that, as the whole file
+	    // would be written out again.
+	    if ((p->data) && (ustrcmp(p->data, val) == 0))
+	       return;
+
 	    /* modify existing variable */
 	    if (p->data)
 	       _AL_FREE(p->data);
@@ -1279,6 +1286,10 @@ void set_config_string(AL_CONST char *section, AL_CONST char *name, AL_CONST cha
 	       the_config->head->next = p;
 	    }
 	 }
+	 // local edit
+	 // Nor does deleting a variable that isn't there.
+	 else
+	    return;
       }
 
       the_config->dirty = TRUE;

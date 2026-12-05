@@ -4324,6 +4324,8 @@ int main(int argc, char **argv)
 		success &= run_tests(test_parse_user_path, "test_parse_user_path", verbose);
 		extern TestResults test_config_shared_file(bool);
 		success &= run_tests(test_config_shared_file, "test_config_shared_file", verbose);
+		extern TestResults test_config_unchanged_set(bool);
+		success &= run_tests(test_config_unchanged_set, "test_config_unchanged_set", verbose);
 		if (success)
 			printf("all tests passed\n");
 		exit(success ? 0 : 1);
