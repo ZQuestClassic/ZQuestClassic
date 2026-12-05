@@ -114,6 +114,8 @@ AL_LEGACY_FUNC(UTYPE_INFO *, _find_utype, (int type));
 /* wrappers for implementing disk I/O on different platforms */
 AL_LEGACY_FUNC(int, _al_file_isok, (AL_CONST char *filename));
 AL_LEGACY_FUNC(uint64_t, _al_file_size_ex, (AL_CONST char *filename));
+// local edit
+AL_LEGACY_FUNC(int, _al_replace_file, (AL_CONST char *from, AL_CONST char *to));
 AL_LEGACY_FUNC(time_t, _al_file_time, (AL_CONST char *filename));
 AL_LEGACY_FUNC(int, _al_drive_exists, (int drive));
 AL_LEGACY_FUNC(int, _al_getdrive, (void));

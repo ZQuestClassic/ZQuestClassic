@@ -279,6 +279,7 @@ kernel32.dll LockFileEx
 kernel32.dll MapViewOfFile
 kernel32.dll Module32FirstW
 kernel32.dll Module32NextW
+kernel32.dll MoveFileExA
 kernel32.dll MoveFileExW
 kernel32.dll MultiByteToWideChar
 kernel32.dll OpenProcess
