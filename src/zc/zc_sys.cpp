@@ -6218,19 +6218,9 @@ void playLevelMusic()
 	if (m == -1)
 		m = DMaps[cur_dmap].music;
 	if (m > 0 && m <= quest_music.size())
-	{
-		auto& amus = quest_music[m-1];
-		MusicRequestScope request(amus.describe_request());
-		if (is_headless())
-		{
-			// Nothing can play, but leave the same state behind as playing it does: scripts
-			// can read it, so it must not differ from when the replay was recorded.
-			clear_current_music_data();
-			active_music_index = amus.id;
-		}
-		else amus.play();
-	}
-	else music_stop();
+		quest_music[m-1].play();
+	else
+		music_stop();
 	engine_music_active = true;
 }
 

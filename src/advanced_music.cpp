@@ -81,6 +81,10 @@ bool EnhancedMusic::play() const
 {
 	if (is_empty())
 		return false;
+	// Nothing can play, so act as if the file did. The engine keeps the same state as when the
+	// file plays in a window, which scripts can read, so a replay runs the same either way.
+	if (is_headless())
+		return true;
 	if (is_playing())
 	{
 		// these are not checked, so ensure they are updated

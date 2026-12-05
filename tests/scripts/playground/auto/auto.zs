@@ -26,6 +26,7 @@
 #include "auto/bug_gc_in_child_destructor.zs"
 #include "auto/bug_gc_long_chain.zs"
 #include "auto/bug_generic_script_scrolling_action.zs"
+#include "auto/bug_headless_level_music_midi.zs"
 #include "auto/bug_invalid_combo_id.zs"
 #include "auto/bug_invalid_combo_type.zs"
 #include "auto/bug_invalid_secret_combo.zs"
