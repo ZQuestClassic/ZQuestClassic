@@ -1,0 +1,151 @@
+name: Update known good uploaded replays
+
+# Rebuilds the list of known good uploaded replays from every replay players
+# have uploaded, on Linux x64, and opens a pull request with the result (see
+# "Uploaded replays" in infra/README.md, and scripts/replay_uploads.py --update
+# --update_known_good). Weekly on the default branch, or by hand:
+#
+#   gh workflow run replay-uploads-update.yml
+#
+# This is the only workflow that reads the uploads themselves, which still
+# have their raw key events (whatever the player typed). So `update` has a
+# read-only key for the uploads bucket next to the write key for the baselines
+# bucket, and uploads no artifact but its part of the list; `apply`, the job
+# with the token that can push, has neither key.
+
+on:
+  schedule:
+    # Saturdays, 02:00 PT. (The Asan run of every replay is on Sundays.)
+    - cron: '0 9 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+cache-mode: read
+
+env:
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  build:
+    # A fork has neither the uploads nor a reason to run this on a schedule.
+    # Only the default branch: the pull request's branch is one for all runs.
+    if: >-
+      github.ref_name == github.event.repository.default_branch
+      && (github.event_name != 'schedule' || github.repository == 'ZQuestClassic/ZQuestClassic')
+    uses: ./.github/workflows/build.yml
+    with:
+      runs-on: ubuntu-22.04
+      arch: x64
+      compiler: clang
+      config: RelWithDebInfo
+      debug-info: true
+
+  update:
+    needs: build
+    strategy:
+      # Every shard is needed: the list is rebuilt from all of them.
+      matrix:
+        shard_index: [1, 2, 3, 4, 5, 6]
+        num_shards: [6]
+    name: Replay uploads update ${{ matrix.shard_index }}/${{ matrix.num_shards }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - name: git clone
+        uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
+        with:
+          persist-credentials: false
+          enableCrossOsArchive: true
+
+      - name: Set up with the build
+        uses: ./.github/actions/setup-uploaded-replays
+        with:
+          artifact-name: ${{ needs.build.outputs.artifact-name }}
+          package-name: ${{ needs.build.outputs.package-name }}
+          config: RelWithDebInfo
+
+      # The script reads each bucket with a profile of its own (see the top of
+      # scripts/replay_uploads.py).
+      - name: Write the buckets' keys
+        env:
+          UPLOADS_KEY_ID: ${{ secrets.ZC_REPLAY_UPLOADS_READ_ACCESS_KEY_ID }}
+          UPLOADS_SECRET: ${{ secrets.ZC_REPLAY_UPLOADS_READ_SECRET_ACCESS_KEY }}
+          BASELINES_KEY_ID: ${{ secrets.ZC_REPLAYS_WRITE_ACCESS_KEY_ID }}
+          BASELINES_SECRET: ${{ secrets.ZC_REPLAYS_WRITE_SECRET_ACCESS_KEY }}
+        run: |
+          if [ -z "$UPLOADS_KEY_ID" ] || [ -z "$BASELINES_KEY_ID" ]; then
+            echo "::error::Needs the secrets ZC_REPLAY_UPLOADS_READ_* (uploads bucket, read-only) and ZC_REPLAYS_WRITE_* (baselines bucket)"
+            exit 1
+          fi
+          mkdir -p ~/.aws
+          umask 077
+          cat > ~/.aws/credentials <<EOF
+          [zc-replays]
+          aws_access_key_id = $UPLOADS_KEY_ID
+          aws_secret_access_key = $UPLOADS_SECRET
+
+          [zc-replay-baselines-write]
+          aws_access_key_id = $BASELINES_KEY_ID
+          aws_secret_access_key = $BASELINES_SECRET
+          EOF
+
+      - name: Update known good replays
+        env:
+          BUILD_TYPE: RelWithDebInfo
+        run: >
+          bash .github/workflows/run_python.sh scripts/replay_uploads.py
+          --update --update_known_good
+          --shard ${{ matrix.shard_index }}/${{ matrix.num_shards }}
+          --build_folder zc-extracted/bin
+
+      # The script left this shard's part of the list in place of the list.
+      - name: Upload this shard's known good replays
+        uses: actions/upload-artifact@v7
+        with:
+          name: replay-uploads-update-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
+          path: ${{ github.workspace }}/scripts/replay_uploads_known_good_replays.json
+          if-no-files-found: error
+
+  apply:
+    needs: update
+    name: Replay uploads update apply
+    runs-on: ubuntu-latest
+    # Two updates would race on the branch.
+    concurrency:
+      group: replay-uploads-update-apply
+      cancel-in-progress: false
+    permissions:
+      # Start a CI run, push the branch, open the pull request.
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - name: git clone
+        uses: connorjclark/action-cached-lfs-checkout@f082d118c76ebb8e100c35719e76b86866146f9d
+        with:
+          include: ''
+          enableCrossOsArchive: true
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: replay-uploads-update-*
+          path: .tmp/replay_uploads_update
+
+      - name: Apply
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py apply-replay-uploads-update
+          --repo ${{ github.repository }}
+          --run-id ${{ github.run_id }}

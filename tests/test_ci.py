@@ -284,6 +284,37 @@ class TestReplayReport(unittest.TestCase):
                 read({bad_key: bad_pin})
             self.assertIn('Not a known good replay pin', logs.output[0])
 
+    def test_replay_uploads_update(self):
+        def Key(n):
+            return f'{n:032X}/82d4e8f7-37d0-4724-88f6-f79d361e162c.zplay'
+
+        def Pin(frames, baseline):
+            return {'length': frames + 1, 'frames': frames, 'baseline': baseline * 32}
+
+        before = {Key(1): Pin(10, 'aa'), Key(2): Pin(10, 'bb'), Key(3): Pin(10, 'cc')}
+        after = {
+            # Uploaded again with more play, re-recorded, and new. Key(3) no
+            # longer passes.
+            Key(1): Pin(20, 'ee'),
+            Key(2): Pin(10, 'ff'),
+            Key(4): Pin(5, 'dd'),
+        }
+        sections = self.ci._describe_replay_uploads_update(before, after)
+        self.assertEqual(
+            sections,
+            {
+                'Added': [Key(4)],
+                'Different length': [Key(1)],
+                'Re-recorded': [Key(2)],
+                'Removed (no longer passes)': [Key(3)],
+            },
+        )
+        body = self.ci._replay_uploads_update_body(sections, 'https://run')
+        self.assertIn('<b>Added</b>: 1', body)
+        self.assertIn(Key(3), body)
+
+        self.assertEqual(self.ci._describe_replay_uploads_update(before, before), {})
+
     def test_count_failing_replays(self):
         def Run(name, success):
             return {'name': name, 'success': success}

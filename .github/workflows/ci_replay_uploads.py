@@ -31,6 +31,9 @@ from ci_test import (
 )
 
 
+KNOWN_GOOD_REL = 'scripts/replay_uploads_known_good_replays.json'
+
+
 # A shard of the uploaded replays, by its job name (which ends "Replay uploads
 # N/M"; their report job, "Replay uploads report", is not one).
 def _is_replay_uploads_shard(job: dict) -> bool:
@@ -451,7 +454,7 @@ def refresh_replay_uploads(ctx: CiContext, args):
     request is not ours. So it gets the bucket's write key and nothing else,
     and what it leaves is only data to apply-replay-uploads-refresh.
     """
-    known_good_path = root_dir / 'scripts/replay_uploads_known_good_replays.json'
+    known_good_path = root_dir / KNOWN_GOOD_REL
     cmd = [
         sys.executable,
         '-Xutf8',
@@ -492,8 +495,11 @@ def refresh_replay_uploads(ctx: CiContext, args):
 # The pins that refresh-replay-uploads wrote. They can come from a job that ran
 # a fork's code, so take nothing from the file but pins of the expected form.
 def _read_moved_pins(path: Path) -> dict[str, dict]:
-    moved = json.loads(path.read_text('utf-8'))['moved']
-    for key, pin in moved.items():
+    return _check_pins(json.loads(path.read_text('utf-8'))['moved'])
+
+
+def _check_pins(pins: dict[str, dict]) -> dict[str, dict]:
+    for key, pin in pins.items():
         ok = (
             re.fullmatch(r'[0-9A-F]{32}/[0-9a-f-]{36}\.zplay', key)
             and isinstance(pin, dict)
@@ -506,7 +512,67 @@ def _read_moved_pins(path: Path) -> dict[str, dict]:
         if not ok:
             logger.error(f"Not a known good replay pin: {key!r}")
             sys.exit(1)
-    return moved
+    return pins
+
+
+# The known good replays at the head of a branch, with the checkout moved
+# there. The checkout may not be the branch's head: a pull request's job runs
+# on its merge commit, and the branch may have moved since the workflow began.
+# The files are not touched, so what gets committed is only what is added.
+def _known_good_at_head(branch: str) -> dict[str, dict]:
+    run_cmd(['git', 'fetch', '--depth=1', 'origin', f'refs/heads/{branch}'])
+    run_cmd(['git', 'reset', '--quiet', 'FETCH_HEAD'])
+    return json.loads(
+        subprocess.check_output(
+            ['git', 'show', f'FETCH_HEAD:{KNOWN_GOOD_REL}'], cwd=root_dir, text=True
+        )
+    )
+
+
+# Commits the given known good replays on top of the checkout's commit and
+# pushes that to the branch. Returns the commit, or None if they are what is
+# there already.
+def _commit_known_good(known_good: dict, message: str, branch: str, force=False):
+    (root_dir / KNOWN_GOOD_REL).write_text(
+        json.dumps(dict(sorted(known_good.items())), indent=2)
+    )
+    run_cmd(['git', 'add', KNOWN_GOOD_REL])
+    if (
+        subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=root_dir).returncode
+        == 0
+    ):
+        return None
+    run_cmd(
+        [
+            'git',
+            '-c',
+            'user.name=github-actions[bot]',
+            '-c',
+            'user.email=41898282+github-actions[bot]@users.noreply.github.com',
+            'commit',
+            '-m',
+            message,
+        ]
+    )
+    push = ['git', 'push', *(['--force'] if force else [])]
+    run_cmd([*push, 'origin', f'HEAD:refs/heads/{branch}'])
+    return subprocess.check_output(
+        ['git', 'rev-parse', 'HEAD'], cwd=root_dir, text=True
+    ).strip()
+
+
+# Starts a CI run on a branch (a push by a workflow starts none). Not worth
+# failing over, with the push already done.
+def _start_ci(gh, repo_str: str, branch: str) -> bool:
+    try:
+        gh.post(
+            f'repos/{repo_str}/actions/workflows/ci.yml/dispatches', {'ref': branch}
+        )
+        logger.info(f"Started a CI run on {branch}")
+        return True
+    except Exception as e:
+        logger.warning(f"Could not start a CI run on {branch}: {e}")
+        return False
 
 
 # What failed, with its compare report, from the pull request's report comment:
@@ -635,11 +701,10 @@ def apply_replay_uploads_refresh(ctx: CiContext, args):
         except Exception as e:
             logger.warning(f"Could not update the pull request's comment: {e}")
 
-    known_good_rel = 'scripts/replay_uploads_known_good_replays.json'
     if pr and _is_from_fork(pr, ctx.repo):
         comment(
             f'The new baselines are uploaded, but this pull request\'s branch is in a fork, so the pins that point at them are not committed. '
-            f'On the branch, replace `{known_good_rel}` with the refreshed one, commit and push:\n'
+            f'On the branch, replace `{KNOWN_GOOD_REL}` with the refreshed one, commit and push:\n'
             f'```\n'
             f'gh run download {int(args.run_id)} --repo {ctx.repo} --name replay-uploads-known-good --dir scripts\n'
             f'```\n'
@@ -657,68 +722,164 @@ def apply_replay_uploads_refresh(ctx: CiContext, args):
         logger.error("No branch to commit to (pass --branch)")
         sys.exit(1)
 
-    # The checkout may not be the branch's head: a pull request's job runs on
-    # its merge commit, and the branch may have moved since the workflow began.
-    # So move to the head without touching the files, and bring only the pins
-    # that changed into its copy of the json.
-    known_good_path = root_dir / known_good_rel
-    run_cmd(['git', 'fetch', '--depth=1', 'origin', f'refs/heads/{branch}'])
-    run_cmd(['git', 'reset', '--quiet', 'FETCH_HEAD'])
-    head_known_good = json.loads(
-        subprocess.check_output(
-            ['git', 'show', f'FETCH_HEAD:{known_good_rel}'], cwd=root_dir, text=True
-        )
-    )
-    head_known_good.update(moved)
-    known_good_path.write_text(
-        json.dumps(dict(sorted(head_known_good.items())), indent=2)
-    )
-
-    message_path = tmp_dir / 'replay_uploads_refresh_commit.txt'
-    message_path.write_text(
-        '\n'.join(
-            [
-                f'test!: refresh {what}',
-                '',
-                "Re-recorded with this branch's build.",
-                '',
-                *moved,
-            ]
-        )
-        + '\n',
-        'utf-8',
-    )
-    run_cmd(['git', 'config', 'user.name', 'github-actions[bot]'])
-    run_cmd(
+    known_good = _known_good_at_head(branch)
+    known_good.update(moved)
+    message = '\n'.join(
         [
-            'git',
-            'config',
-            'user.email',
-            '41898282+github-actions[bot]@users.noreply.github.com',
+            f'test!: refresh {what}',
+            '',
+            "Re-recorded with this branch's build.",
+            '',
+            *moved,
         ]
     )
-    run_cmd(['git', 'add', known_good_rel])
-    if (
-        subprocess.run(['git', 'diff', '--cached', '--quiet'], cwd=root_dir).returncode
-        == 0
-    ):
+    sha = _commit_known_good(known_good, message, branch)
+    if not sha:
         logger.info(f"{branch} already has these pins, nothing to commit")
         return
-    run_cmd(['git', 'commit', '-F', str(message_path)])
-    run_cmd(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'])
-    sha = subprocess.check_output(
-        ['git', 'rev-parse', 'HEAD'], cwd=root_dir, text=True
-    ).strip()
     logger.info(f"Refreshed {what}, committed on {branch} as {sha}")
 
-    # Not worth failing a refresh that is already pushed.
-    ci = 'and CI is running on it'
-    try:
-        gh.post(
-            f'repos/{ctx.repo}/actions/workflows/ci.yml/dispatches', {'ref': branch}
-        )
-        logger.info(f"Started a CI run on {branch}")
-    except Exception as e:
-        logger.warning(f"Could not start a CI run on {branch}: {e}")
+    if _start_ci(gh, ctx.repo, branch):
+        ci = 'and CI is running on it'
+    else:
         ci = 'but starting a CI run on it failed'
     comment(f'Committed to `{branch}` as {sha}, {ci}.')
+
+
+# The branch that the weekly update of the known good list is pushed to, for
+# its pull request. Each update replaces what an earlier one left there.
+REPLAY_UPLOADS_UPDATE_BRANCH = 'replay-uploads-known-good'
+
+
+# How an update changes a known good list, for the pull request: what is added,
+# what now covers more (or less) of its replay, what was only re-recorded, and
+# what is dropped.
+def _describe_replay_uploads_update(before: dict, after: dict) -> dict[str, list]:
+    both = [k for k in after if k in before and after[k] != before[k]]
+    sections = {
+        'Added': [k for k in after if k not in before],
+        'Different length': [
+            k for k in both if after[k]['frames'] != before[k]['frames']
+        ],
+        'Re-recorded': [k for k in both if after[k]['frames'] == before[k]['frames']],
+        'Removed (no longer passes)': [k for k in before if k not in after],
+    }
+    return {name: sorted(keys) for name, keys in sections.items() if keys}
+
+
+def _replay_uploads_update_body(sections: dict, run_url: str) -> str:
+    lines = [
+        f'The known good uploaded replays, rebuilt from every uploaded replay by [this run]({run_url}). '
+        f'Their baselines are already in the bucket. '
+        f'A removed replay stopped passing on the base branch, which is worth a look before merging.',
+        '',
+        'This branch belongs to the workflow: the next update replaces it.',
+    ]
+    # A pull request's body has a size limit.
+    max_listed = 150
+    for name, keys in sections.items():
+        lines += [
+            '',
+            f'<details><summary><b>{name}</b>: {len(keys)}</summary>',
+            '',
+            '```',
+            *keys[:max_listed],
+        ]
+        if len(keys) > max_listed:
+            lines.append(f'... and {len(keys) - max_listed} more')
+        lines += ['```', '', '</details>']
+    return '\n'.join(lines)
+
+
+@command(
+    "apply-replay-uploads-update",
+    help="Open a pull request with the known good uploaded replays that the shards of the update workflow rebuilt",
+)
+@argument(
+    "--shards",
+    default=str(tmp_dir / "replay_uploads_update"),
+    help="A folder with each shard's part of the known good json (in any subfolder)",
+)
+@argument(
+    "--branch",
+    default=os.environ.get('GITHUB_REF_NAME'),
+    help="The branch to open the pull request against (default: the one the workflow runs on)",
+)
+@argument("--run-id", required=True, help="Current GitHub Run ID")
+def apply_replay_uploads_update(ctx: CiContext, args):
+    """The last job of the weekly update workflow, which has the token that
+    can push and open a pull request, and runs no replay.
+
+    The shards' parts together are the rebuilt list. What that changes in the
+    list they started from goes into the base branch's (which may have moved
+    since), onto a branch of its own, with a pull request and a CI run.
+    """
+    base = args.branch
+    if not base:
+        logger.error("No branch to open a pull request against (pass --branch)")
+        sys.exit(1)
+
+    after = {}
+    for path in sorted(Path(args.shards).rglob('*.json')):
+        pins = _check_pins(json.loads(path.read_text('utf-8')))
+        # Each shard lists the uploads for itself, so one changing in between
+        # could put a quest in two of them.
+        twice = sorted(set(pins) & set(after))
+        if twice:
+            logger.error(f"In more than one shard: {', '.join(twice)}")
+            sys.exit(1)
+        after.update(pins)
+    # The checkout is still the commit that the shards ran on.
+    before = json.loads((root_dir / KNOWN_GOOD_REL).read_text('utf-8'))
+
+    gh = github_from_env()
+    head = REPLAY_UPLOADS_UPDATE_BRANCH
+    pr = _find_pr_for_branch(gh, ctx.repo, head)
+
+    base_known_good = _known_good_at_head(base)
+    known_good = {
+        k: pin for k, pin in base_known_good.items() if k in after or k not in before
+    }
+    known_good.update({k: pin for k, pin in after.items() if pin != before.get(k)})
+    sections = _describe_replay_uploads_update(base_known_good, known_good)
+    message = '\n'.join(
+        [
+            'test!: update the known good uploaded replays',
+            '',
+            f'Rebuilt from every uploaded replay, with the build of {base}.',
+            '',
+            *(f'{name}: {len(keys)}' for name, keys in sections.items()),
+        ]
+    )
+    if not sections or not _commit_known_good(known_good, message, head, force=True):
+        logger.info(f"The known good replays of {base} are up to date")
+        if pr:
+            logger.warning(f"{pr['html_url']} is still open, and out of date")
+        return
+    for name, keys in sections.items():
+        logger.info(f"{name}: {len(keys)}")
+
+    run_url = f'https://github.com/{ctx.repo}/actions/runs/{int(args.run_id)}'
+    body = _replay_uploads_update_body(sections, run_url)
+    if pr:
+        gh.request('PATCH', pr['url'], json={'body': body})
+    else:
+        try:
+            pr = gh.post(
+                f'repos/{ctx.repo}/pulls',
+                {
+                    'title': 'test!: update the known good uploaded replays',
+                    'head': head,
+                    'base': base,
+                    'body': body,
+                },
+            ).json()
+        except Exception as e:
+            logger.error(
+                f"Pushed {head}, but could not open its pull request: {e}\n"
+                f"Is \"Allow GitHub Actions to create and approve pull requests\" on, in the repository's Actions settings? "
+                f"Otherwise open it by hand: https://github.com/{ctx.repo}/compare/{base}...{head}"
+            )
+            sys.exit(1)
+    logger.info(f"Pull request: {pr['html_url']}")
+    _start_ci(gh, ctx.repo, head)
