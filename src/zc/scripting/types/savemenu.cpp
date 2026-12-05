@@ -175,7 +175,7 @@ int32_t savemenu_get_register(int32_t reg)
 			if (menu)
 			{
 				if (!menu->music)
-					ret = 0;
+					ret = -30000; // old value for no music, which keeps the music playing
 				else if (auto* amus = checkMusic(menu->music))
 					ret = convert_to_old_midi_id(amus->midi) * 10000L;
 			}

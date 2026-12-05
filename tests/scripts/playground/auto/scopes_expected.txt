@@ -4422,52 +4422,52 @@ POP D2; Func[void save_menu::SetName(char32[])] Body Start                      
 POP REFSAVEMENU                                                                 | 4393 resources/include/bindings/save_menu.zh:64
 SAVEMENU_SETNAME D2                                                             | 4394 resources/include/bindings/save_menu.zh:64
 RETURNFUNC; Func[void save_menu::SetName(char32[])] Body End                    | 4395 resources/include/bindings/save_menu.zh:64
-POP D2; Func[void save_menu::RemoveOption(int)] Body Start                      | 4396 resources/include/bindings/save_menu.zh:184
-POP REFSAVEMENU                                                                 | 4397 resources/include/bindings/save_menu.zh:184
-SAVEMENU_REMOVE_OPT D2                                                          | 4398 resources/include/bindings/save_menu.zh:184
-RETURNFUNC; Func[void save_menu::RemoveOption(int)] Body End                    | 4399 resources/include/bindings/save_menu.zh:184
-POP D2; Func[void save_menu::AddOption(int)] Body Start                         | 4400 resources/include/bindings/save_menu.zh:192
-POP REFSAVEMENU                                                                 | 4401 resources/include/bindings/save_menu.zh:192
-SAVEMENU_ADD_OPT D2                                                             | 4402 resources/include/bindings/save_menu.zh:192
-RETURNFUNC; Func[void save_menu::AddOption(int)] Body End                       | 4403 resources/include/bindings/save_menu.zh:192
-POP D3; Func[void save_menu::SwapOptions(int, int)] Body Start                  | 4404 resources/include/bindings/save_menu.zh:201
-POP D2                                                                          | 4405 resources/include/bindings/save_menu.zh:201
-POP REFSAVEMENU                                                                 | 4406 resources/include/bindings/save_menu.zh:201
-SAVEMENU_SWAP_OPT D2 D3                                                         | 4407 resources/include/bindings/save_menu.zh:201
-RETURNFUNC; Func[void save_menu::SwapOptions(int, int)] Body End                | 4408 resources/include/bindings/save_menu.zh:201
-POP D3; Func[void save_menu::GetString(int, char32[])] Body Start               | 4409 resources/include/bindings/save_menu.zh:212
-POP D2                                                                          | 4410 resources/include/bindings/save_menu.zh:212
-POP REFSAVEMENU                                                                 | 4411 resources/include/bindings/save_menu.zh:212
-SAVEMENU_OPT_GET_STRING D2 D3                                                   | 4412 resources/include/bindings/save_menu.zh:212
-RETURNFUNC; Func[void save_menu::GetString(int, char32[])] Body End             | 4413 resources/include/bindings/save_menu.zh:212
-POP D3; Func[void save_menu::SetString(int, char32[])] Body Start               | 4414 resources/include/bindings/save_menu.zh:221
-POP D2                                                                          | 4415 resources/include/bindings/save_menu.zh:221
-POP REFSAVEMENU                                                                 | 4416 resources/include/bindings/save_menu.zh:221
-SAVEMENU_OPT_SET_STRING D2 D3                                                   | 4417 resources/include/bindings/save_menu.zh:221
-RETURNFUNC; Func[void save_menu::SetString(int, char32[])] Body End             | 4418 resources/include/bindings/save_menu.zh:221
-POP D2; Func[void save_menu::RemoveMiscText(int)] Body Start                    | 4419 resources/include/bindings/save_menu.zh:280
-POP REFSAVEMENU                                                                 | 4420 resources/include/bindings/save_menu.zh:280
-SAVEMENU_REMOVE_MISCTEXT D2                                                     | 4421 resources/include/bindings/save_menu.zh:280
-RETURNFUNC; Func[void save_menu::RemoveMiscText(int)] Body End                  | 4422 resources/include/bindings/save_menu.zh:280
-POP D2; Func[void save_menu::AddMiscText(int)] Body Start                       | 4423 resources/include/bindings/save_menu.zh:288
-POP REFSAVEMENU                                                                 | 4424 resources/include/bindings/save_menu.zh:288
-SAVEMENU_ADD_MISCTEXT D2                                                        | 4425 resources/include/bindings/save_menu.zh:288
-RETURNFUNC; Func[void save_menu::AddMiscText(int)] Body End                     | 4426 resources/include/bindings/save_menu.zh:288
-POP D3; Func[void save_menu::SwapMiscTexts(int, int)] Body Start                | 4427 resources/include/bindings/save_menu.zh:297
-POP D2                                                                          | 4428 resources/include/bindings/save_menu.zh:297
-POP REFSAVEMENU                                                                 | 4429 resources/include/bindings/save_menu.zh:297
-SAVEMENU_SWAP_MISCTEXT D2 D3                                                    | 4430 resources/include/bindings/save_menu.zh:297
-RETURNFUNC; Func[void save_menu::SwapMiscTexts(int, int)] Body End              | 4431 resources/include/bindings/save_menu.zh:297
-POP D3; Func[void save_menu::GetMiscTextString(int, char32[])] Body Start       | 4432 resources/include/bindings/save_menu.zh:308
-POP D2                                                                          | 4433 resources/include/bindings/save_menu.zh:308
-POP REFSAVEMENU                                                                 | 4434 resources/include/bindings/save_menu.zh:308
-SAVEMENU_MISCTEXT_GET_STRING D2 D3                                              | 4435 resources/include/bindings/save_menu.zh:308
-RETURNFUNC; Func[void save_menu::GetMiscTextString(int, char32[])] Body End     | 4436 resources/include/bindings/save_menu.zh:308
-POP D3; Func[void save_menu::SetMiscTextString(int, char32[])] Body Start       | 4437 resources/include/bindings/save_menu.zh:317
-POP D2                                                                          | 4438 resources/include/bindings/save_menu.zh:317
-POP REFSAVEMENU                                                                 | 4439 resources/include/bindings/save_menu.zh:317
-SAVEMENU_MISCTEXT_SET_STRING D2 D3                                              | 4440 resources/include/bindings/save_menu.zh:317
-RETURNFUNC; Func[void save_menu::SetMiscTextString(int, char32[])] Body End     | 4441 resources/include/bindings/save_menu.zh:317
+POP D2; Func[void save_menu::RemoveOption(int)] Body Start                      | 4396 resources/include/bindings/save_menu.zh:192
+POP REFSAVEMENU                                                                 | 4397 resources/include/bindings/save_menu.zh:192
+SAVEMENU_REMOVE_OPT D2                                                          | 4398 resources/include/bindings/save_menu.zh:192
+RETURNFUNC; Func[void save_menu::RemoveOption(int)] Body End                    | 4399 resources/include/bindings/save_menu.zh:192
+POP D2; Func[void save_menu::AddOption(int)] Body Start                         | 4400 resources/include/bindings/save_menu.zh:200
+POP REFSAVEMENU                                                                 | 4401 resources/include/bindings/save_menu.zh:200
+SAVEMENU_ADD_OPT D2                                                             | 4402 resources/include/bindings/save_menu.zh:200
+RETURNFUNC; Func[void save_menu::AddOption(int)] Body End                       | 4403 resources/include/bindings/save_menu.zh:200
+POP D3; Func[void save_menu::SwapOptions(int, int)] Body Start                  | 4404 resources/include/bindings/save_menu.zh:209
+POP D2                                                                          | 4405 resources/include/bindings/save_menu.zh:209
+POP REFSAVEMENU                                                                 | 4406 resources/include/bindings/save_menu.zh:209
+SAVEMENU_SWAP_OPT D2 D3                                                         | 4407 resources/include/bindings/save_menu.zh:209
+RETURNFUNC; Func[void save_menu::SwapOptions(int, int)] Body End                | 4408 resources/include/bindings/save_menu.zh:209
+POP D3; Func[void save_menu::GetString(int, char32[])] Body Start               | 4409 resources/include/bindings/save_menu.zh:220
+POP D2                                                                          | 4410 resources/include/bindings/save_menu.zh:220
+POP REFSAVEMENU                                                                 | 4411 resources/include/bindings/save_menu.zh:220
+SAVEMENU_OPT_GET_STRING D2 D3                                                   | 4412 resources/include/bindings/save_menu.zh:220
+RETURNFUNC; Func[void save_menu::GetString(int, char32[])] Body End             | 4413 resources/include/bindings/save_menu.zh:220
+POP D3; Func[void save_menu::SetString(int, char32[])] Body Start               | 4414 resources/include/bindings/save_menu.zh:229
+POP D2                                                                          | 4415 resources/include/bindings/save_menu.zh:229
+POP REFSAVEMENU                                                                 | 4416 resources/include/bindings/save_menu.zh:229
+SAVEMENU_OPT_SET_STRING D2 D3                                                   | 4417 resources/include/bindings/save_menu.zh:229
+RETURNFUNC; Func[void save_menu::SetString(int, char32[])] Body End             | 4418 resources/include/bindings/save_menu.zh:229
+POP D2; Func[void save_menu::RemoveMiscText(int)] Body Start                    | 4419 resources/include/bindings/save_menu.zh:288
+POP REFSAVEMENU                                                                 | 4420 resources/include/bindings/save_menu.zh:288
+SAVEMENU_REMOVE_MISCTEXT D2                                                     | 4421 resources/include/bindings/save_menu.zh:288
+RETURNFUNC; Func[void save_menu::RemoveMiscText(int)] Body End                  | 4422 resources/include/bindings/save_menu.zh:288
+POP D2; Func[void save_menu::AddMiscText(int)] Body Start                       | 4423 resources/include/bindings/save_menu.zh:296
+POP REFSAVEMENU                                                                 | 4424 resources/include/bindings/save_menu.zh:296
+SAVEMENU_ADD_MISCTEXT D2                                                        | 4425 resources/include/bindings/save_menu.zh:296
+RETURNFUNC; Func[void save_menu::AddMiscText(int)] Body End                     | 4426 resources/include/bindings/save_menu.zh:296
+POP D3; Func[void save_menu::SwapMiscTexts(int, int)] Body Start                | 4427 resources/include/bindings/save_menu.zh:305
+POP D2                                                                          | 4428 resources/include/bindings/save_menu.zh:305
+POP REFSAVEMENU                                                                 | 4429 resources/include/bindings/save_menu.zh:305
+SAVEMENU_SWAP_MISCTEXT D2 D3                                                    | 4430 resources/include/bindings/save_menu.zh:305
+RETURNFUNC; Func[void save_menu::SwapMiscTexts(int, int)] Body End              | 4431 resources/include/bindings/save_menu.zh:305
+POP D3; Func[void save_menu::GetMiscTextString(int, char32[])] Body Start       | 4432 resources/include/bindings/save_menu.zh:316
+POP D2                                                                          | 4433 resources/include/bindings/save_menu.zh:316
+POP REFSAVEMENU                                                                 | 4434 resources/include/bindings/save_menu.zh:316
+SAVEMENU_MISCTEXT_GET_STRING D2 D3                                              | 4435 resources/include/bindings/save_menu.zh:316
+RETURNFUNC; Func[void save_menu::GetMiscTextString(int, char32[])] Body End     | 4436 resources/include/bindings/save_menu.zh:316
+POP D3; Func[void save_menu::SetMiscTextString(int, char32[])] Body Start       | 4437 resources/include/bindings/save_menu.zh:325
+POP D2                                                                          | 4438 resources/include/bindings/save_menu.zh:325
+POP REFSAVEMENU                                                                 | 4439 resources/include/bindings/save_menu.zh:325
+SAVEMENU_MISCTEXT_SET_STRING D2 D3                                              | 4440 resources/include/bindings/save_menu.zh:325
+RETURNFUNC; Func[void save_menu::SetMiscTextString(int, char32[])] Body End     | 4441 resources/include/bindings/save_menu.zh:325
 POP REFSAVPORTAL; Func[void savedportal::Remove()] Body Start                   | 4442 resources/include/bindings/savedportal.zh:59
 SAVEDPORTALREMOVE                                                               | 4443 resources/include/bindings/savedportal.zh:59
 RETURNFUNC; Func[void savedportal::Remove()] Body End                           | 4444 resources/include/bindings/savedportal.zh:59

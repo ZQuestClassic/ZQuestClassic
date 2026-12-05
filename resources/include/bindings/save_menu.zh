@@ -158,14 +158,22 @@ class save_menu
 	// @zasm_var SAVEMENU_CLOSE_FLASH_RATE
 	internal int CloseFlashRate;
 
-	// The Music to play for this screen.
-	// NULL / [MUSIC_SILENCE] represents silence.
+	// The Music to play while the menu is open.
+	// NULL / [MUSIC_SILENCE] keeps whatever music is playing.
 	//
 	// @zasm_var SAVEMENU_MUSIC
 	internal musicdata Music;
 	
-	// The MIDI to play.
-	// 
+	// The MIDI to play, in the numbering from before [musicdata]:
+	//
+	// - -4: the built-in game over MIDI
+	// - -3: none (as NULL [Music])
+	// - -2, -1, 0: the built-in overworld, dungeon and level 9 MIDIs
+	// - 1 and up: the quest's own MIDIs
+	//
+	// Setting it to a MIDI finds a [musicdata] that plays only that MIDI, or
+	// makes one.
+	//
 	// @deprecated Use [Music] / [musicdata::MIDI] instead!
 	// @zasm_var SAVEMENU_MIDI
 	internal int MIDI;
