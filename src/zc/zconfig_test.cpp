@@ -120,10 +120,36 @@ TestResults test_config_shared_file([[maybe_unused]] bool verbose)
 	check("rewrite kept the rest", get_config_int("section", "key_499", -1) == 499);
 	pop_config_state();
 
+	// The same, for the other kind of config file (controls.cfg).
+	auto a5_cfg_path = dir / "test_a5.cfg";
+	{
+		zc_a5_cfg cfg(a5_cfg_path.string());
+		for (int i = 0; i < num_keys; i++)
+			cfg.set_config("section", fmt::format("key_{}", i).c_str(), i);
+		check("a5 config was written", cfg.save());
+
+		{
+			std::ifstream in(a5_cfg_path, std::ios::binary);
+			before = read_all(in);
+		}
+
+		{
+			std::ifstream reader(a5_cfg_path, std::ios::binary);
+			cfg.set_config("section", "key_0", 12345);
+			check("a5 rewrite saved", cfg.save());
+#ifndef _WIN32
+			check("a5: a reader mid-rewrite sees the old config, whole", reader && !before.empty() && read_all(reader) == before);
+#endif
+		}
+
+		check("a5 rewrite saved the change", cfg.load() && cfg.get_config_int("section", "key_0") == 12345);
+		check("a5 rewrite kept the rest", cfg.get_config_int("section", "key_499") == 499);
+	}
+
 	int num_files = 0;
 	for ([[maybe_unused]] auto& entry : std::filesystem::directory_iterator(dir))
 		num_files++;
-	check("no temporary files left behind", num_files == 1);
+	check("no temporary files left behind", num_files == 2);
 
 	std::filesystem::remove_all(dir);
 	return tr;
