@@ -62,6 +62,7 @@
 #include "auto/bug_region_ffc_solid_first_frame.zs"
 #include "auto/bug_region_screen_d.zs"
 #include "auto/bug_screen_combo_setters_stale_cache.zs"
+#include "auto/bug_screen_midi_old_values.zs"
 #include "auto/bug_script_draw_error_logging.zs"
 #include "auto/bug_script_weapon_bomb_door.zs"
 #include "auto/bug_scroll_created_sprite_screen.zs"

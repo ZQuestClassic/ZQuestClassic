@@ -491,23 +491,9 @@ int32_t mapdata_get_register(int32_t reg)
 		case MAPDATASCREENMIDI:
 		{
 			if (mapscr *m = ResolveMapdataScr(GET_REF(mapdataref)))
-			{
-				if (unsigned(m->music) > quest_music.size())
-					ret = -40000; // old value for using dmap music
-				else if (!m->music)
-					ret = 0;
-				else
-				{
-					auto const& amus = quest_music[m->music-1];
-					if (amus.enhanced.is_empty())
-						ret = convert_to_old_midi_id(amus.midi, true) * 10000;
-					else ret = -10000; // error using outdated zasm with new features
-				}
-			}
+				ret = screen_music_to_old_midi_id(m->music) * 10000;
 			else
-			{
 				ret = -10000;
-			}
 			break;
 		}
 		case MAPDATASCREENWIDTH: 	break;//GET_MAPDATA_VAR_BYTE(scrWidth, "Width"); break;	//B
@@ -822,7 +808,7 @@ void mapdata_set_register(int32_t reg, int32_t value)
 		{
 			if (mapscr *m = ResolveMapdataScr(GET_REF(mapdataref)))
 			{
-				m->music = find_or_make_midi_music(convert_from_old_midi_id(vbound(value / 10000, MAXMIDIS-MIDIOFFSET_ZSCRIPT, -4), true));
+				m->music = screen_music_from_old_midi_id(value / 10000);
 			}
 			break;
 		}

@@ -324,6 +324,21 @@ int convert_to_old_midi_id(int midi, bool for_screen)
 			return midi;
 	}
 }
+int screen_music_to_old_midi_id(int music)
+{
+	if (unsigned(music) > quest_music.size())
+		return -4; // use the dmap's music
+	if (!music)
+		return -3; // no music
+	auto const& amus = quest_music[music-1];
+	if (!amus.enhanced.is_empty())
+		return -1; // can't be expressed
+	return convert_to_old_midi_id(amus.midi, true);
+}
+int screen_music_from_old_midi_id(int midi)
+{
+	return find_or_make_midi_music(convert_from_old_midi_id(vbound(midi, MAXMIDIS-MIDIOFFSET_ZSCRIPT, -4), true));
+}
 int find_or_make_midi_music(int midi)
 {
 	if (midi == MIDI_SCREEN_INHERIT)

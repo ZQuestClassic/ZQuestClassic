@@ -266,17 +266,7 @@ int32_t screendata_get_register(int32_t reg)
 		case SCREENDATAROOM: 		GET_SCREENDATA_VAR_BYTE(room);	break;		//b
 		case SCREENDATASCREENMIDI:
 		{
-			if (unsigned(scr->music) > quest_music.size())
-				ret = -40000; // old value for using dmap music
-			else if (!scr->music)
-				ret = 0;
-			else
-			{
-				auto const& amus = quest_music[scr->music-1];
-				if (amus.enhanced.is_empty())
-					ret = convert_to_old_midi_id(amus.midi, true) * 10000;
-				else ret = -10000; // error using outdated zasm with new features
-			}
+			ret = screen_music_to_old_midi_id(scr->music) * 10000;
 			break;
 		}
 		case SCREENDATASECRETSFX:	 	GET_SCREENDATA_VAR_INT16(secretsfx); break;	//B
@@ -508,7 +498,7 @@ void screendata_set_register(int32_t reg, int32_t value)
 		case SCREENDATAROOM: 		SET_SCREENDATA_VAR_BYTE(room, "RoomType");	break;		//b
 		case SCREENDATASCREENMIDI:
 		{
-			scr->music = find_or_make_midi_music(convert_from_old_midi_id(vbound(value / 10000, MAXMIDIS-MIDIOFFSET_ZSCRIPT, -4), true));
+			scr->music = screen_music_from_old_midi_id(value / 10000);
 			break;
 		}
 		case SCREENDATASECRETSFX:	 	SET_SCREENDATA_VAR_INT16(secretsfx, "SecretSFX"); break;	//B

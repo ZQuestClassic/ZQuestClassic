@@ -684,7 +684,16 @@ class mapdata {
 	// @zasm_var MAPDATA_MUSIC
 	internal musicdata Music;
 
-	// The 'Screen MIDI' to play for this screen.
+	// The 'Screen MIDI' to play for this screen, in the numbering from before [musicdata]:
+	//
+	// - -4: use the dmap's music (as [MUSIC_INHERIT])
+	// - -3: no music (as [MUSIC_SILENCE])
+	// - -2, -1, 0: the built-in overworld, dungeon and level 9 MIDIs
+	// - 1 and up: the quest's own MIDIs
+	//
+	// Reads -1 when the music has enhanced music, which this numbering can't
+	// express. Setting it to a MIDI finds a [musicdata] that plays only that MIDI,
+	// or makes one.
 	//
 	// @deprecated Use [Music] / [musicdata::MIDI] instead!
 	// @zasm_var MAPDATASCREENMIDI

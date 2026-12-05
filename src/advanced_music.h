@@ -64,6 +64,10 @@ void clear_current_music_data();
 int convert_from_old_midi_id(int midi, bool for_screen = false);
 int convert_to_old_midi_id(int midi, bool for_screen = false);
 int find_or_make_midi_music(int midi);
+// For the deprecated Screen->MIDI and mapdata->MIDI: a screen's music in the old numbering (-1 for
+// music with an enhanced part, which it can't express), and the music for an old number.
+int screen_music_to_old_midi_id(int music);
+int screen_music_from_old_midi_id(int midi);
 int find_or_make_dmap_music(int dmap);
 void delete_quest_music(std::function<bool(AdvancedMusic const&)> proc);
 void delete_quest_music(size_t idx);

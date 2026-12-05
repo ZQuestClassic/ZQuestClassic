@@ -1,0 +1,390 @@
+stderr:
+
+Compiling 'bug_screen_midi_old_values.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+bug_screen_midi_old_values.zs Line 22 @ Columns 4-16 - Warning S094: Variable 'screendata->MIDI' is deprecated, and should not be used.
+
+20    for (int midi = -4; midi <= 3; ++midi)
+21    {
+22        Screen->MIDI = midi;
+          ^~~~~~~~~~~~
+
+
+INFO: Use [Music] / [musicdata::MIDI] instead!
+bug_screen_midi_old_values.zs Line 23 @ Columns 4-11 - Warning S094: Variable 'mapdata->MIDI' is deprecated, and should not be used.
+
+21    {
+22        Screen->MIDI = midi;
+23        m->MIDI = midi;
+          ^~~~~~~
+
+
+INFO: Use [Music] / [musicdata::MIDI] instead!
+bug_screen_midi_old_values.zs Line 24 @ Columns 67-79 - Warning S094: Variable 'screendata->MIDI' is deprecated, and should not be used.
+
+22    Screen->MIDI = midi;
+23    m->MIDI = midi;
+24    printf("MIDI = %d: Screen reads %d, mapdata reads %d\n", midi, Screen->MIDI, m->MIDI);
+                                                                     ^~~~~~~~~~~~
+
+
+INFO: Use [Music] / [musicdata::MIDI] instead!
+bug_screen_midi_old_values.zs Line 24 @ Columns 81-88 - Warning S094: Variable 'mapdata->MIDI' is deprecated, and should not be used.
+
+22    Screen->MIDI = midi;
+23    m->MIDI = midi;
+24    printf("MIDI = %d: Screen reads %d, mapdata reads %d\n", midi, Screen->MIDI, m->MIDI);
+                                                                                   ^~~~~~~
+
+
+INFO: Use [Music] / [musicdata::MIDI] instead!
+bug_screen_midi_old_values.zs Line 25 @ Columns 22-34 - Warning S094: Variable 'screendata->MIDI' is deprecated, and should not be used.
+
+23    m->MIDI = midi;
+24    printf("MIDI = %d: Screen reads %d, mapdata reads %d\n", midi, Screen->MIDI, m->MIDI);
+25    Test::AssertEqual(Screen->MIDI, midi, "Screen->MIDI reads back what was set");
+                        ^~~~~~~~~~~~
+
+
+INFO: Use [Music] / [musicdata::MIDI] instead!
+bug_screen_midi_old_values.zs Line 26 @ Columns 22-29 - Warning S094: Variable 'mapdata->MIDI' is deprecated, and should not be used.
+
+24    printf("MIDI = %d: Screen reads %d, mapdata reads %d\n", midi, Screen->MIDI, m->MIDI);
+25    Test::AssertEqual(Screen->MIDI, midi, "Screen->MIDI reads back what was set");
+26    Test::AssertEqual(m->MIDI, midi, "mapdata->MIDI reads back what was set");
+                        ^~~~~~~
+
+
+INFO: Use [Music] / [musicdata::MIDI] instead!
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 21,
+          "character": 3
+        },
+        "end": {
+          "line": 21,
+          "character": 15
+        }
+      },
+      "severity": 2,
+      "message": "S094: Variable 'screendata->MIDI' is deprecated, and should not be used.\nUse [Music] / [musicdata::MIDI] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 22,
+          "character": 3
+        },
+        "end": {
+          "line": 22,
+          "character": 10
+        }
+      },
+      "severity": 2,
+      "message": "S094: Variable 'mapdata->MIDI' is deprecated, and should not be used.\nUse [Music] / [musicdata::MIDI] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 23,
+          "character": 66
+        },
+        "end": {
+          "line": 23,
+          "character": 78
+        }
+      },
+      "severity": 2,
+      "message": "S094: Variable 'screendata->MIDI' is deprecated, and should not be used.\nUse [Music] / [musicdata::MIDI] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 23,
+          "character": 80
+        },
+        "end": {
+          "line": 23,
+          "character": 87
+        }
+      },
+      "severity": 2,
+      "message": "S094: Variable 'mapdata->MIDI' is deprecated, and should not be used.\nUse [Music] / [musicdata::MIDI] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 24,
+          "character": 21
+        },
+        "end": {
+          "line": 24,
+          "character": 33
+        }
+      },
+      "severity": 2,
+      "message": "S094: Variable 'screendata->MIDI' is deprecated, and should not be used.\nUse [Music] / [musicdata::MIDI] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 25,
+          "character": 21
+        },
+        "end": {
+          "line": 25,
+          "character": 28
+        }
+      },
+      "severity": 2,
+      "message": "S094: Variable 'mapdata->MIDI' is deprecated, and should not be used.\nUse [Music] / [musicdata::MIDI] instead!"
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 6,
+    "symbols": 23,
+    "identifiers": 51,
+    "elided": true
+  }
+}
+
+zasm:
+
+MARK_TYPE_REG GD1 0.0009; void run() Body Start
+SETV GD1 0
+QUIT; void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 100 0
+STORE_OBJECT D2 0.0002
+LOAD D2 0.0002; InlineFunc[void Game::GetSaveName(char32[])] Params
+GETSAVENAME D2; InlineFunc[void Game::GetSaveName(char32[])] Body
+ALLOCATEMEMV D2 19 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] Running %s\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0.0002; InlineFunc[int Game::GetGenericScript(char32[])] Params
+GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 -1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 32 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+LOAD D2 0.0001; InlineFunc[genericdata Game::LoadGenericData(int)] Params
+LOADGENERICDATA D2; InlineFunc[genericdata Game::LoadGenericData(int)] Body Start
+SETR D2 REFGENERICDATA; InlineFunc[genericdata Game::LoadGenericData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFGENERICDATA
+SETR GENDATARUNNING D2
+LOAD D2 0; while() Test
+PUSHR D2
+POP REFGENERICDATA
+SETR D2 GENDATARUNNING
+COMPAREV D2 0
+GOTOCMP 58 ==; Test 'while'
+PUSHR D4; while() Body Start
+CALLFUNC 0.0205; UsrFunc[void DrawLabel()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
+GOTO 47; while() End
+CALLFUNC 0.0170; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0004; void run() Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 0; UsrFunc[void Init(int)] Params
+CALLFUNC 0.0148; UsrFunc[void Init(int)] Call
+POP D4
+SETR D2 SCREENDATA_MUSIC
+STORE D2 0.0003
+PUSHR CURMAP; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start
+SETR D1 CURSCR; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+SETR D2 LOADMAPDATA; InlineFunc[mapdata Game::LoadMapData(int, int)] Body End
+STORE D2 0.0002
+LOAD D2 0.0002
+PUSHR D2
+POP REFMAPDATA
+SETR D2 MAPDATA_MUSIC
+STORE D2 0.0001
+STOREV -4 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 3
+SETCMP D2 I<=
+COMPAREV D2 0
+GOTOCMP 133 ==; for() TestFail?
+LOAD D2 0; for() Body Start
+PUSHR D2
+POP D2
+SETR SCREENDATASCREENMIDI D2
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFMAPDATA
+SETR MAPDATASCREENMIDI D2
+ALLOCATEMEMV D2 46 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "MIDI = %d: Screen reads %d, mapdata reads %d\n"
+PUSHR D2
+LOAD D2 0
+PUSHVARGR D2
+PUSHVARGR SCREENDATASCREENMIDI
+LOAD D2 0.0002
+PUSHR D2
+POP REFMAPDATA
+PUSHVARGR MAPDATASCREENMIDI; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+PUSHR SCREENDATASCREENMIDI; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0
+PUSHR D2
+ALLOCATEMEMV D2 37 0
+WRITEPODSTRING D2 "Screen->MIDI reads back what was set"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0177; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFMAPDATA
+PUSHR MAPDATASCREENMIDI
+LOAD D2 0
+PUSHR D2
+ALLOCATEMEMV D2 38 0
+WRITEPODSTRING D2 "mapdata->MIDI reads back what was set"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0177; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 79; for() End
+NOP
+LOAD D2 0.0003
+PUSHR D2
+POP D2
+SETR SCREENDATA_MUSIC D2
+LOAD D2 0.0001
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFMAPDATA
+SETR MAPDATA_MUSIC D2
+CALLFUNC 0.0170; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; Func[void Init(int)] Body Start
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
+PUSHR D2
+PUSHVARGV 5
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 167 ==; Test 'if'
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
+LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End
+NOP
+POP D5
+RETURNFUNC; Func[void Init(int)] Body End
+SETR D4 SP2; Func[void End()] Body Start
+ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] done\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void End()] Body End
+SETR D4 SP2; Func[void AssertEqual(int, int, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 201 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End
+SETR D4 SP2; Func[void DrawLabel()] Body Start
+SETR D2 GD1; unless() Test
+COMPAREV D2 0
+GOTOCMP 223 ==; Test 'unless' AND return (Void) AND unless() Body
+NOP
+SETV D2 0.0001
+PUSHR D2
+POP D2
+SETR SCREEN_DRAW_ORIGIN D2
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+PUSHARGSV 2 0.0003
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD1
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+RETURNFUNC; Func[void DrawLabel()] Body End
