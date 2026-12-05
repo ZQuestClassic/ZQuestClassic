@@ -372,9 +372,15 @@ int main(int argc, char* argv[])
 				coord.X = 1024;
 				coord.Y = 32767;
 				COORD newSize = {121,32766};
-				
-				system("mode CON: COLS=120");
-				system("mode CON: ROWS=32765");
+				// The buffer can't be narrower than the window, or the resize fails.
+				CONSOLE_SCREEN_BUFFER_INFO csbi;
+				if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi))
+				{
+					SHORT window_width = csbi.srWindow.Right - csbi.srWindow.Left + 1;
+					if (window_width > newSize.X)
+						newSize.X = window_width;
+				}
+
 				//System.Console.SetBufferSize(140,150000);
 				SetConsoleScreenBufferSize(GetStdHandle(STD_OUTPUT_HANDLE), newSize);
 				HWND theWindow = GetConsoleWindow();
