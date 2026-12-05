@@ -20,6 +20,7 @@
 #include "auto/bug_dtor_reentrancy.zs"
 #include "auto/bug_dummy_item_blocks_pickup.zs"
 #include "auto/bug_empty_constructor.zs"
+#include "auto/bug_explode_defense_weapon_step.zs"
 #include "auto/bug_extended_viewport_subscr_no_coolscroll.zs"
 #include "auto/bug_ffc_carryover_handle.zs"
 #include "auto/bug_gc_in_child_destructor.zs"

@@ -2803,6 +2803,9 @@ void weapon::load_weap_data(weapon_data const& data, optional<word>* out_wpnspr)
 		{
 			case wSword: case wHammer: case wWand: case wHSHandle: case wHSChain:
 			case wBugNet: case wWhistle:
+			// A blast made directly (not a lit bomb going off) stays where it is: the
+			// speed is for the weapon the item or enemy normally fires.
+			case wBomb: case wSBomb: case ewBomb: case ewSBomb:
 				do_step = false;
 				break;
 		}
