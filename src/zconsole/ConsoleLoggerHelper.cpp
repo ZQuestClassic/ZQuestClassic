@@ -319,7 +319,7 @@ int main(int argc, char* argv[])
 				return -1; // stop only on failure
 			}
 			header[len++]=c;
-		} while (c && len<=sizeof(header)-1);
+		} while (c && len<sizeof(header)-1);
 		header[len]=0;
 
 		
@@ -331,14 +331,14 @@ int main(int argc, char* argv[])
 				p1 += 6;
 				while (*p1==' ' || *p1=='\t')
 					p1++;
+				p2=p1;
+				while (*p2 && *p2!='\r' && *p2!='\n')
+					p2++;
+				c=*p2;
+				*p2=0;
+				SetConsoleTitle(p1);
+				*p2=c;
 			}
-			p2=p1;
-			while (*p2 && *p2!='\r' && *p2!='\n')
-				p2++;
-			c=*p2;
-			*p2=0;
-			SetConsoleTitle(p1);
-			*p2=c;
 		}
 
 		// Set buffer-size
