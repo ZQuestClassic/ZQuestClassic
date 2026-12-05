@@ -5,6 +5,7 @@
 #include "zc/weapons.h"
 #include "zc/guys.h"
 #include "zc/replay.h"
+#include "zc/replay_compat.h"
 #include "zc/zc_ffc.h"
 #include "zc/zelda.h"
 #include "zalleg/zsys.h"
@@ -1184,6 +1185,14 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 			hxofs=hyofs=4;
 			hit_width=hit_height=8;
 			misc = ((id==wBomb || id == wSBomb) ? 1 : (valid_item_id(parentitem) ? zc_max(0, parent.misc1) : 50));
+			// A lit bomb with no item (ex: one a script made) has the fuse of the
+			// quest's bomb item. A lit super bomb never did.
+			if(id == wLitBomb && !valid_item_id(parentitem) && !replay_compat_itemless_lit_bomb_fuse_bug())
+			{
+				int32_t bomb_id = getCanonicalItemID(itype_bomb);
+				if(valid_item_id(bomb_id))
+					misc = zc_max(0, itemsbuf.get(bomb_id).misc1);
+			}
 			break;
 		}
 		case wBait:

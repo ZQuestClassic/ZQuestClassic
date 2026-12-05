@@ -128,6 +128,14 @@ bool replay_compat_region_enemies_first_load_bug()
 	return !replay_version_check(69);
 }
 
+// A lit bomb that comes from no item (ex: one a script creates) used a fixed fuse of 50 frames
+// instead of the fuse of the quest's bomb item. Unlike most of these, older replays do not have
+// the bug: it came with b43e006d74, whose first release (3.0.0-prerelease.120) wrote version 42.
+bool replay_compat_itemless_lit_bomb_fuse_bug()
+{
+	return replay_version_check(42, 70);
+}
+
 // Loading a save in a new process unequipped the A button (unless a script had forced it),
 // because the button items were checked before the quest was loaded - while the quest rules
 // were still the defaults, which can't select an A button item. Fixed in 9806fb8abd.
