@@ -1,4 +1,5 @@
-// Round-trips strings through the length-prefixed string readers and writers.
+// Round-trips strings through the length-prefixed string readers and writers,
+// and reads a file that another program cut short.
 //
 // Run with `zplayer -test-zc <tests dir>`.
 
@@ -6,7 +7,9 @@
 #include "base/packfile.h"
 #include <filesystem>
 #include <fmt/format.h>
+#include <fstream>
 #include <string>
+#include <vector>
 
 namespace fs = std::filesystem;
 
@@ -67,6 +70,29 @@ TestResults test_packfile([[maybe_unused]] bool verbose)
 		}
 	}
 	check(tr, "huge length fails", read_bad);
+	fs::remove(path);
+
+	// A file that got shorter after it was opened (another program rewrote it)
+	// should read short. The reader used to ask for the missing bytes forever.
+	path = (fs::temp_directory_path() / "zc_packfile_test_truncated.bin").string();
+	std::ofstream(path, std::ios::binary) << std::string(10000, 'x');
+	if (PACKFILE* f = pack_fopen(path.c_str(), F_READ))
+	{
+		std::error_code ec;
+		fs::resize_file(path, 100, ec);
+		if (ec)
+		{
+			fmt::println("skipped: could not truncate an open file: {}", ec.message());
+		}
+		else
+		{
+			std::vector<char> buf(10000);
+			long num_read = pack_fread(buf.data(), buf.size(), f);
+			check(tr, "file truncated while open reads short", num_read == 100 && pack_feof(f));
+		}
+		pack_fclose(f);
+	}
+	else check(tr, "file truncated while open reads short", false);
 	fs::remove(path);
 
 	return tr;
