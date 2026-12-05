@@ -1579,7 +1579,9 @@ int32_t readguy_single(PACKFILE *f, word guyversion, word guy_cversion, zquesthe
 			if(tempguy.type == eeWALK && (tempguy.flags&guy_armos || tempguy.flags&guy_ghini))
 				tempguy.flags |= guy_fade_flicker;
 			else
-				tempguy.flags &= (guy_flags)0x0F00000F; // Get rid of the unused flags!
+				// Get rid of the unused flags! Only among the low 32 bits: the rest were
+				// a separate field back then, and hold flags that are still used.
+				tempguy.flags &= (guy_flags)0xFFFFFFFF0F00000FULL;
 		}
 		
 		if(guyversion < 20)  // April 2010
