@@ -1,6 +1,7 @@
 #include "base/random.h"
 
 zc_randgen default_rng;
+void (*zc_rand_trace_hook)() = nullptr;
 
 zc_randgen* zc_get_default_rand()
 {
@@ -10,6 +11,8 @@ zc_randgen* zc_get_default_rand()
 int32_t zc_rand(zc_randgen* rng)
 {
 	if(!rng) rng = &default_rng;
+	if (zc_rand_trace_hook && rng == &default_rng)
+		zc_rand_trace_hook();
 	return (*rng)();
 }
 

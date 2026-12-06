@@ -1,4 +1,10 @@
 #include "zc/replay.h"
+#include "base/random.h"
+#if __has_include(<execinfo.h>) && !defined(__EMSCRIPTEN__)
+#include <execinfo.h>
+#include <unistd.h>
+#define HAS_EXECINFO
+#endif
 #include "zc/replay_compat.h"
 #include "zc/jit.h"
 #include "base/qrs.h"
@@ -1671,6 +1677,51 @@ void replay_continue(std::filesystem::path path)
 	replay_compat_setup_zc_maths();
 }
 
+static int rng_trace_call_frame;
+
+static void rng_trace_call()
+{
+	fprintf(stderr, "[rng-trace] call %d\n", rng_trace_call_frame);
+#ifdef HAS_EXECINFO
+	// Deep enough to reach game_loop from the script engine, where the script cuts it off.
+	void* frames[64];
+	int count = backtrace(frames, 64);
+	// Skip this function and the hook's caller (zc_rand).
+	if (count > 2)
+		backtrace_symbols_fd(frames + 2, count - 2, STDERR_FILENO);
+#endif
+	// So other output can't be mistaken for part of the stack trace.
+	fprintf(stderr, "[rng-trace] end\n");
+}
+
+// For finding where two builds playing the same replay start to play differently, which
+// scripts/replay_rng_diff.py does: -replay-rng-trace prints the state of the default random
+// number generator and the hero's position after every frame, and -replay-rng-trace-calls
+// <first>-<last> prints a stack trace for every draw from it in those frames (the draws that
+// change that frame's printed state).
+static void rng_trace_poll()
+{
+	static const bool trace = get_flag_bool("-replay-rng-trace").value_or(false);
+	static const std::pair<int, int> calls = []{
+		std::string range = get_flag_string("-replay-rng-trace-calls").value_or("");
+		int first = -1, last = -1;
+		if (sscanf(range.c_str(), "%d-%d", &first, &last) == 1)
+			last = first;
+		return std::pair{first, last};
+	}();
+
+	if (trace)
+	{
+		zc_randgen copy = *zc_get_default_rand();
+		fprintf(stderr, "[rng-trace] frame %d %08x %d %d\n", frame_count, (unsigned)copy(),
+			HeroX().getInt(), HeroY().getInt());
+	}
+
+	rng_trace_call_frame = frame_count + 1;
+	bool trace_calls = calls.first != -1 && rng_trace_call_frame >= calls.first && rng_trace_call_frame <= calls.second;
+	zc_rand_trace_hook = trace_calls ? rng_trace_call : nullptr;
+}
+
 void replay_poll()
 {
     if (mode == ReplayMode::Off)
@@ -1830,6 +1881,7 @@ void replay_poll()
     }
 
     rng_seed_count_this_frame.clear();
+    rng_trace_poll();
     frame_count++;
 	peek_meta_steps();
 }

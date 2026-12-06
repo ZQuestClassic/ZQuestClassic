@@ -12,6 +12,9 @@
 
 typedef std::mt19937 zc_randgen;
 zc_randgen* zc_get_default_rand();
+// While set, called on every draw from the default generator. For finding where two builds
+// playing the same replay start to draw differently (see -replay-rng-trace-calls).
+extern void (*zc_rand_trace_hook)();
 
 #if !DEBUG_RAND || defined(_ZC_DBRNG)
 int32_t zc_oldrand(zc_randgen* rng=NULL);

@@ -30,6 +30,16 @@ The `compare_replays.py` script creates an HTML report of a baseline replay test
 
 In CI, when replays fail, the replays are ran on a working baseline commit to collect snapshots of the frames in question. An HTML report is generated and uploaded to surge.sh, which is then pinged over to Discord.
 
+### Finding where two builds play a replay differently
+
+`scripts/replay_rng_diff.py` plays a replay with two builds (build folders or release versions) and reports the first frame where they differ, using the `-replay-rng-trace` zplayer flag: it prints the state of the default random number generator and the hero's position after every frame. With `--calls`, it then prints a stack trace for every draw from the generator in that frame (`-replay-rng-trace-calls <first>-<last>`), lined up between the two builds, which usually points right at the code that played differently:
+
+```sh
+python scripts/replay_rng_diff.py path/to/replay.zplay --a ../ZQuestClassic-2.55/build/Release --b build/Release --calls
+```
+
+A random number drawn differently shows up in the very frame it happens, long before the replay fails on a screen change, a graphical difference or an rng desync.
+
 TODO: there's a lot more to say about how it actually works. replay versions, zplay format, assert mode, snapshots, etc...
 
 ## Test coverage
