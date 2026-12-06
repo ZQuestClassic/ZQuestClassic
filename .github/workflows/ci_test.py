@@ -601,9 +601,11 @@ def compare_replays(ctx: CiContext, args):
                 _download_artifact(gh, ctx.repo, artifact, dest / artifact['name'])
         extract_tars(dest)
 
+    # The run failed for some other reason (a build, a unit test, or only the
+    # uploaded replays, which the run's own Replay uploads report job covers).
     if not any(results_dir.rglob('test_results.json')):
-        logger.error("No test_results found. Exiting.")
-        sys.exit(1)
+        logger.info("No test suite replay failed in this run, nothing to compare")
+        return
     num_failing = _count_failing_replays(results_dir)
     has_baseline = any(baselines_dir.rglob('test_results.json'))
 
