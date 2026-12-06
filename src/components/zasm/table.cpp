@@ -850,7 +850,7 @@ static constexpr script_command command_list[]=
 	{ "WEBSOCKET_LOAD", WEBSOCKET_LOAD, 1, { REG_R }, 0, 0 },
 	{ "WEBSOCKET_FREE", WEBSOCKET_FREE, 0, { }, 0, 0 },
 	{ "WEBSOCKET_OWN", WEBSOCKET_OWN, 0, { }, 0, 0 },
-	{ "WEBSOCKET_ERROR", WEBSOCKET_ERROR, 1, { REG_W }, 0, 0 },
+	{ "WEBSOCKET_ERROR", WEBSOCKET_ERROR, 1, { REG_R }, 0, 0 },
 	{ "WEBSOCKET_RECEIVE", WEBSOCKET_RECEIVE, 1, { REG_W }, 0, 0 },
 	
 	{ "ATOL", ATOL, 2, { REG_W, REG_R }, 0, 0 },
