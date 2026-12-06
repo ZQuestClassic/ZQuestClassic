@@ -3582,6 +3582,7 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 	if (tempheader.compareVer(2, 55, 17) < 0)
 	{
 		set_qr(qr_BROKEN_FFC_WRAP_CHANGERS, 1);
+		set_qr(qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE, 1);
 	}
 
 	*Header = tempheader;

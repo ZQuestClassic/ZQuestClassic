@@ -2,10 +2,17 @@
 // too small, instead of truncating the result and logging an error. Plain
 // out-of-bounds writes still do not resize.
 //
+// Old quests (qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE) still truncate, except in
+// the functions that grew the array even back then.
+//
 // https://discord.com/channels/876899628556091432/1484109453132562592
+// https://github.com/ZQuestClassic/ZQuestClassic/issues/1444
 
 #include "std.zh"
 #include "auto/test_runner.zs"
+
+// qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE (not in ffrules.zh)
+const int qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE = 492;
 
 generic script array_auto_resize
 {
@@ -20,6 +27,8 @@ generic script array_auto_resize
 	void run()
 	{
 		Test::Init();
+
+		Game->FFRules[qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE] = false;
 
 		itemdata sword = Game->LoadItemData(I_SWORD1);
 
@@ -121,6 +130,62 @@ generic script array_auto_resize
 		plain[i] = 1;
 		Test::AssertEqual(SizeOfArray(plain), 2, "plain OOB write");
 
+		checkTruncated();
+
 		Test::End();
+	}
+
+	// With the compat rule, a too-small array gets as much as fits (and an error is
+	// logged), as before arrays grew. Panoply of Calatia relies on this: its enemy
+	// names carry notes past column 16, cut off by a 17-element buffer.
+	void checkTruncated()
+	{
+		Game->FFRules[qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE] = true;
+
+		npcdata nd = Game->LoadNPCData(20);
+		char32 npc_big[256];
+		nd->GetName(npc_big);
+		Test::Assert(strlen(npc_big) > 4, "npc 20 has a long enough name");
+		char32 npc_small[5];
+		nd->GetName(npc_small);
+		Test::AssertEqual(SizeOfArray(npc_small), 5, "compat: npcdata->GetName");
+		Test::AssertEqual(strlen(npc_small), 4, "compat: npcdata->GetName");
+		for (int i = 0; i < 4; ++i)
+			Test::AssertEqual(npc_small[i], npc_big[i], "compat: npcdata->GetName");
+
+		char32 dmap_small[5];
+		Game->GetDMapName(Test::TestingDmap, dmap_small);
+		Test::AssertEqual(strcmp(dmap_small, "Resi"), 0, "compat: Game->GetDMapName");
+		Test::AssertEqual(SizeOfArray(dmap_small), 5, "compat: Game->GetDMapName");
+
+		char32 cat[3] = "ab";
+		strcat(cat, "cdef");
+		Test::AssertEqual(strcmp(cat, "ab"), 0, "compat: strcat");
+		Test::AssertEqual(SizeOfArray(cat), 3, "compat: strcat");
+
+		char32 cpy[4];
+		strcpy(cpy, "hello");
+		Test::AssertEqual(strcmp(cpy, "hel"), 0, "compat: strcpy");
+		Test::AssertEqual(SizeOfArray(cpy), 4, "compat: strcpy");
+
+		char32 num[3];
+		Test::Assert(itoa(num, 12345) < 0, "compat: itoa");
+		Test::AssertEqual(strcmp(num, "12"), 0, "compat: itoa");
+
+		int cmyk[1];
+		Graphics->ConvertFromRGB(cmyk, Graphics->CreateRGB(63, 0, 0), CSPACE_CMYK);
+		Test::AssertEqual(SizeOfArray(cmyk), 1, "compat: ConvertFromRGB");
+
+		char32 msg_small[4];
+		Game->GetMessage(1, msg_small);
+		Test::AssertEqual(strcmp(msg_small, "A m"), 0, "compat: Game->GetMessage");
+		Test::AssertEqual(SizeOfArray(msg_small), 4, "compat: Game->GetMessage");
+
+		// This grew the array even before every function did.
+		char32 fmt[1];
+		Test::AssertEqual(sprintf(fmt, "%d-%s", 42, "abc"), 6, "compat: sprintf");
+		Test::AssertEqual(SizeOfArray(fmt), 7, "compat: sprintf");
+
+		Game->FFRules[qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE] = false;
 	}
 }

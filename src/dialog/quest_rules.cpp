@@ -1746,7 +1746,12 @@ GUI::ListData instructionRulesList
 		"\nUseful for debugging if you're using this feature *by mistake*." },
 	{ "Game->Generic[GEN_CONTINUEHEARTS] is in 'Hearts'", qr_SCRIPT_CONTHP_IS_HEARTS,
 		"If checked, read/write to 'Game->Generic[GEN_CONTINUEHEARTS]' is in 'Hearts'. Otherwise,"
-		" it will be in 'HP'. (Has no effect if 'Game->Generic[GEN_CONTINUEISPERCENT]' is true)"}
+		" it will be in 'HP'. (Has no effect if 'Game->Generic[GEN_CONTINUEISPERCENT]' is true)"},
+	{ "Scripts truncate strings to fit too-small arrays", qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
+		"If checked, internal functions that write into a script array (such as 'npc->GetName()',"
+		" 'itemdata->GetName()', 'strcpy()' and 'strcat()') only write as much as fits in the array,"
+		" and log an error."
+		"\nIf unchecked, the array grows to fit what is written." }
 };
 
 GUI::ListData objectRulesList
@@ -1865,7 +1870,7 @@ static void applyRuleTemplate(int32_t ruleTemplate, byte* qrptr, bool confirmati
 				qr_OLDQUESTMISC, qr_DO_NOT_DEALLOCATE_INIT_AND_SAVELOAD_ARRAYS,
 				qr_BROKEN_GETPIXEL_VALUE, qr_ZS_NO_NEG_ARRAY, qr_SCRIPT_CONTHP_IS_HEARTS,
 				qr_OLD_BROKEN_WARPEX_MUSIC, qr_OLD_HERO_WARP_RETSQUARE, qr_DRAWCOMBO_IGNORES_FRAME,
-				qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY,
+				qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY, qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
 			};
 			for(int qr : zsOnRules)
 				set_qr(qr, 1, qrptr);

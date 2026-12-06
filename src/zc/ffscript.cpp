@@ -2330,17 +2330,27 @@ public:
 		return _NoError;
 	}
 	
-	// Logs the error for an array that is too small for an operation and can't be grown
-	// (only internal arrays can't be).
+	// Logs the error for an array that is too small for an operation and wasn't grown.
 	static void logArrayTooSmall(size_t size, size_t needed)
 	{
-		Z_scripterrlog("Array is too small and cannot be resized: size is %zu, but at least %zu is needed\n", size, needed);
+		Z_scripterrlog("Array is too small and was not resized: size is %zu, but at least %zu is needed\n", size, needed);
+	}
+	
+	// Whether an internal function may grow `am` to fit what it writes. Internal arrays
+	// (backed by engine data) never can. Quests with qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE
+	// get as much as fits instead, unless `always_resize` is set - for functions that grew
+	// the array even before every function did.
+	static bool can_grow(ArrayManager& am, bool always_resize = false)
+	{
+		if (!am.can_resize())
+			return false;
+		return always_resize || !get_qr(qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE);
 	}
 	
 	// Writes a null-terminated string into a script array, growing the array if it is too small.
-	// Only internal arrays (backed by engine data) can't grow: those get as much of the string
-	// as fits (still null-terminated), an error is logged, and _Overflow is returned.
-	static int32_t setArray(const int32_t ptr, string const& s2)
+	// An array that can't grow (see can_grow) gets as much of the string as fits (still
+	// null-terminated), an error is logged, and _Overflow is returned.
+	static int32_t setArray(const int32_t ptr, string const& s2, bool always_resize = false)
 	{
 		ArrayManager am(ptr);
 		
@@ -2348,7 +2358,7 @@ public:
 			return _InvalidPointer;
 		
 		size_t needed = s2.size() + 1;
-		if (am.can_resize())
+		if (can_grow(am, always_resize))
 			am.resize_min(needed);
 		
 		size_t sz = am.size();
@@ -2370,16 +2380,17 @@ public:
 		return ret;
 	}
 	
-	// Puts values of a client <type> array into a zscript array, growing the array if needed.
-	// Returns 0 on success, or _Overflow when the array is too small and can't be grown.
+	// Puts values of a client <type> array into a zscript array, growing the array if needed
+	// (see can_grow). Returns 0 on success, or _Overflow when the array is too small and
+	// wasn't grown.
 	template <typename T>
-	static int32_t setArray(const int32_t ptr, const size_t size, T *refArray, bool x10k = true)
+	static int32_t setArray(const int32_t ptr, const size_t size, T *refArray, bool x10k = true, bool always_resize = false)
 	{
-		return setArray(ptr, size, 0, 0, 0, refArray, x10k);
+		return setArray(ptr, size, 0, 0, 0, refArray, x10k, always_resize);
 	}
 	
 	template <typename T>
-	static int32_t setArray(const int32_t ptr, const size_t size, word userOffset, const word userStride, const word refArrayOffset, T *refArray, bool x10k = true)
+	static int32_t setArray(const int32_t ptr, const size_t size, word userOffset, const word userStride, const word refArrayOffset, T *refArray, bool x10k = true, bool always_resize = false)
 	{
 		ArrayManager am(ptr);
 		
@@ -2387,7 +2398,7 @@ public:
 			return _InvalidPointer;
 		
 		size_t needed = userOffset + (userStride+1)*size;
-		if (am.can_resize())
+		if (can_grow(am, always_resize))
 			am.resize_min(needed);
 		
 		size_t j = 0, k = userStride;
@@ -31683,7 +31694,7 @@ void FFScript::do_convert_from_rgb()
 			target_size = 3;
 	}
 
-	if (am.can_resize())
+	if (ArrayH::can_grow(am))
 		am.resize_min(target_size);
 	if (am.size() < target_size)
 	{
@@ -33152,7 +33163,7 @@ void FFScript::do_getDMapData_dmaptitle(const bool v)
 	if(BC::checkDMapID(ID, "dmapdata->GetTitle()") != SH::_NoError)
 		return;
 		
-	ArrayH::setArray(arrayptr, string(DMaps[ID].title));
+	ArrayH::setArray(arrayptr, string(DMaps[ID].title), !get_qr(qr_OLD_DMAP_INTRO_STRINGS));
 }
 
 void FFScript::do_setDMapData_dmaptitle(const bool v)
@@ -35771,7 +35782,7 @@ void do_getdmaptitle(const bool v)
 	if(BC::checkDMapID(ID, "Game->GetDMapTitle") != SH::_NoError)
 		return;
 		
-	ArrayH::setArray(arrayptr, string(DMaps[ID].title));
+	ArrayH::setArray(arrayptr, string(DMaps[ID].title), !get_qr(qr_OLD_DMAP_INTRO_STRINGS));
 }
 
 
@@ -40530,7 +40541,7 @@ j_command:
 				if(ZCSubscreen* sub = checkSubData(ri->subdataref, "GetName"))
 				{
 					auto aptr = get_register(sarg1) / 10000;
-					ArrayH::setArray(aptr, sub->name);
+					ArrayH::setArray(aptr, sub->name, true);
 				}
 				break;
 			}
@@ -40681,7 +40692,7 @@ j_command:
 				if(SubscrWidget* widg = checkSubWidg(ri->subwidgref, "GetSelTextOverride"))
 				{
 					auto aptr = get_register(sarg1) / 10000;
-					ArrayH::setArray(aptr, widg->override_text);
+					ArrayH::setArray(aptr, widg->override_text, true);
 				}
 				break;
 			}
@@ -40699,7 +40710,7 @@ j_command:
 				if(SubscrWidget* widg = checkSubWidg(ri->subwidgref, "GetLabel"))
 				{
 					auto aptr = get_register(sarg1) / 10000;
-					ArrayH::setArray(aptr, widg->label);
+					ArrayH::setArray(aptr, widg->label, true);
 				}
 				break;
 			}
@@ -40733,7 +40744,7 @@ j_command:
 					if(str)
 					{
 						auto aptr = get_register(sarg1) / 10000;
-						ArrayH::setArray(aptr, *str);
+						ArrayH::setArray(aptr, *str, true);
 					}
 				}
 				break;
@@ -41391,7 +41402,7 @@ void FFScript::do_file_readchars()
 		if (am.invalid())
 			return;
 		// An explicit count says how much room is needed.
-		if (count > 0 && am.can_resize())
+		if (count > 0 && ArrayH::can_grow(am))
 			am.resize_min(pos + count);
 		int32_t sz = am.size();
 		if(sz <= 0)
@@ -41441,7 +41452,7 @@ void FFScript::do_file_readbytes()
 		if (am.invalid())
 			return;
 		// An explicit count says how much room is needed.
-		if (count > 0 && am.can_resize())
+		if (count > 0 && ArrayH::can_grow(am))
 			am.resize_min(pos + count);
 		int32_t sz = am.size();
 		if(sz <= 0)
@@ -41472,10 +41483,10 @@ void FFScript::do_file_readstring()
 		ArrayManager am(arrayptr);
 		if (am.invalid())
 			return;
-		// Arrays that can grow take the whole line. Only internal arrays are capped at
-		// their fixed size (leaving room for the null terminator); the rest of the line
-		// stays in the file for the next read.
-		bool growable = am.can_resize();
+		// Arrays that can grow take the whole line. Others (internal arrays, or any array
+		// in old quests - see ArrayH::can_grow) are capped at their size (leaving room for
+		// the null terminator); the rest of the line stays in the file for the next read.
+		bool growable = ArrayH::can_grow(am);
 		int32_t sz = am.size();
 		size_t limit = growable ? MAX_ZC_ARRAY_SIZE - 1 : (sz > 0 ? sz - 1 : 0);
 		string line;
@@ -41515,7 +41526,7 @@ void FFScript::do_file_readints()
 		if (am.invalid())
 			return;
 		// An explicit count says how much room is needed.
-		if (count > 0 && am.can_resize())
+		if (count > 0 && ArrayH::can_grow(am))
 			am.resize_min(pos + count);
 		int32_t sz = am.size();
 		if(sz <= 0)
@@ -49204,7 +49215,7 @@ void FFScript::do_sprintf(const bool v, const bool varg)
 		ArrayH::getString(format_arrayptr, formatstr, MAX_ZC_ARRAY_SIZE);
 		
 		string output = zs_sprintf(formatstr.c_str(), num_args, varg ? zspr_varg_getter : zspr_stack_getter);
-		if(ArrayH::setArray(dest_arrayptr, output) == SH::_Overflow)
+		if(ArrayH::setArray(dest_arrayptr, output, true) == SH::_Overflow)
 			ri->d[rEXP1] = ArrayH::strlen(dest_arrayptr) * 10000;
 		else ri->d[rEXP1] = output.size() * 10000;
 	}
@@ -49252,7 +49263,7 @@ void FFScript::do_sprintfarr()
 				return arg_am.get(next_arg);
 			});
 		
-		if(ArrayH::setArray(dest_arrayptr, output) == SH::_Overflow)
+		if(ArrayH::setArray(dest_arrayptr, output, true) == SH::_Overflow)
 			ri->d[rEXP1] = ArrayH::strlen(dest_arrayptr) * 10000;
 		else ri->d[rEXP1] = output.size() * 10000;
 	}
