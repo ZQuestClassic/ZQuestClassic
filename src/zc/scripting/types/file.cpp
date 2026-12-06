@@ -169,7 +169,7 @@ void do_file_readchars()
 		if (am.invalid())
 			return;
 		// An explicit count says how much room is needed.
-		if (count > 0 && am.can_resize())
+		if (count > 0 && ArrayH::can_grow(am))
 			am.resize_min(pos + count);
 		int32_t sz = am.size();
 		if(sz <= 0)
@@ -219,7 +219,7 @@ void do_file_readbytes()
 		ArrayManager am(arrayptr);
 		if (am.invalid())
 			return;
-		if (count > 0 && am.can_resize())
+		if (count > 0 && ArrayH::can_grow(am))
 			am.resize_min(pos + count);
 		int32_t sz = am.size();
 		if(sz <= 0)
@@ -250,10 +250,10 @@ void do_file_readstring()
 		ArrayManager am(arrayptr);
 		if (am.invalid())
 			return;
-		// Arrays that can grow take the whole line. Only internal arrays are capped at
-		// their fixed size (leaving room for the null terminator); the rest of the line
-		// stays in the file for the next read.
-		bool growable = am.can_resize();
+		// Arrays that can grow take the whole line. Others (internal arrays, or any array
+		// in old quests - see ArrayH::can_grow) are capped at their size (leaving room for
+		// the null terminator); the rest of the line stays in the file for the next read.
+		bool growable = ArrayH::can_grow(am);
 		int32_t sz = am.size();
 		size_t limit = growable ? MAX_ZC_ARRAY_SIZE - 1 : (sz > 0 ? sz - 1 : 0);
 		string line;
@@ -294,7 +294,7 @@ void do_file_readints()
 		ArrayManager am(arrayptr);
 		if (am.invalid())
 			return;
-		if (count > 0 && am.can_resize())
+		if (count > 0 && ArrayH::can_grow(am))
 			am.resize_min(pos + count);
 		int32_t sz = am.size();
 		if(sz <= 0)

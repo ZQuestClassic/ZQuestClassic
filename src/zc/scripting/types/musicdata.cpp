@@ -220,7 +220,7 @@ std::optional<int32_t> musicdata_run_command(word command)
 				else break;
 			}
 			auto arrayptr = get_register(sarg1);
-			ArrayH::setArray(arrayptr, str);
+			ArrayH::setArray(arrayptr, str, true);
 			break;
 		}
 		case MUSICDATA_GETNAME:
@@ -234,7 +234,7 @@ std::optional<int32_t> musicdata_run_command(word command)
 				else break;
 			}
 			auto arrayptr = get_register(sarg1);
-			ArrayH::setArray(arrayptr, str);
+			ArrayH::setArray(arrayptr, str, true);
 			break;
 		}
 		case MUSICDATA_SETPATH:

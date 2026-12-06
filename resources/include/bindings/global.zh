@@ -586,7 +586,7 @@ internal int strnicmp(char32[] str1, char32[] str2, int num_chars);
 //
 // If [dest] is too small, it is resized to fit.
 //
-// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error).
+// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 // @zasm
 //   POP D3
 //   POP D2
@@ -598,7 +598,7 @@ internal void strcpy(char32[] dest, char32[] src);
 //
 // If [dest] is too small, it is resized to fit.
 //
-// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error).
+// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 // @zasm
 //   POP D3
 //   POP D2
@@ -670,7 +670,7 @@ internal void convcase(char32[] string);
 //
 // If [dest] is too small, it is resized to fit.
 //
-// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error).
+// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 // @zasm
 //   POP D3
 //   POP D2
@@ -682,7 +682,7 @@ internal int itoa(char32[] dest, int val);
 //
 // If [dest] is too small, it is resized to fit.
 //
-// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error).
+// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 // @zasm
 //   POP D3
 //   POP D2
@@ -700,7 +700,7 @@ internal int xtoi(char32[] str);
 //
 // If [dest] is too small, it is resized to fit.
 //
-// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error).
+// @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 // @zasm
 //   POP D1
 //   POP D0

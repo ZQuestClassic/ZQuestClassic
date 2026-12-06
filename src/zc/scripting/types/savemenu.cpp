@@ -360,7 +360,7 @@ std::optional<int32_t> savemenu_run_command(word command)
 			if (SaveMenu* menu = checkSaveMenu(GET_REF(savemenuref)))
 			{
 				auto arrayptr = get_register(sarg1);
-				ArrayH::setArray(arrayptr, menu->name);
+				ArrayH::setArray(arrayptr, menu->name, true);
 			}
 			break;
 		}
@@ -433,7 +433,7 @@ std::optional<int32_t> savemenu_run_command(word command)
 				{
 					SaveMenuOption& opt = menu->options[opt_idx];
 					auto arrayptr = get_register(sarg2);
-					ArrayH::setArray(arrayptr, opt.text);
+					ArrayH::setArray(arrayptr, opt.text, true);
 				}
 			}
 			break;
@@ -512,7 +512,7 @@ std::optional<int32_t> savemenu_run_command(word command)
 				{
 					auto& misc_text = menu->misc_texts[misc_text_idx];
 					auto arrayptr = get_register(sarg2);
-					ArrayH::setArray(arrayptr, misc_text.text);
+					ArrayH::setArray(arrayptr, misc_text.text, true);
 				}
 			}
 			break;

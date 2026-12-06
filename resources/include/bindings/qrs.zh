@@ -2632,6 +2632,16 @@ enum QR
 	// @versionadded 3.0
 	qr_TURN_WHILE_CHARGING_HAMMER,
 
+	// 'Scripts truncate strings to fit too-small arrays'
+	//
+	// If checked, internal functions that write into a script array (such as 'npc->GetName()', 'itemdata->GetName()', 'strcpy()' and 'strcat()')
+	// only write as much as fits in the array, and log an error.
+	//
+	// If unchecked, the array grows to fit what is written.
+	//
+	// @versionadded 3.0
+	qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
+
 	// 'Old (Buggy) ZScript Volume Access'
 	//
 	// If enabled, Audio->AdjustMusicVolume() and Audio->AdjustSFXVolume() will use their old behavior, which was bugged and wrote directly to the

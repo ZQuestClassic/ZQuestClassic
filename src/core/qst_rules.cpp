@@ -971,6 +971,8 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 			set_qr(qr_BROKEN_SCC_MAP_ARGS, 1);
 		if (compatrule_version < 122)
 			set_qr(qr_BROKEN_FFC_WRAP_CHANGERS, 1);
+		if (compatrule_version < 123)
+			set_qr(qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE, 1);
 	}
 	else
 	{
@@ -1049,6 +1051,7 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 		if (tempheader.compareVer(2, 55, 17) < 0)
 		{
 			set_qr(qr_BROKEN_FFC_WRAP_CHANGERS, 1);
+			set_qr(qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE, 1);
 		}
 	}
 

@@ -136,7 +136,8 @@ void do_getmessage(const bool v)
 		MsgStr::EncodingType::Binary :
 		MsgStr::EncodingType::Ascii;
 	std::string text = MsgStrings[ID].serialize(encoding_type);
-	ArrayH::setArray(arrayptr, text);
+	// 3.0 grew the array here even before every function did, but 2.55 truncated.
+	ArrayH::setArray(arrayptr, text, QHeader.version_major >= 3);
 }
 
 void do_setmessage(const bool v)
@@ -190,7 +191,7 @@ void do_getdmaptitle(const bool v)
 	if(BC::checkDMapID(ID) != SH::_NoError)
 		return;
 		
-	ArrayH::setArray(arrayptr, string(DMaps[ID].title));
+	ArrayH::setArray(arrayptr, string(DMaps[ID].title), !get_qr(qr_OLD_DMAP_INTRO_STRINGS));
 }
 
 
