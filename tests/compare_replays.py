@@ -9,6 +9,7 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 
 from argparse import ArgumentTypeError
@@ -251,6 +252,58 @@ def trim_roundtrip(
     return '\n'.join(out) + '\n'
 
 
+# A build scripts/replay_rng_diff.py can get: a release it can download, the local build,
+# or else a placeholder naming the commit to build.
+def rng_diff_build_arg(test_results: ReplayTestResults, is_baseline: bool) -> str:
+    is_release = re.fullmatch(
+        r'\d+\.\d+\.\d+(-prerelease\.\d+\+\d{4}-\d{2}-\d{2})?', test_results.zc_version or ''
+    )
+    # A CI build that isn't a release says it is the version it defaults to (ex: 3.0.0).
+    if is_release and not test_results.ci:
+        return test_results.zc_version
+    if not test_results.ci and not is_baseline:
+        return 'build/Release'
+    if test_results.git_ref:
+        return f'<build of {test_results.git_ref}>'
+    return '<baseline build>' if is_baseline else '<build>'
+
+
+# For a failure the snapshots can't show (an rng desync, a comment that differs), the
+# command that finds where the run starts to play differently than its baseline.
+def add_rng_diff_commands(test_runs: list[ReplayTestResults]):
+    baselines = [t for t in test_runs if t.is_baseline] or test_runs[:1]
+    for test_results in test_runs:
+        if test_results in baselines:
+            continue
+        baseline = next(
+            (b for b in baselines if b.runs_on == test_results.runs_on), baselines[0]
+        )
+        for run in test_results.runs[0]:
+            graphical = run.unexpected_gfx_frames or run.unexpected_gfx_segments
+            if run.success or run.failing_frame is None:
+                continue
+            if graphical and not run.rng_desync:
+                continue
+            if run.name.endswith('-updated-main.zplay'):
+                replay_path = f'.tmp/replay_uploads/{run.name}'
+            else:
+                replay_path = f'tests/replays/{run.name}'
+            a = rng_diff_build_arg(baseline, True)
+            b = rng_diff_build_arg(test_results, False)
+            run.rng_diff_command = ' '.join(
+                [
+                    'python scripts/replay_rng_diff.py',
+                    shlex.quote(replay_path),
+                    '--a',
+                    shlex.quote(a) if not a.startswith('<') else a,
+                    '--b',
+                    shlex.quote(b) if not b.startswith('<') else b,
+                    f'--frame {run.failing_frame + 60}',
+                    '--calls',
+                ]
+            )
+
+
 def create_compare_report(
     test_runs: list[ReplayTestResults], out_dir: Path = default_out_dir
 ):
@@ -395,6 +448,8 @@ def create_compare_report(
     css = Path(f'{script_dir}/compare-resources/compare.css').read_text('utf-8')
     js = Path(f'{script_dir}/compare-resources/compare.js').read_text('utf-8')
     deps = Path(f'{script_dir}/compare-resources/pixelmatch.js').read_text('utf-8')
+
+    add_rng_diff_commands(test_runs)
 
     # Remove unneeded data.
     for test_run in test_runs:

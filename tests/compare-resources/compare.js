@@ -28,6 +28,7 @@ const titleEl = find('.replay-title');
  * @property {number} unexpected_gfx_segments
  * @property {number} unexpected_gfx_segments_limited
  * @property {Array<{path: string, frame: number, unexpected: boolean, hash: string}>} snapshots
+ * @property {string=} rng_diff_command
  */
 
 // `__TEST_RUNS__` has been defined by the python generation script.
@@ -297,7 +298,7 @@ function renderTracks(options) {
     // or a crash). There's no frame to render for it, so pull these out and
     // surface them as a note above the tracks instead of crashing the
     // frame-by-frame logic below.
-    for (const el of findAll('.non-graphical-failure, .stderr-section')) el.remove();
+    for (const el of findAll('.non-graphical-failure, .stderr-section, .rng-diff-section')) el.remove();
     const allRuns = tracks;
     const nonGraphicalFailures = tracks.filter(t => !(t.snapshots && t.snapshots.length) && !t.success);
     tracks = tracks.filter(t => t.snapshots && t.snapshots.length > 0);
@@ -311,6 +312,10 @@ function renderTracks(options) {
         const noteEl = createNonGraphicalFailureNote(nonGraphicalFailures);
         tracksEl.parentElement.insertBefore(noteEl, tracksEl);
     }
+
+    // For a failure the snapshots can't show, how to find where it starts to play differently.
+    const rngDiffEl = createRngDiffSection(allRuns);
+    if (rngDiffEl) tracksEl.parentElement.insertBefore(rngDiffEl, tracksEl);
 
     // Show each run's stderr (e.g. an assertion message) below the tracks.
     const stderrEl = createStderrSection(allRuns);
@@ -537,6 +542,38 @@ function createNonGraphicalFailureNote(failures) {
     el.append(list);
 
     return el;
+}
+
+/**
+ * Builds a section with the command to find where each run starts to play differently than
+ * its baseline (see compare_replays.py), or null if no run has one.
+ * @param {Array<RunResult & {source: string}>} runs
+ * @return {HTMLElement|null}
+ */
+function createRngDiffSection(runs) {
+    const commands = [...new Set(runs.map(run => run.rng_diff_command).filter(Boolean))];
+    if (!commands.length) return null;
+
+    const section = document.createElement('div');
+    section.className = 'stderr-section rng-diff-section';
+
+    const headingEl = document.createElement('div');
+    headingEl.className = 'stderr-heading';
+    headingEl.textContent = 'Find where it starts to play differently';
+    section.append(headingEl);
+
+    const desc = document.createElement('div');
+    desc.textContent = 'The frames can\'t show where this replay started to play differently (ex: an rng desync). Run this locally, after replacing any <placeholder> with a build folder or release version. It reports the first frame where the two builds draw random numbers or move the hero differently, and the code behind each draw in that frame.';
+    section.append(desc);
+
+    for (const command of commands) {
+        const pre = document.createElement('pre');
+        pre.className = 'stderr-output';
+        pre.textContent = command;
+        section.append(pre);
+    }
+
+    return section;
 }
 
 /**

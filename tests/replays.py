@@ -124,6 +124,9 @@ class RunResult:
     snapshots: list[Any] = None
     stderr: str = None
     roundtrip: str = None
+    # A command to find where it starts to play differently than the baseline, for a
+    # failure the snapshots can't show (see compare_replays.py).
+    rng_diff_command: str = None
 
 
 @dataclass

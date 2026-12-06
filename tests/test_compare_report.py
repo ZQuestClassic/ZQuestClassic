@@ -25,7 +25,10 @@ root_dir = script_dir.parent
 sys.path.append(str(script_dir))
 import run_test_workflow
 
+import compare_replays
+
 from compare_replays import trim_roundtrip
+from replays import ReplayTestResults
 
 
 def make_run(name: str, **kwargs) -> dict:
@@ -170,6 +173,36 @@ class TestCompareReport(unittest.TestCase):
         with self.assertRaisesRegex(Exception, 'at the same time'):
             self.get_baseline_args([runs])
 
+    def test_rng_diff_build_arg(self):
+        def results(**kwargs):
+            return ReplayTestResults(**make_test_results([], **kwargs))
+
+        # A local run against a release (--baseline_version) can download it.
+        self.assertEqual(
+            compare_replays.rng_diff_build_arg(
+                results(ci=False, zc_version='3.0.0-prerelease.241+2026-12-05'), True
+            ),
+            '3.0.0-prerelease.241+2026-12-05',
+        )
+        self.assertEqual(
+            compare_replays.rng_diff_build_arg(results(ci=False, zc_version='2.55.19'), True),
+            '2.55.19',
+        )
+        # The local build being tested.
+        self.assertEqual(
+            compare_replays.rng_diff_build_arg(
+                results(ci=False, zc_version='3.0.0-prerelease.241+2026-12-05.local'), False
+            ),
+            'build/Release',
+        )
+        # A CI build isn't a release, whatever version it says.
+        self.assertEqual(
+            compare_replays.rng_diff_build_arg(
+                results(zc_version='3.0.0', git_ref='main abc'), True
+            ),
+            '<build of main abc>',
+        )
+
     def test_trim_roundtrip(self):
         meta = ['M frames 1000', 'M qst a.qst']
         steps = [f'C {frame} step' for frame in range(1000)]
@@ -207,8 +240,13 @@ class TestCompareReport(unittest.TestCase):
             make_run('gfx.zplay', failing_frame=100, unexpected_gfx_segments=[[100, 101]]),
             make_run('crash.zplay', exceptions=['failed w/ exit code 1']),
             make_run('passed.zplay', success=True),
+            make_run('desync.zplay', failing_frame=50, rng_desync=True),
         ]
-        baseline = [make_run('gfx.zplay', success=True), make_run('crash.zplay', success=True)]
+        baseline = [
+            make_run('gfx.zplay', success=True),
+            make_run('crash.zplay', success=True),
+            make_run('desync.zplay', success=True),
+        ]
 
         # Two shards of the same platform, and another platform.
         linux_1 = self.work_dir / 'current/replays-linux-1-of-2'
@@ -295,7 +333,7 @@ class TestCompareReport(unittest.TestCase):
         # also keeps a failure with none, and never a replay that passed.
         linux_baseline, linux, windows_baseline, windows = map(runs_by_name, test_runs)
         self.assertEqual(list(linux_baseline), ['gfx.zplay'])
-        self.assertEqual(sorted(linux), ['crash.zplay', 'gfx.zplay'])
+        self.assertEqual(sorted(linux), ['crash.zplay', 'desync.zplay', 'gfx.zplay'])
         self.assertEqual(list(windows), ['gfx.zplay'])
 
         # A snapshot is stored once, however many test runs have it.
@@ -325,6 +363,15 @@ class TestCompareReport(unittest.TestCase):
         self.assertEqual(linux['crash.zplay']['snapshots'], [])
         self.assertEqual(linux['crash.zplay']['stderr'], stderr)
         self.assertEqual(linux['crash.zplay']['exceptions'], ['failed w/ exit code 1'])
+        # A failure the frames can't show gets a command to find where it starts to
+        # play differently; the builds are placeholders, since neither is a release.
+        self.assertEqual(
+            linux['desync.zplay']['rng_diff_command'],
+            'python scripts/replay_rng_diff.py tests/replays/desync.zplay'
+            ' --a <build of main 0123456789 (baseline)> --b <build of ref> --frame 110 --calls',
+        )
+        self.assertIsNone(linux['gfx.zplay']['rng_diff_command'])
+        self.assertIsNone(linux['crash.zplay']['rng_diff_command'])
         # ...and none of it can end the report's script.
         self.assertNotIn('</script><script>', html)
 
