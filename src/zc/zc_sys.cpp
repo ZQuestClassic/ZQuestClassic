@@ -7045,14 +7045,19 @@ void set_zcmusicloop(double start, double end)
 
 void jukebox(int32_t index,int32_t loop)
 {
-	if (is_headless())
-		return;
-
 	music_stop();
 	
 	if(index<0)		 index=MAXMIDIS-1;
 	
 	if(index>=MAXMIDIS) index=0;
+
+	if (is_headless())
+	{
+		// Nothing can play, but leave the same state behind as playing it does: scripts
+		// can read it, so it must not differ from when the replay was recorded.
+		currmidi=index;
+		return;
+	}
 	
 	music_stop();
 	
@@ -7081,8 +7086,8 @@ void jukebox(int32_t index)
 	
 	if(index>=MAXMIDIS) index=0;
 	
-	// do nothing if it's already playing
-	if(index==currmidi && midi_pos>=0)
+	// do nothing if it's already playing (which, when headless, it is as far as anything knows)
+	if(index==currmidi && (midi_pos>=0 || is_headless()))
 	{
 		return;
 	}
@@ -7092,7 +7097,10 @@ void jukebox(int32_t index)
 
 void play_DmapMusic()
 {
-	if (is_headless())
+	// Nothing can play when headless, but leave the same state behind as playing does:
+	// enhanced music acts as if its file played (which leaves the MIDI state alone), and
+	// a MIDI goes through jukebox(), which handles being headless.
+	if (is_headless() && DMaps[currdmap].tmusic[0]!=0)
 		return;
 
 	static char tfile[2048];
@@ -7194,9 +7202,6 @@ void play_DmapMusic()
 
 void playLevelMusic()
 {
-	if (is_headless())
-		return;
-
 	int32_t m=tmpscr->screen_midi;
 	
 	switch(m)

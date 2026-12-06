@@ -11,6 +11,7 @@
 #include "auto/bug_empty_constructor.zs"
 #include "auto/bug_generic_data_reload.zs"
 #include "auto/bug_generic_script_scrolling_action.zs"
+#include "auto/bug_headless_level_music_midi.zs"
 #include "auto/bug_invalid_combo_id.zs"
 #include "auto/bug_invalid_secret_combo.zs"
 #include "auto/bug_item_id_invalid.zs"
