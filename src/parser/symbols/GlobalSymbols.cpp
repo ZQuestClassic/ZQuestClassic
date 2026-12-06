@@ -1234,9 +1234,9 @@ void GlobalSymbols::generateCode()
 		Function* function = getFunction("utol");
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP2)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
 		LABELBACK(label);
-		addOpcode2 (code, new Ouppertolower(new VarArgument(EXP1), new VarArgument(EXP2)));
+		addOpcode2 (code, new Ouppertolower(new VarArgument(EXP1), new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
 	}
@@ -1245,9 +1245,9 @@ void GlobalSymbols::generateCode()
 		Function* function = getFunction("ltou");
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP2)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
 		LABELBACK(label);
-		addOpcode2 (code, new Olowertoupper(new VarArgument(EXP1), new VarArgument(EXP2)));
+		addOpcode2 (code, new Olowertoupper(new VarArgument(EXP1), new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
 	}
@@ -1256,9 +1256,9 @@ void GlobalSymbols::generateCode()
 		Function* function = getFunction("convcase");
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP2)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
 		LABELBACK(label);
-		addOpcode2 (code, new Oconvertcase(new VarArgument(EXP1), new VarArgument(EXP2)));
+		addOpcode2 (code, new Oconvertcase(new VarArgument(EXP1), new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
 	}
