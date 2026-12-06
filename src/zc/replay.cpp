@@ -119,6 +119,9 @@ struct ReplayState
 	std::vector<int> expected_loadscr_frame_count;
 	int loadscr_count = 0;
 	int failed_loadscr_count_frame = -1;
+	// Set when a screen loads earlier than the next screen load the replay expects (or after
+	// its last one).
+	bool unexpected_loadscr = false;
 	// Frame the game was last initialized on. See handle_session_seam.
 	int init_game_frame = -1;
 	struct SessionSeam
@@ -2004,7 +2007,7 @@ void replay_poll()
     // Updating should never modify when screens are loaded.
     if (rs.mode == ReplayMode::Update)
     {
-        if (rs.frame_count > next_expected_loadscr_frame())
+        if (rs.frame_count > next_expected_loadscr_frame() || rs.unexpected_loadscr)
         {
             rs.failed_loadscr_count_frame = rs.frame_count;
             replay_stop();
@@ -2246,6 +2249,10 @@ void replay_stop(bool aborted)
 
     if (rs.mode == ReplayMode::Update && !aborted)
     {
+        // Stopping on the last frame (or at -frame) skips the check in replay_poll.
+        if (rs.unexpected_loadscr && rs.failed_loadscr_count_frame == -1)
+            rs.failed_loadscr_count_frame = rs.frame_count;
+
         bool should_save;
         if (rs.failed_loadscr_count_frame != -1)
         {
@@ -2399,6 +2406,16 @@ void replay_step_music(std::string request)
 
 void replay_step_comment_loadscr(int screen)
 {
+	// A screen loading earlier than the replay expects means the game is playing differently,
+	// just as one loading late does (see replay_poll). Old replays with no screen loads in them
+	// can't tell.
+	if (rs.mode == ReplayMode::Update && !rs.expected_loadscr_frame_count.empty())
+	{
+		if (rs.loadscr_count >= rs.expected_loadscr_frame_count.size() ||
+			rs.frame_count < rs.expected_loadscr_frame_count[rs.loadscr_count])
+			rs.unexpected_loadscr = true;
+	}
+
 	replay_step_comment(fmt::format("scr={}", screen));
 	rs.loadscr_count += 1;
 }
