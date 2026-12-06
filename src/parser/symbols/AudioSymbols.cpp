@@ -140,11 +140,11 @@ void AudioSymbols::generateCode()
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
 		//pop off the param
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(INDEX)));
 		LABELBACK(label);
 		//pop pointer, and ignore it
 		POPREF();
-		addOpcode2 (code, new OContinueSFX(new VarArgument(EXP1)));
+		addOpcode2 (code, new OContinueSFX(new VarArgument(INDEX)));
 		RETURN();
 		function->giveCode(code);
 	}
