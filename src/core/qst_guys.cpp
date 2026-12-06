@@ -1932,9 +1932,12 @@ int32_t readguy_single(PACKFILE *f, word guyversion, word guy_cversion, zquesthe
 	else
 	{
 		SETFLAG(tempguy.weap_data.wflags, WFLAG_UPDATE_IGNITE_SPRITE, tempguy.flags & guy_burning_sprites);
-		// Only the enemy's own weapon uses this speed. A weapon a script gives an enemy with
-		// none (npc->Weapon) keeps its usual speed instead of 0.
-		if(tempguy.weapon != wNone)
+		// Before version 52 the speed was not stored: it is the usual speed of the enemy's own
+		// weapon, which that weapon gets anyway. Forcing it would also give it to any other
+		// weapon a script makes the enemy fire (npc->Weapon), which instead has its own usual
+		// speed. Only the enemy's own weapon uses a stored speed, so one with no weapon never
+		// forces a speed of 0 either.
+		if(guyversion >= 52 && tempguy.weapon != wNone)
 			tempguy.weap_data.flags |= wdata_set_step;
 		if(tempguy.weapon == ewRock)
 			tempguy.weap_data.wflags |= WFLAG_BREAK_ON_SOLID;

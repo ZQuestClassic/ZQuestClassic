@@ -1,5 +1,5 @@
 // Checks that a weapon a script gives an enemy (npc->Weapon) in a quest made before 3.0
-// moves at that weapon's usual speed, even if the enemy has no weapon in the editor.
+// moves at that weapon's usual speed, whatever weapon the enemy has in the editor.
 // See https://github.com/ZQuestClassic/ZQuestClassic/issues/1443
 //
 // Run with `zplayer -test-zc <tests dir>`.
@@ -46,8 +46,9 @@ TestResults test_old_quest_enemy_weapon_step([[maybe_unused]] bool verbose)
 		return tr;
 	}
 
-	// The Octorok fires rocks itself; the Keese has no weapon in the editor.
-	for (int32_t id : {eOCTO1S, eKEESE1})
+	// The Octorok fires rocks itself, the Moblin fires arrows (which are slower), and the
+	// Keese has no weapon in the editor.
+	for (int32_t id : {eOCTO1S, eMOBLIN1, eKEESE1})
 	{
 		tr.total++;
 		if (!addenemy(cur_screen, 128, 80, id, 0))

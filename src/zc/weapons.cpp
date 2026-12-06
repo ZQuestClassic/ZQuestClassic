@@ -6,6 +6,7 @@
 #include "zc/guys.h"
 #include "zc/replay.h"
 #include "zc/replay_compat.h"
+#include "core/quest_format.h"
 #include "zc/zc_ffc.h"
 #include "zc/zelda.h"
 #include "zalleg/zsys.h"
@@ -2788,11 +2789,17 @@ void weapon::load_weap_data(weapon_data const& data, optional<word>* out_wpnspr)
 		if (sz.hzsz) hzsz = *sz.hzsz;
 	}
 	
-	if(data.flags & wdata_set_step)
+	enemy* step_parent = nullptr;
+	if (parentid > -1 && !isLWeapon)
+		step_parent = (enemy*)guys.getByUID(parentid);
+	bool set_step = data.flags & wdata_set_step;
+	// Enemies from before enemy weapon speeds were stored (see readguy_single) don't set
+	// it, but replays recorded while they did still need it.
+	if (!set_step && step_parent && &data == &step_parent->weap_data && quest_format[vGuys] < 52 && replay_compat_derived_enemy_weapon_step_bug())
+		set_step = true;
+	if(set_step)
 	{
-		enemy* e = nullptr;
-		if (parentid > -1 && !isLWeapon)
-			e = (enemy*)guys.getByUID(parentid);
+		enemy* e = step_parent;
 		
 		bool do_step = true;
 		if (e)

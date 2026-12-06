@@ -136,6 +136,19 @@ bool replay_compat_itemless_lit_bomb_fuse_bug()
 	return replay_version_check(42, 70);
 }
 
+// An enemy from a quest made before enemy weapon speeds were stored gave every weapon it fired
+// the usual speed of its own weapon: a weapon a script made it fire (npc->Weapon) moved at the
+// wrong speed, or not at all if the enemy had no weapon. It came with 36f92c7bfc, whose first
+// release (3.0.0-prerelease.67) wrote version 35. 2.55 never had it.
+bool replay_compat_derived_enemy_weapon_step_bug()
+{
+	auto zc_version_created = replay_get_zc_version_created();
+	if (zc_version_created.well_formed && zc_version_created.major == 2)
+		return false;
+
+	return replay_version_check(35, 71);
+}
+
 // Loading a save in a new process unequipped the A button (unless a script had forced it),
 // because the button items were checked before the quest was loaded - while the quest rules
 // were still the defaults, which can't select an A button item. Fixed in 9806fb8abd.
