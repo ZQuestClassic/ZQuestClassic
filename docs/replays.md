@@ -34,6 +34,16 @@ In CI, when replays fail, the replays are ran on a working baseline commit (the 
 
 To check that this pipeline works end to end, `tests/run_compare_selftest.py` runs one replay in CI with the `-replay-debug-corrupt-frame` zplayer flag (which makes it fail on a chosen frame) and builds a compare report for it.
 
+### Finding where two builds play a replay differently
+
+`scripts/replay_rng_diff.py` plays a replay with two builds (build folders or release versions) and reports the first frame where they differ, using the `-replay-rng-trace` zplayer flag: it prints the state of the default random number generator and the hero's position after every frame. With `--calls`, it then prints a stack trace for every draw from the generator in that frame (`-replay-rng-trace-calls <first>-<last>`), lined up between the two builds, which usually points right at the code that played differently:
+
+```sh
+python scripts/replay_rng_diff.py path/to/replay.zplay --a ../ZQuestClassic-2.55/build/Release --b build/Release --calls
+```
+
+A random number drawn differently shows up in the very frame it happens, long before the replay fails on a screen change, a graphical difference or an rng desync.
+
 ### Music comments
 
 Replays don't play audio, and the player normally skips music entirely when headless. A replay with the meta line `M music_comments true` instead records each change to the music the engine or a script asks for, as comments like `C 80 music stop` or `C 6521 music enhanced "file.nsf" track 0 or midi 19`. Asserting the replay then checks those requests, so a change to what music plays where (for example, from how an older quest's music settings are loaded) fails the replay.
