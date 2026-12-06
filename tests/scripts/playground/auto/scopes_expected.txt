@@ -4158,7 +4158,7 @@ RETURNFUNC; Func[void npc::GetName(char32[])] Body End                          
 POP D2; Func[void npc::BreakShield()] Body Start                                | 4129 resources/include/bindings/npc.zh:679
 BREAKSHIELD D2                                                                  | 4130 resources/include/bindings/npc.zh:679
 RETURNFUNC; Func[void npc::BreakShield()] Body End                              | 4131 resources/include/bindings/npc.zh:679
-POP D2; Func[void npc::RepairShield()] Body Start                               | 4132 resources/include/bindings/npc.zh:685
+POP REFNPC; Func[void npc::RepairShield()] Body Start                           | 4132 resources/include/bindings/npc.zh:685
 REPAIRSHIELD D2                                                                 | 4133 resources/include/bindings/npc.zh:685
 RETURNFUNC; Func[void npc::RepairShield()] Body End                             | 4134 resources/include/bindings/npc.zh:685
 POP REFNPC; Func[bool npc::isDead()] Body Start                                 | 4135 resources/include/bindings/npc.zh:692

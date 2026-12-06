@@ -680,7 +680,7 @@ class npc {
 
 	// @versionadded 3.0
 	// @zasm
-	//   POP D2
+	//   POP REFNPC
 	//   REPAIRSHIELD D2
 	internal void RepairShield();
 
