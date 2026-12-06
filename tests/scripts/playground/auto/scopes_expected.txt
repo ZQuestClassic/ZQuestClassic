@@ -904,8 +904,8 @@ RETURNFUNC; Func[void Audio::PauseSound(int)] Body End                          
 POP D2; Func[void Audio::ResumeSound(int)] Body Start                           | 875 resources/include/bindings/audio.zh:171
 RESUMESOUNDR D2                                                                 | 876 resources/include/bindings/audio.zh:171
 RETURNFUNC; Func[void Audio::ResumeSound(int)] Body End                         | 877 resources/include/bindings/audio.zh:171
-POP D2; Func[void Audio::ContinueSound(int)] Body Start                         | 878 resources/include/bindings/audio.zh:178
-CONTINUESFX D2                                                                  | 879 resources/include/bindings/audio.zh:178
+POP D0; Func[void Audio::ContinueSound(int)] Body Start                         | 878 resources/include/bindings/audio.zh:178
+CONTINUESFX D0                                                                  | 879 resources/include/bindings/audio.zh:178
 RETURNFUNC; Func[void Audio::ContinueSound(int)] Body End                       | 880 resources/include/bindings/audio.zh:178
 POP D2; Func[void Audio::AdjustMusicVolume(int)] Body Start                     | 881 resources/include/bindings/audio.zh:186
 ADJUSTVOLUMER D2                                                                | 882 resources/include/bindings/audio.zh:186

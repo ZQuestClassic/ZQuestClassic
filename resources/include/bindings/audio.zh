@@ -173,8 +173,8 @@ class Audio {
 	// Resume [sfx] from where it was paused.
 	//
 	// @zasm
-	//   POP D2
-	//   CONTINUESFX D2
+	//   POP D0
+	//   CONTINUESFX D0
 	internal void ContinueSound(int sfx);
 
 	// Adjusts a multiplier for the volume of all MIDI, DIGI, and Enhanced
