@@ -3335,14 +3335,14 @@ RETURNFUNC; Func[long atol(char32[])] Body End                                  
 POP D3; Func[int ilen(char32[])] Body Start                                     | 3306 resources/include/bindings/global.zh:645
 ILEN D2 D3                                                                      | 3307 resources/include/bindings/global.zh:645
 RETURNFUNC; Func[int ilen(char32[])] Body End                                   | 3308 resources/include/bindings/global.zh:645
-POP D3; Func[void utol(char32[])] Body Start                                    | 3309 resources/include/bindings/global.zh:652
-UPPERTOLOWER D2 D3                                                              | 3310 resources/include/bindings/global.zh:652
+POP D2; Func[void utol(char32[])] Body Start                                    | 3309 resources/include/bindings/global.zh:652
+UPPERTOLOWER D2 D2                                                              | 3310 resources/include/bindings/global.zh:652
 RETURNFUNC; Func[void utol(char32[])] Body End                                  | 3311 resources/include/bindings/global.zh:652
-POP D3; Func[void ltou(char32[])] Body Start                                    | 3312 resources/include/bindings/global.zh:659
-LOWERTOUPPER D2 D3                                                              | 3313 resources/include/bindings/global.zh:659
+POP D2; Func[void ltou(char32[])] Body Start                                    | 3312 resources/include/bindings/global.zh:659
+LOWERTOUPPER D2 D2                                                              | 3313 resources/include/bindings/global.zh:659
 RETURNFUNC; Func[void ltou(char32[])] Body End                                  | 3314 resources/include/bindings/global.zh:659
-POP D3; Func[void convcase(char32[])] Body Start                                | 3315 resources/include/bindings/global.zh:666
-CONVERTCASE D2 D3                                                               | 3316 resources/include/bindings/global.zh:666
+POP D2; Func[void convcase(char32[])] Body Start                                | 3315 resources/include/bindings/global.zh:666
+CONVERTCASE D2 D2                                                               | 3316 resources/include/bindings/global.zh:666
 RETURNFUNC; Func[void convcase(char32[])] Body End                              | 3317 resources/include/bindings/global.zh:666
 POP D3; Func[int itoa(char32[], int)] Body Start                                | 3318 resources/include/bindings/global.zh:678
 POP D2                                                                          | 3319 resources/include/bindings/global.zh:678

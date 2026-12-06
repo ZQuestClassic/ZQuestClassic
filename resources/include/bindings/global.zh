@@ -647,22 +647,22 @@ internal int ilen(char32[] string);
 // Lowercases the string (modifies).
 //
 // @zasm
-//   POP D3
-//   UPPERTOLOWER D2 D3
+//   POP D2
+//   UPPERTOLOWER D2 D2
 internal void utol(char32[] string);
 
 // Uppercases the string (modifies).
 //
 // @zasm
-//   POP D3
-//   LOWERTOUPPER D2 D3
+//   POP D2
+//   LOWERTOUPPER D2 D2
 internal void ltou(char32[] string);
 
 // Swaps casing (a->A, A->a) for the string passed (modifies).
 //
 // @zasm
-//   POP D3
-//   CONVERTCASE D2 D3
+//   POP D2
+//   CONVERTCASE D2 D2
 internal void convcase(char32[] string);
 
 // Converts the value [val] to a string, and writes to [dest].
