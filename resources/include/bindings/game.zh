@@ -1053,7 +1053,7 @@ class Game {
 	//
 	// If the buffer is too small, it is resized to fit.
 	//
-	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error).
+	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D2
 	//   GETSAVENAME D2
@@ -1559,7 +1559,7 @@ class Game {
 	// Loads the raw data of ZQ Message [string] into the buffer.
 	// If the buffer is too small, it is resized to fit.
 	//
-	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error).
+	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D2
 	//   POP D3
@@ -1825,7 +1825,7 @@ class Game {
 	internal int GetSubscreenScript(char32[] name);
 
 	// @deprecated Use [dmapdata::GetMusic] instead!
-	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error).
+	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D2
 	//   POP D3
@@ -1845,7 +1845,7 @@ class Game {
 	internal void SetDMapEnhancedMusic(int dmap, char32[] filename, int track);
 
 	// @deprecated Use [dmapdata::GetName] instead!
-	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error).
+	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D2
 	//   POP D3
@@ -1860,7 +1860,7 @@ class Game {
 	internal void SetDMapName(int DMap, char32[] buffer);
 
 	// @deprecated Use [dmapdata::GetTitle] instead!
-	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error).
+	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D2
 	//   POP D3
@@ -1875,7 +1875,7 @@ class Game {
 	internal void SetDMapTitle(int DMap, char32[] buffer);
 
 	// @deprecated Use [dmapdata::GetIntro] instead!
-	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error).
+	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D2
 	//   POP D3

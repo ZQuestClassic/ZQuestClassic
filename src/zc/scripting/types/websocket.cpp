@@ -185,11 +185,11 @@ std::optional<int32_t> websocket_run_command(word command)
 			int32_t arrayptr = get_register(sarg1);
 			if (auto ws = user_websockets.check(GET_REF(websocketref)))
 			{
-				ArrayH::setArray(arrayptr, ws->get_error());
+				ArrayH::setArray(arrayptr, ws->get_error(), true);
 			}
 			else
 			{
-				ArrayH::setArray(arrayptr, "Invalid pointer");
+				ArrayH::setArray(arrayptr, "Invalid pointer", true);
 			}
 			break;
 		}
@@ -233,12 +233,12 @@ std::optional<int32_t> websocket_run_command(word command)
 				ArrayManager am(ws->message_array_id);
 				if (message_type == WebSocketMessageType::Text)
 				{
-					ArrayH::setArray(ws->message_array_id, message);
+					ArrayH::setArray(ws->message_array_id, message, true);
 					am.resize(message.size() + 1); // setArray only grows; shrink to fit too
 				}
 				else
 				{
-					ArrayH::setArray(ws->message_array_id, message.size(), message.data(), false);
+					ArrayH::setArray(ws->message_array_id, message.size(), message.data(), false, true);
 					am.resize(message.size()); // setArray only grows; shrink to fit too
 				}
 

@@ -2198,10 +2198,17 @@ void ArrayH::setElement(const int32_t ptr, int32_t offset, const int32_t value, 
 	am.set(offset, value, type);
 }
 
+bool ArrayH::can_grow(ArrayManager& am, bool always_resize)
+{
+	if (!am.can_resize())
+		return false;
+	return always_resize || !get_qr(qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE);
+}
+
 // Writes a null-terminated string into a script array, growing the array if it is too small.
-// Only internal arrays (backed by engine data) can't grow: those get as much of the string
-// as fits (still null-terminated), an error is logged, and _Overflow is returned.
-int32_t ArrayH::setArray(const int32_t ptr, string const& s2)
+// An array that can't grow (see can_grow) gets as much of the string as fits (still
+// null-terminated), an error is logged, and _Overflow is returned.
+int32_t ArrayH::setArray(const int32_t ptr, string const& s2, bool always_resize)
 {
 	ArrayManager am(ptr);
 	
@@ -2209,7 +2216,7 @@ int32_t ArrayH::setArray(const int32_t ptr, string const& s2)
 		return _InvalidPointer;
 	
 	size_t needed = s2.size() + 1;
-	if (am.can_resize())
+	if (can_grow(am, always_resize))
 		am.resize_min(needed);
 	
 	size_t sz = am.size();
@@ -5490,7 +5497,7 @@ void FFScript::do_convert_from_rgb()
 			target_size = 3;
 	}
 
-	if (am.can_resize())
+	if (ArrayH::can_grow(am))
 		am.resize_min(target_size);
 	if (am.size() < target_size)
 	{
@@ -6957,7 +6964,7 @@ void FFScript::do_getDMapData_dmaptitle([[maybe_unused]] const bool v)
 	if(BC::checkDMapID(ID) != SH::_NoError)
 		return;
 		
-	ArrayH::setArray(arrayptr, string(DMaps[ID].title));
+	ArrayH::setArray(arrayptr, string(DMaps[ID].title), !get_qr(qr_OLD_DMAP_INTRO_STRINGS));
 }
 
 void FFScript::do_setDMapData_dmaptitle([[maybe_unused]] const bool v)
@@ -7092,7 +7099,8 @@ void FFScript::do_messagedata_getstring([[maybe_unused]] const bool v)
 		MsgStr::EncodingType::Binary :
 		MsgStr::EncodingType::Ascii;
 	std::string text = MsgStrings[ID].serialize(encoding_type);
-	ArrayH::setArray(arrayptr, text);
+	// 3.0 grew the array here even before every function did, but 2.55 truncated.
+	ArrayH::setArray(arrayptr, text, QHeader.version_major >= 3);
 }
 
 void FFScript::do_loadcombodata(const bool v)
@@ -13638,7 +13646,7 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref)))
 				{
 					auto aptr = get_register(sarg1);
-					ArrayH::setArray(aptr, sub->name);
+					ArrayH::setArray(aptr, sub->name, true);
 				}
 				break;
 			}
@@ -13796,7 +13804,7 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
 				{
 					auto aptr = get_register(sarg1);
-					ArrayH::setArray(aptr, widg->override_text);
+					ArrayH::setArray(aptr, widg->override_text, true);
 				}
 				break;
 			}
@@ -13814,7 +13822,7 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
 				{
 					auto aptr = get_register(sarg1);
-					ArrayH::setArray(aptr, widg->label);
+					ArrayH::setArray(aptr, widg->label, true);
 				}
 				break;
 			}
@@ -13868,7 +13876,7 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 					if(str)
 					{
 						auto aptr = get_register(sarg1);
-						ArrayH::setArray(aptr, *str);
+						ArrayH::setArray(aptr, *str, true);
 					}
 				}
 				break;
@@ -13927,7 +13935,7 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				if(auto* trig = get_combo_trigger(GET_REF(combotriggerref)))
 				{
 					auto aptr = get_register(sarg1);
-					ArrayH::setArray(aptr, trig->label);
+					ArrayH::setArray(aptr, trig->label, true);
 				}
 				break;
 			}

@@ -156,7 +156,7 @@ class file {
 	// If [count] is given and the buffer has no room for it (starting at [pos]),
 	// the buffer is resized to fit. If [count] is -1, reads as much as fits in the buffer.
 	//
-	// @versionchanged 2.55.17 The buffer is now resized to fit an explicit [count] (it used to be truncated).
+	// @versionchanged 2.55.17 The buffer is now resized to fit an explicit [count] (it used to be truncated). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D0
 	//   POP D3
@@ -170,7 +170,7 @@ class file {
 	// If [count] is given and the buffer has no room for it (starting at [pos]),
 	// the buffer is resized to fit. If [count] is -1, reads as much as fits in the buffer.
 	//
-	// @versionchanged 2.55.17 The buffer is now resized to fit an explicit [count] (it used to be truncated).
+	// @versionchanged 2.55.17 The buffer is now resized to fit an explicit [count] (it used to be truncated). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D0
 	//   POP D3
@@ -269,7 +269,7 @@ class file {
 	//
 	// If the buffer is too small, it is resized to fit.
 	//
-	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error).
+	// @versionchanged 2.55.17 The buffer is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D2
 	//   POP REFFILE
@@ -299,7 +299,7 @@ class file {
 	// If [count] is given and the buffer has no room for it (starting at [pos]),
 	// the buffer is resized to fit. If [count] is -1, reads as much as fits in the buffer.
 	//
-	// @versionchanged 2.55.17 The buffer is now resized to fit an explicit [count] (it used to be truncated).
+	// @versionchanged 2.55.17 The buffer is now resized to fit an explicit [count] (it used to be truncated). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
 	// @zasm
 	//   POP D0
 	//   POP D3

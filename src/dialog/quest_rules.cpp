@@ -1911,7 +1911,12 @@ GUI::ListData instructionRulesList
 		" it will be in 'HP'. (Has no effect if 'Game->Generic[GEN_CONTINUEISPERCENT]' is true)" },
 	{ "Writing to some ->InitD[] affects others", qr_SCRIPTS_SHARE_INITD,
 		"If checked, writes to 'itemdata->InitD[]' also modify 'itemdata->PickupInitD[]' and"
-		" 'itemdata->SpriteInitD[]', and writes to 'dmapdata->SubInitD[]' also modify 'dmapdata->PassiveSubInitD[]'." }
+		" 'itemdata->SpriteInitD[]', and writes to 'dmapdata->SubInitD[]' also modify 'dmapdata->PassiveSubInitD[]'." },
+	{ "Scripts truncate strings to fit too-small arrays", qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
+		"If checked, internal functions that write into a script array (such as 'npc->GetName()',"
+		" 'itemdata->GetName()', 'strcpy()' and 'strcat()') only write as much as fits in the array,"
+		" and log an error."
+		"\nIf unchecked, the array grows to fit what is written." }
 	
 };
 
@@ -2043,6 +2048,7 @@ static void applyRuleTemplate(int32_t ruleTemplate, byte* qrptr, bool confirmati
 				qr_SCRIPTS_6_BIT_COLOR, qr_OLD_SCRIPT_LEVEL_GLOBAL_STATES, qr_OLD_SCRIPTS_INTERNAL_ARRAYS_BOUND_INDEX,
 				qr_OLD_SCRIPTS_ARRAYS_NON_ZERO_DEFAULT_VALUE, qr_OLD_SCRIPTS_MESSAGE_DATA_BINARY_ENCODING,
 				qr_DRAWCOMBO_IGNORES_FRAME, qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY,
+				qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
 			};
 			for(int qr : zsOnRules)
 				set_qr(qr, 1, qrptr);
