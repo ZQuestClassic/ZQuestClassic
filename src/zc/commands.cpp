@@ -140,6 +140,9 @@ void zplayer_handle_commands()
 
 		extern TestResults test_title_standalone_quest_path(bool);
 		if (!run_tests(test_title_standalone_quest_path, "test_title_standalone_quest_path", verbose)) success = false;
+
+		extern TestResults test_old_quest_enemy_weapon_step(bool);
+		if (!run_tests(test_old_quest_enemy_weapon_step, "test_old_quest_enemy_weapon_step", verbose)) success = false;
 #endif
 
 		if (success)

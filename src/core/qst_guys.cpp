@@ -1932,7 +1932,10 @@ int32_t readguy_single(PACKFILE *f, word guyversion, word guy_cversion, zquesthe
 	else
 	{
 		SETFLAG(tempguy.weap_data.wflags, WFLAG_UPDATE_IGNITE_SPRITE, tempguy.flags & guy_burning_sprites);
-		tempguy.weap_data.flags |= wdata_set_step;
+		// Only the enemy's own weapon uses this speed. A weapon a script gives an enemy with
+		// none (npc->Weapon) keeps its usual speed instead of 0.
+		if(tempguy.weapon != wNone)
+			tempguy.weap_data.flags |= wdata_set_step;
 		if(tempguy.weapon == ewRock)
 			tempguy.weap_data.wflags |= WFLAG_BREAK_ON_SOLID;
 	}
