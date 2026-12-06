@@ -1148,10 +1148,10 @@ void GlobalSymbols::generateCode()
 		Function* function = getFunction("strncmp");
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
-		addOpcode2 (code, new OPopRegister(new VarArgument(INDEX2)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
 		LABELBACK(label);
-		addOpcode2 (code, new OPopRegister(new VarArgument(INDEX)));
 		addOpcode2 (code, new OPopRegister(new VarArgument(EXP2)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(INDEX)));
 		addOpcode2 (code, new OStrNCmp(new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
@@ -1173,10 +1173,10 @@ void GlobalSymbols::generateCode()
 		Function* function = getFunction("strnicmp");
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
-		addOpcode2 (code, new OPopRegister(new VarArgument(INDEX2)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
 		LABELBACK(label);
-		addOpcode2 (code, new OPopRegister(new VarArgument(INDEX)));
 		addOpcode2 (code, new OPopRegister(new VarArgument(EXP2)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(INDEX)));
 		addOpcode2 (code, new OStrNICmp(new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
