@@ -554,9 +554,9 @@ internal int strcmp(char32[] str1, char32[] str2);
 // Only the first 'num_chars' characters are compared.
 //
 // @zasm
-//   POP D1
-//   POP D0
+//   POP D2
 //   POP D3
+//   POP D0
 //   STRINGNCOMPARE D2
 internal int strncmp(char32[] str1, char32[] str2, int num_chars);
 
@@ -576,9 +576,9 @@ internal int stricmp(char32[] str1, char32[] str2);
 // All alphabetical characters are considered lower-case for comparison.
 //
 // @zasm
-//   POP D1
-//   POP D0
+//   POP D2
 //   POP D3
+//   POP D0
 //   STRINGNICOMPARE D2
 internal int strnicmp(char32[] str1, char32[] str2, int num_chars);
 

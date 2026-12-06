@@ -236,9 +236,9 @@ PUSHR D2
 ALLOCATEMEMV D2 3 0
 WRITEPODSTRING D2 "\xc3\xa9"
 PUSHR D2
-SETV D1 1; InlineFunc[int strnicmp(char32[], char32[], int)] Params End
-POP D0; InlineFunc[int strnicmp(char32[], char32[], int)] Body Start
-POP D3
+SETV D2 1; InlineFunc[int strnicmp(char32[], char32[], int)] Params End
+POP D3; InlineFunc[int strnicmp(char32[], char32[], int)] Body Start
+POP D0
 STRINGNICOMPARE D2; InlineFunc[int strnicmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End

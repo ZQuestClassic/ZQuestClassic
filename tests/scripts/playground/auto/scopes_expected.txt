@@ -3297,18 +3297,18 @@ POP D1; Func[int strcmp(char32[], char32[])] Body Start                         
 POP D0                                                                          | 3268 resources/include/bindings/global.zh:550
 STRINGCOMPARE D2                                                                | 3269 resources/include/bindings/global.zh:550
 RETURNFUNC; Func[int strcmp(char32[], char32[])] Body End                       | 3270 resources/include/bindings/global.zh:550
-POP D1; Func[int strncmp(char32[], char32[], int)] Body Start                   | 3271 resources/include/bindings/global.zh:561
-POP D0                                                                          | 3272 resources/include/bindings/global.zh:561
-POP D3                                                                          | 3273 resources/include/bindings/global.zh:561
+POP D2; Func[int strncmp(char32[], char32[], int)] Body Start                   | 3271 resources/include/bindings/global.zh:561
+POP D3                                                                          | 3272 resources/include/bindings/global.zh:561
+POP D0                                                                          | 3273 resources/include/bindings/global.zh:561
 STRINGNCOMPARE D2                                                               | 3274 resources/include/bindings/global.zh:561
 RETURNFUNC; Func[int strncmp(char32[], char32[], int)] Body End                 | 3275 resources/include/bindings/global.zh:561
 POP D1; Func[int stricmp(char32[], char32[])] Body Start                        | 3276 resources/include/bindings/global.zh:571
 POP D0                                                                          | 3277 resources/include/bindings/global.zh:571
 STRINGICOMPARE D2                                                               | 3278 resources/include/bindings/global.zh:571
 RETURNFUNC; Func[int stricmp(char32[], char32[])] Body End                      | 3279 resources/include/bindings/global.zh:571
-POP D1; Func[int strnicmp(char32[], char32[], int)] Body Start                  | 3280 resources/include/bindings/global.zh:583
-POP D0                                                                          | 3281 resources/include/bindings/global.zh:583
-POP D3                                                                          | 3282 resources/include/bindings/global.zh:583
+POP D2; Func[int strnicmp(char32[], char32[], int)] Body Start                  | 3280 resources/include/bindings/global.zh:583
+POP D3                                                                          | 3281 resources/include/bindings/global.zh:583
+POP D0                                                                          | 3282 resources/include/bindings/global.zh:583
 STRINGNICOMPARE D2                                                              | 3283 resources/include/bindings/global.zh:583
 RETURNFUNC; Func[int strnicmp(char32[], char32[], int)] Body End                | 3284 resources/include/bindings/global.zh:583
 POP D3; Func[void strcpy(char32[], char32[])] Body Start                        | 3285 resources/include/bindings/global.zh:594
