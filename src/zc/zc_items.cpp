@@ -3,6 +3,7 @@
 #include "zc/guys.h"
 #include "core/zdefs.h"
 #include "zc/maps.h"
+#include "zc/replay_compat.h"
 #include "items.h"
 #include "zc/zscriptversion.h"
 #include <stdio.h>
@@ -98,7 +99,7 @@ int select_dropitem(int item_set)
 		total_chance += current_chance;
 	}
 	
-	if (replay_version_check(0, 55))
+	if (replay_compat_dropset_reroll_rng_bug())
 	{
 		// no chance at all, early exit
 		if (total_chance == 0)

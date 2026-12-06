@@ -17,6 +17,9 @@ bool replay_compat_region_enemies_first_load_bug();
 bool replay_compat_itemless_lit_bomb_fuse_bug();
 bool replay_compat_unequip_a_button_on_load_bug();
 bool replay_compat_derived_enemy_weapon_step_bug();
+bool replay_compat_dropset_reroll_rng_bug();
+bool replay_compat_respawn_point_missing_dmg_conveyor_bug();
+bool replay_compat_frozen_combos_tick_bug();
 
 // Selects the zc::math mode for the current session, based on what math the
 // active replay (if any) was created with. Called from replay_start,

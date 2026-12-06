@@ -25,53 +25,51 @@ static bool check_2_55(int patch)
 	return false;
 }
 
+// Returns true if the active replay was recorded before a fix that shipped in 2.55.patch and,
+// on this branch, in replay version `version`.
+//
+// A replay recorded in 2.55 has a replay version of at most 39, whichever 2.55 release made
+// it, so only its ZC version tells whether it was recorded before or after the fix. Checking
+// its replay version too would give every 2.55 replay the bug.
+static bool has_bug_fixed_in(int patch, int version)
+{
+	auto zc_version_created = replay_get_zc_version_created();
+	bool recorded_in_2_55 = replay_is_active() && zc_version_created.well_formed && zc_version_created.major == 2;
+	if (recorded_in_2_55)
+		return check_2_55(patch);
+
+	return !replay_version_check(version);
+}
+
 bool replay_compat_pitslide_bug()
 {
-	if (check_2_55(11))
-		return true;
-
-	return !replay_version_check(45);
+	return has_bug_fixed_in(11, 45);
 }
 
 bool replay_compat_held_items_only_held_always_bug()
 {
-	if (check_2_55(11))
-		return true;
-
-	return !replay_version_check(44);
+	return has_bug_fixed_in(11, 44);
 }
 
 bool replay_compat_hookshot_snap_player_bug()
 {
-	if (check_2_55(12))
-		return true;
-
-	return !replay_version_check(46);
+	return has_bug_fixed_in(12, 46);
 }
 
 bool replay_compat_old_movement_off_by_one_bug()
 {
-	if (check_2_55(12))
-		return true;
-
-	return !replay_version_check(48);
+	return has_bug_fixed_in(12, 48);
 }
 
 bool replay_compat_charging_during_scroll_bug()
 {
-	if (check_2_55(13))
-		return true;
-
-	return !replay_version_check(50);
+	return has_bug_fixed_in(13, 50);
 }
 
 // https://discord.com/channels/876899628556091432/1479336319674220575
 bool replay_compat_whistle_stuck_bug()
 {
-	if (check_2_55(14))
-		return true;
-
-	return !replay_version_check(52);
+	return has_bug_fixed_in(14, 52);
 }
 
 // The hammer weapon's hitbox was positioned in HeroClass::draw(), which runs
@@ -80,10 +78,7 @@ bool replay_compat_whistle_stuck_bug()
 // https://discord.com/channels/876899628556091432/1459317304511955059
 bool replay_compat_hammer_trigger_lag_bug()
 {
-	if (check_2_55(15))
-		return true;
-
-	return !replay_version_check(61);
+	return has_bug_fixed_in(15, 61);
 }
 
 // The bottom edge of the player's water check (for swimming and drowning) is
@@ -93,19 +88,13 @@ bool replay_compat_hammer_trigger_lag_bug()
 // https://discord.com/channels/876899628556091432/1479565358686797916
 bool replay_compat_ladder_water_sensitivity_bug()
 {
-	if (check_2_55(17))
-		return true;
-
-	return !replay_version_check(66);
+	return has_bug_fixed_in(17, 66);
 }
 
 // https://discord.com/channels/876899628556091432/1436871556763619501
 bool replay_compat_hammer_pound_reach_bug()
 {
-	if (check_2_55(17))
-		return true;
-
-	return !replay_version_check(67);
+	return has_bug_fixed_in(17, 67);
 }
 
 // Script player move functions (Hero->Move() etc.) advanced pit/drown state
@@ -113,10 +102,7 @@ bool replay_compat_hammer_pound_reach_bug()
 // rapidly.
 bool replay_compat_script_move_pit_state_bug()
 {
-	if (check_2_55(17))
-		return true;
-
-	return !replay_version_check(68);
+	return has_bug_fixed_in(17, 68);
 }
 
 // When returning to a recently visited region, a screen whose enemies had not been loaded during
@@ -154,10 +140,28 @@ bool replay_compat_derived_enemy_weapon_step_bug()
 // were still the defaults, which can't select an A button item. Fixed in 9806fb8abd.
 bool replay_compat_unequip_a_button_on_load_bug()
 {
-	if (check_2_55(11))
-		return true;
+	return has_bug_fixed_in(11, 43);
+}
 
-	return !replay_version_check(43);
+// Dropsets that roll into 'Nothing' (e.g. via the SMARTDROPS_NOTHING qr or when all real
+// drops are removed) used to still consume a zc_oldrand() roll before returning nothing.
+bool replay_compat_dropset_reroll_rng_bug()
+{
+	return has_bug_fixed_in(15, 55);
+}
+
+// New respawn points didn't account for damage combos or conveyors when deciding whether a
+// spot was "safe".
+bool replay_compat_respawn_point_missing_dmg_conveyor_bug()
+{
+	return has_bug_fixed_in(15, 54);
+}
+
+// Shooter/crumble (and other timed) combos kept ticking in cpos_update() even while the screen
+// was frozen.
+bool replay_compat_frozen_combos_tick_bug()
+{
+	return has_bug_fixed_in(15, 58);
 }
 
 // Trig, inverse trig, and log/pow switched from libm (and the replay-only Q15
@@ -169,10 +173,9 @@ void replay_compat_setup_zc_maths()
 {
 	using zc::math::MathsMode;
 
-	// legacy_maths can only be true when a replay is active: check_2_55 returns
-	// false with no replay, and replay_version_check(59) returns true with no
-	// replay, so an inactive session always resolves to New.
-	bool legacy_maths = check_2_55(15) || !replay_version_check(59);
+	// legacy_maths can only be true when a replay is active, so an inactive
+	// session always resolves to New.
+	bool legacy_maths = has_bug_fixed_in(15, 59);
 	if (!legacy_maths)
 		zc::math::set_maths_mode(MathsMode::New);
 	else if (replay_version_check(21))

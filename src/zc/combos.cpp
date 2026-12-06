@@ -9,6 +9,7 @@
 #include "core/zdefs.h"
 #include "ffc.h"
 #include "zc/replay.h"
+#include "zc/replay_compat.h"
 #include "zc/weapons.h"
 #include "zc/zc_ffc.h"
 #include "zc/zc_sys.h"
@@ -3822,8 +3823,8 @@ void cpos_force_update() //updates without side-effects
 
 void cpos_update() //updates with side-effects
 {
-	bool freeze_combo_cpos = replay_version_check(58) && (freeze_general || freeze_message || freeze_holdup);
-	bool freeze_ffc_cpos = replay_version_check(58) && (freeze_ffc || freeze_message || freeze_holdup);
+	bool freeze_combo_cpos = !replay_compat_frozen_combos_tick_bug() && (freeze_general || freeze_message || freeze_holdup);
+	bool freeze_ffc_cpos = !replay_compat_frozen_combos_tick_bug() && (freeze_ffc || freeze_message || freeze_holdup);
 
 	if (!freeze_combo_cpos)
 		for_every_rpos([&](const rpos_handle_t& rpos_handle) {

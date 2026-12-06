@@ -673,7 +673,7 @@ void HeroClass::set_respawn_point(bool setwarp)
 			if(check_pitslide(true) != -1) break; //On a pit
 			if (ladderx+laddery) break; //on the ladder
 			if (onWater(false)) break;
-			if (replay_version_check(54)) // some things originally missed
+			if (!replay_compat_respawn_point_missing_dmg_conveyor_bug()) // some things originally missed
 			{
 				if (sliding) break; // slidey ice
 				if (inlikelike || pull_hero || is_autowalking()) break;
