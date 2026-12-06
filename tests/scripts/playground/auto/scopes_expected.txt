@@ -4003,10 +4003,10 @@ POPARGS D5 0.0003                                                               
 RETURNFUNC; Func[void hero::LiftWeapon(lweapon, int, int)] Body End             | 3974 resources/include/bindings/hero.zh:951
 HEROISFLICKERFRAME; Func[bool hero::isFlickerFrame()] Body Start                | 3975 resources/include/bindings/hero.zh:964
 RETURNFUNC; Func[bool hero::isFlickerFrame()] Body End                          | 3976 resources/include/bindings/hero.zh:964
-POP D6; Func[void hero::SetItemSlot(int, int, int)] Body Start                  | 3977 resources/include/bindings/hero.zh:975
+POP D2; Func[void hero::SetItemSlot(int, int, int)] Body Start                  | 3977 resources/include/bindings/hero.zh:975
 POP D1                                                                          | 3978 resources/include/bindings/hero.zh:975
 POP D0                                                                          | 3979 resources/include/bindings/hero.zh:975
-SETR SETITEMSLOT D6                                                             | 3980 resources/include/bindings/hero.zh:975
+SETR SETITEMSLOT D2                                                             | 3980 resources/include/bindings/hero.zh:975
 RETURNFUNC; Func[void hero::SetItemSlot(int, int, int)] Body End                | 3981 resources/include/bindings/hero.zh:975
 POP D1; Func[int hero::GetOriginalTile(int, int)] Body Start                    | 3982 resources/include/bindings/hero.zh:981
 POP D0                                                                          | 3983 resources/include/bindings/hero.zh:981

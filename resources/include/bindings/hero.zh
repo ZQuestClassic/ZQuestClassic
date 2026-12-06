@@ -968,10 +968,10 @@ class hero {
 	// @param [ItemSlot] slot
 	// @param [ItemRequireBitflags] force
 	// @zasm
-	//   POP D6
+	//   POP D2
 	//   POP D1
 	//   POP D0
-	//   SETR SETITEMSLOT D6
+	//   SETR SETITEMSLOT D2
 	internal void SetItemSlot(int itm_id, int slot, int force);
 
 	// @zasm
