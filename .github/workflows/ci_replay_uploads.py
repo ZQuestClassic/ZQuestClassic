@@ -237,7 +237,7 @@ def _build_uploads_compare_report(artifacts_dir: Path, run_id) -> tuple:
     def is_baseline(test_results_path: Path) -> bool:
         return 'replay_uploads_baseline' in test_results_path.parts
 
-    results_paths = list(artifacts_dir.glob('replay-uploads-*/**/test_results.json'))
+    results_paths = list(artifacts_dir.rglob('test_results.json'))
     if not any(is_baseline(path) for path in results_paths):
         return None, None, 'No compare report.'
     mark_baseline_test_results(artifacts_dir, is_baseline)
@@ -346,11 +346,9 @@ def report_replay_uploads(ctx: CiContext, args):
         extract_tars(artifacts_dir)
     summaries = [
         json.loads(p.read_text('utf-8'))
-        for p in sorted(
-            artifacts_dir.glob(
-                'replay-uploads-*/**/replay_uploads_summary/summary.json'
-            )
-        )
+        # Anywhere under it: several artifacts are downloaded to a directory
+        # each, but a single one (only one shard failed) straight into it.
+        for p in sorted(artifacts_dir.rglob('replay_uploads_summary/summary.json'))
     ]
     failing = sorted(
         (entry for s in summaries for entry in s['failing']), key=lambda f: f['key']
