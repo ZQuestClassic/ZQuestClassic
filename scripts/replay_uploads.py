@@ -36,11 +36,16 @@
 #
 # Update the local copy of every uploaded replay, known good or not. Many fail, for
 # reasons nobody has looked into. --update accepts any graphical change, and fails
-# only on a change of behavior (ex: an rng desync):
+# only on a change of behavior (ex: an rng desync). The copies of replays that aren't
+# known good are made anew from the originals each time, so each one is checked
+# against what the player recorded:
 #
 #   python scripts/replay_uploads.py --update
 #
-# Debug why a replay can't be updated, or watch one:
+# Debug why a replay can't be updated, or watch one. --debug checks that the version
+# it was recorded with can update it, then bisects from that version to find the last
+# build that can. For a 2.55 replay that only 3.0 plays differently, it prints a
+# scripts/replay_rng_diff.py command to compare a 2.55 build against yours instead:
 #
 #   python scripts/replay_uploads.py --debug <qst hash>/<id>.zplay
 #   python tests/run_replay_tests.py $PWD/.tmp/replay_uploads/<qst hash>/<id>-updated-main.zplay --show
@@ -100,6 +105,7 @@ import io
 import json
 import lzma
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -314,7 +320,12 @@ def prepare_and_get_replay_keys():
             if get_replay_pin(key) == {'length': pin['length'], 'frames': pin['frames']}:
                 print(f'downloading baseline: {key}')
                 download_baseline(pin['baseline'], updated_path)
-        init_updated_replay(key, None)
+        # Any other replay is made anew from the original for every update, as it is in
+        # CI. Updating the copy left by an earlier update would check it against
+        # whatever build last updated it, which may have played it differently than
+        # the player did. With --only, the copies of the other replays are left alone.
+        recreate = args.update and not pin and (not args.only or key in args.only)
+        init_updated_replay(key, None, recreate=bool(recreate))
 
     return original_keys
 
@@ -572,21 +583,27 @@ def download_baseline(sha: str, path: Path):
 # so a pin always recreates exactly the replay that was previously validated, no
 # matter how much has been uploaded since. Without a pin, the whole replay is used.
 #
-# The copy is only recreated (discarding local update results) when what it was
-# made from changes, and only in --update mode. Recreating it otherwise would make
-# --assert fail for reasons unrelated to the build being tested.
-def init_updated_replay(key: str, pin: dict | None):
+# Otherwise the copy is only recreated (discarding local update results) when what
+# it was made from changes, and only in --update mode. Recreating it otherwise would
+# make --assert fail for reasons unrelated to the build being tested. --update passes
+# `recreate` for replays that aren't known good, which are always made anew.
+def init_updated_replay(
+    key: str, pin: dict | None, recreate=False, updated_replay_path: Path = None
+):
+    """Makes the local copy of an uploaded replay from the original, unless it is already
+    made from the same part of it. With recreate, makes it anew regardless."""
     original_replay_path = get_replay_path(key)
-    updated_replay_path = original_replay_path.with_name(
-        original_replay_path.name.replace('.zplay', updated_suffx)
-    )
+    if updated_replay_path is None:
+        updated_replay_path = original_replay_path.with_name(
+            original_replay_path.name.replace('.zplay', updated_suffx)
+        )
 
     if not pin:
         pin = get_replay_pin(key)
     expected_pin = {'length': pin['length'], 'frames': pin['frames']}
     rel_path = updated_replay_path.relative_to(replays_dir)
 
-    if updated_replay_path.exists():
+    if updated_replay_path.exists() and not recreate:
         current_pin = read_updated_replay_pin(updated_replay_path)
         if current_pin == expected_pin:
             return
@@ -1175,34 +1192,49 @@ def print_info():
 # Finds the most recent ZC version that can update the replay, does that update, and prints a
 # command to run to see a compare report against the current local build.
 def debug_replay(replay_path: Path):
-    if updated_suffix_no_ext not in replay_path.name:
-        replay_path = replay_path.with_stem(
-            f'{replay_path.stem}{updated_suffix_no_ext}'
+    # Accepts the key of the original or of its local copy, or a path to either.
+    if replay_path.is_absolute() or replay_path.exists():
+        try:
+            replay_path = replay_path.resolve().relative_to(replays_dir)
+        except ValueError:
+            print(f'{replay_path} is not in {replays_dir}')
+            sys.exit(1)
+    key = replay_path.as_posix().replace(updated_suffx, '.zplay')
+    original_path = get_replay_path(key)
+    if not original_path.exists():
+        print(
+            f'{key} is not downloaded: run `python scripts/replay_uploads.py --update --only {key}` first'
         )
+        sys.exit(1)
 
-    replay_path = replays_dir / replay_path
-    meta = replay_helpers.read_replay_meta(replay_path)
+    meta = replay_helpers.read_replay_meta(original_path)
     title = meta.get('qst_title', meta['qst'])
-    zc_version_updated = meta['zc_version_updated']
+    # The version the player recorded it with, not whichever build last updated the local copy.
+    zc_version_created = meta.get('zc_version_created') or meta['zc_version_updated']
     print(f'title: {title}')
-    print(f'zc_version_updated: {zc_version_updated}')
+    print(f'recorded with: {zc_version_created}')
 
-    tmp_path = replay_path.with_stem(f'{replay_path.stem}-tmp')
-    shutil.copyfile(replay_path, tmp_path)
+    updated_path = get_replay_path(get_updated_key(key))
+    tmp_path = updated_path.with_stem(f'{updated_path.stem}-tmp')
+
+    def reset_tmp():
+        # Made from the original, as an update is (see init_updated_replay).
+        init_updated_replay(key, None, recreate=True, updated_replay_path=tmp_path)
 
     # Same as --update: the baseline is made without the JIT or optimizer.
     update_args = ['--update', '--no-jit', '--no-optimize-zasm']
 
     # Validate that this replay can even be updated in the version that created it.
+    reset_tmp()
     test_results = run_replays_process_with_version(
-        zc_version_updated, [tmp_path, *update_args]
+        zc_version_created, [tmp_path, *update_args]
     )
     if not test_results.runs[-1][0].success:
         print('cannot update the replay even in the same ZC version it was created in')
         tmp_path.unlink()
         sys.exit(1)
 
-    shutil.copyfile(replay_path, tmp_path)
+    reset_tmp()
     test_results = run_replays_process([tmp_path, *update_args])
     if test_results.runs[-1][0].success:
         print(test_results.runs[-1][0])
@@ -1214,6 +1246,7 @@ def debug_replay(replay_path: Path):
 
     # Reduce the replay to just the part that is failing.
     stopped_frame = test_results.runs[-1][0].frame
+    reset_tmp()
     lines = tmp_path.read_text().splitlines()
     for i, line in enumerate(lines):
         type, frame, _ = line.split(' ', 2)
@@ -1226,29 +1259,68 @@ def debug_replay(replay_path: Path):
             lines = lines[: i + 1]
             break
 
-    tmp_trimmed_path = replay_path.with_stem(f'{replay_path.stem}-tmp-trimmed')
+    tmp_trimmed_path = updated_path.with_stem(f'{updated_path.stem}-tmp-trimmed')
     tmp_trimmed_path.write_text('\n'.join(lines))
     shutil.copyfile(tmp_trimmed_path, tmp_path)
 
-    # Bisect to find the newest version that can update this replay.
+    def can_update(version: str) -> bool:
+        shutil.copyfile(tmp_trimmed_path, tmp_path)
+        return run_replays_process_with_version(
+            version, [tmp_path, *update_args]
+        ).runs[-1][0].success
 
-    # First, assume and validate the good/bad versions.
-    if zc_version_updated == '2.55.7':
-        good_version = '3.0.0-prerelease.76+2024-10-19'
-    elif zc_version_updated == '2.55.8':
-        good_version = '3.0.0-prerelease.85+2025-01-10'
-    elif zc_version_updated == '2.55.9':
-        good_version = '3.0.0-prerelease.95+2025-03-25'
+    def cleanup():
+        tmp_path.unlink(missing_ok=True)
+        tmp_trimmed_path.unlink(missing_ok=True)
+
+    platform = common.get_release_platform()
+    def rng_diff_command(path: Path, build: str):
+        return f'python scripts/replay_rng_diff.py {path} --a <build of {build} with -replay-rng-trace> --b build/Release --calls'
+
+    # Bisect from the version it was recorded with (known good, from above) to the newest
+    # build of the same branch. For a 2.55 replay, if the newest 2.55 release still plays it,
+    # the difference is in 3.0, and 3.0 may never have played it like 2.55 does (ex: a 2.55 fix
+    # that 3.0 got wrong for 2.55 replays), so there may be no good 3.0 build to bisect from.
+    good_version = zc_version_created
+    if zc_version_created.startswith('2.'):
+        channel = '2.55'
+        bad_version = archives.get_revisions(platform, channel)[-1].tag
+        if can_update(bad_version):
+            print(
+                f'The newest 2.55 release ({bad_version}) can update the replay, so it plays differently only in 3.0.'
+            )
+            # 3.0 builds known to play replays recorded in these versions.
+            known_good_3_0 = {
+                '2.55.7': '3.0.0-prerelease.76+2024-10-19',
+                '2.55.8': '3.0.0-prerelease.85+2025-01-10',
+                '2.55.9': '3.0.0-prerelease.95+2025-03-25',
+            }
+            good_version = known_good_3_0.get(zc_version_created)
+            if not good_version or not can_update(good_version):
+                print(
+                    'No 3.0 build is known to play it like 2.55 does. To find where 3.0 starts to play it'
+                )
+                print(
+                    'differently, compare it with a 2.55 build (which needs -replay-rng-trace, so build'
+                )
+                print('releases/2.55 locally if its releases don\'t have it):')
+                print(f'  {rng_diff_command(tmp_trimmed_path, "releases/2.55")}')
+                tmp_path.unlink()
+                sys.exit(1)
+            channel = 'main'
+            bad_version = archives.get_revisions(platform, channel)[-1].tag
     else:
-        good_version = '3.0.0-prerelease.1+2023-11-12'
-    bad_version = archives.get_revisions(common.get_release_platform(), 'main')[-1].tag
-    print(f'assuming good: {good_version}, bad: {bad_version}')
+        channel = 'main'
+        bad_version = archives.get_revisions(platform, channel)[-1].tag
+    print(f'bisecting {channel}: good {good_version}, bad {bad_version}')
 
     print('Running bisect...')
     output = subprocess.check_output(
         [
             sys.executable,
             root_dir / 'scripts/bisect_builds.py',
+            '--channel',
+            channel,
             '--good',
             good_version,
             '--bad',
@@ -1257,7 +1329,8 @@ def debug_replay(replay_path: Path):
             '--',
             'bash',
             '-c',
-            f'cp {tmp_trimmed_path} {tmp_path} && %zc -v0 -headless -replay-exit-when-done -no-jit -no-optimize-zasm -update {tmp_path}',
+            # Quoted, since paths can have spaces (ex: the mac app bundle "ZQuest Classic.app").
+            f'cp {shlex.quote(str(tmp_trimmed_path))} {shlex.quote(str(tmp_path))} && "%zc" -v0 -headless -replay-exit-when-done -no-jit -no-optimize-zasm -update {shlex.quote(str(tmp_path))}',
         ],
         encoding='utf-8',
         stderr=subprocess.STDOUT,
@@ -1268,7 +1341,6 @@ def debug_replay(replay_path: Path):
     for line in output.splitlines():
         print(line)
         if bisect_done:
-            # print(line)
             if line.startswith('GOOD'):
                 last_good_version = line[4:].strip()
         elif line.strip() == 'bisect finished!':
@@ -1277,19 +1349,14 @@ def debug_replay(replay_path: Path):
     print('\nBisect done.')
     print(f'Last version that can update replay: {last_good_version}')
 
-    shutil.copyfile(tmp_trimmed_path, tmp_path)
-    test_results = run_replays_process_with_version(
-        last_good_version, [tmp_path, *update_args]
-    )
-    if not test_results.runs[-1][0].success:
+    if not can_update(last_good_version):
         print(
             f'was unable to update the replay with the calculated "last good" version: {last_good_version}.'
         )
-        tmp_path.unlink()
-        tmp_trimmed_path.unlink()
+        cleanup()
         sys.exit(1)
 
-    debug_replay_path = replay_path.with_stem(f'{replay_path.stem}-debug')
+    debug_replay_path = updated_path.with_stem(f'{updated_path.stem}-debug')
     shutil.copyfile(tmp_path, debug_replay_path)
     print(f'Replayed updated at: {debug_replay_path}')
 
@@ -1297,9 +1364,10 @@ def debug_replay(replay_path: Path):
     print(
         f'  python tests/run_replay_tests.py --baseline_version {last_good_version} {debug_replay_path}'
     )
+    print('\nTo find where the two start to play differently, run:')
+    print(f'  {rng_diff_command(debug_replay_path, last_good_version)}')
 
-    tmp_path.unlink()
-    tmp_trimmed_path.unlink()
+    cleanup()
 
 
 def main():
