@@ -3820,10 +3820,10 @@ POP D2; Func[bool eweapon::Switch(int)] Body Start                              
 POP REFEWPN                                                                     | 3791 resources/include/bindings/eweapon.zh:366
 SWITCHEW D2                                                                     | 3792 resources/include/bindings/eweapon.zh:366
 RETURNFUNC; Func[bool eweapon::Switch(int)] Body End                            | 3793 resources/include/bindings/eweapon.zh:366
-POP D2; Func[void eweapon::MakeAngular()] Body Start                            | 3794 resources/include/bindings/eweapon.zh:374
+POP REFEWPN; Func[void eweapon::MakeAngular()] Body Start                       | 3794 resources/include/bindings/eweapon.zh:374
 EWPNMAKEANGULAR D2                                                              | 3795 resources/include/bindings/eweapon.zh:374
 RETURNFUNC; Func[void eweapon::MakeAngular()] Body End                          | 3796 resources/include/bindings/eweapon.zh:374
-POP D2; Func[void eweapon::MakeDirectional()] Body Start                        | 3797 resources/include/bindings/eweapon.zh:382
+POP REFLWPN; Func[void eweapon::MakeDirectional()] Body Start                   | 3797 resources/include/bindings/eweapon.zh:382
 EWPNMAKEDIRECTIONAL D2                                                          | 3798 resources/include/bindings/eweapon.zh:382
 RETURNFUNC; Func[void eweapon::MakeDirectional()] Body End                      | 3799 resources/include/bindings/eweapon.zh:382
 POP D3; Func[file file::file(char32[], char32[])] Body Start                    | 3800 resources/include/bindings/file.zh:44
@@ -4073,12 +4073,12 @@ POP D2; Func[bool lweapon::Switch(int)] Body Start                              
 POP REFLWPN                                                                     | 4044 resources/include/bindings/lweapon.zh:409
 SWITCHLW D2                                                                     | 4045 resources/include/bindings/lweapon.zh:409
 RETURNFUNC; Func[bool lweapon::Switch(int)] Body End                            | 4046 resources/include/bindings/lweapon.zh:409
-POP D2; Func[bool lweapon::MakeAngular()] Body Start                            | 4047 resources/include/bindings/lweapon.zh:417
+POP REFLWPN; Func[void lweapon::MakeAngular()] Body Start                       | 4047 resources/include/bindings/lweapon.zh:417
 LWPNMAKEANGULAR D2                                                              | 4048 resources/include/bindings/lweapon.zh:417
-RETURNFUNC; Func[bool lweapon::MakeAngular()] Body End                          | 4049 resources/include/bindings/lweapon.zh:417
-POP D2; Func[bool lweapon::MakeDirectional()] Body Start                        | 4050 resources/include/bindings/lweapon.zh:425
+RETURNFUNC; Func[void lweapon::MakeAngular()] Body End                          | 4049 resources/include/bindings/lweapon.zh:417
+POP REFLWPN; Func[void lweapon::MakeDirectional()] Body Start                   | 4050 resources/include/bindings/lweapon.zh:425
 LWPNMAKEDIRECTIONAL D2                                                          | 4051 resources/include/bindings/lweapon.zh:425
-RETURNFUNC; Func[bool lweapon::MakeDirectional()] Body End                      | 4052 resources/include/bindings/lweapon.zh:425
+RETURNFUNC; Func[void lweapon::MakeDirectional()] Body End                      | 4052 resources/include/bindings/lweapon.zh:425
 POP D1; Func[bool mapdata::isSolid(int, int)] Body Start                        | 4053 resources/include/bindings/mapdata.zh:940
 POP D0                                                                          | 4054 resources/include/bindings/mapdata.zh:940
 POP REFMAPDATA                                                                  | 4055 resources/include/bindings/mapdata.zh:940
@@ -9808,9 +9808,9 @@ debug data:
       [FUNCTION] Explode <PC:4036-4039 IDX:609> <INTERNAL>
         - const lweapon this @ Stack[1] <HIDDEN>
         - int mode @ Stack[0]
-      [FUNCTION] bool MakeAngular <PC:4047-4049 IDX:610> <INTERNAL>
+      [FUNCTION] MakeAngular <PC:4047-4049 IDX:610> <INTERNAL>
         - const lweapon this @ Stack[0] <HIDDEN>
-      [FUNCTION] bool MakeDirectional <PC:4050-4052 IDX:611> <INTERNAL>
+      [FUNCTION] MakeDirectional <PC:4050-4052 IDX:611> <INTERNAL>
         - const lweapon this @ Stack[0] <HIDDEN>
       [FUNCTION] Max <PC:4024-4027 IDX:612> <INTERNAL> <DEPRECATED>
         - const lweapon this @ Stack[1] <HIDDEN>

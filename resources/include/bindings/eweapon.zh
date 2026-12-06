@@ -369,7 +369,7 @@ class eweapon {
 	// on its Dir.
 	//
 	// @zasm
-	//   POP D2
+	//   POP REFEWPN
 	//   EWPNMAKEANGULAR D2
 	internal void MakeAngular();
 
@@ -377,7 +377,7 @@ class eweapon {
 	// on its Angle
 	//
 	// @zasm
-	//   POP D2
+	//   POP REFLWPN
 	//   EWPNMAKEDIRECTIONAL D2
 	internal void MakeDirectional();
 

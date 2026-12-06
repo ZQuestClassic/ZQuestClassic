@@ -412,17 +412,17 @@ class lweapon {
 	// on its Dir.
 	//
 	// @zasm
-	//   POP D2
+	//   POP REFLWPN
 	//   LWPNMAKEANGULAR D2
-	internal bool MakeAngular();
+	internal void MakeAngular();
 
 	// If the weapon is Angular, makes it not Angular, and sets its Dir based
 	// on its Angle.
 	//
 	// @zasm
-	//   POP D2
+	//   POP REFLWPN
 	//   LWPNMAKEDIRECTIONAL D2
-	internal bool MakeDirectional();
+	internal void MakeDirectional();
 
 	// @soft_deprecated Exactly the same as [Type], use that instead.
 	// @value [enum LWeaponType]
