@@ -280,22 +280,21 @@ void EnemyWeaponSymbols::generateCode()
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
 		//pop off the pointer
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(REFEWPN)));
 		LABELBACK(label);
-		//Check validity
 		addOpcode2 (code, new OMakeAngularEwpn(new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
 	}
 	//bool MakeDirectional(eweapon)
 	{
-		Function* function = getFunction("MakeAngular");
+		Function* function = getFunction("MakeDirectional");
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
 		//pop off the pointer
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
+		// The engine reads this weapon from REFLWPN (see do_ewpnmakedirectional).
+		addOpcode2 (code, new OPopRegister(new VarArgument(REFLWPN)));
 		LABELBACK(label);
-		//Check validity
 		addOpcode2 (code, new OMakeDirectionalEwpn(new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);

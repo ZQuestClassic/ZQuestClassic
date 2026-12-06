@@ -31270,6 +31270,9 @@ void do_ewpnmakeangular()
 
 void do_ewpnmakedirectional()
 {
+	// This reads the eweapon from REFLWPN on purpose. Older compilers emit a stray
+	// EWPNMAKEDIRECTIONAL after every eweapon->MakeAngular(), which must stay a no-op.
+	// The eweapon->MakeDirectional() code generator puts the eweapon in REFLWPN.
 	if(EwpnH::loadWeapon(ri->lwpn, "eweapon->MakeDirectional") == SH::_NoError)
 	{
 		if (EwpnH::getWeapon()->angular)

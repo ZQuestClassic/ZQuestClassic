@@ -286,9 +286,8 @@ void HeroWeaponSymbols::generateCode()
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
 		//pop off the pointer
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(REFLWPN)));
 		LABELBACK(label);
-		//Check validity
 		addOpcode2 (code, new OMakeAngularLwpn(new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
@@ -299,9 +298,8 @@ void HeroWeaponSymbols::generateCode()
 		int32_t label = function->getLabel();
 		vector<shared_ptr<Opcode>> code;
 		//pop off the pointer
-		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
+		addOpcode2 (code, new OPopRegister(new VarArgument(REFLWPN)));
 		LABELBACK(label);
-		//Check validity
 		addOpcode2 (code, new OMakeDirectionalLwpn(new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
