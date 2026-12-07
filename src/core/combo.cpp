@@ -1363,18 +1363,18 @@ static bool combo_end_check(const newcombo& cdata)
 		return (cdata.tile-(cdata.frames+((cdata.frames-1)*cdata.skipanim)+(cdata.skipanimy*TILES_PER_ROW)) >=cdata.o_tile-1);
 	}
 	//New calculation, which actually works properly
-	int32_t temp = cdata.o_tile;
-	for (int32_t q = 1; q < cdata.frames; ++q)
-	{
-		int32_t temp2 = temp;
-		temp += 1+cdata.skipanim;
-		
-		if ((temp/TILES_PER_ROW)!=(temp2/TILES_PER_ROW))
-			temp+=cdata.skipanimy*TILES_PER_ROW;
-		if (cdata.tile<temp)
-			return false;
-	}
-	return true;
+	// Whether the tile has reached the last frame's tile. Each frame adds 1+skipanim
+	// tiles, plus skipanimy rows whenever that crosses into a new row. The skipped rows
+	// don't change the column, so the number of row crossings is known up front: every
+	// frame when a step is a whole row or more, otherwise how many rows the column
+	// passes through. (Equivalent to stepping through the frames one at a time.)
+	if (cdata.frames <= 1)
+		return true;
+	int32_t steps = cdata.frames - 1;
+	int32_t step = 1 + cdata.skipanim;
+	int32_t row_crossings = step >= TILES_PER_ROW ? steps : (cdata.o_tile % TILES_PER_ROW + steps * step) / TILES_PER_ROW;
+	int32_t last_tile = cdata.o_tile + steps * step + cdata.skipanimy * TILES_PER_ROW * row_crossings;
+	return cdata.tile >= last_tile;
 }
 
 bool newcombo::can_cycle() const
