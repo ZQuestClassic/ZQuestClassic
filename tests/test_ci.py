@@ -443,11 +443,21 @@ class TestReplayReport(unittest.TestCase):
             f'Committed to `b` as {sha}, and CI is running on it.'
         )
         kept = '### Before: 2 failed on abc\n\ntable'
-        self.assertEqual(before({'body': f'{refreshed}\n\n{kept}'}, sha), kept)
+        passed = f'Baselines were re-recorded in {sha[:10]}.\n\n{kept}'
+        self.assertEqual(before({'body': f'{refreshed}\n\n{kept}'}, sha), passed)
         self.assertIsNone(before({'body': f'{refreshed}\n\n{kept}'}, 'b' * 40))
         self.assertIsNone(before({'body': refreshed}, sha))
         self.assertIsNone(before({'body': failed}, sha))
         self.assertIsNone(before(None, sha))
+
+        # A later passing run (the pull request's own, a later push) keeps
+        # what the first one kept.
+        all_pass = f'{marker}\n## Replays (uploaded): all pass on {sha[:10]}'
+        self.assertEqual(before({'body': f'{all_pass}\n\n{passed}'}, sha), passed)
+        self.assertEqual(
+            before({'body': f'{all_pass}\n\n{passed}'}, 'b' * 40), passed
+        )
+        self.assertIsNone(before({'body': all_pass}, sha))
 
     def test_table_cell(self):
         self.assertEqual(

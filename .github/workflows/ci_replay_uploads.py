@@ -192,6 +192,8 @@ REPLAY_REPORT_ACCEPT_MARKER = '<!-- zc-replay-uploads-accept -->'
 REPLAY_REPORT_HEADING = '## Replays (uploaded): '
 REPLAY_REPORT_BEFORE_HEADING = '### Before: '
 REPLAY_REPORT_REFRESHING = '**Refresh started:** '
+# In a passing run's comment, once a refresh's commit has passed.
+REPLAY_REPORT_RERECORDED = 'Baselines were re-recorded in '
 
 
 # Whether a pull request's branch is in another repository (which may be gone).
@@ -335,7 +337,7 @@ def report_replay_uploads(ctx: CiContext, args):
                 find_pr_comment(gh, pr, REPLAY_REPORT_MARKER), head_sha
             )
             if before:
-                body += f'\n\nIts baselines were re-recorded.\n\n{before}'
+                body += f'\n\n{before}'
             upsert_pr_comment(
                 gh, pr, REPLAY_REPORT_MARKER, body, create=args.comment_on_success
             )
@@ -631,15 +633,27 @@ def note_replay_uploads_refresh(ctx: CiContext, args):
     gh.request('PATCH', comment['url'], json={'body': body})
 
 
-# The same, from the comment the refresh left when it committed `head_sha`:
-# what failed before it, heading included. None for any other comment.
+# What a passing run's comment keeps of a refresh: which commit re-recorded the
+# baselines and what failed before it, heading included. From the comment the
+# refresh left when it committed `head_sha`, or from an earlier passing run's
+# comment that kept them (more than one run can pass on a pull request after a
+# refresh: the one the refresh starts, the pull request's own, later pushes).
+# None for any other comment.
 def _before_refresh_in_report_comment(comment, head_sha: str):
     body = (comment or {}).get('body') or ''
-    start = f'{REPLAY_REPORT_MARKER}\n{REPLAY_REPORT_HEADING}re-recorded '
-    note, heading, before = body.partition(f'\n\n{REPLAY_REPORT_BEFORE_HEADING}')
-    if not note.startswith(start) or head_sha not in note or not before:
+    start = f'{REPLAY_REPORT_MARKER}\n{REPLAY_REPORT_HEADING}'
+    if not body.startswith(start):
         return None
-    return REPLAY_REPORT_BEFORE_HEADING + before
+    heading, _, rest = body[len(start) :].partition('\n\n')
+    before_at = f'\n\n{rest}'.find(f'\n\n{REPLAY_REPORT_BEFORE_HEADING}')
+    if before_at < 0:
+        return None
+    if heading.startswith('all pass on '):
+        return rest
+    if not heading.startswith('re-recorded ') or head_sha not in rest[:before_at]:
+        return None
+    before = rest[before_at:].lstrip('\n')
+    return f'{REPLAY_REPORT_RERECORDED}{head_sha[:10]}.\n\n{before}'
 
 
 @command(
