@@ -237,6 +237,25 @@ struct newcombo
 	
 	void reset_animation();
 	bool animate(bool force_next_frame = false);
+	// animate(), for animate_combos(): the common case (the frame doesn't advance) inline,
+	// with the qr_NEW_COMBO_ANIMATION check done once by the caller.
+	bool animate_tick(bool new_combo_animation)
+	{
+		if (aclk >= speed + (cur_frame ? 0 : delay))
+			return animate();
+		if (new_combo_animation)
+		{
+			// Same as animate(): re-derive the tile from the current frame.
+			tile = o_tile + (1 + skipanim) * cur_frame;
+			if (skipanimy)
+			{
+				if (int32_t rowoffset = TILEROW(tile) - TILEROW(o_tile))
+					tile += skipanimy * rowoffset * TILES_PER_ROW;
+			}
+		}
+		++aclk;
+		return false;
+	}
 	
 	int each_tile(std::function<bool(int32_t)> proc) const;
 	

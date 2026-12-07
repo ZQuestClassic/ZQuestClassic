@@ -254,19 +254,12 @@ void animate_combos()
 {
     update_combo_cycling();
     
+    bool new_combo_animation = get_qr(qr_NEW_COMBO_ANIMATION);
     for(word x = 0; x < animated_combos; ++x)
-    {
-        int32_t cid = animated_combo_table4[x][0];
-        
-		combobuf[cid].animate();
-    }
+        combobuf[animated_combo_table4[x][0]].animate_tick(new_combo_animation);
     
     for(word x = 0; x < animated_combos2; ++x)
-    {
-        int32_t cid = animated_combo_table24[x][0];
-        
-        combobuf[cid].animate();
-    }
+        combobuf[animated_combo_table24[x][0]].animate_tick(new_combo_animation);
 }
 
 /*
