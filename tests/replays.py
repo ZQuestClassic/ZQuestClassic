@@ -830,7 +830,6 @@ def _run_replays(
         # For pending tests, divide the frames to be run by the running average FPS.
         # If average FPS has not been established yet, use the rough estimate duration.
         for replay in pending_replays:
-            replay = replays_by_name[result.name]
             overhead = 10
             if avg_fps_established:
                 durs.append(overhead + replay.frames_limited() / avg_fps)
