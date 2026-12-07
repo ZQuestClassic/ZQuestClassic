@@ -1723,6 +1723,15 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 	if(wdata)
 	{
 		load_weap_data(*wdata, &wpnspr);
+		// Wand magic takes its settings from the book, but its movement (gravity,
+		// pitfalls, ...) belongs to the item that fired it. The book's movement flags
+		// are for the fire it makes - in old quests, those always obey gravity.
+		if(id == wMagic && valid_item_id(parentitem))
+		{
+			auto const& parent_data = itemsbuf.get(parentitem).weap_data;
+			if(&parent_data != wdata)
+				moveflags = parent_data.moveflags;
+		}
 	}
 	
 	if(id>wEnemyWeapons && id!=ewBrang && (Type&4)!=0)  // Increase speed of Aquamentus 2 fireballs
