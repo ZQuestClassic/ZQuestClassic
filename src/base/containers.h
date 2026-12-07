@@ -212,11 +212,7 @@ public:
 	value_type& at(size_type ind)
 	{
 		if(ind < this->true_sz)
-		{
-			if(cont.contains(ind))
-				return cont[ind];
-			return (cont[ind] = this->default_val);
-		}
+			return cont.try_emplace(ind, this->default_val).first->second;
 		throw std::out_of_range("Bad bounded_map access");
 	}
 
@@ -224,9 +220,8 @@ public:
 	{
 		if(ind < this->true_sz)
 		{
-			if(cont.contains(ind))
-				return cont.at(ind);
-			return this->default_val;
+			auto it = cont.find(ind);
+			return it != cont.end() ? it->second : this->default_val;
 		}
 		throw std::out_of_range("Bad bounded_map access");
 	}
