@@ -29,8 +29,8 @@
 # elsewhere. To rule that out, record your own on the commit before your change with
 # the command below, then build your change and assert as above. Your recorded copies
 # are asserted in place of the baselines (with a warning), and --use_pinned_baselines
-# switches back. The same goes for a local copy left from before a baseline was
-# re-pinned, which the warning tells apart:
+# switches back. A local copy that is merely an older baseline, left from before
+# it was re-pinned, is replaced with the pinned one without asking:
 #
 #   python scripts/replay_uploads.py --update --only_known_good
 #
@@ -167,7 +167,7 @@ parser.add_argument(
 parser.add_argument(
     '--use_pinned_baselines',
     action='store_true',
-    help='Replace any local copy of a known good replay that differs from its pinned baseline',
+    help='Replace any local copy of a known good replay that differs from its pinned baseline, even one recorded locally with --update (a stale download of an older baseline is always replaced)',
 )
 parser.add_argument(
     '--known_good_file',
@@ -480,13 +480,14 @@ def baseline_sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-# Whether an earlier commit of the known good file pinned a replay to this
-# baseline, which tells a stale local copy from one recorded locally.
+# Whether any commit of the known good file (on any branch, so that this holds
+# with an older commit checked out too) pinned a replay to this baseline, which
+# tells a stale local copy from one recorded locally.
 def was_pinned_baseline(sha: str) -> bool:
     try:
         return bool(
             subprocess.check_output(
-                ['git', 'log', '--format=%h', '-1', f'-S{sha}', '--', args.known_good_file],
+                ['git', 'log', '--all', '--format=%h', '-1', f'-S{sha}', '--', args.known_good_file],
                 cwd=root_dir,
                 stderr=subprocess.DEVNULL,
             ).strip()
@@ -957,19 +958,20 @@ def prepare_known_good_replays(wanted_keys: list[str], known_good: dict) -> list
         elif args.update:
             # About to be re-recorded anyway.
             download = False
+        elif was_pinned_baseline(baseline_sha(updated_path)):
+            # Just a download of a different pin (the pin changed since, or
+            # another commit is checked out). Nothing is lost by replacing
+            # it: every baseline stays in the bucket.
+            download = True
         else:
-            # A local copy that differs is probably a local --update, kept for
-            # the --assert that follows it (see the top of this file).
+            # A local copy that was never a baseline is probably a local
+            # --update, kept for the --assert that follows it (see the top
+            # of this file).
             download = args.use_pinned_baselines
             if not download and args.assertmode:
-                if was_pinned_baseline(baseline_sha(updated_path)):
-                    print(
-                        f'warning: {key} is an older pinned baseline, and the pin has changed since (run with --use_pinned_baselines to get the new one)'
-                    )
-                else:
-                    print(
-                        f'warning: {key} is not the pinned baseline, probably from a local --update (run with --use_pinned_baselines to restore it)'
-                    )
+                print(
+                    f'warning: {key} is not the pinned baseline, probably from a local --update (run with --use_pinned_baselines to restore it)'
+                )
         if download:
             print(f'downloading baseline: {key}')
             download_baseline(pin['baseline'], updated_path)

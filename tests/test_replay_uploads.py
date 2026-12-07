@@ -298,6 +298,13 @@ class TestReplayUploads(unittest.TestCase):
                 _, downloaded = self.prepare_known_good(known_good)
                 self.assertEqual(bool(downloaded), expect_download)
 
+        # Unless that copy is an older baseline (the pin changed since it was
+        # downloaded), which is replaced without being asked to.
+        self.set_args(assertmode=True)
+        with mock.patch.object(replay_uploads, 'was_pinned_baseline', lambda sha: True):
+            _, downloaded = self.prepare_known_good(known_good)
+        self.assertEqual(downloaded, [known_good[key]['baseline']])
+
     # Writes the known good file over `previous`, after a run of `keys` in
     # which `good_keys` passed. Returns what the file then has.
     def write_known_good(
