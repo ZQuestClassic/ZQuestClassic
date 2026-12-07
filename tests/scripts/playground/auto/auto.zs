@@ -2,6 +2,7 @@
 
 #include "auto/array_auto_resize.zs"
 #include "auto/bug_arc_fill.zs"
+#include "auto/bug_binding_registers.zs"
 #include "auto/bug_bitmap_blit_source_oob.zs"
 #include "auto/bug_block_unblockable_ignores_shields.zs"
 #include "auto/bug_breath_invalid_weapon.zs"
