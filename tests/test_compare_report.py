@@ -224,6 +224,24 @@ class TestCompareReport(unittest.TestCase):
         self.assertEqual(trim_roundtrip(content, [500], head=1000), content)
         self.assertEqual(trim_roundtrip('\n'.join(meta) + '\n', [5]), '\n'.join(meta) + '\n')
 
+    def test_hash_images_in_workers(self):
+        """Large reports hash their images in worker processes; the hashes
+        must be the ones hashing in this process gives, in the same order."""
+        paths = []
+        # Some the same image, with a non-ASCII name among them.
+        for i in range(9):
+            path = self.work_dir / f'snap ü {i}.png'
+            Image.new('RGB', (2, 2), [(255, 0, 0), (0, 255, 0), (0, 0, 255)][i % 3]).save(path)
+            paths.append(path)
+
+        expected = [compare_replays.hash_image(p) for p in paths]
+        self.assertEqual(len(set(expected)), 3)
+
+        original = compare_replays.MIN_IMAGES_FOR_WORKERS
+        compare_replays.MIN_IMAGES_FOR_WORKERS = 2
+        self.addCleanup(setattr, compare_replays, 'MIN_IMAGES_FOR_WORKERS', original)
+        self.assertEqual(compare_replays.hash_images(paths), expected)
+
     # Writes the snapshots of a replay run, each a 1x1 image of a color.
     def write_snapshots(self, run_dir: Path, name: str, colors_by_file: dict):
         run_dir.mkdir(parents=True, exist_ok=True)

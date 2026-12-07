@@ -11,8 +11,11 @@ import os
 import re
 import shlex
 import shutil
+import subprocess
+import sys
 
 from argparse import ArgumentTypeError
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import intervaltree
@@ -45,6 +48,58 @@ def hash_image(filename):
     return hashlib.md5(byte_io.getvalue()).hexdigest()
 
 
+# Below this many images, starting worker processes costs more than it saves.
+MIN_IMAGES_FOR_WORKERS = 2000
+
+
+# Hashes the images (see hash_image) in parallel, in the same order. Decoding
+# is most of the time a large report takes. Threads don't help much, as too
+# much of it holds the GIL, and a multiprocessing pool would re-import the
+# caller's main script in each worker (run_replay_tests.py runs everything at
+# import), so the workers are this script in its --hash_images mode instead.
+def hash_images(paths: list[Path]) -> list[str]:
+    num_workers = min(os.cpu_count() or 1, len(paths) // MIN_IMAGES_FOR_WORKERS)
+    if num_workers <= 1:
+        return [hash_image(path) for path in paths]
+
+    # Interleaved, so each worker gets a mix of large and small images.
+    chunks = [paths[i::num_workers] for i in range(num_workers)]
+    workers = [
+        subprocess.Popen(
+            [sys.executable, __file__, '--hash_images'],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            encoding='utf-8',
+            # Or the worker reads its stdin in the locale's encoding (Windows).
+            env={**os.environ, 'PYTHONUTF8': '1'},
+        )
+        for _ in chunks
+    ]
+    # Each worker's input is written from its own thread, so no worker waits
+    # on a full output pipe while its input is still being written.
+    with ThreadPoolExecutor(num_workers) as executor:
+        outputs = list(
+            executor.map(
+                lambda worker, chunk: worker.communicate(
+                    ''.join(f'{path.absolute()}\n' for path in chunk)
+                )[0],
+                workers,
+                chunks,
+            )
+        )
+    for worker in workers:
+        if worker.returncode != 0:
+            raise Exception(f'hashing images failed (exit code {worker.returncode})')
+
+    hashes = [None] * len(paths)
+    for i, output in enumerate(outputs):
+        chunk_hashes = output.split()
+        if len(chunk_hashes) != len(chunks[i]):
+            raise Exception('hashing images failed: a worker returned too few hashes')
+        hashes[i::num_workers] = chunk_hashes
+    return hashes
+
+
 # A `test_results` represents an invocation of run_replay_tests.py, including:
 #  - what platform it ran on
 #  - if run in CI, the workflow run id and git ref
@@ -69,26 +124,32 @@ def collect_test_results_from_dir(directory: Path) -> ReplayTestResults:
         )
     test_results.label = ' '.join(label_parts)
 
-    snapshot_paths = list(directory.rglob('*.zplay*.png'))
-    if not snapshot_paths:
-        print(f'{directory} has no snapshots')
-
     # Only process the last run of each replay.
     replay_runs: list[RunResult] = []
+    seen_names = set()
     for runs in reversed(test_results.runs):
         for run in runs:
-            if any(r for r in replay_runs if r.name == run.name):
+            if run.name in seen_names:
                 continue
+            seen_names.add(run.name)
             replay_runs.append(run)
 
-    for run in replay_runs:
+    snapshot_paths_by_run = [
+        list((directory / run.directory).rglob('*.zplay*.png')) for run in replay_runs
+    ]
+    all_snapshot_paths = [path for paths in snapshot_paths_by_run for path in paths]
+    if not all_snapshot_paths:
+        print(f'{directory} has no snapshots')
+    hashes = iter(hash_images(all_snapshot_paths))
+
+    for run, snapshot_paths in zip(replay_runs, snapshot_paths_by_run):
         snapshots = [
             {
                 'path': s,
                 'frame': int(re.match(r'.*\.zplay\.(\d+)', s.name).group(1)),
-                'hash': hash_image(s.absolute()),
+                'hash': next(hashes),
             }
-            for s in (directory / run.directory).rglob('*.zplay*.png')
+            for s in snapshot_paths
         ]
         if not snapshots:
             continue
@@ -431,16 +492,24 @@ def create_compare_report(
 
     snapshots_dir = out_dir / 'snapshots'
     snapshots_dir.mkdir()
+    # Each image is stored once, by hash, however many snapshots have it.
+    to_store: dict[str, Path] = {}
     for test_results in test_runs:
         for run in test_results.runs[0]:
             for snapshot in run.snapshots:
-                hashsum = snapshot['hash']
-                ext = snapshot['path'].suffix
-                filename = f'{hashsum}{ext}'
-                dest = snapshots_dir / filename
-                if not dest.exists():
-                    shutil.copy2(snapshot['path'].absolute(), dest)
-                snapshot['path'] = dest.relative_to(out_dir).as_posix()
+                filename = f"{snapshot['hash']}{snapshot['path'].suffix}"
+                to_store.setdefault(filename, snapshot['path'])
+                snapshot['path'] = f'snapshots/{filename}'
+
+    # Creating the files is most of the cost, which threads overlap (hard links
+    # are no faster, on macOS at least).
+    with ThreadPoolExecutor(8) as executor:
+        list(
+            executor.map(
+                lambda item: shutil.copyfile(item[1], snapshots_dir / item[0]),
+                to_store.items(),
+            )
+        )
 
     index_content = Path(f'{script_dir}/compare-resources/compare.html').read_text(
         'utf-8'
@@ -523,7 +592,11 @@ def start_webserver():
     httpd.serve_forever()
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and sys.argv[1:] == ['--hash_images']:
+    # A worker of hash_images: hashes the images listed on stdin, one per line.
+    for line in sys.stdin:
+        print(hash_image(line.rstrip('\n')))
+elif __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--workflow_run', type=int, action='append')
     parser.add_argument('--local', type=dir_path, action='append')
