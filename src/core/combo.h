@@ -181,6 +181,12 @@ struct newcombo
 	word nexttimer;
 	byte skipanimy;
 	byte animflags;
+	// Animation state, next to the fields above: animate_combos() touches these for
+	// every animated combo every frame, so keep them in the same cache line.
+	byte cur_frame;
+	byte aclk;
+	word delay;
+	int32_t o_tile;
 	zfix c_attributes[NUM_COMBO_ATTRIBUTES]; // combodata->Attributes[] and Screen->GetComboAttribute(pos, indx) / SetComboAttribute(pos, indx)
 	uint32_t usrflags; // combodata->Flags
 	uint16_t genflags; // general flags
@@ -203,9 +209,6 @@ struct newcombo
 	lazy_default<weapon_data, &weapon_data::def_data> misc_weap_data;
 	std::string label;
 	script_config scrconfig;
-	int32_t o_tile;
-	byte cur_frame;
-	byte aclk;
 	byte speed_mult = 1;
 	byte speed_div = 1;
 	zfix speed_add;
@@ -220,7 +223,6 @@ struct newcombo
 	
 	byte large_combo_dirs;
 	
-	word delay;
 	byte cs2_flash_duration;
 	
 	void set_tile(int32_t newtile);
