@@ -1,5 +1,8 @@
 #include "zc/zc_sys.h"
 
+#include <array>
+#include <climits>
+
 #include "allegro/gfx.h"
 #include "allegro/gui.h"
 #include "allegro/inline/draw.inl"
@@ -1838,21 +1841,33 @@ int current_item(int item_type, bool checkmagic, bool jinx_check, bool check_bun
 	}
 }
 
-std::unordered_map<int32_t, int32_t> itemcache;
-std::unordered_map<int32_t, int32_t> itemcache_cost;
+// The highest level owned item of each item type (see _c_item_id_internal), or
+// ITEMCACHE_EMPTY. Flat arrays rather than maps: this is looked up hundreds of times a frame.
+static constexpr int32_t ITEMCACHE_EMPTY = INT32_MIN;
+static auto make_empty_itemcache()
+{
+	std::array<int32_t, itype_max> cache;
+	cache.fill(ITEMCACHE_EMPTY);
+	return cache;
+}
+static std::array<int32_t, itype_max> itemcache = make_empty_itemcache();
+static std::array<int32_t, itype_max> itemcache_cost = make_empty_itemcache();
 
 void removeFromItemCache(int32_t itemclass)
 {
-	itemcache.erase(itemclass);
-	itemcache_cost.erase(itemclass);
+	if (unsigned(itemclass) < itype_max)
+	{
+		itemcache[itemclass] = ITEMCACHE_EMPTY;
+		itemcache_cost[itemclass] = ITEMCACHE_EMPTY;
+	}
 	cache_tile_mod_clear();
 }
 
 void flushItemCache(bool justcost)
 {
-	itemcache_cost.clear();
+	itemcache_cost.fill(ITEMCACHE_EMPTY);
 	if(!justcost)
-		itemcache.clear();
+		itemcache.fill(ITEMCACHE_EMPTY);
 	else if(replay_version_check(0,19))
 		return;
 
@@ -1885,10 +1900,8 @@ int _c_item_id_internal(int itemtype, bool checkmagic, bool jinx_check, bool che
 		&& (use_cost_cache || itemtype != itype_ring))
 	{
 		auto& cache = checkmagic && use_cost_cache ? itemcache_cost : itemcache;
-		auto res = cache.find(itemtype);
-		
-		if(res != cache.end())
-			return res->second;
+		if (unsigned(itemtype) < itype_max && cache[itemtype] != ITEMCACHE_EMPTY)
+			return cache[itemtype];
 	}
 	
 	int result = -1;
@@ -1942,7 +1955,7 @@ int _c_item_id_internal(int itemtype, bool checkmagic, bool jinx_check, bool che
 		}
 	}
 	
-	if(!(jinx_check || check_bunny)) //Can't cache jinx_check/check_bunny
+	if(!(jinx_check || check_bunny) && unsigned(itemtype) < itype_max) //Can't cache jinx_check/check_bunny
 	{
 		if (use_cost_cache)
 		{
