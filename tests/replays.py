@@ -891,14 +891,13 @@ def _run_replays(
             + sum(r.duration for r in active_results if r.frame)
         ) / 1000
         avg_fps = frames_so_far / durs_so_far if durs_so_far else 0
-        avg_fps_established = frames_so_far > 5000 and avg_fps
-        if not avg_fps_established:
+        if frames_so_far <= 5000 or not avg_fps:
             return 'ETA ...'
 
         durs = []
 
-        # For actives tests, divide the frames remaining by the running average FPS.
-        # If average FPS has not been established yet, use the rough estimate FPS.
+        # For active tests, divide the frames remaining by the test's own FPS once
+        # it has run long enough to trust it, else by the rough estimate FPS.
         for result in active_results:
             replay = replays_by_name[result.name]
             if result.frame and result.num_frames and result.fps:
@@ -914,19 +913,12 @@ def _run_replays(
                 continue
 
             # Test is still starting up.
-            if avg_fps_established:
-                durs.append(replay.frames_limited() / avg_fps)
-            else:
-                durs.append(replay.estimated_duration())
+            durs.append(replay.frames_limited() / avg_fps)
 
         # For pending tests, divide the frames to be run by the running average FPS.
-        # If average FPS has not been established yet, use the rough estimate duration.
         for replay in pending_replays:
             overhead = 10
-            if avg_fps_established:
-                durs.append(overhead + replay.frames_limited() / avg_fps)
-            else:
-                durs.append(overhead + replay.estimated_duration())
+            durs.append(overhead + replay.frames_limited() / avg_fps)
 
         s = compute_time(durs, concurrency)
         if s < 1:
@@ -940,10 +932,7 @@ def _run_replays(
         else:
             eta = f'ETA {int(s / 60)}m'
 
-        if avg_fps_established:
-            return f'{eta} | {int(avg_fps)} fps'
-        else:
-            return eta
+        return f'{eta} | {int(avg_fps)} fps'
 
     def get_summary_msg(eta: str):
         num_failing = len([r for r in results if not r.success])
