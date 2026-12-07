@@ -3,6 +3,7 @@ import functools
 import heapq
 import json
 import logging
+import math
 import os
 import platform
 import random
@@ -859,6 +860,126 @@ class RunReplayTestsProgress:
     summary: str
 
 
+# Until this many frames have been played, the speeds seen so far say too little
+# to estimate by.
+ETA_MIN_FRAMES = 5000
+# The time a replay takes beyond playing its frames (starting the process,
+# loading the quest), until a replay has finished to measure it by. Locally
+# it is about a quarter second.
+DEFAULT_REPLAY_OVERHEAD = 1
+
+
+def format_eta(s: float) -> str:
+    if s < 55:
+        return f'ETA {max(math.ceil(s / 5) * 5, 5)}s'
+    if s < 600:
+        m, sec = divmod(int(round(s / 10) * 10), 60)
+        return f'ETA {m}m{sec:02}s' if sec else f'ETA {m}m'
+    return f'ETA {round(s / 60)}m'
+
+
+def _quest_key(replay: Replay):
+    return replay.meta.get('qst_hash') or replay.meta.get('qst')
+
+
+def estimate_eta(
+    replays_by_name: dict[str, Replay],
+    results: list[RunResult],
+    active_results: list[RunResult],
+    pending_replays: list[Replay],
+    concurrency: int,
+    started_at: dict[str, float],
+    finished_at: dict[str, float],
+    now: float,
+) -> str:
+    """The time left, from how the replays run so far have gone.
+
+    `started_at` / `finished_at` are the timer() values of when each replay's
+    process was started and seen to finish.
+    """
+    if not active_results:
+        return ''
+
+    played = [r for r in results + active_results if r.frame and r.duration]
+    frames_so_far = sum(r.frame for r in played)
+    secs_so_far = sum(r.duration for r in played) / 1000
+    if frames_so_far <= ETA_MIN_FRAMES or not secs_so_far:
+        return 'ETA ...'
+    avg_fps = frames_so_far / secs_so_far
+
+    # How much faster this run is going than the estimates. Scaling the estimates
+    # by it keeps the measured speed differences between replays.
+    estimated_secs = sum(
+        r.frame / replays_by_name[r.name].estimated_fps() for r in played
+    )
+    speedup = estimated_secs / secs_so_far
+
+    # Replays of the same quest tend to run at a similar speed, which is the best
+    # guess for a replay that was never measured (such as an uploaded one).
+    quest_frames: dict[Any, int] = {}
+    quest_secs: dict[Any, float] = {}
+    for r in played:
+        key = _quest_key(replays_by_name[r.name])
+        quest_frames[key] = quest_frames.get(key, 0) + r.frame
+        quest_secs[key] = quest_secs.get(key, 0) + r.duration / 1000
+
+    measured_fps, _ = load_measured_fps()
+
+    def predicted_fps(replay: Replay):
+        key = _quest_key(replay)
+        if (
+            replay.name not in measured_fps
+            and quest_frames.get(key, 0) > ETA_MIN_FRAMES
+        ):
+            return quest_frames[key] / quest_secs[key]
+        return replay.estimated_fps() * speedup
+
+    overheads = [
+        max(finished_at[r.name] - started_at[r.name] - r.duration / 1000, 0)
+        for r in results
+        if r.duration and r.name in started_at and r.name in finished_at
+    ]
+    overhead = (
+        sum(overheads) / len(overheads) if overheads else DEFAULT_REPLAY_OVERHEAD
+    )
+
+    durs = []
+    for result in active_results:
+        replay = replays_by_name[result.name]
+        # A replay ends at the last frame of its input, or the -frame given.
+        frames_total = replay.frames_limited()
+        if result.num_frames:
+            frames_total = min(frames_total, result.num_frames)
+
+        if not (result.frame and result.fps):
+            # Still starting up.
+            elapsed = now - started_at.get(result.name, now)
+            durs.append(
+                max(overhead - elapsed, 0) + frames_total / predicted_fps(replay)
+            )
+            continue
+
+        if result.frame > 10000 or result.frame > frames_total * 0.1:
+            # Some replays tend to get much slower as they go on (ex: hero_of_dreams),
+            # which results in the estimate crawling up before it comes back down.
+            # Maybe a memory leak?
+            fps = result.fps
+        else:
+            fps = predicted_fps(replay)
+        durs.append(max(frames_total - result.frame, 0) / fps)
+
+    for replay in pending_replays:
+        durs.append(overhead + replay.frames_limited() / predicted_fps(replay))
+
+    # Replays are started in order as slots free up, so this is how they will be
+    # spread over the slots. https://stackoverflow.com/a/49721962/2788187
+    slots = [0] * concurrency
+    for t in durs:
+        heapq.heappush(slots, heapq.heappop(slots) + t)
+
+    return f'{format_eta(max(slots))} | {int(avg_fps)} fps'
+
+
 def _run_replays(
     ctx: RunReplayTestsContext, on_update: Callable[[], RunReplayTestsProgress]
 ) -> RunResult:
@@ -871,68 +992,20 @@ def _run_replays(
     active_tests: list[RunReplayTestGenerator] = []
     active_results = []
     replays_by_name = {r.name: r for r in replays}
+    started_at: dict[str, float] = {}
+    finished_at: dict[str, float] = {}
 
     def get_eta():
-        if not active_results:
-            return ''
-
-        # https://stackoverflow.com/a/49721962/2788187
-        def compute_time(tasks, X):
-            threads = [0] * X
-            for t in tasks:
-                heapq.heappush(threads, heapq.heappop(threads) + t)
-            return max(threads)
-
-        frames_so_far = sum(r.frame for r in results if r.frame) + sum(
-            r.frame for r in active_results if r.frame
+        return estimate_eta(
+            replays_by_name,
+            results,
+            active_results,
+            pending_replays,
+            concurrency,
+            started_at,
+            finished_at,
+            timer(),
         )
-        durs_so_far = (
-            sum(r.duration for r in results if r.frame)
-            + sum(r.duration for r in active_results if r.frame)
-        ) / 1000
-        avg_fps = frames_so_far / durs_so_far if durs_so_far else 0
-        if frames_so_far <= 5000 or not avg_fps:
-            return 'ETA ...'
-
-        durs = []
-
-        # For active tests, divide the frames remaining by the test's own FPS once
-        # it has run long enough to trust it, else by the rough estimate FPS.
-        for result in active_results:
-            replay = replays_by_name[result.name]
-            if result.frame and result.num_frames and result.fps:
-                if result.frame > 10000 or result.frame / result.num_frames > 0.1:
-                    # Some replays tend to get much slower as they go on (ex: hero_of_dreams),
-                    # which results in the estimate crawling up before it comes back down.
-                    # Maybe a memory leak?
-                    fps = result.fps
-                else:
-                    fps = replay.estimated_fps()
-                frames_left = result.num_frames - result.frame
-                durs.append(frames_left / fps)
-                continue
-
-            # Test is still starting up.
-            durs.append(replay.frames_limited() / avg_fps)
-
-        # For pending tests, divide the frames to be run by the running average FPS.
-        for replay in pending_replays:
-            overhead = 10
-            durs.append(overhead + replay.frames_limited() / avg_fps)
-
-        s = compute_time(durs, concurrency)
-        if s < 1:
-            eta = 'ETA ~1s'
-        elif s < 5:
-            eta = 'ETA ~5s'
-        elif s < 30:
-            eta = 'ETA ~30s'
-        elif s < 60:
-            eta = 'ETA ~1m'
-        else:
-            eta = f'ETA {int(s / 60)}m'
-
-        return f'{eta} | {int(avg_fps)} fps'
 
     def get_summary_msg(eta: str):
         num_failing = len([r for r in results if not r.success])
@@ -950,6 +1023,7 @@ def _run_replays(
             test_index = replays.index(replay)
             run_dir = runs_dir / replay.path.with_suffix('').name
             run_dir.mkdir(parents=True, exist_ok=True)
+            started_at[replay.name] = timer()
             active_tests.append(_run_replay_test(ctx, test_index, replay, run_dir))
 
         # Cleared before checking on the replays, so an exit from here on still ends the
@@ -973,6 +1047,7 @@ def _run_replays(
                 if _is_known_failure_test(result, ctx.arch):
                     result.success = True
                 results.append(result)
+                finished_at[result.name] = timer()
                 status[result.name] = 'finish'
                 any_finished = True
         active_tests = next_active_tests

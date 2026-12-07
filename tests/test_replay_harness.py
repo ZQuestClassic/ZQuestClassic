@@ -25,7 +25,9 @@ from replays import (
     RunResult,
     _is_known_failure_test,
     apply_test_filter,
+    estimate_eta,
     estimate_fps,
+    format_eta,
     get_replay_name,
     get_shards,
     group_arg,
@@ -424,6 +426,127 @@ def test_estimate_fps_measured_or_median(monkeypatch):
     monkeypatch.setattr(replays_module, 'estimate_divisor', 1)
     assert estimate_fps(make_replay('a.zplay')) == 4000
     assert estimate_fps(make_replay('never_measured.zplay')) == 2000
+
+
+# ---------------------------------------------------------------------------
+# estimate_eta
+# ---------------------------------------------------------------------------
+
+
+def make_result(name, frame, duration_ms, num_frames=None):
+    return RunResult(
+        name=name,
+        directory='',
+        path='',
+        frame=frame,
+        duration=duration_ms,
+        fps=int(frame / duration_ms * 1000) if frame else None,
+        num_frames=num_frames if num_frames is not None else frame,
+    )
+
+
+@pytest.fixture
+def eta_fps(monkeypatch):
+    monkeypatch.setattr(
+        replays_module, 'load_measured_fps', lambda: ({'m.zplay': 1000}, 2000)
+    )
+    monkeypatch.setattr(replays_module, 'estimate_divisor', 1)
+
+
+def eta(replays, results, active, pending, started=None, finished=None, now=0):
+    return estimate_eta(
+        {r.name: r for r in replays},
+        results,
+        active,
+        pending,
+        1,
+        started or {},
+        finished or {},
+        now,
+    )
+
+
+def test_format_eta():
+    assert format_eta(0.5) == 'ETA 5s'
+    assert format_eta(21) == 'ETA 25s'
+    assert format_eta(56) == 'ETA 1m'
+    assert format_eta(60) == 'ETA 1m'
+    assert format_eta(83) == 'ETA 1m20s'
+    assert format_eta(119) == 'ETA 2m'
+    assert format_eta(1000) == 'ETA 17m'
+
+
+def test_eta_needs_enough_frames(eta_fps):
+    a = make_replay('a.zplay', frames=100000)
+    assert eta([a], [], [], [a]) == ''
+    assert eta([a], [], [make_result('a.zplay', 4000, 1000, 100000)], []) == 'ETA ...'
+
+
+def test_eta_respects_frame_cap(eta_fps):
+    a = make_replay('a.zplay', frames=100000)
+    a.frame_arg = 20000
+    # 8000 frames left at 100 fps, not the 88000 left in the whole replay.
+    active = [make_result('a.zplay', 12000, 120000, num_frames=100000)]
+    assert eta([a], [], active, []) == 'ETA 1m20s | 100 fps'
+
+
+def test_eta_unmeasured_replay_goes_by_its_quest(eta_fps):
+    a = make_replay('a.zplay', frames=10000, qst='q1.qst')
+    b = make_replay('b.zplay', frames=40000, qst='q2.qst')
+    c = make_replay('c.zplay', frames=40000, qst='q2.qst')
+    p = make_replay('p.zplay', frames=60000, qst='q1.qst')
+    results = [
+        make_result('a.zplay', 10000, 10000),
+        make_result('b.zplay', 40000, 10000),
+    ]
+    active = [make_result('c.zplay', 40000, 10000)]
+    times = {'a.zplay': 0, 'b.zplay': 0}
+    finished = {'a.zplay': 10, 'b.zplay': 10}
+    # q1 ran at 1000 fps, so 60s - not the 20s the run's overall speed would give.
+    assert eta([a, b, c, p], results, active, [p], times, finished).startswith(
+        'ETA 1m |'
+    )
+
+
+def test_eta_measured_replay_scaled_by_run_speed(eta_fps):
+    x = make_replay('x.zplay', frames=20000, qst='q1.qst')
+    y = make_replay('y.zplay', frames=20000, qst='q1.qst')
+    m = make_replay('m.zplay', frames=100000, qst='q1.qst')
+    # Replays have run twice as fast as estimated, so m runs at 2 * 1000 fps.
+    results = [make_result('x.zplay', 20000, 5000)]
+    active = [make_result('y.zplay', 20000, 5000)]
+    out = eta([x, y, m], results, active, [m], {'x.zplay': 0}, {'x.zplay': 5})
+    assert out.startswith('ETA 50s |')
+
+
+def test_eta_measures_overhead(eta_fps):
+    x = make_replay('x.zplay', frames=10000)
+    y = make_replay('y.zplay', frames=10000)
+    z = make_replay('z.zplay', frames=200000)
+    results = [make_result('x.zplay', 10000, 5000)]
+    active = [make_result('y.zplay', 10000, 5000)]
+    # x took 8s for 5s of frames: 3s of overhead, on top of 100s for z's frames.
+    out = eta([x, y, z], results, active, [z], {'x.zplay': 0}, {'x.zplay': 8})
+    assert out.startswith('ETA 1m40s |')
+
+
+def test_eta_starting_replay_counts_remaining_overhead(eta_fps):
+    x = make_replay('x.zplay', frames=10000)
+    z = make_replay('z.zplay', frames=200000)
+    active = [make_result('x.zplay', 10000, 5000), make_result('z.zplay', None, None)]
+    # z started 0.5s ago: 0.5s of the default 1s overhead left, then 100s of
+    # frames.
+    out = estimate_eta(
+        {'x.zplay': x, 'z.zplay': z},
+        [],
+        active,
+        [],
+        2,
+        {'z.zplay': 99.5},
+        {},
+        100,
+    )
+    assert out.startswith('ETA 1m40s |')
 
 
 def test_measured_fps_file_is_valid():
