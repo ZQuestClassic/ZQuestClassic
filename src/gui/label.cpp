@@ -109,6 +109,9 @@ void Label::fitText()
 	for(i = 0; data[i] && (!maxLines || currentLine < maxLines); ++i)
 	{
 		char c = data[i];
+		// Measure whole characters, as they are drawn. A character can be several bytes.
+		int32_t ch = ugetc(data + i);
+		int32_t char_len = uwidth(data + i);
 		if(c == '\n')
 		{
 			char oc = data[i+1];
@@ -127,8 +130,12 @@ void Label::fitText()
 		}
 		else if(c == ' ')
 			lastSpace = i;
-		widthSoFar += char_length(f, c);
-		if(widthSoFar > actualWidth)
+		widthSoFar += char_length(f, ch);
+		if(widthSoFar <= actualWidth)
+		{
+			i += char_len - 1;
+		}
+		else
 		{
 			// Line's too long; try to put replace the last space with
 			// a line break. If there hasn't been one, just break it
