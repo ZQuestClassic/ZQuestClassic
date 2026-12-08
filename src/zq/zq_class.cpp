@@ -1157,6 +1157,9 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 	
 	int bridge_layer[4] = {-1, -1, -1, -1};
 	int max_bridge_layer = get_qr(qr_BRIDGES_ABOVE_2) ? 6 : 2;
+	bool water_layer = layer == -1
+		|| (layer == 0 && get_qr(qr_WATER_ON_LAYER_1))
+		|| (layer == 1 && get_qr(qr_WATER_ON_LAYER_2));
 	for(int32_t i=0; i<4; i++)
 	{
 		int32_t tx=((i&2)<<2)+x;
@@ -1189,16 +1192,23 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 		}
 		if (bridge_layer[i]-1 >= (get_qr(qr_OLD_BRIDGE_COMBOS) ? layer : layer+1))
 			continue;
-		if ((c.walk&(1<<(i+4))) && ((c.walk&(1<<i) && ((c.usrflags&cflag4)) && c.type == cWATER) || c.type == cSHALLOWWATER)) 
+		bool eff = c.walk & (1<<(i+4));
+		bool sol = c.walk & (1<<i);
+		bool is_liquid = combo_class_buf[c.type].water != 0;
+		// A liquid's "Solid is Land" / "Solid is Shallow Liquid" flags make its solid quarters not solid.
+		bool solid_is_not_solid = is_liquid && sol && (c.usrflags & (cflag3|cflag4));
+		bool shallow = eff && (c.type == cSHALLOWWATER || (c.type == cWATER && sol && (c.usrflags & cflag4)));
+		bool deep = eff && is_liquid && !solid_is_not_solid && water_layer && get_qr(qr_DROWN);
+		
+		if (deep)
+			rectfill(dest,tx,ty,tx+7,ty+7,vc(11));
+		if (shallow)
 		{
 			for(int32_t k=0; k<8; k+=2)
 				for(int32_t j=0; j<8; j+=2)
 					if(((k+j)/2)%2) rectfill(dest,tx+k,ty+j,tx+k+1,ty+j+1,vc(11));
 		}
-		if (!(c.walk&(1<<i) && ((c.usrflags&cflag3) || (c.usrflags&cflag4))) && (layer==-1 || (get_qr(qr_WATER_ON_LAYER_1) && layer == 0) || (get_qr(qr_WATER_ON_LAYER_2) && layer == 1)) && combo_class_buf[c.type].water!=0 && get_qr(qr_DROWN))
-			rectfill(dest,tx,ty,tx+7,ty+7,vc(11));
-			
-		if(c.walk&(1<<i) && !(combo_class_buf[c.type].water!=0 && ((c.usrflags&cflag3) || (c.usrflags&cflag4))))
+		if (sol && !solid_is_not_solid)
 		{
 			if(c.type==cLADDERHOOKSHOT && isstepable(MAPCOMBO(cx,cy)) && ishookshottable(cx,cy,i))
 			{
@@ -1313,6 +1323,9 @@ void zmap::put_walkflags_layered_external(BITMAP *dest,int32_t x,int32_t y,int32
 	
 	int bridge_layer[4] = {-1, -1, -1, -1};
 	int max_bridge_layer = get_qr(qr_BRIDGES_ABOVE_2) ? 6 : 2;
+	bool water_layer = layer == -1
+		|| (layer == 0 && get_qr(qr_WATER_ON_LAYER_1))
+		|| (layer == 1 && get_qr(qr_WATER_ON_LAYER_2));
 	for(int32_t i=0; i<4; i++)
 	{
 		int32_t tx=((i&2)<<2)+x;
@@ -1345,17 +1358,23 @@ void zmap::put_walkflags_layered_external(BITMAP *dest,int32_t x,int32_t y,int32
 		}
 		if (bridge_layer[i]-1 >= (get_qr(qr_OLD_BRIDGE_COMBOS) ? layer : layer+1))
 			continue;
-		if(!(c.walk&(1<<i) && ((c.usrflags&cflag3) || (c.usrflags&cflag4))) && (layer==-1 || (get_qr(qr_WATER_ON_LAYER_1) && layer == 0) || (get_qr(qr_WATER_ON_LAYER_2) && layer == 1)) && combo_class_buf[c.type].water!=0 && get_qr(qr_DROWN))
-			rectfill(dest,tx,ty,tx+7,ty+7,vc(11));
+		bool eff = c.walk & (1<<(i+4));
+		bool sol = c.walk & (1<<i);
+		bool is_liquid = combo_class_buf[c.type].water != 0;
+		// A liquid's "Solid is Land" / "Solid is Shallow Liquid" flags make its solid quarters not solid.
+		bool solid_is_not_solid = is_liquid && sol && (c.usrflags & (cflag3|cflag4));
+		bool shallow = eff && (c.type == cSHALLOWWATER || (c.type == cWATER && sol && (c.usrflags & cflag4)));
+		bool deep = eff && is_liquid && !solid_is_not_solid && water_layer && get_qr(qr_DROWN);
 		
-			
-		if ((c.walk&(1<<(i+4))) && ((c.walk&(1<<i) && ((c.usrflags&cflag4)) && c.type == cWATER) || c.type == cSHALLOWWATER)) 
+		if (deep)
+			rectfill(dest,tx,ty,tx+7,ty+7,vc(11));
+		if (shallow)
 		{
 			for(int32_t k=0; k<8; k+=2)
 				for(int32_t j=0; j<8; j+=2)
 					if(((k+j)/2)%2) rectfill(dest,tx+k,ty+j,tx+k+1,ty+j+1,vc(11));
 		}
-		if(c.walk&(1<<i) && !(combo_class_buf[c.type].water!=0 && ((c.usrflags&cflag3) || (c.usrflags&cflag4))))
+		if (sol && !solid_is_not_solid)
 		{
 			if(c.type==cLADDERHOOKSHOT && isstepable(MAPCOMBO3(map, screen, layer, cx,cy)) && ishookshottable(map, screen, cx,cy,i) && layer < 0)
 			{
