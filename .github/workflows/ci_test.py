@@ -98,6 +98,10 @@ def replay_tests(ctx: CiContext, args):
         test_results_dir = test_results_dir.with_name(
             f"{test_results_dir.name}-nooptimizezasm"
         )
+    # A local run has no run id of its own, so it reuses a folder. Results left
+    # by the last one would make run_replay_tests.py stop and ask about them.
+    if args.run_id == "local" and test_results_dir.exists():
+        shutil.rmtree(test_results_dir)
     test_results_dir.mkdir(parents=True, exist_ok=True)
 
     base_cmd = [
