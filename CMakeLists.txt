@@ -814,6 +814,7 @@ set(base_sources
 	src/base/process_management.cpp
 	src/base/random.cpp
 	src/base/sin1.cpp
+	src/base/utf8.cpp
 	src/base/util.cpp
 	src/base/version.cpp
 	src/base/win_encoding.cpp
@@ -873,6 +874,7 @@ if(WANT_ZC_TESTS)
 		src/base/zc_math_test.cpp
 		src/base/zfix_test.cpp
 		src/base/containers_test.cpp
+		src/base/utf8_test.cpp
 		src/base/util_test.cpp
 		src/base/process_management_test.cpp
 		src/base/win_encoding_test.cpp
