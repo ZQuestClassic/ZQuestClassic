@@ -1,5 +1,6 @@
 #include "gui/label.h"
 #include "base/check.h"
+#include "base/utf8.h"
 #include "gui/common.h"
 #include "gui/dialog.h"
 #include "gui/dialog_runner.h"
@@ -108,9 +109,13 @@ void Label::fitText()
 	int32_t max_width = 0;
 	int32_t i;
 	auto max_line = maxLines ? maxLines : 200;
+	const char* text_end = data + text_fit.size();
 	for(i = 0; data[i] && currentLine < max_line; ++i)
 	{
 		char c = data[i];
+		// Measure whole characters, as they are drawn. A character can be several bytes.
+		int32_t char_len;
+		int32_t ch = utf8::decode(std::string_view(data + i, text_end - (data + i)), 0, &char_len);
 		if(c == '\n')
 		{
 			char oc = data[i+1];
@@ -129,8 +134,12 @@ void Label::fitText()
 		}
 		else if(c == ' ')
 			lastSpace = i;
-		widthSoFar += char_length(f, c);
-		if(widthSoFar > actualWidth)
+		widthSoFar += char_length(f, ch);
+		if(widthSoFar <= actualWidth)
+		{
+			i += char_len - 1;
+		}
+		else
 		{
 			// Line's too long; try to put replace the last space with
 			// a line break. If there hasn't been one, just break it
