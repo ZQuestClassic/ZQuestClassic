@@ -140,8 +140,6 @@ enum QR
 	//
 	// If disabled, and the rule 'BS-Zelda Animation Quirks' is disabled, the Hero gains a -2 y offset when in dungeons.Having either this or
 	// 'BS-Zelda Animation Quirks' enabled will disable this -2 y offset in dungeons.
-	//
-	// @versionadded 3.0
 	qr_HERODUNGEONPOSFIX,
 
 	// 'Items Held Above Hero's Head Continue To Animate'
@@ -199,8 +197,6 @@ enum QR
 	// weapons. Though Candle and Book-created fire weapons are determined by the item editor for those items now, this rule still affects
 	// script-created Hero fire weapons. If disabled, the Hero will take damage from script created Hero fire weapons, even though they are Hero
 	// weapons and not enemy weapons.
-	//
-	// @versionadded 3.0
 	qr_FIREPROOFHERO,
 
 	// 'Scripted Bomb LWeapons Hurt Hero'
@@ -332,8 +328,6 @@ enum QR
 	// 'Invincible Hero Flickers'
 	//
 	// If enabled, the Hero will flicker when invincible or after taking damage instead of flashing colors.
-	//
-	// @versionadded 3.0
 	qr_HEROFLICKER,
 
 	// 'Shadows Flicker'
@@ -363,14 +357,8 @@ enum QR
 	//
 	// If enabled, pushed blocks will use the CSet of their combo when pushed. Otherwise, if disabled, they will use CSet 9.
 	qr_PUSHBLOCKCSETFIX,
-	// @deprecated
-	//
-	// @versionadded 3.0
-	qr_TRANSLUCENTDIVINEPROTECTIONROCKET_DEP,
-	// @deprecated
-	//
-	// @versionadded 3.0
-	qr_FLICKERINGDIVINEPROTECTIONROCKET_DEP,
+	qr_TRANSLUCENTDIVINEPROTECTIONROCKET_DEP, // @deprecated
+	qr_FLICKERINGDIVINEPROTECTIONROCKET_DEP, // @deprecated
 
 	// 'Combo Cycling On Layers'
 	//
@@ -654,8 +642,6 @@ enum QR
 	//
 	// Normally, the Hero can be hurt by their own fire weapons even if they are invincible from some source, like the clock item or scripts.
 	// Enabling this rule disables this, making them actually invincible.
-	//
-	// @versionadded 3.0
 	qr_FIREPROOFHERO2,
 
 	// 'No Position Offset Of Screen Items'
@@ -813,8 +799,6 @@ enum QR
 	// In older versions, Ganon Rooms used to call the function that reset the dmap's intro clock. This normally wouldn't do anything as it checks
 	// if you've already visited the dmap, but in certain circumstances this could allow Ganon to repeat the dmap's intro string. Enabling this
 	// will recreate this behavior.
-	//
-	// @versionadded 3.0
 	qr_GANONINTRO,
 	qr_MELEEMAGICCOST, // @deprecated
 
@@ -851,10 +835,7 @@ enum QR
 	// Otherwise, if disabled, they will be hidden from your inventory and be unselectable if you run out of ammo, until you get more ammo for it.
 	qr_NEVERDISABLEAMMOONSUBSCREEN,
 	qr_ITEMSCRIPTSKEEPRUNNING, // 'Item Scripts Continue To Run'
-	// 'Scripts Draw When Stepping Forward In Dungeons'
-	//
-	// @versionadded 3.0
-	qr_SCRIPTSRUNINHEROSTEPFORWARD,
+	qr_SCRIPTSRUNINHEROSTEPFORWARD, // 'Scripts Draw When Stepping Forward In Dungeons'
 
 	// 'Fix Scripts Running During Scrolling'
 	//
@@ -862,10 +843,7 @@ enum QR
 	// frame of scrolling. It also will not run prewaitdraw scripts at the end of scrolling (for when dmap did not change).
 	qr_FIXSCRIPTSDURINGSCROLLING,
 	qr_SCRIPTDRAWSINWARPS, // 'Scripts Draw During Warps'
-	// @deprecated
-	//
-	// @versionadded 3.0
-	qr_DYINGENEMYESDONTHURTHERO,
+	qr_DYINGENEMYESDONTHURTHERO, // @deprecated
 
 	// 'Triforce in Cellar Warps Hero Out'
 	//
@@ -1029,8 +1007,6 @@ enum QR
 	// 'Mirrors Use Weapon Center for Collision'
 	//
 	// If enabled, mirror/prism combos activate when the center of a weapon hits them, instead of when the edge hits them.
-	//
-	// @versionadded 3.0
 	qr_MIRRORS_USE_WEAPON_CENTER,
 
 	// 'Custom Combos Work On Layers 1 And 2'
@@ -1101,8 +1077,6 @@ enum QR
 	// 'Weapons Cannot Stunlock Enemies (block)'
 	//
 	// If enabled, enemies that are already stunned block any further stunning attacks. This prevents re-stunning them to keep them stunlocked.
-	//
-	// @versionadded 3.0
 	qr_NO_STUNLOCK_BLOCK,
 
 	// 'Higher Maximum Playtime'
@@ -1506,10 +1480,7 @@ enum QR
 	// ladder takes priority. If this rule is disabled, the flippers take priority. Note that flippers always take priority when entering into
 	// water from the left or right, regardless of this rule.
 	qr_OLD_210_WATER,
-	// @deprecated
-	//
-	// @versionadded 3.0
-	qr_8WAY_SHOT_SFX_DEP,
+	qr_8WAY_SHOT_SFX_DEP, // @deprecated
 
 	// 'BS Zelda uses walking sprites for swimming'
 	//
@@ -2178,39 +2149,29 @@ enum QR
 	//
 	// If checked, read/write to 'Game->Generic[GEN_CONTINUEHEARTS]' is in 'Hearts'. Otherwise, it will be in 'HP'. (Has no effect if
 	// 'Game->Generic[GEN_CONTINUEISPERCENT]' is true)
-	//
-	// @versionadded 3.0
 	qr_SCRIPT_CONTHP_IS_HEARTS,
 
 	// 'Allow Multiple Platform FFCs'
 	//
 	// If checked, more than one FFC with the 'Platform' flag can move the Hero in a single frame. Otherwise, the first 'Platform' FFC to move the
 	// Hero will prevent other platforms from moving the Hero that frame.
-	//
-	// @versionadded 3.0
 	qr_MULTI_PLATFORM_FFC,
 
 	// 'Separate Tap SFX for bombable walls'
 	//
 	// If checked, bombable walls will use a separate SFX 'Sword Tap (Hollow)' when tapped against, instead of the default 'Sword Tap' sound.
 	// (sounds set in the Misc SFX menu)
-	//
-	// @versionadded 3.0
 	qr_SEPARATE_BOMBABLE_TAPPING_SFX,
 
 	// 'Broken Subscreen Ammo Costs'
 	//
 	// If enabled, bombs/super bombs will check the bomb/sbomb counters to be usable, regardless of what their Cost Counters are set to.
-	//
-	// @versionadded 3.0
 	qr_BROKEN_BOMB_AMMO_COSTS,
 
 	// 'Conveyors work on all layers + ffcs'
 	//
 	// Conveyor combos work on all layers + ffcs. If multiple conveyors overlap, only the highest layer conveyor will apply. (FFCs count as above
 	// all layers for this)
-	//
-	// @versionadded 3.0
 	qr_CONVEYORS_ALL_LAYERS,
 
 	// 'Broken WarpEx Music'
@@ -2220,22 +2181,16 @@ enum QR
 	// occur (Always resetting if it's off, and always continuing if it's on).
 	//
 	// If disabled, the reset and continue flags will work separately, not using the old behavior.
-	//
-	// @versionadded 3.0
 	qr_OLD_BROKEN_WARPEX_MUSIC,
 
 	// 'Broken Lifting/Swimming'
 	//
 	// If enabled, lifted objects won't be dropped when swimming, even when lift gloves are set to not allow lifting while swimming.
-	//
-	// @versionadded 3.0
 	qr_BROKEN_LIFTSWIM,
 
 	// 'Broken Push (Generic) locking'
 	//
 	// If enabled, Push (Generic) combos won't lock into place via the 'Pushed' flag (ex. 'clicking into place' for a block trigger)
-	//
-	// @versionadded 3.0
 	qr_BROKEN_GENERIC_PUSHBLOCK_LOCKING,
 
 	// 'Broken Enemy Fire/Arrow Reflecting'
@@ -2243,15 +2198,11 @@ enum QR
 	// If enabled, Enemy Fire/Arrows won't reflect off of Hero shields, even when the reflect flag is set.
 	//
 	// Enemy 'Fire 2' will, contrarily, ALWAYS be BLOCKED by Hero shields, regardless of block/reflect flags.
-	//
-	// @versionadded 3.0
 	qr_BROKEN_FLAME_ARROW_REFLECTING,
 
 	// 'Enemy Fire Lights New Dark Rooms'
 	//
 	// If enabled, enemy fire weapons will emit light by default, as Hero fire does.
-	//
-	// @versionadded 3.0
 	qr_EW_FIRE_EMITS_LIGHT,
 
 	// 'New Darkness Trans Layer Stacking'
@@ -2259,21 +2210,21 @@ enum QR
 	// If enabled, new dark rooms with multiple transparent layers will stack the transparency. Otherwise, the transparency will not stack, drawing
 	// only one layer.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.9
 	qr_NEWDARK_TRANS_STACKING,
 
 	// 'Old 'Hero->Warp' Return Square'
 	//
 	// If checked, 'Hero->Warp()' uses the return square of the current screen's Sidewarp A. Otherwise, it uses return square A.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_OLD_HERO_WARP_RETSQUARE,
 
 	// 'Broken Pushblock Top-Half Solids'
 	//
 	// If enabled, blocks will ignore the top half combo solidity when being pushed.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_BROKEN_PUSHBLOCK_TOP_HALF_SOLIDS,
 
 	// 'Pushblock Flag Cloning'
@@ -2281,7 +2232,7 @@ enum QR
 	// If enabled, pushblocks will clone any non-'Push' placed flag (only numbered 59 or higher, except `Push (Generic)` which does all) on them to
 	// every square they stop in.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_BROKEN_PUSHBLOCK_FLAG_CLONING,
 
 	// 'Old Landing SFX'
@@ -2289,7 +2240,7 @@ enum QR
 	// If enabled, water will use the old hardcoded splash sound when landing in it. Otherwise, the landing sound set for each combo will be used
 	// instead.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_OLD_LANDING_SFX,
 
 	// ''Burning' triggers don't count as 'weapon triggers''
@@ -2297,14 +2248,14 @@ enum QR
 	// If enabled, weapons triggering the 'Burning' trigger causes will not count as 'weapon triggers' for purposes of other trigger flags such as
 	// 'Kill Triggering Weapon' and 'Weapon Separate Triggers'
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_FIRE_LEVEL_TRIGGERS_ARENT_WEAPONS,
 
 	// 'Blocks Drown In Liquid'
 	//
 	// Pushable blocks can drown in liquid, similarly to the hero.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_BLOCKS_DROWN,
 
 	// 'Strings on Layer 6 Draw Above Layer 7'
@@ -2313,20 +2264,22 @@ enum QR
 	//
 	// If disabled, these strings draw directly UNDER the subscreen instead.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_LAYER6_STRINGS_OVER_SUBSCREEN,
 
 	// 'Pushblocks Fall In Sideview'
 	//
 	// Pushable blocks fall in sideview (after being pushed only)
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.10
 	qr_PUSHBLOCKS_FALL_IN_SIDEVIEW,
 
 	// 'Broken Sideview Icy Floor'
 	//
 	// If enabled, 'Icy Floor' combos will use the same collision checks in sideview as overview. If disabled, icy floor takes effect underneath
 	// your feet (the combo you are *standing on*) instead.
+	//
+	// @versionadded 2.55.10
 	qr_BROKEN_ICY_FLOOR_SIDEVIEW,
 
 	// 'Broken System Colors'
@@ -2339,11 +2292,16 @@ enum QR
 	//
 	// @versionadded 3.0
 	qr_BROKEN_SYSTEM_COLORS,
-	qr_WEAPONS_EXTRA_SPAWN_FRAME, // 'Weapons Scripts run an extra frame on spawning'
+	// 'Weapons Scripts run an extra frame on spawning'
+	//
+	// @versionadded 2.55.10
+	qr_WEAPONS_EXTRA_SPAWN_FRAME,
 
 	// 'Sometimes scroll over pits/water'
 	//
 	// If checked, the player may be able to scroll over thin patches of liquid/pitfall combos that are close to the screen edge.
+	//
+	// @versionadded 2.55.10
 	qr_BROKEN_SCROLL_INSTEAD_OF_DROWN_FALL,
 
 	// 'Lifted Weapons Run Scripts'
@@ -2393,11 +2351,15 @@ enum QR
 	//
 	// If checked, Block Hole flags placed on Pitfalls will use the next combo of the pitfall (if the pitfall and block are on the same layer). If
 	// unchecked, it will use the next combo of the block as usual.
+	//
+	// @versionadded 2.55.11
 	qr_BROKEN_BLOCKHOLE_PITFALLS,
 
 	// ''Custom Weapon's ignore size flags'
 	//
 	// If checked, Custom Weapons will not properly set their Extend value, causing changes to tile width/height to not visually appear.
+	//
+	// @versionadded 2.55.11
 	qr_CUSTOM_WEAPON_BROKEN_SIZE,
 
 	// 'Old Weapon Reflection'
@@ -2411,6 +2373,8 @@ enum QR
 	//
 	// If checked, enemies, weapons, and items will fall/drown using a hardcoded 16x16 hitbox instead of their actual hitbox, and enemies/items
 	// will not drown in sideview.
+	//
+	// @versionadded 2.55.11
 	qr_OLD_SPRITE_FALL_DROWN,
 
 	// 'Old Terminal Velocity'
@@ -2494,13 +2458,15 @@ enum QR
 	// 'Old Pitfall Sensitivity'
 	//
 	// If enabled, pitfall combos will be less sensitive, allowing them to be walked over in some cases.
+	//
+	// @versionadded 2.55.11
 	qr_OLD_PIT_SENSITIVITY,
 
 	// 'Active Shields and Roc Items on Buttons don't run scripts'
 	//
 	// If enabled, shields with 'Active Use' checked, and Roc Items with 'Button' set to non-zero, will not run their Action Script.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.12
 	qr_ACTIVE_SHIELD_PASSIVE_ROC_NO_SCRIPT,
 
 	// 'Map Button Closes Subscreen'
@@ -2524,7 +2490,7 @@ enum QR
 	//
 	// Otherwise, the Active/Map subscreen will match the height based on the 'Hide Bottom 8 Pixels' setting.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.12
 	qr_ACTIVE_SUB_IGNORE_8PX,
 
 	// 'Mirror/Prism Combos Work On FFCs'
@@ -2545,7 +2511,7 @@ enum QR
 	//
 	// If checked, the 'DrawCombo' function will always treat the value of 'frame' as '-1'.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.13
 	qr_DRAWCOMBO_IGNORES_FRAME,
 	// 'Scripts use 6-bit color (0-63) instead of 8-bit (0-255)'
 	//
@@ -2556,18 +2522,24 @@ enum QR
 	//
 	// If disabled, the hero position will be accurately updated and clamped to the visible viewport during each frame of a scroll. Otherwise, it
 	// will be off by a few pixels, especially towards the end of a scroll.
+	//
+	// @versionadded 2.55.9
 	qr_BROKEN_SCRIPTS_SCROLLING_HERO_POSITION,
 
 	// 'Hide Bottom 8 Pixels'
 	//
 	// If enabled, the bottom 8 pixels of the screen are never shown. Note that if disabled, active subscreens are still only 168 pixels tall,
 	// though overlay subscreens would be 230 instead of 224.
+	//
+	// @versionadded 2.55.9
 	qr_HIDE_BOTTOM_8_PIXELS,
 
 	// 'Broken Script Drawing Bitmap Draw Origin'
 	//
 	// If enabled, bitmap draw commands incorrectly use Screen->DrawOrigin, resulting in unexpected offsets for bitmap drawing. This only affects
 	// quests made in 2.55.9 or later.
+	//
+	// @versionadded 2.55.10
 	qr_BROKEN_SCRIPTS_BITMAP_DRAW_ORIGIN,
 
 	// 'Inverted Dark Combo Triggers'
@@ -2588,6 +2560,8 @@ enum QR
 	// 'Rope enemies speed is not configurable'
 	//
 	// If disabled, when misc attribute 10 is positive for rope enemies it will be used to configure the charging speed.
+	//
+	// @versionadded 2.55.10
 	qr_ROPE_ENEMIES_SPEED_NOT_CONFIGURABLE,
 
 	// 'Scripts bound index for some internal arrays'
@@ -2622,14 +2596,14 @@ enum QR
 	//
 	// If unchecked, the FFC only checks for changers from where it re-entered the screen.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.17
 	qr_BROKEN_FFC_WRAP_CHANGERS,
 
 	// 'Can Turn While Charging Quake Hammer'
 	//
 	// If enabled, the player can change direction while charging the Quake Hammer, as in 2.50.0 and 2.50.1.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.17
 	qr_TURN_WHILE_CHARGING_HAMMER,
 
 	// 'Scripts truncate strings to fit too-small arrays'
@@ -2639,7 +2613,7 @@ enum QR
 	//
 	// If unchecked, the array grows to fit what is written.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.20
 	qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
 
 	// 'Old (Buggy) ZScript Volume Access'
@@ -2666,8 +2640,6 @@ enum QR
 	// 'Broken Sideview Sprite Jump'
 	//
 	// If enabled, certain sprites (enemy, weapon, and item) will stick to the ground in sideview and cannot be made to jump off via script.
-	//
-	// @versionadded 3.0
 	qr_BROKEN_SIDEVIEW_SPRITE_JUMP,
 
 	// ''DrawTile' tall draws wrap poorly'
@@ -2675,7 +2647,7 @@ enum QR
 	// If checked, 'DrawTile' draws taller than 1 tile will wrap each tile to the next row, instead of wrapping the entire block to the row after
 	// the block.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.13
 	qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY,
 
 	// 'Buggy Wind w/ multiple on-screen'
@@ -2683,14 +2655,14 @@ enum QR
 	// If multiple wind lweapons are on screen and the player is in one, the player will lose track of which wind they are in, and teleport between
 	// them.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.13
 	qr_BUGGY_MULTIPLE_WIND,
 
 	// 'No enemy death event for segmented enemy cores'
 	//
 	// If enabled, some enemy types 'core' enemy / main body will not issue a death event for generic scripts.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.13
 	qr_NO_DEATH_EVENTS_FOR_SEGMENTED_ENEMY_CORES,
 
 	// 'Broken Combo Change + 'Copycat' triggers'
@@ -2698,7 +2670,7 @@ enum QR
 	// If enabled, triggering a combo that changes the combo and triggers a copycat, the combo it changes into will be IMMEDIATELY triggered by the
 	// same copycat effect.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.13
 	qr_BROKEN_COPYCAT_SELF_TRIGGER,
 
 	// 'Broken Liquid Passive Damage'
@@ -2716,7 +2688,7 @@ enum QR
 	// If enabled, some combo trigger effects may cause the same trigger to trigger again. This may have negative effects, such as double-charging
 	// a cost, or toggling a state on and back off instead of just on.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.13
 	qr_BROKEN_SELF_TRIGGERING_TRIGGERS,
 
 	// 'Old Item Hitboxes'
@@ -2743,7 +2715,7 @@ enum QR
 	// If enabled, boomerangs and hookshots with 0 power set in the item editor will ignore script changes to their power (including via Enemy Hit
 	// generic events) when hitting enemies with 'Damaged by Power 0 weapons' unchecked.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.14
 	qr_BROKEN_0_DAMAGE_BRANG_HSHOT,
 
 	// 'Pause Sliding While Attacking'
@@ -2758,14 +2730,14 @@ enum QR
 	//
 	// If enabled, Spin Tile combos won't change combos when activating.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.14
 	qr_BROKEN_SPINTILE_COMBO_CHANGE,
 
 	// 'Sprite Light Radius Ignores Hit Offsets'
 	//
 	// If enabled, sprites that emit light will ignore hit offsets when calculating the center position.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.14
 	qr_LIGHT_RADIUS_IGNORE_HIT_OFFSETS,
 
 	// 'Broken Solid Conveyors in Sideview'
@@ -2801,7 +2773,7 @@ enum QR
 	//
 	// If enabled, moving Pushblocks will not count towards trigger groups.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_BROKEN_PUSHBLOCK_TRIGGER_GROUPS,
 
 	// 'Old Layer Draw Order'
@@ -2824,7 +2796,7 @@ enum QR
 	//
 	// When enabled, BS Overworlds will show rooms marked on the map even without that level's Map item.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_BS_OW_IGNORES_MAP_ITEM,
 
 	// 'Broken Enemy Sideview Platform Hitbox'
@@ -2832,7 +2804,7 @@ enum QR
 	// When enabled, enemies will use their old hit detection for sideview hitboxes, which doesn't properly check the correct size of the hitbox,
 	// or account for hit offsets.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_BROKEN_ENEMY_SIDEVIEW_PLATFORM_HITBOX,
 
 	// 'Hazard Respawn Half-Gridlock'
@@ -2843,7 +2815,7 @@ enum QR
 	// Related QRs:
 	// - [qr_OLD_RESPAWN_POINTS|Classic Hazard Respawn Points]
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_RESPAWN_POINTS_HALF_GRID,
 
 	// 'Broken Solids Pushing Player'
@@ -2851,14 +2823,14 @@ enum QR
 	// When enabled, moving solid objects won't be able to push the player into pitfall combos, but WILL be able to push them while they are
 	// drowning/falling.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_BROKEN_PLAYER_SOLIDPUSH,
 
 	// 'Rerolled Drops Always Roll 'Nothing''
 	//
 	// If enabled, drops that would be 'rerolled' instead become 'Nothing' drops.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_SMARTDROPS_NOTHING,
 
 	// 'Bridges Cover Less Stuff'
@@ -2916,7 +2888,7 @@ enum QR
 	//
 	// If checked, Chest, Signpost, and Lockblock combos will work even above layer 2.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_CHESTS_SIGNS_LOCKBLOCKS_ABOVE_2,
 
 	// 'Knockback knocks Hero through Sideview Platforms'
@@ -2924,7 +2896,7 @@ enum QR
 	// When enabled, the Hero's knockback collision check doesn't account for sideview platforms, knocking the player through them rather than
 	// stopping on them.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_KNOCKBACK_THROUGH_PLATFORMS,
 
 	// 'Broken FFC Solids in Sideview'
@@ -2932,7 +2904,7 @@ enum QR
 	// When enabled, the code used for ffc 'platform's in sideview uses broken collision checks, and player ceiling / floor collision will not
 	// properly account for off-grid solidity, possibly clipping the player into solid ffcs.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_BROKEN_SIDEVIEW_SOLID_FFC_COLLISION,
 
 	// 'Old Summoner Counts'
@@ -2952,14 +2924,14 @@ enum QR
 	//
 	// If disabled, these enemies will instead add a multiple of 20 large enough to be on a tile not in a row already used by the animation.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_BROKEN_LARGE_ARMOS_ANIM,
 
 	// 'Broken SCC Map Args'
 	//
 	// When enabled, some SCCs checking or setting states on other screens will use the wrong Map, off-by-1 from the specified map.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.15
 	qr_BROKEN_SCC_MAP_ARGS,
 
 	// 'Old Long SCC Args'
@@ -3008,7 +2980,7 @@ enum QR
 	// This reaches one tile further when the player is standing halfway between two tiles vertically, such as after walking up as far as possible
 	// against solid water. Some 2.10 quests require this to pound a post across a gap.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.17
 	qr_OLD_210_HAMMER_POUND_REACH,
 	qr_PARSER_250DIVISION = 80 * 8, // @deprecated
 
@@ -3039,17 +3011,11 @@ enum QR
 	qr_NOITEMWAITDRAW, // 'No Item Script Waitdraw()'
 	qr_TRACESCRIPTIDS, // 'Print Script Metadata on Traces'
 	qr_FIXDRUNKINPUTS, // 'Writing to INPUT Overrides Drunk State'
-	// @deprecated
-	//
-	// @versionadded 3.0
-	qr_PARSER_BINARY_32BIT,
+	qr_PARSER_BINARY_32BIT, // @deprecated
 	qr_ALWAYS_DEALLOCATE_ARRAYS, // @deprecated
 	qr_ONDEATH_RUNS_AFTER_DEATH_ANIM, // 'Hero OnDeath script runs AFTER engine death animation'
 	qr_DISALLOW_SETTING_RAFTING, // 'Don't Allow Setting Action to Rafting'
-	// 'Weapons Live One Extra Frame With WDS_DEAD'
-	//
-	// @versionadded 3.0
-	qr_WEAPONS_EXTRA_DEATH_FRAME,
+	qr_WEAPONS_EXTRA_DEATH_FRAME, // 'Weapons Live One Extra Frame With WDS_DEAD'
 	qr_250WRITEEDEFSCRIPT, // 'Writing npc->Defense[NPCD_SCRIPT] Sets All Script Defences'
 	qr_SETENEMYWEAPONSPRITESONWPNCHANGE, // 'Writing npc->Weapon Sets its Weapon Sprite'
 	qr_BROKENCHARINTDRAWING, // 'Broken DrawInteger and DrawCharacter Scaling'
@@ -3077,8 +3043,6 @@ enum QR
 	// this behavior to simulate Slash->Next before it was a thing, and even after Slash->Next was introduced, it was used as a way to avoid making
 	// another slash->Next setup by just putting a flag over it, saving combo space/keeping organization. The new behavior (used if this rule is
 	// disabled) will ignore the secret flag, treating it as just a regular Slash combo.
-	//
-	// @versionadded 3.0
 	qr_OLD_SLASHNEXT_SECRETS,
 	qr_STEP_IS_FLOAT, // 'Sprite->Step uses new, precise values'
 	qr_OLDMAPDATAFLAGS, // @deprecated

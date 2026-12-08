@@ -31,8 +31,16 @@ How it works:
     -   **Enum Types:** The enum type itself (e.g., `AimType`) is never flagged; only its members are checked.
     -   **Collapsing:** If every single member of a class or named enum is new and missing a tag, only the class/enum
         itself is flagged to reduce noise.
-5.  **Auto-Fix Mode (`--fix`):**
-    -   Automatically adds missing `@versionadded 3.0` tags.
+5.  **Quest Rules:**
+    -   The `QR` enum is checked against the engine's own list of rules rather than 2.55's
+        (hand-written, incomplete) ZScript header, and its tags describe when the rule itself
+        was added: nothing for a rule that was in 2.55.0, `@versionadded 2.55.x` for one added
+        in a later 2.55 release, and `@versionadded 3.0` for the rest.
+    -   Which 2.55 release added each rule is hardcoded below (`QRS_IN_2_55_0` and
+        `QRS_ADDED_IN_2_55_X`). A rule on the 2.55 branch that neither lists fails the lint, so
+        a quest rule cherry-picked to 2.55 needs an entry there.
+6.  **Auto-Fix Mode (`--fix`):**
+    -   Automatically adds missing `@versionadded` tags.
     -   Correctly formats comments: moves same-line comments to a block above and ensures proper spacing.
     -   Preserves indentation (tabs/spaces) and ensures tags appear before other ZASM-related doc tags.
 
@@ -51,18 +59,18 @@ import os
 import re
 import subprocess
 import sys
-from pathlib import Path
+
 from dataclasses import dataclass, field
+from pathlib import Path
 
 # Add current scripts directory to sys.path to import zscript_doc_parser
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
 sys.path.append(str(script_dir))
 
-import zscript_doc_parser as parser
-
-
 import urllib.request
+
+import zscript_doc_parser as parser
 
 
 @dataclass
@@ -162,6 +170,135 @@ def get_content_provider():
 
     print("No git branch found for 2.55, falling back to HTTP...")
     return HttpProvider('releases/2.55')
+
+
+def parse_qr_enum(header_text):
+    """
+    Parses the quest rule enum of a qrs.h, returning a dict of value -> name.
+    """
+    start = header_text.index('qr_SOLIDBLK')
+    end = header_text.index('qr_MAX', start)
+    body = header_text[start:end]
+    body = re.sub(r'/\*.*?\*/', ' ', body, flags=re.S)
+    body = re.sub(r'//[^\n]*', ' ', body)
+
+    rules = {}
+    value = 0
+    for entry in body.split(','):
+        entry = entry.strip()
+        if not entry:
+            continue
+        name, _, expr = entry.partition('=')
+        name = name.strip()
+        if expr:
+            if not re.fullmatch(r'[\d\s*+]+', expr):
+                raise Exception(f'unexpected value for {name}: {expr}')
+            value = eval(expr)
+        if not re.fullmatch(r'qr_\w+', name):
+            raise Exception(f'unexpected entry in the quest rule enum: {entry}')
+        rules[value] = name
+        value += 1
+    return rules
+
+
+# The values of the quest rules 2.55.0 has, as inclusive ranges. 2.55.0 is released, so
+# this never changes.
+QRS_IN_2_55_0 = [(0, 361), (400, 439), (560, 563), (640, 689)]
+
+# The quest rules added after 2.55.0, by their name on this branch, and the 2.55 release
+# that added each. A rule cherry-picked to 2.55 goes here, with the release it will ship in.
+QRS_ADDED_IN_2_55_X = {
+    'qr_NEWDARK_TRANS_STACKING': '2.55.9',
+    'qr_BROKEN_SCRIPTS_SCROLLING_HERO_POSITION': '2.55.9',
+    'qr_HIDE_BOTTOM_8_PIXELS': '2.55.9',
+    'qr_OLD_HERO_WARP_RETSQUARE': '2.55.10',
+    'qr_BROKEN_PUSHBLOCK_TOP_HALF_SOLIDS': '2.55.10',
+    'qr_BROKEN_PUSHBLOCK_FLAG_CLONING': '2.55.10',
+    'qr_OLD_LANDING_SFX': '2.55.10',
+    'qr_FIRE_LEVEL_TRIGGERS_ARENT_WEAPONS': '2.55.10',
+    'qr_BLOCKS_DROWN': '2.55.10',
+    'qr_LAYER6_STRINGS_OVER_SUBSCREEN': '2.55.10',
+    'qr_PUSHBLOCKS_FALL_IN_SIDEVIEW': '2.55.10',
+    'qr_BROKEN_ICY_FLOOR_SIDEVIEW': '2.55.10',
+    'qr_WEAPONS_EXTRA_SPAWN_FRAME': '2.55.10',
+    'qr_BROKEN_SCROLL_INSTEAD_OF_DROWN_FALL': '2.55.10',
+    'qr_BROKEN_SCRIPTS_BITMAP_DRAW_ORIGIN': '2.55.10',
+    'qr_ROPE_ENEMIES_SPEED_NOT_CONFIGURABLE': '2.55.10',
+    'qr_BROKEN_BLOCKHOLE_PITFALLS': '2.55.11',
+    'qr_CUSTOM_WEAPON_BROKEN_SIZE': '2.55.11',
+    'qr_OLD_SPRITE_FALL_DROWN': '2.55.11',
+    'qr_OLD_PIT_SENSITIVITY': '2.55.11',
+    'qr_ACTIVE_SHIELD_PASSIVE_ROC_NO_SCRIPT': '2.55.12',
+    'qr_ACTIVE_SUB_IGNORE_8PX': '2.55.12',
+    'qr_DRAWCOMBO_IGNORES_FRAME': '2.55.13',
+    'qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY': '2.55.13',
+    'qr_BUGGY_MULTIPLE_WIND': '2.55.13',
+    'qr_NO_DEATH_EVENTS_FOR_SEGMENTED_ENEMY_CORES': '2.55.13',
+    'qr_BROKEN_COPYCAT_SELF_TRIGGER': '2.55.13',
+    'qr_BROKEN_SELF_TRIGGERING_TRIGGERS': '2.55.13',
+    'qr_BROKEN_0_DAMAGE_BRANG_HSHOT': '2.55.14',
+    'qr_BROKEN_SPINTILE_COMBO_CHANGE': '2.55.14',
+    'qr_LIGHT_RADIUS_IGNORE_HIT_OFFSETS': '2.55.14',
+    'qr_BROKEN_PUSHBLOCK_TRIGGER_GROUPS': '2.55.15',
+    'qr_BS_OW_IGNORES_MAP_ITEM': '2.55.15',
+    'qr_BROKEN_ENEMY_SIDEVIEW_PLATFORM_HITBOX': '2.55.15',
+    'qr_RESPAWN_POINTS_HALF_GRID': '2.55.15',
+    'qr_BROKEN_PLAYER_SOLIDPUSH': '2.55.15',
+    'qr_SMARTDROPS_NOTHING': '2.55.15',
+    'qr_CHESTS_SIGNS_LOCKBLOCKS_ABOVE_2': '2.55.15',
+    'qr_KNOCKBACK_THROUGH_PLATFORMS': '2.55.15',
+    'qr_BROKEN_SIDEVIEW_SOLID_FFC_COLLISION': '2.55.15',
+    'qr_BROKEN_LARGE_ARMOS_ANIM': '2.55.15',
+    'qr_BROKEN_SCC_MAP_ARGS': '2.55.15',
+    'qr_BROKEN_FFC_WRAP_CHANGERS': '2.55.17',
+    'qr_TURN_WHILE_CHARGING_HAMMER': '2.55.17',
+    'qr_OLD_210_HAMMER_POUND_REACH': '2.55.17',
+    'qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE': '2.55.20',
+}
+
+
+def get_qr_versions(provider):
+    """
+    Returns a dict of quest rule name -> the version the rule was added in: None if it was
+    in 2.55.0, '2.55.x' if it was added by a later 2.55 release, and '3.0' otherwise.
+
+    The 2.55 ZScript header that lists the rules is hand-written and is missing many of
+    them, so this instead reads the engine's enum on the 2.55 branch. Rules are matched by
+    value, which is fixed by the quest file format, since some were renamed on one branch.
+    2.55 reserves the values of rules that only 3.0 has with a `NOT_IN_255` placeholder.
+    """
+    qrs_h_255 = 'src/base/qrs.h'
+    text = provider.get_file(qrs_h_255)
+    if text is None:
+        raise Exception(f'could not read {qrs_h_255} on the 2.55 branch')
+    values_255 = {
+        value for value, name in parse_qr_enum(text).items() if 'NOT_IN_255' not in name
+    }
+
+    current = parse_qr_enum((root_dir / 'src/core/qrs.h').read_text())
+    current_values = {name: value for value, name in current.items()}
+    for name in QRS_ADDED_IN_2_55_X:
+        if current_values.get(name) not in values_255:
+            raise Exception(
+                f'{name} is in QRS_ADDED_IN_2_55_X, but is not a quest rule on the 2.55 branch'
+            )
+
+    versions = {}
+    unknown = []
+    for value, name in current.items():
+        if value not in values_255:
+            versions[name] = '3.0'
+        elif any(lo <= value <= hi for lo, hi in QRS_IN_2_55_0):
+            versions[name] = None
+        elif name in QRS_ADDED_IN_2_55_X:
+            versions[name] = QRS_ADDED_IN_2_55_X[name]
+        else:
+            unknown.append(name)
+    if unknown:
+        raise Exception(
+            f'add the 2.55 release that added these quest rules to QRS_ADDED_IN_2_55_X in {Path(__file__).name}: {", ".join(unknown)}'
+        )
+    return versions
 
 
 def parse_255_builtins(provider):
@@ -636,10 +773,12 @@ def get_symbol_status(
 
 
 def find_version_tag_issues(
-    all_files, builtins_255, headers_255, all_global_names_255_lower
+    all_files, builtins_255, headers_255, all_global_names_255_lower, qr_versions
 ):
     missing_tags = []
     incorrect_tags = []
+    # The version to add for a missing tag, by location. Anything not here is 3.0.
+    fix_versions = {}
 
     def get_status(symbol, class_obj=None):
         return get_symbol_status(
@@ -756,6 +895,29 @@ def find_version_tag_issues(
                 )
 
         for enm in getattr(scope, 'enums', []):
+            if enm.name == 'QR' and not class_obj and not ns_prefix:
+                for m in enm.members:
+                    if m.name not in qr_versions:
+                        continue
+                    expected = qr_versions[m.name]
+                    actual = (
+                        m.comment.get_tag_single('versionadded') if m.comment else None
+                    )
+                    if actual == expected:
+                        continue
+                    if actual is None:
+                        missing_tags.append((None, m.name, m.loc))
+                        fix_versions[(m.loc.file, m.loc.line)] = expected
+                    else:
+                        incorrect_tags.append(
+                            (
+                                None,
+                                f'{m.name} (should be {expected or "untagged: was in 2.55.0"})',
+                                m.loc,
+                            )
+                        )
+                continue
+
             status = get_status(enm, class_obj)
             if status and status['found'] and status['version_added'] == '3.0':
                 incorrect_tags.append(
@@ -807,10 +969,10 @@ def find_version_tag_issues(
     for file in all_files:
         walk_scope(file)
 
-    return missing_tags, incorrect_tags
+    return missing_tags, incorrect_tags, fix_versions
 
 
-def apply_fixes(missing_tags):
+def apply_fixes(missing_tags, fix_versions):
     print(f"Applying fixes to {len(missing_tags)} symbols...")
     # Sort by file and then line (descending) to avoid line number shifts
     missing_tags.sort(key=lambda x: (x[2].file, -x[2].line))
@@ -833,6 +995,8 @@ def apply_fixes(missing_tags):
         line_idx = loc.line - 1
         if line_idx >= len(lines):
             continue
+
+        version = fix_versions.get((loc.file, loc.line), '3.0')
 
         # If there's an attribute line (@...) immediately above, we want to insert above it.
         # Also move above ZASM-related doc tags and their indented blocks.
@@ -895,7 +1059,7 @@ def apply_fixes(missing_tags):
                     [
                         f'{indent}// {comment_text}',
                         f'{indent}//',
-                        f'{indent}// @versionadded 3.0',
+                        f'{indent}// @versionadded {version}',
                     ]
                 )
                 lines[insert_idx:insert_idx] = new_lines
@@ -903,12 +1067,12 @@ def apply_fixes(missing_tags):
                 if needs_blank:
                     lines.insert(insert_idx, f'{indent}//')
                     insert_idx += 1
-                lines.insert(insert_idx, f'{indent}// @versionadded 3.0')
+                lines.insert(insert_idx, f'{indent}// @versionadded {version}')
         else:
             if needs_blank:
                 lines.insert(insert_idx, f'{indent}//')
                 insert_idx += 1
-            lines.insert(insert_idx, f'{indent}// @versionadded 3.0')
+            lines.insert(insert_idx, f'{indent}// @versionadded {version}')
 
     if current_file:
         Path(current_file).write_text('\n'.join(lines) + '\n')
@@ -918,7 +1082,7 @@ def apply_fixes(missing_tags):
 
 def print_report(missing_tags, incorrect_tags):
     if missing_tags:
-        print(f"\nFound {len(missing_tags)} symbols missing @versionadded 3.0 tags:\n")
+        print(f"\nFound {len(missing_tags)} symbols missing @versionadded tags:\n")
         missing_tags.sort(key=lambda x: (x[2].file, x[2].line, x[0] or "", x[1]))
         current_file = None
         for cls, name, loc in missing_tags:
@@ -930,7 +1094,7 @@ def print_report(missing_tags, incorrect_tags):
 
     if incorrect_tags:
         print(
-            f"\nFound {len(incorrect_tags)} symbols incorrectly marked @versionadded 3.0 (existed in 2.55):\n"
+            f"\nFound {len(incorrect_tags)} symbols with an incorrect @versionadded (existed in 2.55, unless noted):\n"
         )
         incorrect_tags.sort(key=lambda x: (x[2].file, x[2].line, x[0] or "", x[1]))
         current_file = None
@@ -959,6 +1123,7 @@ def main():
     builtins_255 = parse_255_builtins(provider)
     headers_255 = parse_255_headers(provider)
     all_global_names_255_lower = build_255_globals_map(headers_255, builtins_255)
+    qr_versions = get_qr_versions(provider)
 
     print("Fetching current 3.0 symbols...")
     tmp_file = root_dir / '.tmp/lint_tmp.zs'
@@ -972,12 +1137,12 @@ def main():
 
     all_files = parser.get_doc_data(tmp_file)
 
-    missing_tags, incorrect_tags = find_version_tag_issues(
-        all_files, builtins_255, headers_255, all_global_names_255_lower
+    missing_tags, incorrect_tags, fix_versions = find_version_tag_issues(
+        all_files, builtins_255, headers_255, all_global_names_255_lower, qr_versions
     )
 
     if args.fix and missing_tags:
-        apply_fixes(missing_tags)
+        apply_fixes(missing_tags, fix_versions)
         return
 
     print_report(missing_tags, incorrect_tags)
