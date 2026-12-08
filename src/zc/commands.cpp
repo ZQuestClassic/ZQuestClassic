@@ -115,6 +115,9 @@ void zplayer_handle_commands()
 		extern TestResults test_control_scheme(bool);
 		if (!run_tests(test_control_scheme, "test_control_scheme", verbose)) success = false;
 
+		extern TestResults test_font_coverage(bool);
+		if (!run_tests(test_font_coverage, "test_font_coverage", verbose)) success = false;
+
 		extern TestResults test_lightbeam(bool);
 		if (!run_tests(test_lightbeam, "test_lightbeam", verbose)) success = false;
 
