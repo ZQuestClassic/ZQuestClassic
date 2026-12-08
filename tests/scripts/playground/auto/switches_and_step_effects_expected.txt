@@ -28,6 +28,8 @@ zasm:
 
 MARK_TYPE_REG GD1 0.0009; void run() Body Start
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -50,7 +52,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 32 ==; Test 'if'
+GOTOCMP 34 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -77,38 +79,38 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 58 ==; Test 'while'
+GOTOCMP 60 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0422; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0426; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 47; while() End
-CALLFUNC 0.0106; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 49; while() End
+CALLFUNC 0.0108; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; void run() Body Start
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0084; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0086; UsrFunc[void Init(int)] Call
 PEEK D4
-CALLFUNC 0.0590; UsrFunc[void testGlobalSwitch()] Call
+CALLFUNC 0.0609; UsrFunc[void testGlobalSwitch()] Call
 PEEK D4
-CALLFUNC 0.0829; UsrFunc[void testTimedGlobalSwitch()] Call
+CALLFUNC 0.0848; UsrFunc[void testTimedGlobalSwitch()] Call
 PEEK D4
-CALLFUNC 0.0942; UsrFunc[void testGlobalStateAcrossScreens()] Call
+CALLFUNC 0.0961; UsrFunc[void testGlobalStateAcrossScreens()] Call
 PEEK D4
-CALLFUNC 0.1083; UsrFunc[void testGlobalStateTriggers()] Call
+CALLFUNC 0.1102; UsrFunc[void testGlobalStateTriggers()] Call
 PEEK D4
-CALLFUNC 0.1326; UsrFunc[void testLevelSwitch()] Call
+CALLFUNC 0.1345; UsrFunc[void testLevelSwitch()] Call
 PEEK D4
-CALLFUNC 0.1450; UsrFunc[void testTriggeringABlock()] Call
+CALLFUNC 0.1469; UsrFunc[void testTriggeringABlock()] Call
 PEEK D4
-CALLFUNC 0.1536; UsrFunc[void testTimedTrigger()] Call
+CALLFUNC 0.1555; UsrFunc[void testTimedTrigger()] Call
 PEEK D4
-CALLFUNC 0.1737; UsrFunc[void testStepEffects()] Call
+CALLFUNC 0.1756; UsrFunc[void testStepEffects()] Call
 PEEK D4
-CALLFUNC 0.2149; UsrFunc[void testStepCombos()] Call
+CALLFUNC 0.2168; UsrFunc[void testStepCombos()] Call
 POP D4
-CALLFUNC 0.0106; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.0108; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void Init(int)] Body Start
 ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
@@ -122,7 +124,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 103 ==; Test 'if'
+GOTOCMP 105 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -148,7 +150,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 137 ==; Test 'if'
+GOTOCMP 139 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -171,10 +173,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 150 !=; Test 'unless'
+GOTOCMP 152 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0169; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -184,10 +186,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 163 !=; Test 'unless'
+GOTOCMP 165 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0169; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -201,7 +203,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 186 ==; Test 'if'
+GOTOCMP 188 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -210,7 +212,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 191; if() Body End
+GOTO 193; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -261,7 +263,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 16
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 253 ==; for() TestFail?
+GOTOCMP 255 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -277,14 +279,14 @@ SETR COMBODUSRFLAGARR D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 232; for() End
+GOTO 234; for() End
 NOP
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 24
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 276 ==; for() TestFail?
+GOTOCMP 278 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -300,7 +302,7 @@ SETR COMBODATTRIBUTES D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 255; for() End
+GOTO 257; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -334,7 +336,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 332 ==; for() TestFail?
+GOTOCMP 334 ==; for() TestFail?
 LOAD D2 0; InlineFunc[lweapon screendata::LoadLWeapon(int)] Params AND if() Test AND for() Body Start
 SUBV D2 1; InlineFunc[lweapon screendata::LoadLWeapon(int)] Body Start
 LOADLWEAPONR D2
@@ -348,7 +350,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 327 ==; Test 'if'
+GOTOCMP 329 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 ADDV D2 1
 STORE D2 0.0001; if() Body End
@@ -356,7 +358,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 302; for() End
+GOTO 304; for() End
 NOP
 LOAD D2 0.0001; return Start
 POPARGS D5 0.0003; return End
@@ -372,7 +374,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 370 ==; for() TestFail?
+GOTOCMP 372 ==; for() TestFail?
 LOAD D2 0; InlineFunc[eweapon screendata::LoadEWeapon(int)] Params AND if() Test AND for() Body Start
 SUBV D2 1; InlineFunc[eweapon screendata::LoadEWeapon(int)] Body Start
 LOADEWEAPONR D2
@@ -386,7 +388,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 365 ==; Test 'if'
+GOTOCMP 367 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 ADDV D2 1
 STORE D2 0.0001; if() Body End
@@ -394,7 +396,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 340; for() End
+GOTO 342; for() End
 NOP
 LOAD D2 0.0001; return Start
 POPARGS D5 0.0003; return End
@@ -407,7 +409,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 393 ==; for() TestFail?
+GOTOCMP 395 ==; for() TestFail?
 LOAD D2 0; InlineFunc[lweapon screendata::LoadLWeapon(int)] Params AND InlineFunc[void lweapon::Remove()] Params Start AND for() Body Start
 SUBV D2 1; InlineFunc[lweapon screendata::LoadLWeapon(int)] Body Start
 LOADLWEAPONR D2
@@ -417,7 +419,7 @@ LWPNDEL; InlineFunc[void lweapon::Remove()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 378; for() End
+GOTO 380; for() End
 NOP
 SETR D2 EWPNCOUNT; for() setup
 STORE D2 0
@@ -425,7 +427,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 411 ==; for() TestFail?
+GOTOCMP 413 ==; for() TestFail?
 LOAD D2 0; InlineFunc[eweapon screendata::LoadEWeapon(int)] Params AND InlineFunc[void eweapon::Remove()] Params Start AND for() Body Start
 SUBV D2 1; InlineFunc[eweapon screendata::LoadEWeapon(int)] Body Start
 LOADEWEAPONR D2
@@ -435,7 +437,7 @@ EWPNDEL; InlineFunc[void eweapon::Remove()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 396; for() End
+GOTO 398; for() End
 NOP
 POP D5
 RETURNFUNC; Func[void clearWeapons()] Body End
@@ -444,13 +446,15 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0
 SET_OBJECT GD1 D2 0.0009
+SETV D2 0
+SET_OBJECT GD2 D2 0.0009
 REF_REMOVE 0
 POP D5
 RETURNFUNC; Func[void Label(char32[])] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 440 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 459 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -465,6 +469,21 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 458 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End
 SETR D4 SP2; Func[combodata addTrigger(combodata)] Body Start
 LOAD D2 0
@@ -490,7 +509,7 @@ LOAD D2 0.0001; for() LoopTest
 COMPAREV D2 2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 552 ==; for() TestFail?
+GOTOCMP 571 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0005; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHR D2
@@ -500,16 +519,16 @@ ADDR D2 D3
 PUSHR D2
 LOAD D2 0.0004
 PUSHR D2; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0
 LOAD D2 0.0001
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 485 ==
+GOTOCMP 504 ==
 SETV D2 1
-GOTO 486
+GOTO 505
 SETV D2 -1
 PUSHR D2
 LOAD D2 0
@@ -576,13 +595,13 @@ SETR COMBODUSRFLAGARR D2; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 461; for() End
+GOTO 480; for() End
 NOP
 LOAD D2 0.0004; if() Test
 COMPAREV D2 168
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 569 ==; Test 'if'
+GOTOCMP 588 ==; Test 'if'
 SETV D2 15; if() Body Start
 PUSHR D2
 LOAD D2 0.0005; InlineFunc[combodata Game::LoadComboData(int)] Params
@@ -610,7 +629,7 @@ PUSHR D2
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "TriggerCombo succeeds"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0141; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0143; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 POP D5
@@ -621,19 +640,19 @@ PUSHR D4
 ALLOCATEMEMV D2 67 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "global switch at (2,2) lowers and raises the blocks at (5,5) (6,5)"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 3200; UsrFunc[void setupToggle(int, int, int, bool)] Params Start
 PUSHV 167
 PUSHV 5
 PUSHV 1; UsrFunc[void setupToggle(int, int, int, bool)] Params End
-CALLFUNC 0.0458; UsrFunc[void setupToggle(int, int, int, bool)] Call
+CALLFUNC 0.0477; UsrFunc[void setupToggle(int, int, int, bool)] Call
 PEEK D4
 PUSHV 3202; UsrFunc[void setupToggle(int, int, int, bool)] Params Start
 PUSHV 168
 PUSHV 5
 PUSHV 1; UsrFunc[void setupToggle(int, int, int, bool)] Params End
-CALLFUNC 0.0458; UsrFunc[void setupToggle(int, int, int, bool)] Call
+CALLFUNC 0.0477; UsrFunc[void setupToggle(int, int, int, bool)] Call
 POP D4
 SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params AND InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start
 LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
@@ -650,7 +669,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 176
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 642 ==; for() TestFail?
+GOTOCMP 661 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -666,7 +685,7 @@ SETR MAPDATACOMBODD D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 621; for() End
+GOTO 640; for() End
 NOP
 SETV D2 3200
 PUSHR D2
@@ -676,7 +695,7 @@ PUSHR D2
 PUSHR D3
 PUSHR D4
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -691,7 +710,7 @@ PUSHR D2
 PUSHR D3
 PUSHR D4
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -707,7 +726,7 @@ PUSHR D3
 PUSHR D4
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -741,7 +760,7 @@ SETR SPRITE_Y D2
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -750,14 +769,14 @@ PUSHV 3202
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "the blocks start raised"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void trigger(int)] Params Start
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETV D2 5; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -767,11 +786,11 @@ PUSHV -1
 ALLOCATEMEMV D2 37 0
 WRITEPODSTRING D2 "the switch turns the global state on"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -780,11 +799,11 @@ PUSHV 3201
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "the switch flips"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -793,12 +812,12 @@ PUSHV 3203
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "the blocks lower"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -807,14 +826,14 @@ PUSHV 3203
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "the blocks lower"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void trigger(int)] Params Start
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETV D2 5; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -824,11 +843,11 @@ PUSHV 0
 ALLOCATEMEMV D2 38 0
 WRITEPODSTRING D2 "the switch turns the global state off"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -837,11 +856,11 @@ PUSHV 3200
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "the switch flips back"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -850,7 +869,7 @@ PUSHV 3202
 ALLOCATEMEMV D2 16 0
 WRITEPODSTRING D2 "the blocks rise"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void testGlobalSwitch()] Body End
@@ -859,13 +878,13 @@ PUSHR D4
 ALLOCATEMEMV D2 65 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "timed global switch at (3,2): the blocks rise again on their own"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 3204; UsrFunc[void setupToggle(int, int, int, bool)] Params Start
 PUSHV 167
 PUSHV 5
 PUSHV 1; UsrFunc[void setupToggle(int, int, int, bool)] Params End
-CALLFUNC 0.0458; UsrFunc[void setupToggle(int, int, int, bool)] Call
+CALLFUNC 0.0477; UsrFunc[void setupToggle(int, int, int, bool)] Call
 POP D4
 SETV D2 30
 PUSHR D2
@@ -886,7 +905,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 3; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -896,10 +915,10 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 3; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETV D2 5; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
@@ -911,11 +930,11 @@ PUSHR D2
 ALLOCATEMEMV D2 47 0
 WRITEPODSTRING D2 "a timed switch turns the state on with a timer"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0141; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0143; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -924,7 +943,7 @@ PUSHV 3203
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "the blocks lower"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 40; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -937,11 +956,11 @@ PUSHV 0
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "the state times out"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -950,12 +969,12 @@ PUSHV 3202
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "the blocks rise again"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -964,7 +983,7 @@ PUSHV 3204
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "the switch flips back"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 RETURNFUNC; Func[void testTimedGlobalSwitch()] Body End
 PUSHARGSV 0 0.0002; Func[void testGlobalStateAcrossScreens()] Body Start
@@ -973,7 +992,7 @@ PUSHR D4
 ALLOCATEMEMV D2 60 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "global state across screens: a block on screen 1 matches it"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
 LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
@@ -996,7 +1015,7 @@ PUSHR D2
 PUSHR D3
 PUSHR D4
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1005,10 +1024,10 @@ POP REFMAPDATA
 SETR MAPDATACOMBODD D2
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETV D2 5; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1018,7 +1037,7 @@ PUSHV -1
 ALLOCATEMEMV D2 16 0
 WRITEPODSTRING D2 "the state is on"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 1; InlineFunc[void hero::Warp(int, int)] Params End
@@ -1028,7 +1047,7 @@ SETV D2 2; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1037,7 +1056,7 @@ PUSHV 3203
 ALLOCATEMEMV D2 48 0
 WRITEPODSTRING D2 "blocks on a newly loaded screen match the state"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 0; InlineFunc[void hero::Warp(int, int)] Params End
@@ -1065,7 +1084,7 @@ POP REFSPRITE
 SETR SPRITE_Y D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1074,11 +1093,11 @@ PUSHV 3203
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "blocks stay lowered when returning"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1087,14 +1106,14 @@ PUSHV 3201
 ALLOCATEMEMV D2 40 0
 WRITEPODSTRING D2 "the switch stays flipped when returning"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void trigger(int)] Params Start
 PUSHARGSV 2 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETV D2 5; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1104,7 +1123,7 @@ PUSHV 0
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "the state is off"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void testGlobalStateAcrossScreens()] Body End
@@ -1114,15 +1133,15 @@ PUSHR D4
 ALLOCATEMEMV D2 68 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "'->GlobalState' at (8,2) toggles it, 'GlobalState->' at (9,2) fires"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[combodata addTrigger(combodata)] Params Start
 PUSHV 3220; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[combodata addTrigger(combodata)] Params End
-CALLFUNC 0.0441; UsrFunc[combodata addTrigger(combodata)] Call
+CALLFUNC 0.0460; UsrFunc[combodata addTrigger(combodata)] Call
 POP D4
 STORE D2 0.0001
 SETV D2 1
@@ -1163,7 +1182,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 8; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1172,15 +1191,15 @@ SETR COMBODD D2
 PUSHR D4
 PUSHV 3223; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[combodata addTrigger(combodata)] Params Start
 PUSHV 3222; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[combodata addTrigger(combodata)] Params End
-CALLFUNC 0.0441; UsrFunc[combodata addTrigger(combodata)] Call
+CALLFUNC 0.0460; UsrFunc[combodata addTrigger(combodata)] Call
 POP D4
 STORE D2 0
 SETV D2 3222
@@ -1188,7 +1207,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 9; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1246,10 +1265,10 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETV D2 5; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1259,11 +1278,11 @@ PUSHV -1
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "'->GlobalState' turns the state on"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1272,12 +1291,12 @@ PUSHV 3203
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "the blocks lower"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1286,7 +1305,7 @@ PUSHV 3223
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "'GlobalState->' fires"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 20
 PUSHR D2
@@ -1306,10 +1325,10 @@ SETR CMBTRIGGTIMER D2
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETV D2 5; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
@@ -1321,7 +1340,7 @@ PUSHR D2
 ALLOCATEMEMV D2 44 0
 WRITEPODSTRING D2 "'->GlobalState' with a timer sets the timer"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0141; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0143; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 25; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -1334,11 +1353,11 @@ PUSHV 0
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "the state times out"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1347,7 +1366,7 @@ PUSHV 3202
 ALLOCATEMEMV D2 16 0
 WRITEPODSTRING D2 "the blocks rise"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void testGlobalStateTriggers()] Body End
@@ -1356,26 +1375,26 @@ PUSHR D4
 ALLOCATEMEMV D2 60 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "level switch at (2,7) toggles only the level block at (5,7)"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 3210; UsrFunc[void setupToggle(int, int, int, bool)] Params Start
 PUSHV 167
 PUSHV 3
 PUSHV 0; UsrFunc[void setupToggle(int, int, int, bool)] Params End
-CALLFUNC 0.0458; UsrFunc[void setupToggle(int, int, int, bool)] Call
+CALLFUNC 0.0477; UsrFunc[void setupToggle(int, int, int, bool)] Call
 PEEK D4
 PUSHV 3212; UsrFunc[void setupToggle(int, int, int, bool)] Params Start
 PUSHV 168
 PUSHV 3
 PUSHV 0; UsrFunc[void setupToggle(int, int, int, bool)] Params End
-CALLFUNC 0.0458; UsrFunc[void setupToggle(int, int, int, bool)] Call
+CALLFUNC 0.0477; UsrFunc[void setupToggle(int, int, int, bool)] Call
 POP D4
 SETV D2 3210
 PUSHR D2
 PUSHR D4
 PUSHV 2; UsrFunc[int pos(int, int)] Params Start
 PUSHV 7; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1386,7 +1405,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 5; UsrFunc[int pos(int, int)] Params Start
 PUSHV 7; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1396,10 +1415,10 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params Start
 PUSHV 7; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETR D2 CURLEVEL; UsrFunc[void Assert(long, char32[])] Params Start
 PUSHR D2
@@ -1410,12 +1429,12 @@ PUSHR D2
 ALLOCATEMEMV D2 36 0
 WRITEPODSTRING D2 "the switch turns the level state on"
 PUSHR D2; UsrFunc[void Assert(long, char32[])] Params End
-CALLFUNC 0.0154; UsrFunc[void Assert(long, char32[])] Call
+CALLFUNC 0.0156; UsrFunc[void Assert(long, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params Start
 PUSHV 7; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1424,11 +1443,11 @@ PUSHV 3213
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "the level block lowers"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1437,15 +1456,15 @@ PUSHV 3202
 ALLOCATEMEMV D2 29 0
 WRITEPODSTRING D2 "global blocks are unaffected"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void trigger(int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params Start
 PUSHV 7; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 SETR D2 CURLEVEL; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
@@ -1458,12 +1477,12 @@ PUSHR D2
 ALLOCATEMEMV D2 37 0
 WRITEPODSTRING D2 "the switch turns the level state off"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0141; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0143; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params Start
 PUSHV 7; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1472,7 +1491,7 @@ PUSHV 3212
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "the level block rises"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 RETURNFUNC; Func[void testLevelSwitch()] Body End
 PUSHV 0; Func[void testTriggeringABlock()] Body Start
@@ -1481,7 +1500,7 @@ PUSHR D4
 ALLOCATEMEMV D2 62 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "triggering the block at (6,5) directly toggles it and its ffc"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 1; InlineFunc[ffc screendata::LoadFFC(int)] Params
 LOAD_FFC D2; InlineFunc[ffc screendata::LoadFFC(int)] Body
@@ -1517,15 +1536,15 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1534,11 +1553,11 @@ PUSHV 3203
 ALLOCATEMEMV D2 18 0
 WRITEPODSTRING D2 "the block toggles"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1547,7 +1566,7 @@ PUSHV 3202
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "other blocks don't"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1557,7 +1576,7 @@ PUSHV 3203
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "the ffc on it toggles too"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void testTriggeringABlock()] Body End
@@ -1567,19 +1586,19 @@ PUSHR D4
 ALLOCATEMEMV D2 48 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "a timed trigger at (12,2) fires after 10 frames"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 3225; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[combodata addTrigger(combodata)] Params Start
 PUSHV 3224; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[combodata addTrigger(combodata)] Params End
-CALLFUNC 0.0441; UsrFunc[combodata addTrigger(combodata)] Call
+CALLFUNC 0.0460; UsrFunc[combodata addTrigger(combodata)] Call
 POP D4
 STORE D2 0
 SETV D2 1
@@ -1602,7 +1621,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 12; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1629,7 +1648,7 @@ WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 12; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1638,7 +1657,7 @@ PUSHV 3225
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "a timed trigger fires"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void testTimedTrigger()] Body End
@@ -1652,7 +1671,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 1644 ==; for() TestFail?
+GOTOCMP 1663 ==; for() TestFail?
 PUSHV 2; InlineFunc[void WaitTo(ScriptTiming, bool)] Params Start AND for() Body Start
 SETV D3 0; InlineFunc[void WaitTo(ScriptTiming, bool)] Params End
 POP D2; InlineFunc[void WaitTo(ScriptTiming, bool)] Body Start
@@ -1668,7 +1687,7 @@ WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1620; for() End
+GOTO 1639; for() End
 NOP
 POPARGS D5 0.0003
 RETURNFUNC; Func[void walk(int, int)] Body End
@@ -1677,11 +1696,11 @@ SETR D4 SP2
 PUSHR D4
 PUSHV 3231; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 PUSHV 3230; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 164; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0
 SETV D2 1
@@ -1796,18 +1815,18 @@ PUSHR D4
 ALLOCATEMEMV D2 50 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "step effect: walking onto it shoots an arrow down"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 130; UsrFunc[combodata setupStepFX(int, int)] Params Start
 PUSHV 1; UsrFunc[combodata setupStepFX(int, int)] Params End
-CALLFUNC 0.1647; UsrFunc[combodata setupStepFX(int, int)] Call
+CALLFUNC 0.1666; UsrFunc[combodata setupStepFX(int, int)] Call
 POP D4
 SETV D2 3230
 PUSHR D2
 PUSHR D4
 PUSHV 4; UsrFunc[int pos(int, int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1816,31 +1835,31 @@ SETR COMBODD D2
 STOREV 0 0.0001; for() setup
 LOAD D2 0.0001; for() LoopTest
 COMPAREV D2 60
-GOTOCMP 1804 >=
+GOTOCMP 1823 >=
 PUSHR D4
 PUSHV 4; UsrFunc[int pos(int, int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
 SETR D2 COMBODD
 COMPAREV D2 3230
-GOTOCMP 1804 !=
+GOTOCMP 1823 !=
 SETV D2 1
-GOTO 1805
+GOTO 1824
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 1816 ==; for() TestFail?
+GOTOCMP 1835 ==; for() TestFail?
 PUSHR D4; for() Body Start
 PUSHV 3; UsrFunc[void walk(int, int)] Params Start
 PUSHV 1; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.1617; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.1636; UsrFunc[void walk(int, int)] Call
 POP D4; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 1789; for() End
+GOTO 1808; for() End
 NOP
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "stepfx stepped: hero at %d, %d; %d arrows; combo %d\n"
@@ -1856,7 +1875,7 @@ PUSHVARGR SPRITE_Y
 PUSHVARGSTACK
 PUSHR D4
 PUSHV 130; UsrFunc[int countEWeapons(int)] Params
-CALLFUNC 0.0336; UsrFunc[int countEWeapons(int)] Call
+CALLFUNC 0.0338; UsrFunc[int countEWeapons(int)] Call
 POP D4
 POPVARGSTACK
 PUSHVARGR D2
@@ -1864,7 +1883,7 @@ PUSHVARGSTACK
 PUSHR D4
 PUSHV 4; UsrFunc[int pos(int, int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 POPVARGSTACK
 PUSHR D2
@@ -1874,19 +1893,19 @@ PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 130; UsrFunc[int countEWeapons(int)] Params
-CALLFUNC 0.0336; UsrFunc[int countEWeapons(int)] Call
+CALLFUNC 0.0338; UsrFunc[int countEWeapons(int)] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 33 0
 WRITEPODSTRING D2 "stepping on it spawns its weapon"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1895,25 +1914,25 @@ PUSHV 3231
 ALLOCATEMEMV D2 16 0
 WRITEPODSTRING D2 "and advances it"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-CALLFUNC 0.0374; UsrFunc[void clearWeapons()] Call
+CALLFUNC 0.0376; UsrFunc[void clearWeapons()] Call
 PEEK D4
 ALLOCATEMEMV D2 50 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "step effect: triggered, it shoots a hero arrow up"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 8; UsrFunc[combodata setupStepFX(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupStepFX(int, int)] Params End
-CALLFUNC 0.1647; UsrFunc[combodata setupStepFX(int, int)] Call
+CALLFUNC 0.1666; UsrFunc[combodata setupStepFX(int, int)] Call
 POP D4
 SETV D2 3230
 PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1922,26 +1941,26 @@ SETR COMBODD D2
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 8; UsrFunc[int countLWeapons(int)] Params
-CALLFUNC 0.0298; UsrFunc[int countLWeapons(int)] Call
+CALLFUNC 0.0300; UsrFunc[int countLWeapons(int)] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 32 0
 WRITEPODSTRING D2 "triggering it spawns its weapon"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1950,18 +1969,18 @@ PUSHV 3231
 ALLOCATEMEMV D2 16 0
 WRITEPODSTRING D2 "and advances it"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-CALLFUNC 0.0374; UsrFunc[void clearWeapons()] Call
+CALLFUNC 0.0376; UsrFunc[void clearWeapons()] Call
 PEEK D4
 ALLOCATEMEMV D2 64 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "step effect: an unlisted weapon becomes a bomb; 'Don't Advance'"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 1; UsrFunc[combodata setupStepFX(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupStepFX(int, int)] Params End
-CALLFUNC 0.1647; UsrFunc[combodata setupStepFX(int, int)] Call
+CALLFUNC 0.1666; UsrFunc[combodata setupStepFX(int, int)] Call
 POP D4
 STORE D2 0.0001
 SETV D2 1
@@ -1981,7 +2000,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1990,26 +2009,26 @@ SETR COMBODD D2
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 137; UsrFunc[int countEWeapons(int)] Params
-CALLFUNC 0.0336; UsrFunc[int countEWeapons(int)] Call
+CALLFUNC 0.0338; UsrFunc[int countEWeapons(int)] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 41 0
 WRITEPODSTRING D2 "an unlisted weapon becomes an enemy bomb"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2018,18 +2037,18 @@ PUSHV 3230
 ALLOCATEMEMV D2 32 0
 WRITEPODSTRING D2 "'Don't Advance' keeps the combo"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-CALLFUNC 0.0374; UsrFunc[void clearWeapons()] Call
+CALLFUNC 0.0376; UsrFunc[void clearWeapons()] Call
 PEEK D4
 ALLOCATEMEMV D2 56 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "step effect: 'direct damage' hurts only when stepped on"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 31; UsrFunc[combodata setupStepFX(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupStepFX(int, int)] Params End
-CALLFUNC 0.1647; UsrFunc[combodata setupStepFX(int, int)] Call
+CALLFUNC 0.1666; UsrFunc[combodata setupStepFX(int, int)] Call
 POP D4
 STORE D2 0.0001
 SETV D2 1
@@ -2073,7 +2092,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2084,10 +2103,10 @@ STORE D2 0
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 PUSHR LINKHP; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 LOAD D2 0
@@ -2095,14 +2114,14 @@ PUSHR D2
 ALLOCATEMEMV D2 33 0
 WRITEPODSTRING D2 "triggering doesn't hurt the Hero"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR LWPNCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 0
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "and makes no weapon"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 112
 PUSHR D2
@@ -2136,7 +2155,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 8; UsrFunc[int pos(int, int)] Params Start
 PUSHV 4; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2146,7 +2165,7 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHV 3; UsrFunc[void walk(int, int)] Params Start
 PUSHV 20; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.1617; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.1636; UsrFunc[void walk(int, int)] Call
 POP D4
 ALLOCATEMEMV D2 34 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "stepfx direct damage: lost %d hp\n"
@@ -2170,7 +2189,7 @@ PUSHV 8
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "stepping on it hurts the Hero"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void testStepEffects()] Body End
@@ -2181,7 +2200,7 @@ LOAD D2 0.0001; for() LoopTest
 COMPAREV D2 3
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 2208 ==; for() TestFail?
+GOTOCMP 2227 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0001; UsrFunc[combodata setupCombo(int, int)] Params Start
 MULTV D2 2
@@ -2190,7 +2209,7 @@ PUSHR D2
 LOAD D2 0.0001
 ADDV D2 106
 PUSHR D2; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0
 SETV D2 1
@@ -2227,25 +2246,25 @@ ADDV D2 3240
 ADDV D2 1
 PUSHR D2
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0193; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0195; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 2152; for() End
+GOTO 2171; for() End
 NOP
 PUSHR D4
 ALLOCATEMEMV D2 40 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "step->next at (2,9) changes only itself"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 3240
 PUSHR D2
 PUSHR D4
 PUSHV 2; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2256,7 +2275,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 3; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2265,15 +2284,15 @@ SETR COMBODD D2
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2282,12 +2301,12 @@ PUSHV 3241
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "step->next changes"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2296,19 +2315,19 @@ PUSHV 3240
 ALLOCATEMEMV D2 18 0
 WRITEPODSTRING D2 "the other doesn't"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 46 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "step->next (same) at (5,9) also changes (6,9)"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 3242
 PUSHR D2
 PUSHR D4
 PUSHV 5; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2319,7 +2338,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2328,15 +2347,15 @@ SETR COMBODD D2
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2345,12 +2364,12 @@ PUSHV 3243
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "step->next (same) changes"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2359,12 +2378,12 @@ PUSHV 3243
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "and so does the same combo"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2373,19 +2392,19 @@ PUSHV 3240
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "but not a different one"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 51 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "step->next (all) at (8,9) changes every step combo"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0416; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 3244
 PUSHR D2
 PUSHR D4
 PUSHV 8; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2394,15 +2413,15 @@ SETR COMBODD D2
 PUSHARGSR D4 0.0002; UsrFunc[void trigger(int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2; UsrFunc[void trigger(int)] Params End
-CALLFUNC 0.0572; UsrFunc[void trigger(int)] Call
+CALLFUNC 0.0591; UsrFunc[void trigger(int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2411,12 +2430,12 @@ PUSHV 3245
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "step->next (all) changes"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3; UsrFunc[int pos(int, int)] Params Start
 PUSHV 9; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0289; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0291; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2425,7 +2444,7 @@ PUSHV 3241
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "and so does every other step combo"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0113; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0115; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void testStepCombos()] Body End

@@ -186,10 +186,18 @@ namespace Test
 	// TestRunner script draws it every frame. Arrays are garbage collected, so
 	// holding the caller's string (even a local or a literal) keeps it alive.
 	char32[] labelText;
+	// A second line under the label, for which variant of the current case is running.
+	char32[] sublabelText;
 
 	void Label(char32[] what)
 	{
 		labelText = what;
+		sublabelText = NULL;
+	}
+
+	void Sublabel(char32[] what)
+	{
+		sublabelText = what;
 	}
 
 	void DrawLabel()
@@ -198,5 +206,7 @@ namespace Test
 			return;
 		Screen->DrawOrigin = DRAW_ORIGIN_PLAYING_FIELD;
 		Screen->DrawString(7, 2, 2, FONT_Z3SMALL, 0x01, 0x0F, TF_NORMAL, labelText, OP_OPAQUE);
+		if (sublabelText)
+			Screen->DrawString(7, 2, 10, FONT_Z3SMALL, 0x01, 0x0F, TF_NORMAL, sublabelText, OP_OPAQUE);
 	}
 }

@@ -26,35 +26,37 @@ stdout:
 
 zasm:
 
-MARK_TYPE_REG GD6 0.0008; void run() Body Start
-SETV GD6 0
-ALLOCATEGMEMV D2 1 0.0008
-PUSHR D2
-WRITEPODARRAY D2 {0}
-POP D2
-MARK_TYPE_REG GD8 0.0009
-SET_OBJECT GD8 D2 0.0009
-ALLOCATEGMEMV D2 4 0.0010
-PUSHR D2
-WRITEPODARRAY D2 {0,0,1337,0}
-POP D2
-MARK_TYPE_REG GD9 0.0009
-SET_OBJECT GD9 D2 0.0009
-MARK_TYPE_REG GD2 0.0009
-SETV GD2 0
-SETV GD5 0
-MARK_TYPE_REG GD7 0.0008
+MARK_TYPE_REG GD7 0.0008; void run() Body Start
 SETV GD7 0
 ALLOCATEGMEMV D2 1 0.0008
 PUSHR D2
 WRITEPODARRAY D2 {0}
 POP D2
+MARK_TYPE_REG GD9 0.0009
+SET_OBJECT GD9 D2 0.0009
+ALLOCATEGMEMV D2 4 0.0010
+PUSHR D2
+WRITEPODARRAY D2 {0,0,1337,0}
+POP D2
 MARK_TYPE_REG GD10 0.0009
 SET_OBJECT GD10 D2 0.0009
+MARK_TYPE_REG GD3 0.0009
 SETV GD3 0
+SETV GD6 0
+MARK_TYPE_REG GD8 0.0008
+SETV GD8 0
+ALLOCATEGMEMV D2 1 0.0008
+PUSHR D2
+WRITEPODARRAY D2 {0}
+POP D2
+MARK_TYPE_REG GD11 0.0009
+SET_OBJECT GD11 D2 0.0009
 SETV GD4 0
+SETV GD5 0
 MARK_TYPE_REG GD1 0.0009
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -77,7 +79,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 59 ==; Test 'if'
+GOTOCMP 61 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -104,97 +106,97 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 85 ==; Test 'while'
+GOTOCMP 87 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0870; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0872; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 74; while() End
-CALLFUNC 0.0672; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 76; while() End
+CALLFUNC 0.0674; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHARGSV 0 0.0002; void run() Body Start
 SETR D4 SP2
-SETR D2 GD5
+SETR D2 GD6
 COMPAREV D2 0
 SETCMP D2 I==
 STORE D2 0.0001
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 100 ==; Test 'if'
+GOTOCMP 102 ==; Test 'if'
 PUSHR D4; if() Body Start
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0650; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0652; UsrFunc[void Init(int)] Call
 POP D4; if() Body End
 NOP
-SETR D2 GD5
+SETR D2 GD6
 ADDV D2 1
-SETR GD5 D2
+SETR GD6 D2
 STOREV 0 0
-SETR D2 GD6; unless() Test
+SETR D2 GD7; unless() Test
 COMPAREV D2 0
-GOTOCMP 322 !=; Test 'unless'
+GOTOCMP 324 !=; Test 'unless'
 PUSHR D4; unless() Body Start
 LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
 ALLOCATEMEMV D2 10 0
 WRITEPODSTRING D2 "firstTime"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0802; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0804; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0625; ClassFunc[Thing Thing::Thing()] Constructor Call
+CALLFUNC 0.0627; ClassFunc[Thing Thing::Thing()] Constructor Call
 POP D4
 POP CLASS_THISKEY
-SET_OBJECT GD6 D2 0.0008
+SET_OBJECT GD7 D2 0.0008
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0625; ClassFunc[Thing Thing::Thing()] Constructor Call
+CALLFUNC 0.0627; ClassFunc[Thing Thing::Thing()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0638; ClassFunc[Counter Counter::Counter()] Constructor Call
+CALLFUNC 0.0640; ClassFunc[Counter Counter::Counter()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 ZCLASS_READ D2 0.0003
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 0 D2 0.0008
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0638; ClassFunc[Counter Counter::Counter()] Constructor Call
+CALLFUNC 0.0640; ClassFunc[Counter Counter::Counter()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 0 D2 0.0008
-SETR D2 GD6
-PUSHR D2
-SETR D2 GD8
-SETR D0 D2
-POP D2
-WRITEPODARRAYVR 0 D2 0.0008
-SETR D2 GD6
+SETR D2 GD7
 PUSHR D2
 SETR D2 GD9
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 0 D2 0.0008
-SETR D2 GD6
+SETR D2 GD7
 PUSHR D2
-SETR D2 GD9
+SETR D2 GD10
+SETR D0 D2
+POP D2
+WRITEPODARRAYVR 0 D2 0.0008
+SETR D2 GD7
+PUSHR D2
+SETR D2 GD10
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 1 D2 0
@@ -203,22 +205,22 @@ SETV D1 256; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
 POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
 SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
 PUSHR D2
-SETR D2 GD9
+SETR D2 GD10
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 3 D2 0.0001
-SETR D2 GD6; InlineFunc[void GlobalObject(untyped)] Params
+SETR D2 GD7; InlineFunc[void GlobalObject(untyped)] Params
 ZCLASS_GLOBALIZE D2; InlineFunc[void GlobalObject(untyped)] Body
-SETR D2 GD6; InlineFunc[void GlobalObject(untyped)] Params Start
+SETR D2 GD7; InlineFunc[void GlobalObject(untyped)] Params Start
 ZCLASS_READ D2 0; InlineFunc[void GlobalObject(untyped)] Params End
 ZCLASS_GLOBALIZE D2; InlineFunc[void GlobalObject(untyped)] Body
-SETR D2 GD6; InlineFunc[void GlobalObject(untyped)] Params Start
+SETR D2 GD7; InlineFunc[void GlobalObject(untyped)] Params Start
 ZCLASS_READ D2 0.0003
 PUSHR D2
 POP D0
 READPODARRAYV D2 0; InlineFunc[void GlobalObject(untyped)] Params End
 ZCLASS_GLOBALIZE D2; InlineFunc[void GlobalObject(untyped)] Body
-SETR D2 GD6; InlineFunc[void GlobalObject(untyped)] Params Start
+SETR D2 GD7; InlineFunc[void GlobalObject(untyped)] Params Start
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 PUSHR D2
@@ -230,48 +232,48 @@ SETV D1 256; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
 POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
 SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0.0001
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0638; ClassFunc[Counter Counter::Counter()] Constructor Call
+CALLFUNC 0.0640; ClassFunc[Counter Counter::Counter()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0.0002
 SETV D2 1337
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 ZCLASS_READ D2 0.0002
 SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0625; ClassFunc[Thing Thing::Thing()] Constructor Call
+CALLFUNC 0.0627; ClassFunc[Thing Thing::Thing()] Constructor Call
 POP D4
 POP CLASS_THISKEY
-SET_OBJECT GD7 D2 0.0008
-SETR D2 GD7
+SET_OBJECT GD8 D2 0.0008
+SETR D2 GD8
 PUSHR D2
-SETR D2 GD10
+SETR D2 GD11
 SETR D0 D2
 POP D2
 WRITEPODARRAYVR 0 D2 0.0008
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0625; ClassFunc[Thing Thing::Thing()] Constructor Call
+CALLFUNC 0.0627; ClassFunc[Thing Thing::Thing()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 STORE_OBJECT D2 0
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0625; ClassFunc[Thing Thing::Thing()] Constructor Call
+CALLFUNC 0.0627; ClassFunc[Thing Thing::Thing()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -281,7 +283,7 @@ POP D2
 ZCLASS_WRITE D3 0
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0638; ClassFunc[Counter Counter::Counter()] Constructor Call
+CALLFUNC 0.0640; ClassFunc[Counter Counter::Counter()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -292,7 +294,7 @@ POP D2
 WRITEPODARRAYVR 0 D2 0.0008
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0638; ClassFunc[Counter Counter::Counter()] Constructor Call
+CALLFUNC 0.0640; ClassFunc[Counter Counter::Counter()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -303,18 +305,18 @@ SETR D0 D2
 POP D2
 WRITEPODARRAYVR 0 D2 0.0008
 LOAD D2 0
-SETR GD3 D2
+SETR GD4 D2
 LOAD D2 0; InlineFunc[void GlobalObject(untyped)] Params
 ZCLASS_GLOBALIZE D2; InlineFunc[void GlobalObject(untyped)] Body
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0625; ClassFunc[Thing Thing::Thing()] Constructor Call
+CALLFUNC 0.0627; ClassFunc[Thing Thing::Thing()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 STORE_OBJECT D2 0
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0625; ClassFunc[Thing Thing::Thing()] Constructor Call
+CALLFUNC 0.0627; ClassFunc[Thing Thing::Thing()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -324,7 +326,7 @@ POP D2
 ZCLASS_WRITE D3 0
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0638; ClassFunc[Counter Counter::Counter()] Constructor Call
+CALLFUNC 0.0640; ClassFunc[Counter Counter::Counter()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -335,7 +337,7 @@ POP D2
 WRITEPODARRAYVR 0 D2 0.0008
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0638; ClassFunc[Counter Counter::Counter()] Constructor Call
+CALLFUNC 0.0640; ClassFunc[Counter Counter::Counter()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -346,9 +348,9 @@ SETR D0 D2
 POP D2
 WRITEPODARRAYVR 0 D2 0.0008
 LOAD D2 0
-SETR GD4 D2; unless() Body End
+SETR GD5 D2; unless() Body End
 NOP
-SETR D2 GD6
+SETR D2 GD7
 ZCLASS_READ D2 0.0003
 PUSHR D2
 POP D0
@@ -356,7 +358,7 @@ READPODARRAYV D2 0
 ZCLASS_READ D2 0
 ADDV D2 1
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 ZCLASS_READ D2 0.0003
 PUSHR D2
 POP D0
@@ -364,7 +366,7 @@ READPODARRAYV D2 0
 SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0
-SETR D2 GD6
+SETR D2 GD7
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 PUSHR D2
@@ -373,7 +375,7 @@ READPODARRAYV D2 0
 ZCLASS_READ D2 0
 SUBV D2 1
 PUSHR D2
-SETR D2 GD6
+SETR D2 GD7
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 PUSHR D2
@@ -383,20 +385,20 @@ SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0
 PUSHR D4
-SETR D2 GD6; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SETR D2 GD7; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ZCLASS_READ D2 0.0003
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 ZCLASS_READ D2 0
 PUSHR D2
-PUSHR GD5
+PUSHR GD6
 ALLOCATEMEMV D2 36 0
 WRITEPODSTRING D2 "globalThing->someCounters[0]->field"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0681; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD6; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SETR D2 GD7; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 PUSHR D2
@@ -404,15 +406,15 @@ POP D0
 READPODARRAYV D2 0
 ZCLASS_READ D2 0
 PUSHR D2
-SETR D2 GD5
+SETR D2 GD6
 SUBV2 0 D2
 PUSHR D2
 ALLOCATEMEMV D2 48 0
 WRITEPODSTRING D2 "globalThing->otherThing->someCounters[0]->field"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0681; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
-SETR D2 GD3
+SETR D2 GD4
 ZCLASS_READ D2 0.0003
 PUSHR D2
 POP D0
@@ -420,7 +422,7 @@ READPODARRAYV D2 0
 ZCLASS_READ D2 0
 ADDV D2 1
 PUSHR D2
-SETR D2 GD3
+SETR D2 GD4
 ZCLASS_READ D2 0.0003
 PUSHR D2
 POP D0
@@ -428,7 +430,7 @@ READPODARRAYV D2 0
 SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0
-SETR D2 GD3
+SETR D2 GD4
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 PUSHR D2
@@ -437,7 +439,7 @@ READPODARRAYV D2 0
 ZCLASS_READ D2 0
 SUBV D2 1
 PUSHR D2
-SETR D2 GD3
+SETR D2 GD4
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 PUSHR D2
@@ -447,20 +449,20 @@ SETR D3 D2
 POP D2
 ZCLASS_WRITE D3 0
 PUSHR D4
-SETR D2 GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SETR D2 GD4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ZCLASS_READ D2 0.0003
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
 ZCLASS_READ D2 0
 PUSHR D2
-PUSHR GD5
+PUSHR GD6
 ALLOCATEMEMV D2 47 0
 WRITEPODSTRING D2 "untypedThingGlobalized->someCounters[0]->field"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0681; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SETR D2 GD4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ZCLASS_READ D2 0
 ZCLASS_READ D2 0.0003
 PUSHR D2
@@ -468,15 +470,15 @@ POP D0
 READPODARRAYV D2 0
 ZCLASS_READ D2 0
 PUSHR D2
-SETR D2 GD5
+SETR D2 GD6
 SUBV2 0 D2
 PUSHR D2
 ALLOCATEMEMV D2 59 0
 WRITEPODSTRING D2 "untypedThingGlobalized->otherThing->someCounters[0]->field"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0681; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD6; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+SETR D2 GD7; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
 ZCLASS_READ D2 0.0001
 COMPAREV D2 0
 SETCMP D2 I!=
@@ -486,9 +488,9 @@ PUSHR D2
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "globalThing->a_bitmap != NULL"
 PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
-CALLFUNC 0.0707; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+CALLFUNC 0.0709; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
 PEEK D4
-SETR D2 GD9; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+SETR D2 GD10; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 3
@@ -500,9 +502,9 @@ PUSHR D2
 ALLOCATEMEMV D2 31 0
 WRITEPODSTRING D2 "globalUntypedThings[3] != NULL"
 PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
-CALLFUNC 0.0707; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+CALLFUNC 0.0709; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
 PEEK D4
-SETR D2 GD4; InlineFunc[bool IsValidArray(Counter[])] Params Start AND UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+SETR D2 GD5; InlineFunc[bool IsValidArray(Counter[])] Params Start AND UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
 ZCLASS_READ D2 0.0003; InlineFunc[bool IsValidArray(Counter[])] Params End
 ISVALIDARRAY D2; InlineFunc[bool IsValidArray(Counter[])] Body
 PUSHR D2
@@ -511,9 +513,9 @@ PUSHR D2
 ALLOCATEMEMV D2 63 0
 WRITEPODSTRING D2 "IsValidArray(<Thing>(untypedThingNotGlobalized)->someCounters)"
 PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
-CALLFUNC 0.0707; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+CALLFUNC 0.0709; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
 PEEK D4
-SETR D2 GD6; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD7; UsrFunc[void Assert(bool, char32[])] Params Start
 ZCLASS_READ D2 0.0002
 COMPAREV D2 0
 SETCMP D2 I!=
@@ -521,15 +523,15 @@ PUSHR D2
 ALLOCATEMEMV D2 36 0
 WRITEPODSTRING D2 "globalThing->not_globalized != NULL"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0802; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0804; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
-PUSHR GD6; UsrFunc[void Assert(Thing, char32[])] Params Start
+PUSHR GD7; UsrFunc[void Assert(Thing, char32[])] Params Start
 ALLOCATEMEMV D2 12 0
 WRITEPODSTRING D2 "globalThing"
 PUSHR D2; UsrFunc[void Assert(Thing, char32[])] Params End
-CALLFUNC 0.0815; UsrFunc[void Assert(Thing, char32[])] Call
+CALLFUNC 0.0817; UsrFunc[void Assert(Thing, char32[])] Call
 PEEK D4
-SETR D2 GD8; UsrFunc[void Assert(Thing, char32[])] Params Start
+SETR D2 GD9; UsrFunc[void Assert(Thing, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
@@ -537,9 +539,9 @@ PUSHR D2
 ALLOCATEMEMV D2 16 0
 WRITEPODSTRING D2 "globalThings[0]"
 PUSHR D2; UsrFunc[void Assert(Thing, char32[])] Params End
-CALLFUNC 0.0815; UsrFunc[void Assert(Thing, char32[])] Call
+CALLFUNC 0.0817; UsrFunc[void Assert(Thing, char32[])] Call
 PEEK D4
-SETR D2 GD9; UsrFunc[void Assert(untyped, char32[])] Params Start
+SETR D2 GD10; UsrFunc[void Assert(untyped, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
@@ -547,9 +549,9 @@ PUSHR D2
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "globalUntypedThings[0]"
 PUSHR D2; UsrFunc[void Assert(untyped, char32[])] Params End
-CALLFUNC 0.0831; UsrFunc[void Assert(untyped, char32[])] Call
+CALLFUNC 0.0833; UsrFunc[void Assert(untyped, char32[])] Call
 PEEK D4
-SETR D2 GD9; UsrFunc[void Assert(untyped, char32[])] Params Start
+SETR D2 GD10; UsrFunc[void Assert(untyped, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 1
@@ -557,9 +559,9 @@ PUSHR D2
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "globalUntypedThings[1]"
 PUSHR D2; UsrFunc[void Assert(untyped, char32[])] Params End
-CALLFUNC 0.0831; UsrFunc[void Assert(untyped, char32[])] Call
+CALLFUNC 0.0833; UsrFunc[void Assert(untyped, char32[])] Call
 PEEK D4
-SETR D2 GD9; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+SETR D2 GD10; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 2
@@ -568,15 +570,15 @@ PUSHV 1337
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "globalUntypedThings[2]"
 PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
-CALLFUNC 0.0735; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+CALLFUNC 0.0737; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
 PEEK D4
-PUSHR GD7; UsrFunc[void Assert(Thing, char32[])] Params Start
+PUSHR GD8; UsrFunc[void Assert(Thing, char32[])] Params Start
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "thingNotGlobalized"
 PUSHR D2; UsrFunc[void Assert(Thing, char32[])] Params End
-CALLFUNC 0.0815; UsrFunc[void Assert(Thing, char32[])] Call
+CALLFUNC 0.0817; UsrFunc[void Assert(Thing, char32[])] Call
 PEEK D4
-SETR D2 GD10; UsrFunc[void Assert(Thing, char32[])] Params Start
+SETR D2 GD11; UsrFunc[void Assert(Thing, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0
@@ -584,9 +586,9 @@ PUSHR D2
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "thingsNotGlobalized[0]"
 PUSHR D2; UsrFunc[void Assert(Thing, char32[])] Params End
-CALLFUNC 0.0815; UsrFunc[void Assert(Thing, char32[])] Call
+CALLFUNC 0.0817; UsrFunc[void Assert(Thing, char32[])] Call
 PEEK D4
-SETR D2 GD8; InlineFunc[long RefCount(untyped)] Params Start AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
+SETR D2 GD9; InlineFunc[long RefCount(untyped)] Params Start AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0; InlineFunc[long RefCount(untyped)] Params End
@@ -596,9 +598,9 @@ PUSHV 0.0003
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "RefCount(globalThings[0])"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0763; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0765; UsrFunc[void AssertEqual(long, long, char32[])] Call
 PEEK D4
-SETR D2 GD9; InlineFunc[long RefCount(untyped)] Params Start AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
+SETR D2 GD10; InlineFunc[long RefCount(untyped)] Params Start AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 0; InlineFunc[long RefCount(untyped)] Params End
@@ -608,9 +610,9 @@ PUSHV 0.0003
 ALLOCATEMEMV D2 33 0
 WRITEPODSTRING D2 "RefCount(globalUntypedThings[0])"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0763; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0765; UsrFunc[void AssertEqual(long, long, char32[])] Call
 PEEK D4
-SETR D2 GD9; InlineFunc[long RefCount(untyped)] Params Start AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
+SETR D2 GD10; InlineFunc[long RefCount(untyped)] Params Start AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
 PUSHR D2
 POP D0
 READPODARRAYV D2 2; InlineFunc[long RefCount(untyped)] Params End
@@ -620,35 +622,35 @@ PUSHV -0.0001
 ALLOCATEMEMV D2 33 0
 WRITEPODSTRING D2 "RefCount(globalUntypedThings[2])"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0763; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0765; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 605 ==; Test 'if'
+GOTOCMP 607 ==; Test 'if'
 LOAD_INTERNAL_ARRAY_REF D2 @SDD REFSCREEN; if() Body Start
-SET_OBJECT GD2 D2 0.0009
-SETR D2 GD2; InlineFunc[void GlobalObject(untyped)] Params
+SET_OBJECT GD3 D2 0.0009
+SETR D2 GD3; InlineFunc[void GlobalObject(untyped)] Params
 ZCLASS_GLOBALIZE D2; InlineFunc[void GlobalObject(untyped)] Body
-GOTO 613; if() Body End
+GOTO 615; if() Body End
 PUSHR D4; if() Else Start
-SETR D2 GD2; InlineFunc[bool IsValidArray(int[])] Params AND UsrFunc[void Assert(bool)] Params Start
+SETR D2 GD3; InlineFunc[bool IsValidArray(int[])] Params AND UsrFunc[void Assert(bool)] Params Start
 ISVALIDARRAY D2; InlineFunc[bool IsValidArray(int[])] Body
 COMPAREV D2 0
 SETCMP D2 I==
 PUSHR D2; UsrFunc[void Assert(bool)] Params End
-CALLFUNC 0.0791; UsrFunc[void Assert(bool)] Call
+CALLFUNC 0.0793; UsrFunc[void Assert(bool)] Call
 POP D4; if() Else End
 NOP
-SETR D2 GD5; if() Test
+SETR D2 GD6; if() Test
 COMPAREV D2 3
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 621 ==; Test 'if'
+GOTOCMP 623 ==; Test 'if'
 SAVE; InlineFunc[void Game::Save()] Body AND if() Body Start
 GAMERELOAD; InlineFunc[void Game::Reload()] Body AND if() Body End
 NOP
 WAITFRAME; InlineFunc[void Waitframe()] Body
-CALLFUNC 0.0672; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0674; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0; [Opt:NeverRet] AND void run() Body End
 SETV D2 0; Func[Thing Thing::Thing()] Body Start
 SETR CLASS_THISKEY2 CLASS_THISKEY
@@ -688,7 +690,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 669 ==; Test 'if'
+GOTOCMP 671 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -714,7 +716,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 703 ==; Test 'if'
+GOTOCMP 705 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -742,7 +744,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 BI!=
 COMPAREV D2 0
-GOTOCMP 731 ==; Test 'if'
+GOTOCMP 733 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -770,7 +772,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 759 ==; Test 'if'
+GOTOCMP 761 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -798,7 +800,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 787 ==; Test 'if'
+GOTOCMP 789 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -819,11 +821,11 @@ RETURNFUNC; Func[void AssertEqual(long, long, char32[])] Body End
 SETR D4 SP2; Func[void Assert(bool)] Body Start
 LOAD D2 0; unless() Test
 COMPAREV D2 0
-GOTOCMP 799 !=; Test 'unless'
+GOTOCMP 801 !=; Test 'unless'
 ALLOCATEMEMV D2 1 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 WRITEPODSTRING D2 ""
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0844; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0846; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 POP D5
 RETURNFUNC; Func[void Assert(bool)] Body End
@@ -832,10 +834,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 811 !=; Test 'unless'
+GOTOCMP 813 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0844; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0846; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -847,10 +849,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 826 !=; Test 'unless'
+GOTOCMP 828 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0844; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0846; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0.0001
 REF_REMOVE 0
@@ -861,10 +863,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 840 !=; Test 'unless'
+GOTOCMP 842 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0844; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0846; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -878,7 +880,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 863 ==; Test 'if'
+GOTOCMP 865 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -887,7 +889,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 868; if() Body End
+GOTO 870; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -898,7 +900,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fa
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 888 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 905 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -913,4 +915,19 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 904 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End

@@ -30,6 +30,8 @@ zasm:
 
 MARK_TYPE_REG GD1 0.0009; void run() Body Start
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -52,7 +54,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 32 ==; Test 'if'
+GOTOCMP 34 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -79,19 +81,19 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 58 ==; Test 'while'
+GOTOCMP 60 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0387; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0391; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 47; while() End
-CALLFUNC 0.0160; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 49; while() End
+CALLFUNC 0.0162; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHV 0; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0138; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0140; UsrFunc[void Init(int)] Call
 POP D4
 SETV D2 240
 PUSHR D2
@@ -125,7 +127,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 176
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 110 ==; for() TestFail?
+GOTOCMP 112 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -136,7 +138,7 @@ SETR COMBODD D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 94; for() End
+GOTO 96; for() End
 NOP
 WAITFRAME; InlineFunc[void Waitframe()] Body
 SETV D2 1
@@ -154,17 +156,17 @@ POP D0
 POP D2
 SETR FFRULE D2
 PUSHR D4
-CALLFUNC 0.0847; UsrFunc[void testWeaponMirrors()] Call
+CALLFUNC 0.0866; UsrFunc[void testWeaponMirrors()] Call
 PEEK D4
-CALLFUNC 0.1018; UsrFunc[void testFFCMirrors()] Call
+CALLFUNC 0.1037; UsrFunc[void testFFCMirrors()] Call
 PEEK D4
-CALLFUNC 0.1375; UsrFunc[void testFFCLightBeams()] Call
+CALLFUNC 0.1394; UsrFunc[void testFFCLightBeams()] Call
 PEEK D4
-CALLFUNC 0.1690; UsrFunc[void testLightBeams()] Call
+CALLFUNC 0.1709; UsrFunc[void testLightBeams()] Call
 PEEK D4
-CALLFUNC 0.1123; UsrFunc[void testOldReflection()] Call
+CALLFUNC 0.1142; UsrFunc[void testOldReflection()] Call
 POP D4
-CALLFUNC 0.0160; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.0162; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void Init(int)] Body Start
 ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
@@ -178,7 +180,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 157 ==; Test 'if'
+GOTOCMP 159 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -204,7 +206,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 191 ==; Test 'if'
+GOTOCMP 193 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -227,10 +229,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 204 !=; Test 'unless'
+GOTOCMP 206 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0208; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0210; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -244,7 +246,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 227 ==; Test 'if'
+GOTOCMP 229 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -253,7 +255,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 232; if() Body End
+GOTO 234; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -304,7 +306,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 16
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 294 ==; for() TestFail?
+GOTOCMP 296 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -320,14 +322,14 @@ SETR COMBODUSRFLAGARR D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 273; for() End
+GOTO 275; for() End
 NOP
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 24
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 317 ==; for() TestFail?
+GOTOCMP 319 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -343,7 +345,7 @@ SETR COMBODATTRIBUTES D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 296; for() End
+GOTO 298; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -374,7 +376,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 358 ==; for() TestFail?
+GOTOCMP 360 ==; for() TestFail?
 LOAD D2 0; InlineFunc[lweapon screendata::LoadLWeapon(int)] Params AND InlineFunc[void lweapon::Remove()] Params Start AND for() Body Start
 SUBV D2 1; InlineFunc[lweapon screendata::LoadLWeapon(int)] Body Start
 LOADLWEAPONR D2
@@ -384,7 +386,7 @@ LWPNDEL; InlineFunc[void lweapon::Remove()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 343; for() End
+GOTO 345; for() End
 NOP
 SETR D2 EWPNCOUNT; for() setup
 STORE D2 0
@@ -392,7 +394,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 376 ==; for() TestFail?
+GOTOCMP 378 ==; for() TestFail?
 LOAD D2 0; InlineFunc[eweapon screendata::LoadEWeapon(int)] Params AND InlineFunc[void eweapon::Remove()] Params Start AND for() Body Start
 SUBV D2 1; InlineFunc[eweapon screendata::LoadEWeapon(int)] Body Start
 LOADEWEAPONR D2
@@ -402,7 +404,7 @@ EWPNDEL; InlineFunc[void eweapon::Remove()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 361; for() End
+GOTO 363; for() End
 NOP
 POP D5
 RETURNFUNC; Func[void clearWeapons()] Body End
@@ -411,13 +413,15 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0
 SET_OBJECT GD1 D2 0.0009
+SETV D2 0
+SET_OBJECT GD2 D2 0.0009
 REF_REMOVE 0
 POP D5
 RETURNFUNC; Func[void Label(char32[])] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 405 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 424 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -432,6 +436,21 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 423 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End
 PUSHARGSV 0 0.0002; Func[int weaponDirs()] Body Start
 SETR D4 SP2
@@ -444,7 +463,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 437 ==; for() TestFail?
+GOTOCMP 456 ==; for() TestFail?
 LOAD D2 0.0001; for() Body Start
 PUSHR D2
 LOAD D2 0; InlineFunc[lweapon screendata::LoadLWeapon(int)] Params
@@ -463,7 +482,7 @@ STORE D2 0.0001; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 410; for() End
+GOTO 429; for() End
 NOP
 STOREV 1 0; for() setup
 LOAD D2 0; for() LoopTest
@@ -473,7 +492,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 466 ==; for() TestFail?
+GOTOCMP 485 ==; for() TestFail?
 LOAD D2 0.0001; for() Body Start
 PUSHR D2
 LOAD D2 0; InlineFunc[eweapon screendata::LoadEWeapon(int)] Params
@@ -492,7 +511,7 @@ STORE D2 0.0001; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 439; for() End
+GOTO 458; for() End
 NOP
 LOAD D2 0.0001; return Start
 POPARGS D5 0.0002; return End
@@ -521,7 +540,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 522 ==; for() TestFail?
+GOTOCMP 541 ==; for() TestFail?
 LOAD D2 0.0001; InlineFunc[lweapon screendata::LoadLWeapon(int)] Params AND for() Body Start
 SUBV D2 1; InlineFunc[lweapon screendata::LoadLWeapon(int)] Body Start
 LOADLWEAPONR D2
@@ -548,7 +567,7 @@ POPARGS D5 0.0002; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Bod
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 487; for() End
+GOTO 506; for() End
 NOP
 STOREV 1 0.0001; for() setup
 LOAD D2 0.0001; for() LoopTest
@@ -558,7 +577,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 559 ==; for() TestFail?
+GOTOCMP 578 ==; for() TestFail?
 LOAD D2 0.0001; InlineFunc[eweapon screendata::LoadEWeapon(int)] Params AND for() Body Start
 SUBV D2 1; InlineFunc[eweapon screendata::LoadEWeapon(int)] Body Start
 LOADEWEAPONR D2
@@ -585,7 +604,7 @@ POPARGS D5 0.0002; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Bod
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 524; for() End
+GOTO 543; for() End
 NOP
 ALLOCATEMEMV D2 4 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "%s\n"
@@ -603,7 +622,7 @@ PUSHV 0; Func[void fire(int, bool)] Body Start
 SETR D4 SP2
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 627 ==; Test 'if'
+GOTOCMP 646 ==; Test 'if'
 LOAD D2 0.0002; InlineFunc[eweapon screendata::CreateEWeapon(int)] Params AND if() Body Start
 CREATEEWEAPONR D2; InlineFunc[eweapon screendata::CreateEWeapon(int)] Body Start
 SETR D2 REFEWPN; InlineFunc[eweapon screendata::CreateEWeapon(int)] Body End
@@ -653,7 +672,7 @@ PUSHR D3
 POP D2
 POP REFEWPN
 SETR EWPNSTEP D2
-GOTO 676; if() Body End
+GOTO 695; if() Body End
 LOAD D2 0.0002; InlineFunc[lweapon screendata::CreateLWeapon(int)] Params AND if() Else Start
 CREATELWEAPONR D2; InlineFunc[lweapon screendata::CreateLWeapon(int)] Body Start
 SETR D2 REFLWPN; InlineFunc[lweapon screendata::CreateLWeapon(int)] Body End
@@ -712,9 +731,9 @@ REF_INC 0
 PUSHR D4
 LOAD D2 0; UsrFunc[void Label(char32[])] Params Start
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0379; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0381; UsrFunc[void Label(char32[])] Call
 PEEK D4
-CALLFUNC 0.0339; UsrFunc[void clearWeapons()] Call
+CALLFUNC 0.0341; UsrFunc[void clearWeapons()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
@@ -722,16 +741,16 @@ LOAD D2 0.0002; UsrFunc[void fire(int, bool)] Params Start
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void fire(int, bool)] Params End
-CALLFUNC 0.0572; UsrFunc[void fire(int, bool)] Call
+CALLFUNC 0.0591; UsrFunc[void fire(int, bool)] Call
 POP D4
 SETV D2 60; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 LOAD D2 0; UsrFunc[void printWeapons(char32[])] Params Start
 PUSHR D2; UsrFunc[void printWeapons(char32[])] Params End
-CALLFUNC 0.0470; UsrFunc[void printWeapons(char32[])] Call
+CALLFUNC 0.0489; UsrFunc[void printWeapons(char32[])] Call
 PEEK D4
-CALLFUNC 0.0406; UsrFunc[int weaponDirs()] Call
+CALLFUNC 0.0425; UsrFunc[int weaponDirs()] Call
 POP D4
 REF_REMOVE 0; return End
 POPARGS D5 0.0003
@@ -744,7 +763,7 @@ PUSHR D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 LOAD D2 0.0006
 PUSHR D2; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 SETV D2 3100
 PUSHR D2
@@ -777,7 +796,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 790 ==; for() TestFail?
+GOTOCMP 809 ==; for() TestFail?
 LOAD D2 0.0001; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Params Start AND for() Body Start
 PUSHR D2
 ALLOCATEMEMV D2 11 0
@@ -804,19 +823,19 @@ PUSHR D2
 PUSHV 0
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0005
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 742; for() End
+GOTO 761; for() End
 NOP
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
@@ -827,7 +846,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 840 ==; for() TestFail?
+GOTOCMP 859 ==; for() TestFail?
 LOAD D2 0.0001; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Params Start AND for() Body Start
 PUSHR D2
 ALLOCATEMEMV D2 11 0
@@ -854,19 +873,19 @@ PUSHR D2
 PUSHV 1
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0005
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 792; for() End
+GOTO 811; for() End
 NOP
 REF_REMOVE 0.0001
 REF_REMOVE 0.0002
@@ -882,39 +901,39 @@ PUSHV 4
 ALLOCATEMEMV D2 7 0
 WRITEPODSTRING D2 "mirror"
 PUSHR D2; UsrFunc[void testMirrorType(int, int, char32[])] Params End
-CALLFUNC 0.0709; UsrFunc[void testMirrorType(int, int, char32[])] Call
+CALLFUNC 0.0728; UsrFunc[void testMirrorType(int, int, char32[])] Call
 PEEK D4
 PUSHV 46; UsrFunc[void testMirrorType(int, int, char32[])] Params Start
 PUSHV 1
 ALLOCATEMEMV D2 9 0
 WRITEPODSTRING D2 "mirror /"
 PUSHR D2; UsrFunc[void testMirrorType(int, int, char32[])] Params End
-CALLFUNC 0.0709; UsrFunc[void testMirrorType(int, int, char32[])] Call
+CALLFUNC 0.0728; UsrFunc[void testMirrorType(int, int, char32[])] Call
 PEEK D4
 PUSHV 47; UsrFunc[void testMirrorType(int, int, char32[])] Params Start
 PUSHV 2
 ALLOCATEMEMV D2 9 0
 WRITEPODSTRING D2 "mirror \\"
 PUSHR D2; UsrFunc[void testMirrorType(int, int, char32[])] Params End
-CALLFUNC 0.0709; UsrFunc[void testMirrorType(int, int, char32[])] Call
+CALLFUNC 0.0728; UsrFunc[void testMirrorType(int, int, char32[])] Call
 PEEK D4
 PUSHV 48; UsrFunc[void testMirrorType(int, int, char32[])] Params Start
 PUSHV 11
 ALLOCATEMEMV D2 6 0
 WRITEPODSTRING D2 "prism"
 PUSHR D2; UsrFunc[void testMirrorType(int, int, char32[])] Params End
-CALLFUNC 0.0709; UsrFunc[void testMirrorType(int, int, char32[])] Call
+CALLFUNC 0.0728; UsrFunc[void testMirrorType(int, int, char32[])] Call
 PEEK D4
 PUSHV 49; UsrFunc[void testMirrorType(int, int, char32[])] Params Start
 PUSHV 15
 ALLOCATEMEMV D2 12 0
 WRITEPODSTRING D2 "prism 4-way"
 PUSHR D2; UsrFunc[void testMirrorType(int, int, char32[])] Params End
-CALLFUNC 0.0709; UsrFunc[void testMirrorType(int, int, char32[])] Call
+CALLFUNC 0.0728; UsrFunc[void testMirrorType(int, int, char32[])] Call
 PEEK D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 181; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0
 SETV D2 7
@@ -945,14 +964,14 @@ PUSHV 0
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "custom mirror / lw magic"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 128
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "custom mirror redirects"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 130; UsrFunc[int shoot(int, bool, char32[])] Params Start
@@ -960,14 +979,14 @@ PUSHV 1
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "custom mirror / ew arrow"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 128
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "custom mirror redirects"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 8
 PUSHR D2
@@ -987,18 +1006,18 @@ PUSHV 0
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "custom mirror kill / lw magic"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "custom mirror destroys"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 46; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0
 SETV D2 0.0002
@@ -1019,14 +1038,14 @@ PUSHV 0
 ALLOCATEMEMV D2 29 0
 WRITEPODSTRING D2 "arrow-only mirror / lw arrow"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "arrow is reflected"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 2; UsrFunc[int shoot(int, bool, char32[])] Params Start
@@ -1034,14 +1053,14 @@ PUSHV 0
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "arrow-only mirror / lw beam"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "beam passes through"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POPARGS D5 0.0005
 RETURNFUNC; Func[void testWeaponMirrors()] Body End
@@ -1067,7 +1086,7 @@ SETR COMBODD D2
 PUSHR D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 46; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 SETV D2 1; InlineFunc[ffc screendata::LoadFFC(int)] Params
 LOAD_FFC D2; InlineFunc[ffc screendata::LoadFFC(int)] Body
@@ -1105,14 +1124,14 @@ PUSHV 0
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "ffc mirror / lw magic"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "ffc mirror reflects"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 129; UsrFunc[int shoot(int, bool, char32[])] Params Start
@@ -1120,18 +1139,18 @@ PUSHV 1
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "ffc mirror / ew fireball"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "ffc mirror reflects"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 49; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 2; UsrFunc[int shoot(int, bool, char32[])] Params Start
@@ -1139,20 +1158,20 @@ PUSHV 0
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "ffc prism / lw beam"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 15
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "ffc prism splits"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void testFFCMirrors()] Body End
 SETR D4 SP2; Func[void testOldReflection()] Body Start
 PUSHR D4
-CALLFUNC 0.1312; UsrFunc[void clearCombos()] Call
+CALLFUNC 0.1331; UsrFunc[void clearCombos()] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -1164,7 +1183,7 @@ SETR FFRULE D2
 PUSHR D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 46; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 SETV D2 3100
 PUSHR D2
@@ -1182,14 +1201,14 @@ PUSHV 0
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "old reflection / lw magic"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "old reflection: magic is reflected"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 8; UsrFunc[int shoot(int, bool, char32[])] Params Start
@@ -1197,14 +1216,14 @@ PUSHV 0
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "old reflection / lw arrow"
 PUSHR D2; UsrFunc[int shoot(int, bool, char32[])] Params End
-CALLFUNC 0.0679; UsrFunc[int shoot(int, bool, char32[])] Call
+CALLFUNC 0.0698; UsrFunc[int shoot(int, bool, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 37 0
 WRITEPODSTRING D2 "old reflection: arrow passes through"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 RETURNFUNC; Func[void testOldReflection()] Body End
 SETR D4 SP2; Func[bool isLit(int, int)] Body Start
@@ -1213,7 +1232,7 @@ LOAD D2 0.0001; UsrFunc[int pos(int, int)] Params Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1230,7 +1249,7 @@ LOAD D2 0.0001; UsrFunc[int pos(int, int)] Params Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1266,7 +1285,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 1284 ==; for() TestFail?
+GOTOCMP 1303 ==; for() TestFail?
 LOAD D2 0.0001; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Params Start AND for() Body Start
 PUSHR D2
 ALLOCATEMEMV D2 14 0
@@ -1301,7 +1320,7 @@ LOAD D2 0
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 POPVARGSTACK
 PUSHVARGR D2; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Params End
@@ -1310,7 +1329,7 @@ POPARGS D5 0.0002; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Bod
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1232; for() End
+GOTO 1251; for() End
 NOP
 ALLOCATEMEMV D2 4 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "%s\n"
@@ -1332,7 +1351,7 @@ REF_INC 0
 PUSHR D4
 LOAD D2 0; UsrFunc[void Label(char32[])] Params Start
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.0379; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.0381; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 2; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -1346,7 +1365,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 176
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 1331 ==; for() TestFail?
+GOTOCMP 1350 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -1357,7 +1376,7 @@ SETR COMBODD D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1315; for() End
+GOTO 1334; for() End
 NOP
 POP D5
 RETURNFUNC; Func[void clearCombos()] Body End
@@ -1366,19 +1385,19 @@ SETR D4 SP2
 PUSHR D4
 PUSHV 3122; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 171; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 PUSHV 3123; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 118; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 PUSHV 3130; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 172; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 PUSHV 3131; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 172; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0
 SETV D2 1
@@ -1399,21 +1418,21 @@ SETR D4 SP2; Func[void placeDecoyTarget()] Body Start
 PUSHR D4
 PUSHV 0; UsrFunc[void placeTarget(int, int)] Params Start
 PUSHV 10; UsrFunc[void placeTarget(int, int)] Params End
-CALLFUNC 0.1195; UsrFunc[void placeTarget(int, int)] Call
+CALLFUNC 0.1214; UsrFunc[void placeTarget(int, int)] Call
 POP D4
 RETURNFUNC; Func[void placeDecoyTarget()] Body End
 PUSHARGSV 0 0.0005; Func[void testFFCLightBeams()] Body Start
 SETR D4 SP2
 PUSHR D4
-CALLFUNC 0.0339; UsrFunc[void clearWeapons()] Call
+CALLFUNC 0.0341; UsrFunc[void clearWeapons()] Call
 PEEK D4
-CALLFUNC 0.1334; UsrFunc[void setupLightCombos()] Call
+CALLFUNC 0.1353; UsrFunc[void setupLightCombos()] Call
 PEEK D4
-CALLFUNC 0.1368; UsrFunc[void placeDecoyTarget()] Call
+CALLFUNC 0.1387; UsrFunc[void placeDecoyTarget()] Call
 PEEK D4
 PUSHV 3121; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 170; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0.0004
 SETV D2 3
@@ -1485,7 +1504,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 3
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 1478 ==; for() TestFail?
+GOTOCMP 1497 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0002; UsrFunc[void placeTarget(int, int)] Params Start
 PUSHR D2
@@ -1499,18 +1518,18 @@ LOAD D2 0
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2; UsrFunc[void placeTarget(int, int)] Params End
-CALLFUNC 0.1195; UsrFunc[void placeTarget(int, int)] Call
+CALLFUNC 0.1214; UsrFunc[void placeTarget(int, int)] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1454; for() End
+GOTO 1473; for() End
 NOP
 PUSHR D4
 ALLOCATEMEMV D2 14 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "ffc open path"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 14 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "ffc open path"
@@ -1520,51 +1539,51 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 12; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 8; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 PUSHR D2
 ALLOCATEMEMV D2 46 0
 WRITEPODSTRING D2 "the ffc beam lights the target in front of it"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 6; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1521 !=
+GOTOCMP 1540 !=
 PUSHR D4
 PUSHARGSV 6 0.0002; UsrFunc[bool isLit(int, int)] Params Start AND UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1521 !=
+GOTOCMP 1540 !=
 SETV D2 1
-GOTO 1522
+GOTO 1541
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "targets out of the ffc beam stay unlit"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 47; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 SETV D2 3100
 PUSHR D2
 PUSHR D4
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1574,7 +1593,7 @@ PUSHR D4
 ALLOCATEMEMV D2 13 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "ffc mirror \\"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 13 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "ffc mirror \\"
@@ -1584,39 +1603,39 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 6; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1575 ==
+GOTOCMP 1594 ==
 PUSHR D4
 PUSHV 12; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 8; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1575 !=
+GOTOCMP 1594 !=
 SETV D2 1
-GOTO 1576
+GOTO 1595
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 41 0
 WRITEPODSTRING D2 "the ffc beam bounces down off the mirror"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 48; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 10 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "ffc prism"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 10 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "ffc prism"
@@ -1626,43 +1645,43 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 6; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1623 ==
+GOTOCMP 1642 ==
 PUSHR D4
 PUSHARGSV 6 0.0002; UsrFunc[bool isLit(int, int)] Params Start AND UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1623 ==
+GOTOCMP 1642 ==
 PUSHR D4
 PUSHV 12; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 8; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1623 ==
+GOTOCMP 1642 ==
 SETV D2 1
-GOTO 1624
+GOTO 1643
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "the prism splits the ffc beam"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 3123
 PUSHR D2
 PUSHR D4
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 8; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1672,7 +1691,7 @@ PUSHR D4
 ALLOCATEMEMV D2 10 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "ffc block"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 10 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "ffc block"
@@ -1682,36 +1701,36 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 12; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 8; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1679 !=
+GOTOCMP 1698 !=
 PUSHR D4
 PUSHV 6; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1679 !=
+GOTOCMP 1698 !=
 PUSHR D4
 PUSHARGSV 6 0.0002; UsrFunc[bool isLit(int, int)] Params Start AND UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1679 !=
+GOTOCMP 1698 !=
 SETV D2 1
-GOTO 1680
+GOTO 1699
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "a block stops the ffc beam"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 REF_REMOVE 0.0002
 REF_REMOVE 0.0001
@@ -1720,7 +1739,7 @@ RETURNFUNC; Func[void testFFCLightBeams()] Body End
 PUSHARGSV 0 0.0004; Func[void testLightBeams()] Body Start
 SETR D4 SP2
 PUSHR D4
-CALLFUNC 0.1312; UsrFunc[void clearCombos()] Call
+CALLFUNC 0.1331; UsrFunc[void clearCombos()] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -1733,13 +1752,13 @@ POP D2
 POP REFFFC
 SETR DATA D2
 PUSHR D4
-CALLFUNC 0.1334; UsrFunc[void setupLightCombos()] Call
+CALLFUNC 0.1353; UsrFunc[void setupLightCombos()] Call
 PEEK D4
-CALLFUNC 0.1368; UsrFunc[void placeDecoyTarget()] Call
+CALLFUNC 0.1387; UsrFunc[void placeDecoyTarget()] Call
 PEEK D4
 PUSHV 3120; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 170; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0.0003
 SETV D2 3
@@ -1759,7 +1778,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 1; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1780,7 +1799,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 3
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 1773 ==; for() TestFail?
+GOTOCMP 1792 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0002; UsrFunc[void placeTarget(int, int)] Params Start
 PUSHR D2
@@ -1794,18 +1813,18 @@ LOAD D2 0
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2; UsrFunc[void placeTarget(int, int)] Params End
-CALLFUNC 0.1195; UsrFunc[void placeTarget(int, int)] Call
+CALLFUNC 0.1214; UsrFunc[void placeTarget(int, int)] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1749; for() End
+GOTO 1768; for() End
 NOP
 PUSHR D4
 ALLOCATEMEMV D2 10 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "open path"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 10 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "open path"
@@ -1815,52 +1834,52 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 14; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 2; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 PUSHR D2
 ALLOCATEMEMV D2 42 0
 WRITEPODSTRING D2 "the beam lights the target in front of it"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 0; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1817 !=
+GOTOCMP 1836 !=
 PUSHR D4
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 4; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1817 !=
+GOTOCMP 1836 !=
 SETV D2 1
-GOTO 1818
+GOTO 1837
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "targets out of the beam stay unlit"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 46; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 SETV D2 3100
 PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1870,7 +1889,7 @@ PUSHR D4
 ALLOCATEMEMV D2 9 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "mirror /"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 9 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "mirror /"
@@ -1880,23 +1899,23 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 0; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 PUSHR D2
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "the beam bounces up off the mirror"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 14; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 2; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
 SETCMP D2 I==
@@ -1904,16 +1923,16 @@ PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "the target behind the mirror goes dark"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 47; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 9 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "mirror \\"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 9 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "mirror \\"
@@ -1923,37 +1942,37 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 4; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1914 ==
+GOTOCMP 1933 ==
 PUSHR D4
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 0; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1914 !=
+GOTOCMP 1933 !=
 SETV D2 1
-GOTO 1915
+GOTO 1934
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 37 0
 WRITEPODSTRING D2 "the beam bounces down off the mirror"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 3122
 PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -1963,7 +1982,7 @@ PUSHR D4
 ALLOCATEMEMV D2 6 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "glass"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 6 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "glass"
@@ -1973,44 +1992,44 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 14; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 2; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1971 ==
+GOTOCMP 1990 ==
 PUSHR D4
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 0; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1971 !=
+GOTOCMP 1990 !=
 PUSHR D4
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 4; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 1971 !=
+GOTOCMP 1990 !=
 SETV D2 1
-GOTO 1972
+GOTO 1991
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "the beam passes through glass"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 3123
 PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2020,7 +2039,7 @@ PUSHR D4
 ALLOCATEMEMV D2 6 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "block"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 6 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "block"
@@ -2030,12 +2049,12 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 14; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 2; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
 SETCMP D2 I==
@@ -2043,11 +2062,11 @@ PUSHR D2
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "a block stops the beam"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHV 3140; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0
 SETV D2 1
@@ -2095,14 +2114,14 @@ SETR CMBTRIGCHANGECMB D2
 PUSHR D4
 PUSHV 3141; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 SETV D2 3140
 PUSHR D2
 PUSHR D4
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2112,12 +2131,12 @@ PUSHR D4
 ALLOCATEMEMV D2 35 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "a 'Light On->' trigger in the beam"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2126,14 +2145,14 @@ PUSHV 3141
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "light triggers the combo"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
 PUSHR D4
 PUSHV 6; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2142,14 +2161,14 @@ SETR COMBODD D2
 PUSHR D4
 PUSHV 3100; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 49; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0234; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0236; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 SETV D2 3100
 PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2159,7 +2178,7 @@ PUSHR D4
 ALLOCATEMEMV D2 12 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "prism 4-way"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 12 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "prism 4-way"
@@ -2169,37 +2188,37 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 0; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 2167 ==
+GOTOCMP 2186 ==
 PUSHR D4
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 4; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 2167 ==
+GOTOCMP 2186 ==
 PUSHR D4
 PUSHV 14; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 2; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 2167 ==
+GOTOCMP 2186 ==
 SETV D2 1
-GOTO 2168
+GOTO 2187
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "the prism splits the beam"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 SETV D2 13; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
@@ -2211,14 +2230,14 @@ PUSHR D2
 ALLOCATEMEMV D2 44 0
 WRITEPODSTRING D2 "puzzle isn't solved while a target is unlit"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
 PUSHR D4
 PUSHV 0; UsrFunc[int pos(int, int)] Params Start
 PUSHV 10; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2228,7 +2247,7 @@ PUSHR D4
 ALLOCATEMEMV D2 44 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "removing the decoy target solves the puzzle"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 SETV D2 13; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
@@ -2237,14 +2256,14 @@ PUSHR SCREENSTATED
 ALLOCATEMEMV D2 42 0
 WRITEPODSTRING D2 "solving the light puzzle triggers secrets"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
 PUSHR D4
 PUSHV 1; UsrFunc[int pos(int, int)] Params Start
 PUSHV 2; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0330; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0332; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -2254,7 +2273,7 @@ PUSHR D4
 ALLOCATEMEMV D2 18 0; UsrFunc[void settle(char32[])] Params Start
 WRITEPODSTRING D2 "solved, light off"
 PUSHR D2; UsrFunc[void settle(char32[])] Params End
-CALLFUNC 0.1299; UsrFunc[void settle(char32[])] Call
+CALLFUNC 0.1318; UsrFunc[void settle(char32[])] Call
 PEEK D4
 ALLOCATEMEMV D2 18 0; UsrFunc[void printTargets(char32[], int[], int[], int)] Params Start
 WRITEPODSTRING D2 "solved, light off"
@@ -2264,37 +2283,37 @@ PUSHR D2
 LOAD D2 0.0001
 PUSHR D2
 PUSHV 3; UsrFunc[void printTargets(char32[], int[], int[], int)] Params End
-CALLFUNC 0.1211; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
+CALLFUNC 0.1230; UsrFunc[void printTargets(char32[], int[], int[], int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 0; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 2262 ==
+GOTOCMP 2281 ==
 PUSHR D4
 PUSHV 10; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 4; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 2262 ==
+GOTOCMP 2281 ==
 PUSHR D4
 PUSHV 14; UsrFunc[bool isLit(int, int)] Params Start
 PUSHV 2; UsrFunc[bool isLit(int, int)] Params End
-CALLFUNC 0.1180; UsrFunc[bool isLit(int, int)] Call
+CALLFUNC 0.1199; UsrFunc[bool isLit(int, int)] Call
 POP D4
 COMPAREV D2 0
-GOTOCMP 2262 ==
+GOTOCMP 2281 ==
 SETV D2 1
-GOTO 2263
+GOTO 2282
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "solved targets stay lit"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0195; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0197; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 REF_REMOVE 0.0002
 REF_REMOVE 0.0001

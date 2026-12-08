@@ -28,6 +28,8 @@ zasm:
 
 MARK_TYPE_REG GD1 0.0009; void run() Body Start
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -50,7 +52,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 32 ==; Test 'if'
+GOTOCMP 34 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -77,13 +79,13 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 58 ==; Test 'while'
+GOTOCMP 60 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.2371; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.2373; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 47; while() End
-CALLFUNC 0.2169; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 49; while() End
+CALLFUNC 0.2171; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHARGSV 0 0.0004; void run() Body Start
 SETR D4 SP2
@@ -129,13 +131,13 @@ SETR D2 LWPNDEAD
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 247 ==; Test 'while'
+GOTOCMP 249 ==; Test 'while'
 LOAD D2 0.0002; if() Test AND while() Body Start
 MODV D2 60
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 113 ==; Test 'if'
+GOTOCMP 115 ==; Test 'if'
 SETV D2 59; InlineFunc[void Audio::PlaySound(int)] Params AND if() Body Start
 PLAYSOUNDR D2; InlineFunc[void Audio::PlaySound(int)] Body AND if() Body End
 NOP
@@ -144,13 +146,13 @@ PUSHR D2
 POP REFLWPN
 SETR D2 LWPNVX
 COMPAREV D2 0
-GOTOCMP 167 ==; Test 'if'
+GOTOCMP 169 ==; Test 'if'
 SETV D2 0; if() Test AND if() Body Start
 PUSHR D2
 POP D0
 SETR D2 BUTTONINPUT
 COMPAREV D2 0
-GOTOCMP 142 ==; Test 'if'
+GOTOCMP 144 ==; Test 'if'
 SETR D2 SCR0; if() Body Start
 PUSHR D2
 POP REFSPRITE
@@ -173,7 +175,7 @@ PUSHR D2
 POP D0
 SETR D2 BUTTONINPUT
 COMPAREV D2 0
-GOTOCMP 165 ==; Test 'if'
+GOTOCMP 167 ==; Test 'if'
 SETR D2 SCR0; if() Body Start
 PUSHR D2
 POP REFSPRITE
@@ -191,13 +193,13 @@ LOAD D2 0.0003
 ADDV D2 1
 STORE D2 0.0003; if() Body End
 NOP
-GOTO 213; if() Body End
+GOTO 215; if() Body End
 SETV D2 2; if() Test AND if() Else Start
 PUSHR D2
 POP D0
 SETR D2 BUTTONINPUT
 COMPAREV D2 0
-GOTOCMP 189 ==; Test 'if'
+GOTOCMP 191 ==; Test 'if'
 SETR D2 SCR0; if() Body Start
 PUSHR D2
 POP REFSPRITE
@@ -220,7 +222,7 @@ PUSHR D2
 POP D0
 SETR D2 BUTTONINPUT
 COMPAREV D2 0
-GOTOCMP 212 ==; Test 'if'
+GOTOCMP 214 ==; Test 'if'
 SETR D2 SCR0; if() Body Start
 PUSHR D2
 POP REFSPRITE
@@ -244,10 +246,10 @@ PUSHR D2
 POP D0
 SETR D2 BUTTONINPUT
 COMPAREV D2 0
-GOTOCMP 223 ==; Test 'if'
+GOTOCMP 225 ==; Test 'if'
 SETV D2 1; if() Body Start
 STORE D2 0.0001
-GOTO 247; break 1; AND if() Body End
+GOTO 249; break 1; AND if() Body End
 NOP
 LOAD D2 0.0003
 PUSHR D2
@@ -271,10 +273,10 @@ POP D2
 POP REFSPRITE
 SETR SPRITE_ROTATION D2
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 97; while() End
+GOTO 99; while() End
 LOAD D2 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 309 ==; Test 'if'
+GOTOCMP 311 ==; Test 'if'
 SETV D2 4; InlineFunc[lweapon screendata::CreateLWeapon(int)] Params AND if() Body Start
 CREATELWEAPONR D2; InlineFunc[lweapon screendata::CreateLWeapon(int)] Body Start
 SETR D2 REFLWPN; InlineFunc[lweapon screendata::CreateLWeapon(int)] Body End
@@ -372,7 +374,7 @@ PUSHARGSV 0 0.0016; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.2147; UsrFunc[void Init(int)] Call
+CALLFUNC 0.2149; UsrFunc[void Init(int)] Call
 POP D4
 STOREV 0 0.0015
 SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
@@ -387,13 +389,13 @@ LOAD D2 0.0013; for() LoopTest
 COMPAREV D2 4
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 399 ==; for() TestFail?
+GOTOCMP 401 ==; for() TestFail?
 STOREV 0 0.0012; for() setup AND for() Body Start
 LOAD D2 0.0012; for() LoopTest
 COMPAREV D2 4
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 394 ==; for() TestFail?
+GOTOCMP 396 ==; for() TestFail?
 LOAD D2 0.0014; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start AND for() Body Start
 PUSHR D2
 LOAD D2 0.0015
@@ -413,23 +415,23 @@ STORE D2 0.0011
 PUSHR D4
 LOAD D2 0.0011; UsrFunc[void fillScreen(mapdata)] Params Start
 PUSHR D2; UsrFunc[void fillScreen(mapdata)] Params End
-CALLFUNC 0.2390; UsrFunc[void fillScreen(mapdata)] Call
+CALLFUNC 0.2407; UsrFunc[void fillScreen(mapdata)] Call
 POP D4; for() Body End
 LOAD D2 0.0012; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0012
-GOTO 364; for() End
+GOTO 366; for() End
 NOP; for() Body End
 LOAD D2 0.0013; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0013
-GOTO 358; for() End
+GOTO 360; for() End
 NOP
 PUSHR D4
 LOAD D2 0.0015; UsrFunc[void loadRegion(int, int)] Params Start
 PUSHR D2
 PUSHV 4; UsrFunc[void loadRegion(int, int)] Params End
-CALLFUNC 0.2293; UsrFunc[void loadRegion(int, int)] Call
+CALLFUNC 0.2295; UsrFunc[void loadRegion(int, int)] Call
 POP D4
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 18; InlineFunc[void hero::Warp(int, int)] Params End
@@ -448,7 +450,7 @@ LOAD D2 0.0010; for() LoopTest
 COMPAREV D2 180
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 500 ==; for() TestFail?
+GOTOCMP 502 ==; for() TestFail?
 SETV D2 0.0001; for() Body Start
 PUSHR D2
 POP REFSPRITE
@@ -505,16 +507,16 @@ LOAD D2 0.0012; if() Test
 COMPAREV D2 -360
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 485 ==; Test 'if'
+GOTOCMP 487 ==; Test 'if'
 LOAD D2 0.0012; if() Body Start
 ADDV D2 360
 STORE D2 0.0012
-GOTO 494; if() Body End
+GOTO 496; if() Body End
 LOAD D2 0.0012; if() Test AND if() Else Start
 COMPAREV D2 360
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 493 ==; Test 'if'
+GOTOCMP 495 ==; Test 'if'
 LOAD D2 0.0012; if() Body Start
 SUBV D2 360
 STORE D2 0.0012; if() Body End
@@ -524,7 +526,7 @@ WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
 LOAD D2 0.0010; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0010
-GOTO 419; for() End
+GOTO 421; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -588,13 +590,13 @@ SETV D2 30; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 PUSHV 5; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 SETV D2 30; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 PUSHV 4; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 SETV D2 60; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -611,13 +613,13 @@ SETV D2 30; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 PUSHV 5; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 SETV D2 60; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 PUSHV 4; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 SETV D2 60; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -634,13 +636,13 @@ SETV D2 30; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 PUSHV 5; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 SETV D2 30; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 PUSHV 4; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 SETV D2 60; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -675,7 +677,7 @@ SETR DISABLEBUTTON D2
 PUSHR D4
 PUSHR VIEWPORT_DEADZONE_WIDTH; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 SETV D2 64
 PUSHR D2
@@ -700,16 +702,16 @@ LOAD D2 0.0007; for() LoopTest
 COMPAREV D2 12
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 685 ==; for() TestFail?
+GOTOCMP 687 ==; for() TestFail?
 PUSHR D4; for() Body Start
 PUSHV 3; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
 LOAD D2 0.0007; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0007
-GOTO 671; for() End
+GOTO 673; for() End
 NOP
 PUSHR D4
 SETV D2 0.0001; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
@@ -726,7 +728,7 @@ PUSHV 1
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "hero didn't walk"
 PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
-CALLFUNC 0.2198; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+CALLFUNC 0.2200; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
 PEEK D4
 PUSHR VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 LOAD D2 0.0010
@@ -734,7 +736,7 @@ PUSHR D2
 ALLOCATEMEMV D2 31 0
 WRITEPODSTRING D2 "viewport moved inside deadzone"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR VIEWPORT_Y; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 LOAD D2 0.0009
@@ -742,23 +744,23 @@ PUSHR D2
 ALLOCATEMEMV D2 31 0
 WRITEPODSTRING D2 "viewport moved inside deadzone"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 STOREV 0 0.0007; for() setup
 LOAD D2 0.0007; for() LoopTest
 COMPAREV D2 60
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 734 ==; for() TestFail?
+GOTOCMP 736 ==; for() TestFail?
 PUSHR D4; for() Body Start
 PUSHV 3; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
 LOAD D2 0.0007; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0007
-GOTO 720; for() End
+GOTO 722; for() End
 NOP
 SETR D2 VIEWPORT_X
 PUSHR D2
@@ -784,7 +786,7 @@ PUSHR D2
 ALLOCATEMEMV D2 33 0
 WRITEPODSTRING D2 "hero not pinned to deadzone edge"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETR D2 VIEWPORT_X
 STORE D2 0.0006
@@ -793,16 +795,16 @@ LOAD D2 0.0005; for() LoopTest
 COMPAREV D2 12
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 778 ==; for() TestFail?
+GOTOCMP 780 ==; for() TestFail?
 PUSHR D4; for() Body Start
 PUSHV 2; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
 LOAD D2 0.0005; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0005
-GOTO 764; for() End
+GOTO 766; for() End
 NOP
 PUSHR D4
 PUSHR VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
@@ -811,7 +813,7 @@ PUSHR D2
 ALLOCATEMEMV D2 52 0
 WRITEPODSTRING D2 "viewport should idle while re-crossing the deadzone"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -825,15 +827,15 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHR VIEWPORT_LOOKAHEAD_X; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 PUSHR VIEWPORT_LOOKAHEAD_Y; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 PUSHR VIEWPORT_LOOKAHEAD_SPEED; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 SETV D2 600
 PUSHR D2
@@ -869,7 +871,7 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHV 3; UsrFunc[void walk(int, int)] Params Start
 PUSHV 30; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -889,7 +891,7 @@ PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "viewport should lead ahead of movement"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 2
 PUSHR D2
@@ -921,11 +923,11 @@ PUSHR D2
 ALLOCATEMEMV D2 33 0
 WRITEPODSTRING D2 "lookahead should hold while idle"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 10; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 POP D4
 SETR D2 VIEWPORT_X
 PUSHR D2
@@ -946,7 +948,7 @@ ADDV D2 8
 SUBV D2 40
 POP D3
 COMPARER D3 D2
-GOTOCMP 936 <=
+GOTOCMP 938 <=
 LOAD D2 0.0005
 PUSHR D2
 SETV D2 0.0001; InlineFunc[int Floor(int)] Params Start
@@ -958,20 +960,20 @@ ADDV D2 8
 ADDV D2 40
 POP D3
 COMPARER D3 D2
-GOTOCMP 936 >=
+GOTOCMP 938 >=
 SETV D2 1
-GOTO 937
+GOTO 939
 SETV D2 0
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 33 0
 WRITEPODSTRING D2 "lookahead should shift gradually"
 PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
-CALLFUNC 0.2198; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+CALLFUNC 0.2200; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
 PEEK D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 30; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -991,7 +993,7 @@ PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "viewport should lead ahead of movement"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 -40
 PUSHR D2
@@ -1004,7 +1006,7 @@ SETR VIEWPORT_LOOKAHEAD_Y D2
 PUSHR D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 40; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1024,7 +1026,7 @@ PUSHR D2
 ALLOCATEMEMV D2 38 0
 WRITEPODSTRING D2 "viewport should trail behind movement"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 40
 PUSHR D2
@@ -1037,7 +1039,7 @@ SETR VIEWPORT_LOOKAHEAD_Y D2
 PUSHR D4
 PUSHV 0; UsrFunc[void walk(int, int)] Params Start
 PUSHV 40; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1056,7 +1058,7 @@ PUSHR D2
 ALLOCATEMEMV D2 49 0
 WRITEPODSTRING D2 "horizontal offset should ease out when moving up"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 SETR D2 VIEWPORT_Y; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1076,7 +1078,7 @@ PUSHR D2
 ALLOCATEMEMV D2 52 0
 WRITEPODSTRING D2 "viewport should lead vertically by its own distance"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -1106,7 +1108,7 @@ PUSHR D2
 ALLOCATEMEMV D2 40 0
 WRITEPODSTRING D2 "lookahead should ease out when disabled"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 40
 PUSHR D2
@@ -1123,11 +1125,11 @@ SETR VIEWPORT_LOOKAHEAD_SPEED D2
 PUSHR D4
 PUSHR VIEWPORT_LOOKAHEAD_SPEED; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 0.5000; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 PUSHV 3; UsrFunc[void walk(int, int)] Params Start
 PUSHV 40; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 POP D4
 SETR D2 VIEWPORT_X
 PUSHR D2
@@ -1147,7 +1149,7 @@ FLOOR D2; InlineFunc[int Floor(int)] Body
 ADDV D2 8
 POP D3
 COMPARER D3 D2
-GOTOCMP 1137 <=
+GOTOCMP 1139 <=
 LOAD D2 0.0005
 PUSHR D2
 SETV D2 0.0001; InlineFunc[int Floor(int)] Params Start
@@ -1159,20 +1161,20 @@ ADDV D2 8
 ADDV D2 40
 POP D3
 COMPARER D3 D2
-GOTOCMP 1137 >=
+GOTOCMP 1139 >=
 SETV D2 1
-GOTO 1138
+GOTO 1140
 SETV D2 0
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "fractional speed should ease gradually"
 PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
-CALLFUNC 0.2198; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+CALLFUNC 0.2200; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
 PEEK D4
 PUSHV 3; UsrFunc[void walk(int, int)] Params Start
 PUSHV 50; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1192,7 +1194,7 @@ PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "viewport should lead ahead of movement"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 127
 PUSHR D2
@@ -1205,11 +1207,11 @@ SETR VIEWPORT_LOOKAHEAD_Y D2
 PUSHR D4
 PUSHR VIEWPORT_LOOKAHEAD_X; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 127; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 PUSHR VIEWPORT_LOOKAHEAD_Y; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 127; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 SETV D2 -128
 PUSHR D2
@@ -1222,11 +1224,11 @@ SETR VIEWPORT_LOOKAHEAD_Y D2
 PUSHR D4
 PUSHR VIEWPORT_LOOKAHEAD_X; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV -128; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 PUSHR VIEWPORT_LOOKAHEAD_Y; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV -128; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.2176; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.2178; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -1247,14 +1249,14 @@ PUSHV 1
 ALLOCATEMEMV D2 42 0
 WRITEPODSTRING D2 "reset should restore the configured speed"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR VIEWPORT_LOOKAHEAD_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 0
 ALLOCATEMEMV D2 46 0
 WRITEPODSTRING D2 "reset should restore the configured lookahead"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 40
 PUSHR D2
@@ -1294,7 +1296,7 @@ SETR VIEWPORT_LOOKAHEAD_SPEED D2
 PUSHR D4
 PUSHV 3; UsrFunc[void walk(int, int)] Params Start
 PUSHV 50; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1314,7 +1316,7 @@ PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "viewport should lead ahead of movement"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0.0001
 PUSHR D2
@@ -1350,7 +1352,7 @@ PUSHR D2
 ALLOCATEMEMV D2 42 0
 WRITEPODSTRING D2 "a backward shove should not move the lead"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHV 4; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Params Start
 PUSHV 5
@@ -1381,7 +1383,7 @@ PUSHR D2
 ALLOCATEMEMV D2 38 0
 WRITEPODSTRING D2 "warp should drop the lookahead offset"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 SETR D2 VIEWPORT_Y; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1400,7 +1402,7 @@ PUSHR D2
 ALLOCATEMEMV D2 38 0
 WRITEPODSTRING D2 "warp should drop the lookahead offset"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 LOAD D2 0.0014; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start
 PUSHR D2
@@ -1411,7 +1413,7 @@ STORE D2 0.0004
 PUSHR D4
 LOAD D2 0.0004; UsrFunc[void fillScreen(mapdata)] Params Start
 PUSHR D2; UsrFunc[void fillScreen(mapdata)] Params End
-CALLFUNC 0.2390; UsrFunc[void fillScreen(mapdata)] Call
+CALLFUNC 0.2407; UsrFunc[void fillScreen(mapdata)] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -1436,7 +1438,7 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 50; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 POP D4
 SETV D2 0.2500
 PUSHR D2
@@ -1448,25 +1450,25 @@ PUSHR D2
 POP D0
 SETR D2 GAMESCROLLING
 COMPAREV D2 -1
-GOTOCMP 1433 !=
+GOTOCMP 1435 !=
 LOAD D2 0.0003
 PUSHR D2
 ADDV D2 1
 STORE D2 0.0003
 POP D2
 COMPAREV D2 300
-GOTOCMP 1433 >=
+GOTOCMP 1435 >=
 SETV D2 1
-GOTO 1434
+GOTO 1436
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 1442 ==; Test 'while'
+GOTOCMP 1444 ==; Test 'while'
 PUSHR D4; while() Body Start
 PUSHV 2; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 1418; while() End
+GOTO 1420; while() End
 PUSHR D4
 LOAD D2 0.0003; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 300
@@ -1475,7 +1477,7 @@ PUSHR D2
 ALLOCATEMEMV D2 36 0
 WRITEPODSTRING D2 "never scrolled back into the region"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.2254; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.2256; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 0; while() Test
 PUSHR D2
@@ -1484,23 +1486,23 @@ SETR D2 GAMESCROLLING
 COMPAREV D2 -1
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 1462 ==; Test 'while'
+GOTOCMP 1464 ==; Test 'while'
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body
-GOTO 1452; while() End
+GOTO 1454; while() End
 PUSHR D4
 PUSHR CURSCR; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 0
 ALLOCATEMEMV D2 55 0
 WRITEPODSTRING D2 "should have scrolled into the region (origin screen 0)"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR HERO_SCREEN; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3
 ALLOCATEMEMV D2 48 0
 WRITEPODSTRING D2 "should have arrived on the region's east column"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 STORE D2 0.0003
@@ -1509,25 +1511,25 @@ PUSHR D2
 POP REFSPRITE
 SETR D2 SPRITE_X
 COMPAREV D2 908
-GOTOCMP 1494 <=
+GOTOCMP 1496 <=
 LOAD D2 0.0003
 PUSHR D2
 ADDV D2 1
 STORE D2 0.0003
 POP D2
 COMPAREV D2 200
-GOTOCMP 1494 >=
+GOTOCMP 1496 >=
 SETV D2 1
-GOTO 1495
+GOTO 1497
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 1503 ==; Test 'while'
+GOTOCMP 1505 ==; Test 'while'
 PUSHR D4; while() Body Start
 PUSHV 2; UsrFunc[void press(int)] Params
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 1479; while() End
+GOTO 1481; while() End
 PUSHR D4
 LOAD D2 0.0003; UsrFunc[void Assert(bool, char32[])] Params Start
 MULTV D2 0.2500
@@ -1537,7 +1539,7 @@ PUSHR D2
 ALLOCATEMEMV D2 58 0
 WRITEPODSTRING D2 "walk-in should be too short to rebuild the lead from zero"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.2254; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.2256; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1557,7 +1559,7 @@ PUSHR D2
 ALLOCATEMEMV D2 41 0
 WRITEPODSTRING D2 "scroll should carry the lookahead offset"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
 SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
@@ -1600,14 +1602,14 @@ PUSHV 48
 ALLOCATEMEMV D2 34 0
 WRITEPODSTRING D2 "dmap follow settings should apply"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR VIEWPORT_LOOKAHEAD_Y; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV -16
 ALLOCATEMEMV D2 34 0
 WRITEPODSTRING D2 "dmap follow settings should apply"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 16
 PUSHR D2
@@ -1619,7 +1621,7 @@ PUSHV 16
 ALLOCATEMEMV D2 41 0
 WRITEPODSTRING D2 "script override should win over the dmap"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
 PUSHR D4
@@ -1628,7 +1630,7 @@ PUSHV 48
 ALLOCATEMEMV D2 43 0
 WRITEPODSTRING D2 "reset should return to the dmap's settings"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -1648,14 +1650,14 @@ PUSHV 0
 ALLOCATEMEMV D2 46 0
 WRITEPODSTRING D2 "without the flag the dmap defers to Init Data"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR VIEWPORT_LOOKAHEAD_Y; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 0
 ALLOCATEMEMV D2 46 0
 WRITEPODSTRING D2 "without the flag the dmap defers to Init Data"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
@@ -1698,7 +1700,7 @@ SETR VIEWPORT_RECENTER_DELAY D2
 PUSHR D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 60; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 POP D4
 SETR D2 VIEWPORT_X
 PUSHR D2
@@ -1723,7 +1725,7 @@ PUSHV 32
 ALLOCATEMEMV D2 43 0
 WRITEPODSTRING D2 "hero should be pinned to the deadzone edge"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 8; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -1740,7 +1742,7 @@ PUSHR D2
 ALLOCATEMEMV D2 44 0
 WRITEPODSTRING D2 "viewport should wait out the recenter delay"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 50; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -1762,7 +1764,7 @@ PUSHR D2
 ALLOCATEMEMV D2 42 0
 WRITEPODSTRING D2 "viewport should recenter on the idle hero"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
 SETV D2 600
@@ -1799,7 +1801,7 @@ SETR VIEWPORT_RECENTER_DELAY D2
 PUSHR D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 60; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1821,7 +1823,7 @@ PUSHV 16
 ALLOCATEMEMV D2 67 0
 WRITEPODSTRING D2 "viewport should trail the hero by half the deadzone minus the lead"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 50; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -1843,7 +1845,7 @@ PUSHR D2
 ALLOCATEMEMV D2 69 0
 WRITEPODSTRING D2 "recentering should stop on the hero, not the aim point ahead of them"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
 SETV D2 600
@@ -1880,7 +1882,7 @@ SETR VIEWPORT_RECENTER_DELAY D2
 PUSHR D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 60; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 POP D4
 SETR D2 VIEWPORT_X
 PUSHR D2
@@ -1905,7 +1907,7 @@ PUSHV -24
 ALLOCATEMEMV D2 66 0
 WRITEPODSTRING D2 "viewport should lead the hero by the lead minus half the deadzone"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 50; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -1922,7 +1924,7 @@ PUSHR D2
 ALLOCATEMEMV D2 55 0
 WRITEPODSTRING D2 "recentering should not push the viewport further ahead"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
 SETV D2 600
@@ -1956,7 +1958,7 @@ SETR VIEWPORT_LOOKAHEAD_SPEED D2
 PUSHR D4
 PUSHV 3; UsrFunc[void walk(int, int)] Params Start
 PUSHV 50; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_X; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1976,7 +1978,7 @@ PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "viewport should lead ahead of movement"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0.0002
 PUSHR D2
@@ -2006,7 +2008,7 @@ PUSHR D2
 ALLOCATEMEMV D2 53 0
 WRITEPODSTRING D2 "leaving script mode should drop the lookahead offset"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
 SETV D2 600
@@ -2027,7 +2029,7 @@ SETR VIEWPORT_DEADZONE_WIDTH D2
 PUSHR D4
 PUSHV 2; UsrFunc[void walk(int, int)] Params Start
 PUSHV 20; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 SETR D2 VIEWPORT_X
@@ -2055,7 +2057,7 @@ PUSHR D2
 ALLOCATEMEMV D2 51 0
 WRITEPODSTRING D2 "hero should be well off-center inside the deadzone"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.2254; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.2256; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 0.0002
 PUSHR D2
@@ -2074,7 +2076,7 @@ PUSHR D2
 ALLOCATEMEMV D2 51 0
 WRITEPODSTRING D2 "leaving script mode should keep the deadzone focus"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
 SETV D2 600
@@ -2108,7 +2110,7 @@ SETR VIEWPORT_LOOKAHEAD_SPEED D2
 PUSHR D4
 PUSHV 0; UsrFunc[void walk(int, int)] Params Start
 PUSHV 10; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 PEEK D4
 SETR D2 VIEWPORT_Y; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -2128,7 +2130,7 @@ PUSHR D2
 ALLOCATEMEMV D2 39 0
 WRITEPODSTRING D2 "viewport should lead ahead of movement"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.2226; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.2228; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 120
 PUSHR D2
@@ -2141,7 +2143,7 @@ SETR VIEWPORT_LOOKAHEAD_SPEED D2
 PUSHR D4
 PUSHV 1; UsrFunc[void walk(int, int)] Params Start
 PUSHV 30; UsrFunc[void walk(int, int)] Params End
-CALLFUNC 0.2439; UsrFunc[void walk(int, int)] Call
+CALLFUNC 0.2456; UsrFunc[void walk(int, int)] Call
 POP D4
 SETR D2 VIEWPORT_Y
 PUSHR D2
@@ -2168,10 +2170,10 @@ PUSHR D2
 ALLOCATEMEMV D2 51 0
 WRITEPODSTRING D2 "turning around should shift the lead straight away"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.2254; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.2256; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 VIEWPORT_RESET_FOLLOW_SETTINGS; InlineFunc[void Viewport::ResetFollowSettings()] Body
-CALLFUNC 0.2169; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.2171; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void Init(int)] Body Start
 ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
@@ -2185,7 +2187,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 2166 ==; Test 'if'
+GOTOCMP 2168 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -2209,7 +2211,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 2195 ==; Test 'if'
+GOTOCMP 2197 ==; Test 'if'
 ALLOCATEMEMV D2 49 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d\n"
 PUSHR D2
@@ -2233,7 +2235,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 BI!=
 COMPAREV D2 0
-GOTOCMP 2222 ==; Test 'if'
+GOTOCMP 2224 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -2261,7 +2263,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 2250 ==; Test 'if'
+GOTOCMP 2252 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -2284,10 +2286,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 2263 !=; Test 'unless'
+GOTOCMP 2265 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.2267; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.2269; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -2301,7 +2303,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 2286 ==; Test 'if'
+GOTOCMP 2288 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -2310,7 +2312,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 2291; if() Body End
+GOTO 2293; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -2335,7 +2337,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 2363 ==; for() TestFail?
+GOTOCMP 2365 ==; for() TestFail?
 STOREV 0 0.0001; for() setup AND for() Body Start
 LOAD D2 0.0001; for() LoopTest
 PUSHR D2
@@ -2344,7 +2346,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 2358 ==; for() TestFail?
+GOTOCMP 2360 ==; for() TestFail?
 LOAD D2 0.0003; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start AND for() Body Start
 PUSHR D2
 LOAD D2 0.0005
@@ -2382,12 +2384,12 @@ SETR MAPDATAREGIONID D2; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 2312; for() End
+GOTO 2314; for() End
 NOP; for() Body End
 LOAD D2 0.0002; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0002
-GOTO 2303; for() End
+GOTO 2305; for() End
 NOP
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
 LOAD D2 0.0005; InlineFunc[void hero::Warp(int, int)] Params End
@@ -2399,7 +2401,7 @@ RETURNFUNC; Func[void loadRegion(int, int)] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 2389 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 2406 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -2414,6 +2416,21 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 2405 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End
 PUSHARGSV 0 0.0002; Func[void fillScreen(mapdata)] Body Start
 SETR D4 SP2
@@ -2422,13 +2439,13 @@ LOAD D2 0.0001; for() LoopTest
 COMPAREV D2 16
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 2436 ==; for() TestFail?
+GOTOCMP 2453 ==; for() TestFail?
 STOREV 0 0; for() setup AND for() Body Start
 LOAD D2 0; for() LoopTest
 COMPAREV D2 11
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 2431 ==; for() TestFail?
+GOTOCMP 2448 ==; for() TestFail?
 LOAD D2 0.0001; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -2455,12 +2472,12 @@ SETR MAPDATACOMBODD D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 2399; for() End
+GOTO 2416; for() End
 NOP; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 2393; for() End
+GOTO 2410; for() End
 NOP
 POPARGS D5 0.0003
 RETURNFUNC; Func[void fillScreen(mapdata)] Body End
@@ -2474,17 +2491,17 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 2460 ==; for() TestFail?
+GOTOCMP 2477 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0002; UsrFunc[void press(int)] Params Start
 PUSHR D2; UsrFunc[void press(int)] Params End
-CALLFUNC 0.2463; UsrFunc[void press(int)] Call
+CALLFUNC 0.2480; UsrFunc[void press(int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 2442; for() End
+GOTO 2459; for() End
 NOP
 POPARGS D5 0.0003
 RETURNFUNC; Func[void walk(int, int)] Body End

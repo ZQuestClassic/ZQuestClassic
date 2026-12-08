@@ -29,6 +29,8 @@ zasm:
 
 MARK_TYPE_REG GD1 0.0009; void run() Body Start
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -51,7 +53,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 32 ==; Test 'if'
+GOTOCMP 34 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -78,23 +80,23 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 58 ==; Test 'while'
+GOTOCMP 60 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0983; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0985; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 47; while() End
-CALLFUNC 0.0804; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 49; while() End
+CALLFUNC 0.0806; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHARGSV 0 0.0006; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0782; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0784; UsrFunc[void Init(int)] Call
 PEEK D4
 PUSHV 3300; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0878; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0880; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0.0005
 SETV D2 1
@@ -178,7 +180,7 @@ SETV D2 3300
 PUSHR D2
 PUSHR D4
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0974; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0976; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -189,7 +191,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0974; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0976; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -198,14 +200,14 @@ SETR COMBODD D2
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 10
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "the trigger fires once every frame"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -220,14 +222,14 @@ POP D2
 POP REFCOMBOTRIGGER
 SETR CMBTRIGFLAGS D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
-CALLFUNC 0.1083; UsrFunc[int dropWeapon()] Call
+CALLFUNC 0.1100; UsrFunc[int dropWeapon()] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 48 0
 WRITEPODSTRING D2 "a ground-only trigger fires as the weapon lands"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -255,25 +257,25 @@ POP REFCOMBOTRIGGER
 SETR CMBTRIGFLAGS D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 58 0
 WRITEPODSTRING D2 "with 'Once Per Weapon', the trigger fires once per weapon"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "a new weapon fires it again"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -310,14 +312,14 @@ POP REFCOMBOTRIGGER
 SETR CMBTRIGFLAGS D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 53 0
 WRITEPODSTRING D2 "a copycat makes the weapon skip the combo afterwards"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -333,14 +335,14 @@ POP REFCOMBOTRIGGER
 SETR CMBTRIGFLAGS D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 2
 ALLOCATEMEMV D2 65 0
 WRITEPODSTRING D2 "without 'Copycat doesn't trigger this', the other copy fires too"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -432,14 +434,14 @@ POP REFCOMBOTRIGGER
 SETR CMBTRIGFLAGS D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 11
 ALLOCATEMEMV D2 60 0
 WRITEPODSTRING D2 "the trigger after a 'Once Per Weapon' one fires every frame"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -467,14 +469,14 @@ POP REFCOMBOTRIGGER
 SETR CMBTRIGFLAGS D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 10
 ALLOCATEMEMV D2 61 0
 WRITEPODSTRING D2 "a 'Weapon Separate Triggers' trigger doesn't stop the others"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -490,18 +492,18 @@ POP REFCOMBOTRIGGER
 SETR CMBTRIGFLAGS D2
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 10
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "nor with 'Once Per Weapon'"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHV 3301; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0878; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0880; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 STORE D2 0.0005
 SETV D2 2
@@ -641,7 +643,7 @@ SETV D2 3301
 PUSHR D2
 PUSHR D4
 PUSHARGSV 5 0.0002; UsrFunc[int pos(int, int)] Params Start AND UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0974; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0976; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -652,7 +654,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 10; UsrFunc[int pos(int, int)] Params Start
 PUSHV 5; UsrFunc[int pos(int, int)] Params End
-CALLFUNC 0.0974; UsrFunc[int pos(int, int)] Call
+CALLFUNC 0.0976; UsrFunc[int pos(int, int)] Call
 POP D4
 PUSHR D2
 POP D0
@@ -661,14 +663,14 @@ SETR COMBODD D2
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int holdWeapon(int)] Params
-CALLFUNC 0.1028; UsrFunc[int holdWeapon(int)] Call
+CALLFUNC 0.1045; UsrFunc[int holdWeapon(int)] Call
 POP D4
 PUSHR D2
 PUSHV 10
 ALLOCATEMEMV D2 69 0
 WRITEPODSTRING D2 "a fired 'Once Per Weapon' trigger stops cancelling the ones after it"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0811; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0813; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -708,7 +710,7 @@ LOAD D2 0.0001; for() LoopTest
 COMPAREV D2 2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 780 ==; for() TestFail?
+GOTOCMP 782 ==; for() TestFail?
 LOAD D2 0.0001; for() Body Start
 PUSHR D2
 LOAD D2 0.0003
@@ -765,7 +767,7 @@ PUSHR LWPNFLAGS
 ALLOCATEMEMV D2 31 0
 WRITEPODSTRING D2 "the trigger ignites the weapon"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0839; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0841; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -795,19 +797,19 @@ PUSHR D2
 ALLOCATEMEMV D2 60 0
 WRITEPODSTRING D2 "a 'Once Per Weapon' trigger doesn't ignite the weapon again"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0839; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0841; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 LOAD D2 0; UsrFunc[void Remove(lweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(lweapon)] Params End
-CALLFUNC 0.1002; UsrFunc[void Remove(lweapon)] Call
+CALLFUNC 0.1019; UsrFunc[void Remove(lweapon)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 678; for() End
+GOTO 680; for() End
 NOP
-CALLFUNC 0.0804; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.0806; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void Init(int)] Body Start
 ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
@@ -821,7 +823,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 801 ==; Test 'if'
+GOTOCMP 803 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -847,7 +849,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 835 ==; Test 'if'
+GOTOCMP 837 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -870,10 +872,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 848 !=; Test 'unless'
+GOTOCMP 850 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0852; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0854; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -887,7 +889,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 871 ==; Test 'if'
+GOTOCMP 873 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -896,7 +898,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 876; if() Body End
+GOTO 878; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -947,7 +949,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 16
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 938 ==; for() TestFail?
+GOTOCMP 940 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -963,14 +965,14 @@ SETR COMBODUSRFLAGARR D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 917; for() End
+GOTO 919; for() End
 NOP
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 24
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 961 ==; for() TestFail?
+GOTOCMP 963 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -986,7 +988,7 @@ SETR COMBODATTRIBUTES D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 940; for() End
+GOTO 942; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -1012,7 +1014,7 @@ RETURNFUNC; Func[int pos(int, int)] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 1001 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 1018 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -1027,12 +1029,27 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 1017 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End
 SETR D4 SP2; Func[void Remove(lweapon)] Body Start
 LOAD D2 0; InlineFunc[bool lweapon::isValid()] Params AND unless() Test
 ISVALIDLWPN D2; InlineFunc[bool lweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1026 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 1043 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0
 PUSHR D2
@@ -1099,7 +1116,7 @@ WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
 LOAD D2 0; UsrFunc[void Remove(lweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(lweapon)] Params End
-CALLFUNC 0.1002; UsrFunc[void Remove(lweapon)] Call
+CALLFUNC 0.1019; UsrFunc[void Remove(lweapon)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 SETV D2 1; return Start
@@ -1185,21 +1202,21 @@ SETR LWPNFLAGS D2
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 60
-GOTOCMP 1166 >=
+GOTOCMP 1183 >=
 LOAD D2 0.0001; InlineFunc[bool lweapon::isValid()] Params
 ISVALIDLWPN D2; InlineFunc[bool lweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1166 ==
+GOTOCMP 1183 ==
 SETV D2 1
-GOTO 1167
+GOTO 1184
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 1174 ==; for() TestFail?
+GOTOCMP 1191 ==; for() TestFail?
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1157; for() End
+GOTO 1174; for() End
 NOP
 PUSHR D4
 LOAD D2 0.0001; InlineFunc[bool lweapon::isValid()] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
@@ -1210,7 +1227,7 @@ PUSHR D2
 ALLOCATEMEMV D2 32 0
 WRITEPODSTRING D2 "the weapon broke when it landed"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0839; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0841; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 SETV D2 1; return Start

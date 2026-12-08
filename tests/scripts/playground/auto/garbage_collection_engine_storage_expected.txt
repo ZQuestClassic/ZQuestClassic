@@ -118,9 +118,11 @@ stdout:
 
 zasm:
 
-SETV GD2 0; void run() Body Start
+SETV GD3 0; void run() Body Start
 MARK_TYPE_REG GD1 0.0009
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -143,7 +145,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 33 ==; Test 'if'
+GOTOCMP 35 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -170,24 +172,24 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 59 ==; Test 'while'
+GOTOCMP 61 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0764; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0766; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 48; while() End
-CALLFUNC 0.0673; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 50; while() End
+CALLFUNC 0.0675; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHARGSV 0 0.0007; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0651; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0653; UsrFunc[void Init(int)] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 1; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -207,7 +209,7 @@ PUSHV 0.0001
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "Screen->D: RefCount"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0680; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0682; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 1; InlineFunc[void hero::Warp(int, int)] Params End
@@ -223,12 +225,12 @@ POP D2
 SETR SDD D2
 GC; InlineFunc[void GC()] Body
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 0
 ALLOCATEMEMV D2 41 0
 WRITEPODSTRING D2 "Screen->D: object kept on another screen"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 0; InlineFunc[void hero::Warp(int, int)] Params End
@@ -248,7 +250,7 @@ PUSHV 1
 ALLOCATEMEMV D2 34 0
 WRITEPODSTRING D2 "Screen->D: object after returning"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0.0006; InlineFunc[long RefCount(untyped)] Params AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
 REF_COUNT D2; InlineFunc[long RefCount(untyped)] Body
@@ -257,7 +259,7 @@ PUSHV 0.0002
 ALLOCATEMEMV D2 36 0
 WRITEPODSTRING D2 "Screen->D: RefCount after returning"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0680; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0682; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 REF_REMOVE 0.0006
 SETV D2 5
@@ -268,17 +270,17 @@ POP D0
 POP D2
 SETR SDD D2
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 1
 ALLOCATEMEMV D2 37 0
 WRITEPODSTRING D2 "Screen->D: released when overwritten"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 2; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -294,12 +296,12 @@ POP D1; InlineFunc[void Game::SetScreenD(int, int, untyped)] Body Start
 POP D0
 SETR SDDD D6; InlineFunc[void Game::SetScreenD(int, int, untyped)] Body End
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 2
 ALLOCATEMEMV D2 34 0
 WRITEPODSTRING D2 "Screen->D: released by SetScreenD"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 SETV D2 1; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
 PUSHR D2
@@ -309,12 +311,12 @@ PUSHV 6
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "Screen->D: SetScreenD value"
 PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
-CALLFUNC 0.0736; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+CALLFUNC 0.0738; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 3; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -334,12 +336,12 @@ POP D0
 POP D2
 SET_OBJECT SDD D2 0.0008
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 2
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "Screen->D: self-assignment"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -349,12 +351,12 @@ POP D0
 POP D2
 SETR SDD D2
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3
 ALLOCATEMEMV D2 42 0
 WRITEPODSTRING D2 "Screen->D: released after self-assignment"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 2
 PUSHR D2
@@ -363,7 +365,7 @@ SETR SCREENSCRDATASIZE D2
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 4; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -393,7 +395,7 @@ PUSHV 4
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "Screen->Data: read through mapdata"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0.0005; InlineFunc[long RefCount(untyped)] Params AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
 REF_COUNT D2; InlineFunc[long RefCount(untyped)] Body
@@ -402,29 +404,29 @@ PUSHV 0.0002
 ALLOCATEMEMV D2 37 0
 WRITEPODSTRING D2 "Screen->Data: one reference for both"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0680; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0682; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 REF_REMOVE 0.0005
 GC; InlineFunc[void GC()] Body
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3
 ALLOCATEMEMV D2 32 0
 WRITEPODSTRING D2 "Screen->Data: object kept by GC"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 1
 PUSHR D2
 POP D2
 SETR SCREENSCRDATASIZE D2
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "Screen->Data: released when shrunk"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 2
 PUSHR D2
@@ -439,7 +441,7 @@ PUSHV 0
 ALLOCATEMEMV D2 40 0
 WRITEPODSTRING D2 "Screen->Data: empty after growing again"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0680; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0682; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 ALLOCATEMEMV D2 34 0; InlineFunc[int Game::GetGenericScript(char32[])] Params Start AND InlineFunc[genericdata Game::LoadGenericData(int)] Params Start
 WRITEPODSTRING D2 "garbage_collection_engine_storage"; InlineFunc[int Game::GetGenericScript(char32[])] Params End
@@ -459,7 +461,7 @@ SETR GENDATASIZE D2
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 5; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -475,12 +477,12 @@ POP REFGENERICDATA
 SET_OBJECT GENDATADATA D2 0.0008
 GC; InlineFunc[void GC()] Body
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4
 ALLOCATEMEMV D2 37 0
 WRITEPODSTRING D2 "genericdata->Data: object kept by GC"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -492,17 +494,17 @@ POP D2
 POP REFGENERICDATA
 SETR GENDATASIZE D2
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5
 ALLOCATEMEMV D2 40 0
 WRITEPODSTRING D2 "genericdata->Data: released when shrunk"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 6; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -527,12 +529,12 @@ POP D0
 POP D2
 SETR SDD D2
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "ArrayCopy: copy retains the object"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0.0004; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -544,7 +546,7 @@ PUSHV 6
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "ArrayCopy: copied object"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHV 1; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 0; InlineFunc[void hero::Warp(int, int)] Params End
@@ -577,12 +579,12 @@ PUSHV 0.0003
 ALLOCATEMEMV D2 43 0
 WRITEPODSTRING D2 "mapdata->D: same storage as Screen->D here"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0680; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0682; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 7; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -604,12 +606,12 @@ POP D2
 POP REFMAPDATA
 SETR MAPDATAMISCD D2
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6
 ALLOCATEMEMV D2 45 0
 WRITEPODSTRING D2 "mapdata->D: released the object it overwrote"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 GC; InlineFunc[void GC()] Body
 SETV D2 0
@@ -620,12 +622,12 @@ POP D0
 POP D2
 SETR SDD D2
 PUSHR D4
-PUSHR GD2; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "mapdata->D: no double release"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 LOAD D2 0.0003
 PUSHR D2
@@ -635,7 +637,7 @@ STORE_OBJECT D2 0.0002
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 8; ClassFunc[GCESNode GCESNode::GCESNode(int)] Params
-CALLFUNC 0.0593; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
+CALLFUNC 0.0595; ClassFunc[GCESNode GCESNode::GCESNode(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 STORE_OBJECT D2 0.0001
@@ -653,12 +655,12 @@ PUSHV 0.0001
 ALLOCATEMEMV D2 32 0
 WRITEPODSTRING D2 "mapdata->D: object not retained"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0680; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0682; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 9; ClassFunc[GCESSticky GCESSticky::GCESSticky(int)] Params
-CALLFUNC 0.0617; ClassFunc[GCESSticky GCESSticky::GCESSticky(int)] Constructor Call
+CALLFUNC 0.0619; ClassFunc[GCESSticky GCESSticky::GCESSticky(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -687,7 +689,7 @@ PUSHV 9
 ALLOCATEMEMV D2 41 0
 WRITEPODSTRING D2 "Screen->D: object stored by a destructor"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0; InlineFunc[long RefCount(untyped)] Params AND UsrFunc[void AssertEqual(long, long, char32[])] Params Start
 REF_COUNT D2; InlineFunc[long RefCount(untyped)] Body
@@ -696,7 +698,7 @@ PUSHV 0.0002
 ALLOCATEMEMV D2 53 0
 WRITEPODSTRING D2 "Screen->D: object stored by a destructor is retained"
 PUSHR D2; UsrFunc[void AssertEqual(long, long, char32[])] Params End
-CALLFUNC 0.0680; UsrFunc[void AssertEqual(long, long, char32[])] Call
+CALLFUNC 0.0682; UsrFunc[void AssertEqual(long, long, char32[])] Call
 POP D4
 REF_REMOVE 0
 SETV D2 0
@@ -706,11 +708,11 @@ PUSHR D2
 POP D0
 POP D2
 SETR SDD D2
-CALLFUNC 0.0673; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0675; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0004
 REF_REMOVE 0.0002
 REF_REMOVE 0.0001; [Opt:NeverRet] AND void run() Body End
-SETV D2 0.0611; Func[GCESNode GCESNode::GCESNode(int)] Body Start
+SETV D2 0.0613; Func[GCESNode GCESNode::GCESNode(int)] Body Start
 SETR CLASS_THISKEY2 CLASS_THISKEY
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}
 REF_INC -0.0001
@@ -730,11 +732,11 @@ POP CLASS_THISKEY
 RETURNFUNC; Func[GCESNode GCESNode::GCESNode(int)] Body End
 STARTDESTRUCTOR "GCESNode"; Func[void ~GCESNode::GCESNode()] Body Start
 SETR D4 SP2
-SETR D2 GD2
+SETR D2 GD3
 ADDV D2 1
-SETR GD2 D2
+SETR GD3 D2
 RETURNFUNC; Func[void ~GCESNode::GCESNode()] Body End
-SETV D2 0.0635; Func[GCESSticky GCESSticky::GCESSticky(int)] Body Start
+SETV D2 0.0637; Func[GCESSticky GCESSticky::GCESSticky(int)] Body Start
 SETR CLASS_THISKEY2 CLASS_THISKEY
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0002}
 REF_INC -0.0001
@@ -756,7 +758,7 @@ STARTDESTRUCTOR "GCESSticky"; Func[void ~GCESSticky::GCESSticky()] Body Start
 SETR D4 SP2
 ZCLASS_READ CLASS_THISKEY 0.0001; if() Test
 COMPAREV D2 0
-GOTOCMP 650 !=; Test 'if' AND return (Void) AND if() Body
+GOTOCMP 652 !=; Test 'if' AND return (Void) AND if() Body
 NOP
 SETV D2 1
 ZCLASS_WRITE CLASS_THISKEY 0.0001
@@ -781,7 +783,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 670 ==; Test 'if'
+GOTOCMP 672 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -807,7 +809,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 704 ==; Test 'if'
+GOTOCMP 706 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -835,7 +837,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 732 ==; Test 'if'
+GOTOCMP 734 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -863,7 +865,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 760 ==; Test 'if'
+GOTOCMP 762 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -884,7 +886,7 @@ RETURNFUNC; Func[void AssertEqual(untyped, untyped, char32[])] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 782 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 799 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -899,4 +901,19 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 798 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End

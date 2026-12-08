@@ -26,10 +26,12 @@ stdout:
 
 zasm:
 
-MARK_TYPE_REG GD2 0.0001; void run() Body Start
-SETV GD2 0
+MARK_TYPE_REG GD3 0.0001; void run() Body Start
+SETV GD3 0
 MARK_TYPE_REG GD1 0.0009
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -52,7 +54,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 34 ==; Test 'if'
+GOTOCMP 36 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -79,25 +81,25 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 60 ==; Test 'while'
+GOTOCMP 62 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0461; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0463; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 49; while() End
-CALLFUNC 0.0395; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 51; while() End
+CALLFUNC 0.0397; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHARGSV 0 0.0012; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0373; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0375; UsrFunc[void Init(int)] Call
 POP D4
 PUSHV 32; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
 SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
 POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
 SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
-SET_OBJECT GD2 D2 0.0001
+SET_OBJECT GD3 D2 0.0001
 ALLOCATEMEMV D2 2 0
 WRITEPODSTRING D2 "^"
 STORE_OBJECT D2 0.0011
@@ -117,7 +119,7 @@ PUSHR D4
 LOAD D2 0.0009; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 5; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 STORE D2 0.0008
 PUSHR D4
@@ -127,24 +129,24 @@ PUSHR D4
 LOAD D2 0.0011; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 5; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 PUSHR D2; UsrFunc[void Assert(bool)] Params End
-CALLFUNC 0.0424; UsrFunc[void Assert(bool)] Call
+CALLFUNC 0.0426; UsrFunc[void Assert(bool)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int)] Params Start
 LOAD D2 0.0010; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 5; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0008
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0402; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0404; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 PUSHV 233; InlineFunc[int Text::CharWidth(char32, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 SETV D2 5; InlineFunc[int Text::CharWidth(char32, int)] Params End
@@ -157,7 +159,7 @@ SETV D2 5; InlineFunc[int Text::StringWidth(char32[], int)] Params End
 POP D3; InlineFunc[int Text::StringWidth(char32[], int)] Body Start
 STRINGWIDTHR D3 D2; InlineFunc[int Text::StringWidth(char32[], int)] Body End
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0402; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0404; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 ALLOCATEMEMV D2 10 0
 WRITEPODSTRING D2 "Gxnxrique"
@@ -190,7 +192,7 @@ SETV D2 5; InlineFunc[int Text::StringWidth(char32[], int)] Params End
 POP D3; InlineFunc[int Text::StringWidth(char32[], int)] Body Start
 STRINGWIDTHR D3 D2; InlineFunc[int Text::StringWidth(char32[], int)] Body End
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0402; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0404; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 ALLOCATEMEMV D2 2 0
 WRITEPODSTRING D2 "x"
@@ -220,7 +222,7 @@ PUSHR D4
 LOAD D2 0.0004; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 STORE D2 0.0003
 PUSHR D4
@@ -230,24 +232,24 @@ PUSHR D4
 LOAD D2 0.0011; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 PUSHR D2; UsrFunc[void Assert(bool)] Params End
-CALLFUNC 0.0424; UsrFunc[void Assert(bool)] Call
+CALLFUNC 0.0426; UsrFunc[void Assert(bool)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int)] Params Start
 LOAD D2 0.0005; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0003
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0402; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0404; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 ALLOCATEMEMV D2 2 0
 WRITEPODSTRING D2 "x"
@@ -280,38 +282,38 @@ PUSHARGSR D4 0.0002; UsrFunc[void Assert(bool)] Params Start
 LOAD D2 0.0002; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 PUSHR D2
 PUSHR D4
 LOAD D2 0; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 PUSHR D2; UsrFunc[void Assert(bool)] Params End
-CALLFUNC 0.0424; UsrFunc[void Assert(bool)] Call
+CALLFUNC 0.0426; UsrFunc[void Assert(bool)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int)] Params Start
 LOAD D2 0.0002; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 PUSHR D2
 PUSHR D4
 LOAD D2 0.0001; UsrFunc[int Ink(char32[], int)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[int Ink(char32[], int)] Params End
-CALLFUNC 0.0297; UsrFunc[int Ink(char32[], int)] Call
+CALLFUNC 0.0299; UsrFunc[int Ink(char32[], int)] Call
 POP D4
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0402; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0404; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
-CALLFUNC 0.0395; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0397; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0011
 REF_REMOVE 0.0010
 REF_REMOVE 0.0007
@@ -326,12 +328,12 @@ PUSHARGSV 0 0.0003; Func[int Ink(char32[], int)] Body Start
 SETR D4 SP2
 MARK_TYPE_STACK 0.0009 0.0004
 REF_INC 0.0004
-SETR D2 GD2; InlineFunc[void bitmap::Clear(int)] Params Start
+SETR D2 GD3; InlineFunc[void bitmap::Clear(int)] Params Start
 PUSHR D2
 PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
 CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
 POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
-SETR D2 GD2; InlineFunc[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+SETR D2 GD3; InlineFunc[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
 PUSHR D2
 PUSHARGSV 0 0.0003
 LOAD D2 0.0003
@@ -351,14 +353,14 @@ LOAD D2 0.0001; for() LoopTest
 COMPAREV D2 16
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 368 ==; for() TestFail?
+GOTOCMP 370 ==; for() TestFail?
 STOREV 0 0; for() setup AND for() Body Start
 LOAD D2 0; for() LoopTest
 COMPAREV D2 32
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 363 ==; for() TestFail?
-SETR D2 GD2; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND if() Test AND for() Body Start
+GOTOCMP 365 ==; for() TestFail?
+SETR D2 GD3; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND if() Test AND for() Body Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2
@@ -370,7 +372,7 @@ GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 358 ==; Test 'if'
+GOTOCMP 360 ==; Test 'if'
 LOAD D2 0.0002; if() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -387,12 +389,12 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 328; for() End
+GOTO 330; for() End
 NOP; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 322; for() End
+GOTO 324; for() End
 NOP
 LOAD D2 0.0002; return Start
 REF_REMOVE 0.0004; return End
@@ -411,7 +413,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 392 ==; Test 'if'
+GOTOCMP 394 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -435,7 +437,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 421 ==; Test 'if'
+GOTOCMP 423 ==; Test 'if'
 ALLOCATEMEMV D2 49 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d\n"
 PUSHR D2
@@ -452,11 +454,11 @@ RETURNFUNC; Func[void AssertEqual(int, int)] Body End
 SETR D4 SP2; Func[void Assert(bool)] Body Start
 LOAD D2 0; unless() Test
 COMPAREV D2 0
-GOTOCMP 432 !=; Test 'unless'
+GOTOCMP 434 !=; Test 'unless'
 ALLOCATEMEMV D2 1 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 WRITEPODSTRING D2 ""
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0435; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0437; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 POP D5
 RETURNFUNC; Func[void Assert(bool)] Body End
@@ -469,7 +471,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 454 ==; Test 'if'
+GOTOCMP 456 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -478,7 +480,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 459; if() Body End
+GOTO 461; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -489,7 +491,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fa
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 479 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 496 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -504,4 +506,19 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 495 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End

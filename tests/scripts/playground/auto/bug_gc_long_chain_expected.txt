@@ -26,12 +26,14 @@ stdout:
 
 zasm:
 
-SETV GD3 0; void run() Body Start
+SETV GD4 0; void run() Body Start
 ALLOCATEGMEMV D2 5 0
-MARK_TYPE_REG GD2 0.0009
-SET_OBJECT GD2 D2 0.0009
+MARK_TYPE_REG GD3 0.0009
+SET_OBJECT GD3 D2 0.0009
 MARK_TYPE_REG GD1 0.0009
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -54,7 +56,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 36 ==; Test 'if'
+GOTOCMP 38 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -81,37 +83,37 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 62 ==; Test 'while'
+GOTOCMP 64 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0298; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0300; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 51; while() End
-CALLFUNC 0.0269; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 53; while() End
+CALLFUNC 0.0271; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHV 0; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0247; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0249; UsrFunc[void Init(int)] Call
 PEEK D4
 PUSHV 100000; UsrFunc[void DropChain(int)] Params
-CALLFUNC 0.0169; UsrFunc[void DropChain(int)] Call
+CALLFUNC 0.0171; UsrFunc[void DropChain(int)] Call
 PEEK D4
-CALLFUNC 0.0204; UsrFunc[void DropTree()] Call
+CALLFUNC 0.0206; UsrFunc[void DropTree()] Call
 PEEK D4
-PUSHR GD3; UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR GD4; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHV 5; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0276; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0278; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 5
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 101 ==; for() TestFail?
+GOTOCMP 103 ==; for() TestFail?
 PUSHR D4; for() Body Start
-SETR D2 GD2; UsrFunc[void AssertEqual(int, int)] Params Start
+SETR D2 GD3; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHR D2
 LOAD D2 0
 POP D0
@@ -120,14 +122,14 @@ PUSHR D2
 LOAD D2 0
 ADDV D2 1
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0276; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0278; UsrFunc[void AssertEqual(int, int)] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 80; for() End
+GOTO 82; for() End
 NOP
-CALLFUNC 0.0269; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.0271; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETV D2 0; Func[ChainNode ChainNode::ChainNode()] Body Start
 SETR CLASS_THISKEY2 CLASS_THISKEY
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}
@@ -141,7 +143,7 @@ REF_DEC -0.0001
 SETR D2 CLASS_THISKEY
 POP CLASS_THISKEY
 RETURNFUNC; Func[ChainNode ChainNode::ChainNode()] Body End
-SETV D2 0.0153; Func[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Body Start
+SETV D2 0.0155; Func[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Body Start
 SETR CLASS_THISKEY2 CLASS_THISKEY
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0003}
 ZCLASS_MARK_TYPE {0.0001,0.0008,0.0002,0.0008}
@@ -182,12 +184,12 @@ STARTDESTRUCTOR "TreeNode"; Func[void ~TreeNode::TreeNode()] Body Start
 SETR D4 SP2
 ZCLASS_READ CLASS_THISKEY 0
 PUSHR D2
-SETR D2 GD2
-PUSHR D2
 SETR D2 GD3
 PUSHR D2
+SETR D2 GD4
+PUSHR D2
 ADDV D2 1
-SETR GD3 D2
+SETR GD4 D2
 POP D2
 SETR D3 D2
 POP D0
@@ -205,10 +207,10 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 200 ==; for() TestFail?
+GOTOCMP 202 ==; for() TestFail?
 PUSHR CLASS_THISKEY; for() Body Start
 PUSHR D4
-CALLFUNC 0.0103; ClassFunc[ChainNode ChainNode::ChainNode()] Constructor Call
+CALLFUNC 0.0105; ClassFunc[ChainNode ChainNode::ChainNode()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 STORE_OBJECT D2 0
@@ -224,7 +226,7 @@ REF_REMOVE 0; for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 173; for() End
+GOTO 175; for() End
 NOP
 REF_REMOVE 0.0002
 POPARGS D5 0.0004
@@ -241,7 +243,7 @@ PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 3; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params Start
 PUSHARGSV 0 0.0002; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params End
-CALLFUNC 0.0116; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
+CALLFUNC 0.0118; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -249,11 +251,11 @@ PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 4; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params Start
 PUSHARGSV 0 0.0002; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params End
-CALLFUNC 0.0116; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
+CALLFUNC 0.0118; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params End
-CALLFUNC 0.0116; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
+CALLFUNC 0.0118; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2
@@ -261,11 +263,11 @@ PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHV 5; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params Start
 PUSHARGSV 0 0.0002; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params End
-CALLFUNC 0.0116; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
+CALLFUNC 0.0118; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D2; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Params End
-CALLFUNC 0.0116; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
+CALLFUNC 0.0118; ClassFunc[TreeNode TreeNode::TreeNode(int, TreeNode, TreeNode)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 STORE_OBJECT D2 0
@@ -285,7 +287,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 266 ==; Test 'if'
+GOTOCMP 268 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -309,7 +311,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 295 ==; Test 'if'
+GOTOCMP 297 ==; Test 'if'
 ALLOCATEMEMV D2 49 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d\n"
 PUSHR D2
@@ -326,7 +328,7 @@ RETURNFUNC; Func[void AssertEqual(int, int)] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 316 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 333 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -341,4 +343,19 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 332 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End

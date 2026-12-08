@@ -26,10 +26,12 @@ stdout:
 
 zasm:
 
-SETV GD2 0; void run() Body Start
-SETV GD3 0
+SETV GD3 0; void run() Body Start
+SETV GD4 0
 MARK_TYPE_REG GD1 0.0009
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -52,7 +54,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 34 ==; Test 'if'
+GOTOCMP 36 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -79,26 +81,26 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 60 ==; Test 'while'
+GOTOCMP 62 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.2139; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.2143; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 49; while() End
-CALLFUNC 0.1919; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 51; while() End
+CALLFUNC 0.1921; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHV 0; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.1897; UsrFunc[void Init(int)] Call
+CALLFUNC 0.1899; UsrFunc[void Init(int)] Call
 POP D4
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 176
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 92 ==; for() TestFail?
+GOTOCMP 94 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -116,10 +118,10 @@ SETR COMBOFD D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 69; for() End
+GOTO 71; for() End
 NOP
 PUSHR D4
-CALLFUNC 0.0351; UsrFunc[void testHeroDefenses()] Call
+CALLFUNC 0.0353; UsrFunc[void testHeroDefenses()] Call
 POP D4
 SETV D2 16
 PUSHR D2
@@ -154,40 +156,40 @@ POP D2
 SETR LINKHP D2
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
-CALLFUNC 0.1064; UsrFunc[void testDamageDefenses()] Call
+CALLFUNC 0.1066; UsrFunc[void testDamageDefenses()] Call
 PEEK D4
-CALLFUNC 0.1350; UsrFunc[void testSplit()] Call
+CALLFUNC 0.1352; UsrFunc[void testSplit()] Call
 PEEK D4
-CALLFUNC 0.1425; UsrFunc[void testSummon()] Call
+CALLFUNC 0.1427; UsrFunc[void testSummon()] Call
 PEEK D4
-CALLFUNC 0.1624; UsrFunc[void testTransforms()] Call
+CALLFUNC 0.1626; UsrFunc[void testTransforms()] Call
 PEEK D4
 PUSHV 33; UsrFunc[void testExplosion(int, int, char32[])] Params Start
 PUSHV 135
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "bomb explosion"
 PUSHR D2; UsrFunc[void testExplosion(int, int, char32[])] Params End
-CALLFUNC 0.1658; UsrFunc[void testExplosion(int, int, char32[])] Call
+CALLFUNC 0.1660; UsrFunc[void testExplosion(int, int, char32[])] Call
 PEEK D4
 PUSHV 34; UsrFunc[void testExplosion(int, int, char32[])] Params Start
 PUSHV 136
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "superbomb explosion"
 PUSHR D2; UsrFunc[void testExplosion(int, int, char32[])] Params End
-CALLFUNC 0.1658; UsrFunc[void testExplosion(int, int, char32[])] Call
+CALLFUNC 0.1660; UsrFunc[void testExplosion(int, int, char32[])] Call
 PEEK D4
 PUSHV 41; UsrFunc[void testExplosion(int, int, char32[])] Params Start
 PUSHV 136
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "harmless explosion"
 PUSHR D2; UsrFunc[void testExplosion(int, int, char32[])] Params End
-CALLFUNC 0.1658; UsrFunc[void testExplosion(int, int, char32[])] Call
+CALLFUNC 0.1660; UsrFunc[void testExplosion(int, int, char32[])] Call
 PEEK D4
-CALLFUNC 0.1730; UsrFunc[void testTriggerSecrets()] Call
+CALLFUNC 0.1732; UsrFunc[void testTriggerSecrets()] Call
 PEEK D4
-CALLFUNC 0.1802; UsrFunc[void testSwitch()] Call
+CALLFUNC 0.1804; UsrFunc[void testSwitch()] Call
 POP D4
-CALLFUNC 0.1919; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.1921; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void waitForHero()] Body Start
 SETV D2 90; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -213,7 +215,7 @@ POPARGS D5 0.0002; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Bod
 PUSHR D4
 LOAD D2 0.0003; UsrFunc[void Label(char32[])] Params Start
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 64
 PUSHR D2
@@ -330,19 +332,19 @@ STORE D2 0
 LOAD D2 0.0001; InlineFunc[bool eweapon::isValid()] Params
 ISVALIDEWPN D2; InlineFunc[bool eweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 314 ==
+GOTOCMP 316 ==
 LOAD D2 0.0001
 PUSHR D2
 POP REFEWPN
 SETR D2 EWPNDEAD
 COMPAREV D2 -1
-GOTOCMP 314 !=
+GOTOCMP 316 !=
 SETV D2 1
-GOTO 315
+GOTO 317
 SETV D2 0
-SETR GD2 D2
-SETR D2 LINKSTUN
 SETR GD3 D2
+SETR D2 LINKSTUN
+SETR GD4 D2
 ALLOCATEMEMV D2 64 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "hero defense %d (damage %d): lost %d, weapon alive %d, stun %d\n"
 PUSHR D2
@@ -352,26 +354,26 @@ LOAD D2 0.0005
 PUSHVARGR D2
 LOAD D2 0
 PUSHVARGR D2
-PUSHVARGR GD2
-PUSHVARGR GD3; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PUSHVARGR GD3
+PUSHVARGR GD4; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
 LOAD D2 0.0001; InlineFunc[bool eweapon::isValid()] Params AND if() Test
 ISVALIDEWPN D2; InlineFunc[bool eweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 340 ==; Test 'if'
+GOTOCMP 342 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void Remove(eweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(eweapon)] Params End
-CALLFUNC 0.2184; UsrFunc[void Remove(eweapon)] Call
+CALLFUNC 0.2203; UsrFunc[void Remove(eweapon)] Call
 POP D4; if() Body End
 NOP
 PUSHR D4
-CALLFUNC 0.0163; UsrFunc[void waitForHero()] Call
+CALLFUNC 0.0165; UsrFunc[void waitForHero()] Call
 POP D4
 LOAD D2 0; return Start
 REF_REMOVE 0.0003
-GOTO 348; return End
+GOTO 350; return End
 REF_REMOVE 0.0003
 REF_REMOVE 0.0004
 POPARGS D5 0.0007
@@ -387,14 +389,14 @@ PUSHV 8
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "normal damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "normal damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 1; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -402,14 +404,14 @@ PUSHV 8
 ALLOCATEMEMV D2 12 0
 WRITEPODSTRING D2 "half damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 4
 ALLOCATEMEMV D2 12 0
 WRITEPODSTRING D2 "half damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 2; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -417,14 +419,14 @@ PUSHV 8
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "quarter damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 2
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "quarter damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -432,23 +434,23 @@ PUSHV 8
 ALLOCATEMEMV D2 5 0
 WRITEPODSTRING D2 "stun"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 5 0
 WRITEPODSTRING D2 "stun"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD4; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
 SETCMP D2 I>
 PUSHR D2
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "stunned"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -456,23 +458,23 @@ PUSHV 8
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "stun or block, with damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "stun or block, with damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD4; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
 SETCMP D2 I>
 PUSHR D2
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "stunned"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -480,29 +482,29 @@ PUSHV 0
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "stun or block, without damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "stun or block, without damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD2; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
-GOTOCMP 472 !=
-SETR D2 GD3
+GOTOCMP 474 !=
+SETR D2 GD4
 COMPAREV D2 0
-GOTOCMP 472 !=
+GOTOCMP 474 !=
 SETV D2 1
-GOTO 473
+GOTO 475
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "blocked"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -510,23 +512,23 @@ PUSHV 8
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "stun or ignore, with damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "stun or ignore, with damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD4; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
 SETCMP D2 I>
 PUSHR D2
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "stunned"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -534,29 +536,29 @@ PUSHV 0
 ALLOCATEMEMV D2 31 0
 WRITEPODSTRING D2 "stun or ignore, without damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 31 0
 WRITEPODSTRING D2 "stun or ignore, without damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD2; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
-GOTOCMP 526 ==
-SETR D2 GD3
+GOTOCMP 528 ==
+SETR D2 GD4
 COMPAREV D2 0
-GOTOCMP 526 !=
+GOTOCMP 528 !=
 SETV D2 1
-GOTO 527
+GOTO 529
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "ignored"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -564,23 +566,23 @@ PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 1"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 1"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD2; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
 SETCMP D2 I==
 PUSHR D2
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "blocked"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -588,14 +590,14 @@ PUSHV 8
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "no block at 1 or more"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "no block at 1 or more"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 7; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -603,14 +605,14 @@ PUSHV 1
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 2"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 2"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 7; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -618,14 +620,14 @@ PUSHV 8
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "no block at 2 or more"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "no block at 2 or more"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 8; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -633,14 +635,14 @@ PUSHV 2
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 4"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 4"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 9; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -648,14 +650,14 @@ PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 6"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 6"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 10; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -663,14 +665,14 @@ PUSHV 6
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 8"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 8"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 15; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -678,14 +680,14 @@ PUSHV 8
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "block below 10"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "block below 10"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 15; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -693,14 +695,14 @@ PUSHV 12
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no block at 10 or more"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 12
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no block at 10 or more"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 11; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -708,23 +710,23 @@ PUSHV 8
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "always block"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "always block"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD2; UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
 SETCMP D2 I==
 PUSHR D2
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "blocked"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 12; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -732,20 +734,20 @@ PUSHV 0
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "ignore below 1"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "ignore below 1"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-PUSHR GD2; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR GD3; UsrFunc[void Assert(bool, char32[])] Params Start
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "ignored"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 12; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -753,14 +755,14 @@ PUSHV 8
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no ignore at 1 or more"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no ignore at 1 or more"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 13; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -768,20 +770,20 @@ PUSHV 8
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "always ignore"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "always ignore"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-PUSHR GD2; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR GD3; UsrFunc[void Assert(bool, char32[])] Params Start
 ALLOCATEMEMV D2 8 0
 WRITEPODSTRING D2 "ignored"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 16; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -789,14 +791,14 @@ PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "double damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "double damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 17; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -804,14 +806,14 @@ PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "triple damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 12
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "triple damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 18; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -819,14 +821,14 @@ PUSHV 4
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "quadruple damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 16
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "quadruple damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 19; UsrFunc[int hitHero(int, int, char32[])] Params Start
@@ -834,22 +836,22 @@ PUSHV 4
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "heal by the damage"
 PUSHR D2; UsrFunc[int hitHero(int, int, char32[])] Params End
-CALLFUNC 0.0167; UsrFunc[int hitHero(int, int, char32[])] Call
+CALLFUNC 0.0169; UsrFunc[int hitHero(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV -1
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "heal by the damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 RETURNFUNC; Func[void testHeroDefenses()] Body End
 PUSHV 0; Func[npc spawnEnemy(int, int)] Body Start
 SETR D4 SP2
 PUSHR D4
-CALLFUNC 0.2109; UsrFunc[void clearNPCs()] Call
+CALLFUNC 0.2111; UsrFunc[void clearNPCs()] Call
 PEEK D4
-CALLFUNC 0.2069; UsrFunc[void clearWeapons()] Call
+CALLFUNC 0.2071; UsrFunc[void clearWeapons()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 LOAD D2 0.0002; InlineFunc[npc screendata::CreateNPC(int)] Params
@@ -981,11 +983,11 @@ WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 LOAD D2 0; InlineFunc[bool lweapon::isValid()] Params AND if() Test
 ISVALIDLWPN D2; InlineFunc[bool lweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 962 ==; Test 'if'
+GOTOCMP 964 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0; UsrFunc[void Remove(lweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(lweapon)] Params End
-CALLFUNC 0.2158; UsrFunc[void Remove(lweapon)] Call
+CALLFUNC 0.2177; UsrFunc[void Remove(lweapon)] Call
 POP D4; if() Body End
 NOP
 POPARGS D5 0.0003
@@ -1011,12 +1013,12 @@ POPARGS D5 0.0002; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Bod
 PUSHR D4
 LOAD D2 0.0004; UsrFunc[void Label(char32[])] Params Start
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 45; UsrFunc[npc spawnEnemy(int, int)] Params Start
 LOAD D2 0.0007
 PUSHR D2; UsrFunc[npc spawnEnemy(int, int)] Params End
-CALLFUNC 0.0819; UsrFunc[npc spawnEnemy(int, int)] Call
+CALLFUNC 0.0821; UsrFunc[npc spawnEnemy(int, int)] Call
 POP D4
 STORE D2 0.0003
 LOAD D2 0.0003
@@ -1029,23 +1031,23 @@ LOAD D2 0.0003; UsrFunc[void shootEnemy(npc, int)] Params Start
 PUSHR D2
 LOAD D2 0.0006
 PUSHR D2; UsrFunc[void shootEnemy(npc, int)] Params End
-CALLFUNC 0.0893; UsrFunc[void shootEnemy(npc, int)] Call
+CALLFUNC 0.0895; UsrFunc[void shootEnemy(npc, int)] Call
 POP D4
 LOAD D2 0.0003; InlineFunc[bool npc::isValid()] Params
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1018 ==
+GOTOCMP 1020 ==
 LOAD D2 0.0003
 PUSHR D2
 POP REFNPC
 SETR D2 NPCHP
 COMPAREV D2 0
-GOTOCMP 1018 <=
+GOTOCMP 1020 <=
 SETV D2 1
-GOTO 1019
+GOTO 1021
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 1031 ==
+GOTOCMP 1033 ==
 LOAD D2 0.0002
 PUSHR D2
 LOAD D2 0.0003
@@ -1055,18 +1057,18 @@ SETR D2 NPCHP
 POP D3
 SUBR D3 D2
 SETR D2 D3
-GOTO 1032
+GOTO 1034
 SETV D2 1000
 STORE D2 0.0001
 LOAD D2 0.0003; InlineFunc[bool npc::isValid()] Params
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1042 ==
+GOTOCMP 1044 ==
 LOAD D2 0.0003
 PUSHR D2
 POP REFNPC
 SETR D2 NPCSTUN
-GOTO 1043
+GOTO 1045
 SETV D2 -1
 STORE D2 0
 ALLOCATEMEMV D2 51 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
@@ -1084,7 +1086,7 @@ PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
 LOAD D2 0.0001; return Start
 REF_REMOVE 0.0004
-GOTO 1061; return End
+GOTO 1063; return End
 REF_REMOVE 0.0004
 REF_REMOVE 0.0005
 POPARGS D5 0.0008
@@ -1096,14 +1098,14 @@ PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "normal damage"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "normal damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 1; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1111,14 +1113,14 @@ PUSHV 4
 ALLOCATEMEMV D2 12 0
 WRITEPODSTRING D2 "half damage"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 2
 ALLOCATEMEMV D2 12 0
 WRITEPODSTRING D2 "half damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 2; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1126,14 +1128,14 @@ PUSHV 4
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "quarter damage"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 1
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "quarter damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 3; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1141,14 +1143,14 @@ PUSHV 4
 ALLOCATEMEMV D2 10 0
 WRITEPODSTRING D2 "stun only"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 10 0
 WRITEPODSTRING D2 "stun only"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1156,14 +1158,14 @@ PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 1"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "block below 1"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 6; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1171,14 +1173,14 @@ PUSHV 4
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "no block at 1 or more"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 4
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "no block at 1 or more"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 15; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1186,14 +1188,14 @@ PUSHV 4
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "block below 10"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "block below 10"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 15; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1201,14 +1203,14 @@ PUSHV 20
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no block at 10 or more"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 20
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no block at 10 or more"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 12; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1216,14 +1218,14 @@ PUSHV 0
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "ignore below 1"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "ignore below 1"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 12; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1231,14 +1233,14 @@ PUSHV 4
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no ignore at 1 or more"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 4
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "no ignore at 1 or more"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 13; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1246,14 +1248,14 @@ PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "always ignore"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "always ignore"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 11; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1261,28 +1263,28 @@ PUSHV 4
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "always block"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "always block"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHARGSV 4 0.0002; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "stun or block"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "stun or block"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 5; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1290,14 +1292,14 @@ PUSHV 4
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "stun or ignore"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "stun or ignore"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 16; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1305,14 +1307,14 @@ PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "double damage"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 8
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "double damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 17; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1320,14 +1322,14 @@ PUSHV 4
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "triple damage"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 12
 ALLOCATEMEMV D2 14 0
 WRITEPODSTRING D2 "triple damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 18; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1335,14 +1337,14 @@ PUSHV 4
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "quadruple damage"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 16
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "quadruple damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 19; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1350,14 +1352,14 @@ PUSHV 4
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "heal by the damage"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV -4
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "heal by the damage"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 14; UsrFunc[int hitEnemy(int, int, char32[])] Params Start
@@ -1365,14 +1367,14 @@ PUSHV 1
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "one hit kill"
 PUSHR D2; UsrFunc[int hitEnemy(int, int, char32[])] Params End
-CALLFUNC 0.0965; UsrFunc[int hitEnemy(int, int, char32[])] Call
+CALLFUNC 0.0967; UsrFunc[int hitEnemy(int, int, char32[])] Call
 POP D4
 PUSHR D2
 PUSHV 1000
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "one hit kill"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 RETURNFUNC; Func[void testDamageDefenses()] Body End
 PUSHV 0; Func[void testSplit()] Body Start
@@ -1381,11 +1383,11 @@ PUSHR D4
 ALLOCATEMEMV D2 37 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "split: the goriya splits into 3 gels"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 45; UsrFunc[npc spawnEnemy(int, int)] Params Start
 PUSHV 26; UsrFunc[npc spawnEnemy(int, int)] Params End
-CALLFUNC 0.0819; UsrFunc[npc spawnEnemy(int, int)] Call
+CALLFUNC 0.0821; UsrFunc[npc spawnEnemy(int, int)] Call
 POP D4
 STORE D2 0
 SETV D2 42
@@ -1416,37 +1418,37 @@ PUSHR D4
 LOAD D2 0; UsrFunc[void shootEnemy(npc, int)] Params Start
 PUSHR D2
 PUSHV 4; UsrFunc[void shootEnemy(npc, int)] Params End
-CALLFUNC 0.0893; UsrFunc[void shootEnemy(npc, int)] Call
+CALLFUNC 0.0895; UsrFunc[void shootEnemy(npc, int)] Call
 PEEK D4
 LOAD D2 0; InlineFunc[bool npc::isValid()] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1405 ==
+GOTOCMP 1407 ==
 LOAD D2 0
 PUSHR D2
 POP REFNPC
 SETR D2 NPCHP
 COMPAREV D2 0
-GOTOCMP 1405 <=
+GOTOCMP 1407 <=
 SETV D2 0
-GOTO 1406
+GOTO 1408
 SETV D2 1
 PUSHR D2
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "the split enemy is gone"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 42; UsrFunc[int countNPCs(int)] Params
-CALLFUNC 0.2031; UsrFunc[int countNPCs(int)] Call
+CALLFUNC 0.2033; UsrFunc[int countNPCs(int)] Call
 POP D4
 PUSHR D2
 PUSHV 3
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "splits into its split count"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void testSplit()] Body End
@@ -1456,11 +1458,11 @@ PUSHR D4
 ALLOCATEMEMV D2 46 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "summon: the goriya summons keese and survives"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 45; UsrFunc[npc spawnEnemy(int, int)] Params Start
 PUSHV 46; UsrFunc[npc spawnEnemy(int, int)] Params End
-CALLFUNC 0.0819; UsrFunc[npc spawnEnemy(int, int)] Call
+CALLFUNC 0.0821; UsrFunc[npc spawnEnemy(int, int)] Call
 POP D4
 STORE D2 0.0001
 SETV D2 38
@@ -1491,10 +1493,10 @@ PUSHR D4
 LOAD D2 0.0001; UsrFunc[void shootEnemy(npc, int)] Params Start
 PUSHR D2
 PUSHV 4; UsrFunc[void shootEnemy(npc, int)] Params End
-CALLFUNC 0.0893; UsrFunc[void shootEnemy(npc, int)] Call
+CALLFUNC 0.0895; UsrFunc[void shootEnemy(npc, int)] Call
 PEEK D4
 PUSHV 38; UsrFunc[int countNPCs(int)] Params
-CALLFUNC 0.2031; UsrFunc[int countNPCs(int)] Call
+CALLFUNC 0.2033; UsrFunc[int countNPCs(int)] Call
 POP D4
 STORE D2 0
 ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
@@ -1508,36 +1510,36 @@ PUSHR D4
 LOAD D2 0.0001; InlineFunc[bool npc::isValid()] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1492 ==
+GOTOCMP 1494 ==
 LOAD D2 0.0001
 PUSHR D2
 POP REFNPC
 SETR D2 NPCHP
 COMPAREV D2 96
-GOTOCMP 1492 !=
+GOTOCMP 1494 !=
 SETV D2 1
-GOTO 1493
+GOTO 1495
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "the summoner takes the hit"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 LOAD D2 0; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 1
-GOTOCMP 1507 <
+GOTOCMP 1509 <
 LOAD D2 0
 COMPAREV D2 4
-GOTOCMP 1507 >
+GOTOCMP 1509 >
 SETV D2 1
-GOTO 1508
+GOTO 1510
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 31 0
 WRITEPODSTRING D2 "summons up to its summon count"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void testSummon()] Body End
@@ -1557,11 +1559,11 @@ POPARGS D5 0.0002; InlineFunc[int sprintf(char32[], char32[], ...untyped[])] Bod
 PUSHR D4
 LOAD D2 0.0003; UsrFunc[void Label(char32[])] Params Start
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 45; UsrFunc[npc spawnEnemy(int, int)] Params Start
 PUSHV 27; UsrFunc[npc spawnEnemy(int, int)] Params End
-CALLFUNC 0.0819; UsrFunc[npc spawnEnemy(int, int)] Call
+CALLFUNC 0.0821; UsrFunc[npc spawnEnemy(int, int)] Call
 POP D4
 STORE D2 0.0002
 LOAD D2 0.0004
@@ -1592,22 +1594,22 @@ PUSHR D4
 LOAD D2 0.0002; UsrFunc[void shootEnemy(npc, int)] Params Start
 PUSHR D2
 PUSHV 4; UsrFunc[void shootEnemy(npc, int)] Params End
-CALLFUNC 0.0893; UsrFunc[void shootEnemy(npc, int)] Call
+CALLFUNC 0.0895; UsrFunc[void shootEnemy(npc, int)] Call
 PEEK D4
 LOAD D2 0.0004; UsrFunc[int countNPCs(int)] Params Start
 PUSHR D2; UsrFunc[int countNPCs(int)] Params End
-CALLFUNC 0.2031; UsrFunc[int countNPCs(int)] Call
+CALLFUNC 0.2033; UsrFunc[int countNPCs(int)] Call
 POP D4
 STORE D2 0.0001
 LOAD D2 0.0002; InlineFunc[bool npc::isValid()] Params
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1583 ==
+GOTOCMP 1585 ==
 LOAD D2 0.0002
 PUSHR D2
 POP REFNPC
 SETR D2 NPCHP
-GOTO 1584
+GOTO 1586
 SETV D2 0
 STORE D2 0
 ALLOCATEMEMV D2 52 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
@@ -1624,7 +1626,7 @@ LOAD D2 0.0004; if() Test
 COMPAREV D2 33
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 1610 ==; Test 'if'
+GOTOCMP 1612 ==; Test 'if'
 PUSHR D4; if() Body Start
 LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 1
@@ -1633,7 +1635,7 @@ PUSHR D2
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "transforms into the new enemy"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 POP D4; if() Body End
 NOP
 PUSHR D4
@@ -1644,7 +1646,7 @@ PUSHR D2
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "the old enemy dies"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 REF_REMOVE 0.0003
 POPARGS D5 0.0005
@@ -1665,7 +1667,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 1654 ==; for() TestFail?
+GOTOCMP 1656 ==; for() TestFail?
 PUSHR D4; for() Body Start
 LOAD D2 0.0001; UsrFunc[void testTransform(int)] Params Start
 PUSHR D2
@@ -1673,12 +1675,12 @@ LOAD D2 0
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2; UsrFunc[void testTransform(int)] Params End
-CALLFUNC 0.1516; UsrFunc[void testTransform(int)] Call
+CALLFUNC 0.1518; UsrFunc[void testTransform(int)] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1632; for() End
+GOTO 1634; for() End
 NOP
 REF_REMOVE 0.0001
 POPARGS D5 0.0002
@@ -1690,37 +1692,37 @@ REF_INC 0.0003
 PUSHR D4
 LOAD D2 0.0003; UsrFunc[void Label(char32[])] Params Start
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 PEEK D4
 PUSHV 45; UsrFunc[npc spawnEnemy(int, int)] Params Start
 LOAD D2 0.0005
 PUSHR D2; UsrFunc[npc spawnEnemy(int, int)] Params End
-CALLFUNC 0.0819; UsrFunc[npc spawnEnemy(int, int)] Call
+CALLFUNC 0.0821; UsrFunc[npc spawnEnemy(int, int)] Call
 POP D4
 STORE D2 0.0002
 PUSHR D4
 LOAD D2 0.0002; UsrFunc[void shootEnemy(npc, int)] Params Start
 PUSHR D2
 PUSHV 4; UsrFunc[void shootEnemy(npc, int)] Params End
-CALLFUNC 0.0893; UsrFunc[void shootEnemy(npc, int)] Call
+CALLFUNC 0.0895; UsrFunc[void shootEnemy(npc, int)] Call
 PEEK D4
 LOAD D2 0.0004; UsrFunc[int countEWeapons(int)] Params Start
 PUSHR D2; UsrFunc[int countEWeapons(int)] Params End
-CALLFUNC 0.1993; UsrFunc[int countEWeapons(int)] Call
+CALLFUNC 0.1995; UsrFunc[int countEWeapons(int)] Call
 POP D4
 STORE D2 0.0001
 LOAD D2 0.0002; InlineFunc[bool npc::isValid()] Params
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1696 ==
+GOTOCMP 1698 ==
 LOAD D2 0.0002
 PUSHR D2
 POP REFNPC
 SETR D2 NPCHP
 COMPAREV D2 0
-GOTOCMP 1696 <=
+GOTOCMP 1698 <=
 SETV D2 0
-GOTO 1697
+GOTO 1699
 SETV D2 1
 STORE D2 0
 ALLOCATEMEMV D2 30 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
@@ -1741,7 +1743,7 @@ PUSHR D2
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "the enemy explodes"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
 COMPAREV D2 0
@@ -1750,7 +1752,7 @@ PUSHR D2
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "makes an explosion"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 REF_REMOVE 0.0003
 POPARGS D5 0.0006
@@ -1761,7 +1763,7 @@ PUSHR D4
 ALLOCATEMEMV D2 52 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "trigger secrets: the hit changes the top-left combo"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -1787,14 +1789,14 @@ SETR SCREENDATASECRETCOMBO D2
 PUSHR D4
 PUSHV 45; UsrFunc[npc spawnEnemy(int, int)] Params Start
 PUSHV 20; UsrFunc[npc spawnEnemy(int, int)] Params End
-CALLFUNC 0.0819; UsrFunc[npc spawnEnemy(int, int)] Call
+CALLFUNC 0.0821; UsrFunc[npc spawnEnemy(int, int)] Call
 POP D4
 STORE D2 0
 PUSHR D4
 LOAD D2 0; UsrFunc[void shootEnemy(npc, int)] Params Start
 PUSHR D2
 PUSHV 4; UsrFunc[void shootEnemy(npc, int)] Params End
-CALLFUNC 0.0893; UsrFunc[void shootEnemy(npc, int)] Call
+CALLFUNC 0.0895; UsrFunc[void shootEnemy(npc, int)] Call
 PEEK D4
 SETV D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1804,26 +1806,26 @@ PUSHV 12
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "triggers the screen's secrets"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0; InlineFunc[bool npc::isValid()] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 1793 ==
+GOTOCMP 1795 ==
 LOAD D2 0
 PUSHR D2
 POP REFNPC
 SETR D2 NPCHP
 COMPAREV D2 96
-GOTOCMP 1793 !=
+GOTOCMP 1795 !=
 SETV D2 1
-GOTO 1794
+GOTO 1796
 SETV D2 0
 PUSHR D2
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "the enemy takes the hit"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.1954; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1956; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void testTriggerSecrets()] Body End
@@ -1833,7 +1835,7 @@ PUSHR D4
 ALLOCATEMEMV D2 44 0; UsrFunc[void Label(char32[])] Params Start
 WRITEPODSTRING D2 "switch: the hero and the goriya swap places"
 PUSHR D2; UsrFunc[void Label(char32[])] Params End
-CALLFUNC 0.2131; UsrFunc[void Label(char32[])] Call
+CALLFUNC 0.2133; UsrFunc[void Label(char32[])] Call
 POP D4
 SETV D2 32
 PUSHR D2
@@ -1857,7 +1859,7 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHV 45; UsrFunc[npc spawnEnemy(int, int)] Params Start
 PUSHV 51; UsrFunc[npc spawnEnemy(int, int)] Params End
-CALLFUNC 0.0819; UsrFunc[npc spawnEnemy(int, int)] Call
+CALLFUNC 0.0821; UsrFunc[npc spawnEnemy(int, int)] Call
 POP D4
 STORE D2 0.0002
 SETV D2 0.0001
@@ -1873,7 +1875,7 @@ PUSHR D4
 LOAD D2 0.0002; UsrFunc[void shootEnemy(npc, int)] Params Start
 PUSHR D2
 PUSHV 4; UsrFunc[void shootEnemy(npc, int)] Params End
-CALLFUNC 0.0893; UsrFunc[void shootEnemy(npc, int)] Call
+CALLFUNC 0.0895; UsrFunc[void shootEnemy(npc, int)] Call
 POP D4
 SETV D2 60; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -1907,7 +1909,7 @@ PUSHV 128
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "the hero moves to the enemy"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -1918,7 +1920,7 @@ PUSHR D2
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "the enemy moves to the hero"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.1926; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1928; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POPARGS D5 0.0003
 RETURNFUNC; Func[void testSwitch()] Body End
@@ -1935,7 +1937,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 1916 ==; Test 'if'
+GOTOCMP 1918 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -1961,7 +1963,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 1950 ==; Test 'if'
+GOTOCMP 1952 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -1984,10 +1986,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 1963 !=; Test 'unless'
+GOTOCMP 1965 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.1967; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.1969; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -2001,7 +2003,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 1986 ==; Test 'if'
+GOTOCMP 1988 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -2010,7 +2012,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 1991; if() Body End
+GOTO 1993; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -2029,7 +2031,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 2027 ==; for() TestFail?
+GOTOCMP 2029 ==; for() TestFail?
 LOAD D2 0; InlineFunc[eweapon screendata::LoadEWeapon(int)] Params AND if() Test AND for() Body Start
 SUBV D2 1; InlineFunc[eweapon screendata::LoadEWeapon(int)] Body Start
 LOADEWEAPONR D2
@@ -2043,7 +2045,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 2022 ==; Test 'if'
+GOTOCMP 2024 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 ADDV D2 1
 STORE D2 0.0001; if() Body End
@@ -2051,7 +2053,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 1997; for() End
+GOTO 1999; for() End
 NOP
 LOAD D2 0.0001; return Start
 POPARGS D5 0.0003; return End
@@ -2067,7 +2069,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 2065 ==; for() TestFail?
+GOTOCMP 2067 ==; for() TestFail?
 LOAD D2 0; InlineFunc[npc screendata::LoadNPC(int)] Params AND if() Test AND for() Body Start
 SUBV D2 1; InlineFunc[npc screendata::LoadNPC(int)] Body Start
 LOADNPCR D2
@@ -2081,7 +2083,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 2060 ==; Test 'if'
+GOTOCMP 2062 ==; Test 'if'
 LOAD D2 0.0001; if() Body Start
 ADDV D2 1
 STORE D2 0.0001; if() Body End
@@ -2089,7 +2091,7 @@ NOP; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 2035; for() End
+GOTO 2037; for() End
 NOP
 LOAD D2 0.0001; return Start
 POPARGS D5 0.0003; return End
@@ -2102,7 +2104,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 2088 ==; for() TestFail?
+GOTOCMP 2090 ==; for() TestFail?
 LOAD D2 0; InlineFunc[lweapon screendata::LoadLWeapon(int)] Params AND InlineFunc[void lweapon::Remove()] Params Start AND for() Body Start
 SUBV D2 1; InlineFunc[lweapon screendata::LoadLWeapon(int)] Body Start
 LOADLWEAPONR D2
@@ -2112,7 +2114,7 @@ LWPNDEL; InlineFunc[void lweapon::Remove()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 2073; for() End
+GOTO 2075; for() End
 NOP
 SETR D2 EWPNCOUNT; for() setup
 STORE D2 0
@@ -2120,7 +2122,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 2106 ==; for() TestFail?
+GOTOCMP 2108 ==; for() TestFail?
 LOAD D2 0; InlineFunc[eweapon screendata::LoadEWeapon(int)] Params AND InlineFunc[void eweapon::Remove()] Params Start AND for() Body Start
 SUBV D2 1; InlineFunc[eweapon screendata::LoadEWeapon(int)] Body Start
 LOADEWEAPONR D2
@@ -2130,7 +2132,7 @@ EWPNDEL; InlineFunc[void eweapon::Remove()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 2091; for() End
+GOTO 2093; for() End
 NOP
 POP D5
 RETURNFUNC; Func[void clearWeapons()] Body End
@@ -2142,7 +2144,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 2128 ==; for() TestFail?
+GOTOCMP 2130 ==; for() TestFail?
 LOAD D2 0; InlineFunc[npc screendata::LoadNPC(int)] Params AND InlineFunc[void npc::Remove()] Params Start AND for() Body Start
 SUBV D2 1; InlineFunc[npc screendata::LoadNPC(int)] Body Start
 LOADNPCR D2
@@ -2152,7 +2154,7 @@ NPCKICKBUCKET; InlineFunc[void npc::Remove()] Body AND for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 2113; for() End
+GOTO 2115; for() End
 NOP
 POP D5
 RETURNFUNC; Func[void clearNPCs()] Body End
@@ -2161,13 +2163,15 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0
 SET_OBJECT GD1 D2 0.0009
+SETV D2 0
+SET_OBJECT GD2 D2 0.0009
 REF_REMOVE 0
 POP D5
 RETURNFUNC; Func[void Label(char32[])] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 2157 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 2176 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -2182,12 +2186,27 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 2175 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End
 SETR D4 SP2; Func[void Remove(lweapon)] Body Start
 LOAD D2 0; InlineFunc[bool lweapon::isValid()] Params AND unless() Test
 ISVALIDLWPN D2; InlineFunc[bool lweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 2182 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 2201 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0
 PUSHR D2
@@ -2213,7 +2232,7 @@ SETR D4 SP2; Func[void Remove(eweapon)] Body Start
 LOAD D2 0; InlineFunc[bool eweapon::isValid()] Params AND unless() Test
 ISVALIDEWPN D2; InlineFunc[bool eweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 2208 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 2227 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0
 PUSHR D2

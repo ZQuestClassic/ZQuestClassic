@@ -52,6 +52,8 @@ zasm:
 
 MARK_TYPE_REG GD1 0.0009; void run() Body Start
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -74,7 +76,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 32 ==; Test 'if'
+GOTOCMP 34 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -101,19 +103,19 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 58 ==; Test 'while'
+GOTOCMP 60 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0306; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0308; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 47; while() End
-CALLFUNC 0.0299; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 49; while() End
+CALLFUNC 0.0301; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHARGSV 0 0.0004; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0277; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0279; UsrFunc[void Init(int)] Call
 POP D4
 PUSHV 16; InlineFunc[bitmap Game::CreateBitmap(int, int)] Params Start
 SETV D1 16; InlineFunc[bitmap Game::CreateBitmap(int, int)] Params End
@@ -133,7 +135,7 @@ POP D2
 COMPAREV D2 60
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 135 ==; Test 'while'
+GOTOCMP 137 ==; Test 'while'
 LOAD D2 0.0003; InlineFunc[void bitmap::Clear(int)] Params Start AND while() Body Start
 PUSHR D2
 PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
@@ -183,7 +185,7 @@ PUSHV 1; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int
 BMPBLIT; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start
 POPARGS D5 0.0017; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 76; while() End
+GOTO 78; while() End
 SETV D2 0
 STORE D2 0.0001
 LOAD D2 0.0001; while() Test
@@ -194,7 +196,7 @@ POP D2
 COMPAREV D2 60
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 197 ==; Test 'while'
+GOTOCMP 199 ==; Test 'while'
 LOAD D2 0.0003; InlineFunc[void bitmap::Clear(int)] Params Start AND while() Body Start
 PUSHR D2
 PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
@@ -245,7 +247,7 @@ PUSHV 1; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int
 BMPBLIT; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start
 POPARGS D5 0.0017; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 137; while() End
+GOTO 139; while() End
 SETV D2 0
 STORE D2 0.0001
 LOAD D2 0.0001; while() Test
@@ -256,7 +258,7 @@ POP D2
 COMPAREV D2 60
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 216 ==; Test 'while'
+GOTOCMP 218 ==; Test 'while'
 LOAD D2 0.0002; InlineFunc[void bitmap::ClearToColor(int, int)] Params Start AND while() Body Start
 PUSHR D2
 PUSHV 1
@@ -264,7 +266,7 @@ PUSHV 5; InlineFunc[void bitmap::ClearToColor(int, int)] Params End
 BITMAPCLEARTOCOLOR; InlineFunc[void bitmap::ClearToColor(int, int)] Body Start
 POPARGS D5 0.0003; InlineFunc[void bitmap::ClearToColor(int, int)] Body End
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 199; while() End
+GOTO 201; while() End
 SETV D2 0
 STORE D2 0.0001
 LOAD D2 0.0001; while() Test
@@ -275,7 +277,7 @@ POP D2
 COMPAREV D2 60
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 272 ==; Test 'while'
+GOTOCMP 274 ==; Test 'while'
 STOREV 1 0; while() Body Start
 LOAD D2 0.0002; InlineFunc[void bitmap::ClearToColor(int, int)] Params Start
 PUSHR D2
@@ -320,7 +322,7 @@ PUSHV 1; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int
 BMPBLIT; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start
 POPARGS D5 0.0017; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 218; while() End
+GOTO 220; while() End
 NOP
 REF_REMOVE 0.0003
 REF_REMOVE 0.0002
@@ -339,7 +341,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 296 ==; Test 'if'
+GOTOCMP 298 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -358,7 +360,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void En
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 324 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 341 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -373,4 +375,19 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 340 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End

@@ -28,10 +28,12 @@ zasm:
 
 ALLOCATEGMEMV D2 6 0; void run() Body Start
 WRITEPODSTRING D2 "MiXeD"
-MARK_TYPE_REG GD2 0.0009
-SET_OBJECT GD2 D2 0.0009
+MARK_TYPE_REG GD3 0.0009
+SET_OBJECT GD3 D2 0.0009
 MARK_TYPE_REG GD1 0.0009
 SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -54,7 +56,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 36 ==; Test 'if'
+GOTOCMP 38 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -81,34 +83,34 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 62 ==; Test 'while'
+GOTOCMP 64 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0752; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0754; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 51; while() End
-CALLFUNC 0.0684; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 53; while() End
+CALLFUNC 0.0686; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; void run() Body Start
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0662; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0664; UsrFunc[void Init(int)] Call
 PEEK D4
-CALLFUNC 0.0084; UsrFunc[void testStrncmp()] Call
+CALLFUNC 0.0086; UsrFunc[void testStrncmp()] Call
 PEEK D4
-CALLFUNC 0.0255; UsrFunc[void testCaseConversion()] Call
+CALLFUNC 0.0257; UsrFunc[void testCaseConversion()] Call
 PEEK D4
-CALLFUNC 0.0341; UsrFunc[void testSetItemSlot()] Call
+CALLFUNC 0.0343; UsrFunc[void testSetItemSlot()] Call
 PEEK D4
-CALLFUNC 0.0359; UsrFunc[void testMakeAngular()] Call
+CALLFUNC 0.0361; UsrFunc[void testMakeAngular()] Call
 PEEK D4
-CALLFUNC 0.0531; UsrFunc[void testRepairShield()] Call
+CALLFUNC 0.0533; UsrFunc[void testRepairShield()] Call
 PEEK D4
-CALLFUNC 0.0636; UsrFunc[void testWebsocketGetError()] Call
+CALLFUNC 0.0638; UsrFunc[void testWebsocketGetError()] Call
 POP D4
 SETV D0 1; InlineFunc[void Audio::ContinueSound(int)] Params
 CONTINUESFX D0; InlineFunc[void Audio::ContinueSound(int)] Body
-CALLFUNC 0.0684; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.0686; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void testStrncmp()] Body Start
 PUSHR D4
 ALLOCATEMEMV D2 5 0; InlineFunc[int strncmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
@@ -123,7 +125,7 @@ POP D0
 STRINGNCOMPARE D2; InlineFunc[int strncmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 4 0; InlineFunc[int strncmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "abX"
@@ -137,7 +139,7 @@ POP D0
 STRINGNCOMPARE D2; InlineFunc[int strncmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 4 0; InlineFunc[int strncmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "abX"
@@ -151,7 +153,7 @@ POP D0
 STRINGNCOMPARE D2; InlineFunc[int strncmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV -1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 4 0; InlineFunc[int strncmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "abY"
@@ -165,7 +167,7 @@ POP D0
 STRINGNCOMPARE D2; InlineFunc[int strncmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 4 0; InlineFunc[int strncmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "abc"
@@ -179,7 +181,7 @@ POP D0
 STRINGNCOMPARE D2; InlineFunc[int strncmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 2 0; InlineFunc[int strncmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "a"
@@ -193,7 +195,7 @@ POP D0
 STRINGNCOMPARE D2; InlineFunc[int strncmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV -1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 2 0; InlineFunc[int strncmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "b"
@@ -207,7 +209,7 @@ POP D0
 STRINGNCOMPARE D2; InlineFunc[int strncmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 5 0; InlineFunc[int strnicmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "ABCx"
@@ -221,7 +223,7 @@ POP D0
 STRINGNICOMPARE D2; InlineFunc[int strnicmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 4 0; InlineFunc[int strnicmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "ABX"
@@ -235,7 +237,7 @@ POP D0
 STRINGNICOMPARE D2; InlineFunc[int strnicmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV -1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 4 0; InlineFunc[int strnicmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "ABY"
@@ -249,7 +251,7 @@ POP D0
 STRINGNICOMPARE D2; InlineFunc[int strnicmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 2 0; InlineFunc[int strnicmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "a"
@@ -263,7 +265,7 @@ POP D0
 STRINGNICOMPARE D2; InlineFunc[int strnicmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV -1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 ALLOCATEMEMV D2 2 0; InlineFunc[int strnicmp(char32[], char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 WRITEPODSTRING D2 "B"
@@ -277,7 +279,7 @@ POP D0
 STRINGNICOMPARE D2; InlineFunc[int strnicmp(char32[], char32[], int)] Body End
 PUSHR D2
 PUSHV 1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 RETURNFUNC; Func[void testStrncmp()] Body End
 PUSHV 0; Func[void testCaseConversion()] Body Start
@@ -287,7 +289,7 @@ WRITEPODSTRING D2 "Local"
 STORE_OBJECT D2 0
 LOAD D2 0; InlineFunc[void utol(char32[])] Params
 UPPERTOLOWER D2 D2; InlineFunc[void utol(char32[])] Body
-SETR D2 GD2; InlineFunc[void ltou(char32[])] Params
+SETR D2 GD3; InlineFunc[void ltou(char32[])] Params
 LOWERTOUPPER D2 D2; InlineFunc[void ltou(char32[])] Body
 PUSHR D4
 LOAD D2 0; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
@@ -299,9 +301,9 @@ POP D0; InlineFunc[int strcmp(char32[], char32[])] Body Start
 STRINGCOMPARE D2; InlineFunc[int strcmp(char32[], char32[])] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
-PUSHR GD2; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR GD3; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 ALLOCATEMEMV D2 6 0
 WRITEPODSTRING D2 "MIXED"
 SETR D1 D2; InlineFunc[int strcmp(char32[], char32[])] Params End
@@ -309,11 +311,11 @@ POP D0; InlineFunc[int strcmp(char32[], char32[])] Body Start
 STRINGCOMPARE D2; InlineFunc[int strcmp(char32[], char32[])] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 LOAD D2 0; InlineFunc[void utol(char32[])] Params
 UPPERTOLOWER D2 D2; InlineFunc[void utol(char32[])] Body
-SETR D2 GD2; InlineFunc[void utol(char32[])] Params
+SETR D2 GD3; InlineFunc[void utol(char32[])] Params
 UPPERTOLOWER D2 D2; InlineFunc[void utol(char32[])] Body
 PUSHR D4
 LOAD D2 0; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
@@ -325,9 +327,9 @@ POP D0; InlineFunc[int strcmp(char32[], char32[])] Body Start
 STRINGCOMPARE D2; InlineFunc[int strcmp(char32[], char32[])] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
-PUSHR GD2; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR GD3; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 ALLOCATEMEMV D2 6 0
 WRITEPODSTRING D2 "mixed"
 SETR D1 D2; InlineFunc[int strcmp(char32[], char32[])] Params End
@@ -335,11 +337,11 @@ POP D0; InlineFunc[int strcmp(char32[], char32[])] Body Start
 STRINGCOMPARE D2; InlineFunc[int strcmp(char32[], char32[])] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 LOAD D2 0; InlineFunc[void utol(char32[])] Params
 UPPERTOLOWER D2 D2; InlineFunc[void utol(char32[])] Body
-SETR D2 GD2; InlineFunc[void convcase(char32[])] Params
+SETR D2 GD3; InlineFunc[void convcase(char32[])] Params
 CONVERTCASE D2 D2; InlineFunc[void convcase(char32[])] Body
 PUSHR D4
 LOAD D2 0; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
@@ -351,9 +353,9 @@ POP D0; InlineFunc[int strcmp(char32[], char32[])] Body Start
 STRINGCOMPARE D2; InlineFunc[int strcmp(char32[], char32[])] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
-PUSHR GD2; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR GD3; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
 ALLOCATEMEMV D2 6 0
 WRITEPODSTRING D2 "MIXED"
 SETR D1 D2; InlineFunc[int strcmp(char32[], char32[])] Params End
@@ -361,7 +363,7 @@ POP D0; InlineFunc[int strcmp(char32[], char32[])] Body Start
 STRINGCOMPARE D2; InlineFunc[int strcmp(char32[], char32[])] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 REF_REMOVE 0
 POP D5
@@ -380,7 +382,7 @@ PUSHR D4
 PUSHR LINKITEMB; UsrFunc[void AssertEqual(int, int)] Params Start
 LOAD D2 0
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void testSetItemSlot()] Body End
@@ -423,7 +425,7 @@ PUSHR LWPNANGULAR
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "lweapon MakeAngular"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0713; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0715; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
@@ -435,7 +437,7 @@ PUSHR D2
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "lweapon MakeAngular other"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0713; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0715; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 100
 PUSHR D2
@@ -460,7 +462,7 @@ PUSHR D2
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "lweapon MakeDirectional"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0713; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0715; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 130; InlineFunc[eweapon screendata::CreateEWeapon(int)] Params
 CREATEEWEAPONR D2; InlineFunc[eweapon screendata::CreateEWeapon(int)] Body Start
@@ -499,7 +501,7 @@ PUSHR EWPNANGULAR
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "eweapon MakeAngular"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0713; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0715; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 LOAD D2 0; UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
@@ -511,7 +513,7 @@ PUSHR D2
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "eweapon MakeAngular other"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0713; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0715; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 100
 PUSHR D2
@@ -536,23 +538,23 @@ PUSHR D2
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "eweapon MakeDirectional"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0713; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0715; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 LOAD D2 0.0003; UsrFunc[void Remove(lweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(lweapon)] Params End
-CALLFUNC 0.0771; UsrFunc[void Remove(lweapon)] Call
+CALLFUNC 0.0788; UsrFunc[void Remove(lweapon)] Call
 PEEK D4
 LOAD D2 0.0002; UsrFunc[void Remove(lweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(lweapon)] Params End
-CALLFUNC 0.0771; UsrFunc[void Remove(lweapon)] Call
+CALLFUNC 0.0788; UsrFunc[void Remove(lweapon)] Call
 PEEK D4
 LOAD D2 0.0001; UsrFunc[void Remove(eweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(eweapon)] Params End
-CALLFUNC 0.0797; UsrFunc[void Remove(eweapon)] Call
+CALLFUNC 0.0814; UsrFunc[void Remove(eweapon)] Call
 PEEK D4
 LOAD D2 0; UsrFunc[void Remove(eweapon)] Params Start
 PUSHR D2; UsrFunc[void Remove(eweapon)] Params End
-CALLFUNC 0.0797; UsrFunc[void Remove(eweapon)] Call
+CALLFUNC 0.0814; UsrFunc[void Remove(eweapon)] Call
 POP D4
 POPARGS D5 0.0004
 RETURNFUNC; Func[void testMakeAngular()] Body End
@@ -598,7 +600,7 @@ PUSHR D2
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "breaking a shield changes the tile"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0713; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0715; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -634,7 +636,7 @@ POP REFNPC
 PUSHR NPCOTILE
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int)] Params Start
 PUSHR D2
@@ -642,15 +644,15 @@ POP REFNPC
 PUSHR NPCOTILE
 LOAD D2 0
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 LOAD D2 0.0003; UsrFunc[void Remove(npc)] Params Start
 PUSHR D2; UsrFunc[void Remove(npc)] Params End
-CALLFUNC 0.0823; UsrFunc[void Remove(npc)] Call
+CALLFUNC 0.0840; UsrFunc[void Remove(npc)] Call
 PEEK D4
 LOAD D2 0.0002; UsrFunc[void Remove(npc)] Params Start
 PUSHR D2; UsrFunc[void Remove(npc)] Params End
-CALLFUNC 0.0823; UsrFunc[void Remove(npc)] Call
+CALLFUNC 0.0840; UsrFunc[void Remove(npc)] Call
 POP D4
 SETV D2 0
 PUSHR D2
@@ -681,7 +683,7 @@ POP D0; InlineFunc[int strcmp(char32[], char32[])] Body Start
 STRINGCOMPARE D2; InlineFunc[int strcmp(char32[], char32[])] Body End
 PUSHR D2
 PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0691; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0693; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 REF_REMOVE 0
 REF_REMOVE 0.0001
@@ -700,7 +702,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 681 ==; Test 'if'
+GOTOCMP 683 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -724,7 +726,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 710 ==; Test 'if'
+GOTOCMP 712 ==; Test 'if'
 ALLOCATEMEMV D2 49 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d\n"
 PUSHR D2
@@ -743,10 +745,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 722 !=; Test 'unless'
+GOTOCMP 724 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0726; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0728; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -760,7 +762,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 745 ==; Test 'if'
+GOTOCMP 747 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -769,7 +771,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 750; if() Body End
+GOTO 752; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -780,7 +782,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fa
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 770 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 787 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -795,12 +797,27 @@ PUSHR GD1
 PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 786 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
 RETURNFUNC; Func[void DrawLabel()] Body End
 SETR D4 SP2; Func[void Remove(lweapon)] Body Start
 LOAD D2 0; InlineFunc[bool lweapon::isValid()] Params AND unless() Test
 ISVALIDLWPN D2; InlineFunc[bool lweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 795 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 812 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0
 PUSHR D2
@@ -826,7 +843,7 @@ SETR D4 SP2; Func[void Remove(eweapon)] Body Start
 LOAD D2 0; InlineFunc[bool eweapon::isValid()] Params AND unless() Test
 ISVALIDEWPN D2; InlineFunc[bool eweapon::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 821 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 838 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0
 PUSHR D2
@@ -852,7 +869,7 @@ SETR D4 SP2; Func[void Remove(npc)] Body Start
 LOAD D2 0; InlineFunc[bool npc::isValid()] Params AND unless() Test
 ISVALIDNPC D2; InlineFunc[bool npc::isValid()] Body
 COMPAREV D2 0
-GOTOCMP 847 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 864 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 32768
 PUSHR D2
