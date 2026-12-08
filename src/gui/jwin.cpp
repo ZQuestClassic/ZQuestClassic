@@ -1889,7 +1889,12 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 	if(d->dp2)
 		font = (FONT*)d->dp2;
 	
-	auto* char_length = font->vtable->char_length;
+	// The text is drawn a byte at a time, so a byte from 128 up draws the glyph for its value.
+	// Measure that glyph too: as a (possibly signed) char it would be the missing-glyph width.
+	auto char_length = [edit_font = font](char c)
+	{
+		return edit_font->vtable->char_length(edit_font, (unsigned char)c);
+	};
 	std::vector<size_t> lines;
 	x = 0;
 	
@@ -1917,7 +1922,7 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 			for(auto q = 0; q <= l; ++q)
 			{
 				char c = s[q] ? s[q] : ' ';
-				x += char_length(font, c);
+				x += char_length(c);
 				if(x > d->w - 6)
 				{
 					// Line's too long, break
@@ -2014,7 +2019,7 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 				for(ind = line ? lines[line-1] : 0; ind < lines[line]; ++ind)
 				{
 					char c = s[ind] ? s[ind] : ' ';
-					w = char_length(font, c);
+					w = char_length(c);
 					bool focused = range_selected
 						? (ind >= low_cursor && ind <= high_cursor)
 						: (ind == cursor_start);
@@ -2051,7 +2056,7 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 				x = d->x+3;
 				for(ind = line ? lines[line-1] : 0; ind < lines[line]; ++ind)
 				{
-					x += char_length(font, s[ind]);
+					x += char_length(s[ind]);
 					if(x >= gui_mouse_x())
 					{
 						if(key_shifts&KB_SHIFT_FLAG)
@@ -2202,7 +2207,7 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 						x = d->x + 3;
 						for(ind = focused_line2 ? lines[focused_line2-1] : 0; ind < lines[focused_line2]; ++ind)
 						{
-							w = char_length(font, s[ind]);
+							w = char_length(s[ind]);
 							if(ind < size_t(ecursor))
 								x += w;
 							else
@@ -2216,7 +2221,7 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 						bool done = false;
 						for(ind = line ? lines[line-1] : 0; ind < lines[line]; ++ind)
 						{
-							tx += char_length(font, s[ind] ? s[ind] : ' ');
+							tx += char_length(s[ind] ? s[ind] : ' ');
 							if(tx < x)
 								continue;
 							ecursor = ind;
@@ -2250,7 +2255,7 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 						x = d->x + 3;
 						for(ind = focused_line ? lines[focused_line-1] : 0; ind < lines[focused_line]; ++ind)
 						{
-							w = char_length(font, s[ind]);
+							w = char_length(s[ind]);
 							if(ind < size_t(scursor))
 								x += w;
 							else
@@ -2264,7 +2269,7 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 						bool done = false;
 						for(ind = line ? lines[line-1] : 0; ind < lines[line]; ++ind)
 						{
-							tx += char_length(font, s[ind] ? s[ind] : ' ');
+							tx += char_length(s[ind] ? s[ind] : ' ');
 							if(tx < x)
 								continue;
 							scursor = ind;
