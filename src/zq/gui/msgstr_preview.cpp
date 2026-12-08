@@ -1,4 +1,5 @@
 #include "msgstr_preview.h"
+#include "base/utf8.h"
 #include "components/scc/scc.h"
 #include "zq/zquest.h"
 #include "core/qrs.h"
@@ -262,7 +263,7 @@ void MsgPreview::update_string()
 			{
 				rem_word = it.remaining_word();
 				tlength = text_length(workfont, rem_word);
-				hjump = strlen(rem_word) * str->hspace;
+				hjump = utf8::count(rem_word) * str->hspace;
 			}
 			else
 			{

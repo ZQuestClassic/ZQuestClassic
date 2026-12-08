@@ -153,8 +153,8 @@ struct MsgStr
 		bool get_post_segment_delay_forced() const;
 
 		State state = NOT_STARTED;
-		// A single character. This is a string because eventually this may contain a unicode
-		// character, which is larger than one byte.
+		// A single character. This is a string because a character can be several bytes of
+		// UTF-8. See base/utf8.h.
 		// This is only valid if `state` is CHARACTER.
 		std::string character;
 		// This is only valid if `state` is COMMAND.

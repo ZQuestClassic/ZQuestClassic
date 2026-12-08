@@ -441,6 +441,115 @@ void test_peek_at_word_boundary()
 	assertEqual(it.peek(2), std::string("c"));
 }
 
+// Escaped because MSVC reads source files in the ANSI code page.
+#define UTF8_E_ACUTE "\xC3\xA9" // U+00E9
+#define UTF8_A_UMLAUT "\xC3\xA4" // U+00E4
+#define UTF8_EURO "\xE2\x82\xAC" // U+20AC
+#define LATIN1_E_ACUTE "\xE9"
+
+typedef std::vector<std::string> strings;
+
+// Like drain(), but keeps only the characters.
+strings characters_in(MsgStr::iterator& it)
+{
+	strings result;
+	for (auto& event : drain(it))
+		if (event.state == MsgStr::iterator::CHARACTER)
+			result.push_back(event.character);
+	return result;
+}
+
+// A UTF-8 character of several bytes is one character, with or without
+// wrapping (which decides if a word is many characters or just one). Bytes
+// that aren't valid UTF-8 (Latin-1 letters, font glyphs in 128-255) are
+// characters of their own, and never take the bytes after them along. Which
+// bytes are valid UTF-8 is up to utf8_test.
+void test_characters()
+{
+	struct { std::string text; strings expected; } cases[] = {
+		{ "h" UTF8_E_ACUTE " " UTF8_A_UMLAUT UTF8_EURO "!",
+			{"h", UTF8_E_ACUTE, " ", UTF8_A_UMLAUT, UTF8_EURO, "!"} },
+		{ "\x83 caf" LATIN1_E_ACUTE " " LATIN1_E_ACUTE "t" LATIN1_E_ACUTE,
+			{"\x83", " ", "c", "a", "f", LATIN1_E_ACUTE, " ", LATIN1_E_ACUTE, "t", LATIN1_E_ACUTE} },
+		{ LATIN1_E_ACUTE UTF8_E_ACUTE LATIN1_E_ACUTE " " UTF8_E_ACUTE LATIN1_E_ACUTE UTF8_E_ACUTE,
+			{LATIN1_E_ACUTE, UTF8_E_ACUTE, LATIN1_E_ACUTE, " ", UTF8_E_ACUTE, LATIN1_E_ACUTE, UTF8_E_ACUTE} },
+		// Cut short by the end of the word, the segment, or the string.
+		{ "\xC3 a", {"\xC3", " ", "a"} },
+		{ "\xE2\x82\nz", {"\xE2", "\x82", "z"} },
+		{ "a\xE2\x82", {"a", "\xE2", "\x82"} },
+		{ "\xC3", {"\xC3"} },
+	};
+
+	for (auto& c : cases)
+	{
+		for (bool wrap : {true, false})
+		{
+			MsgStr msg{};
+			init_msg(msg, c.text, wrap);
+			auto it = msg.create_iterator();
+			assertEqual(characters_in(it), c.expected);
+		}
+	}
+}
+
+// The renderer measures the rest of the word to decide whether to wrap, so it
+// has to start at the current character and not partway through it.
+void test_remaining_word_utf8()
+{
+	MsgStr msg{};
+	init_msg(msg, UTF8_E_ACUTE "t" UTF8_EURO LATIN1_E_ACUTE " a");
+	auto it = msg.create_iterator();
+
+	it.next();
+	assertEqual(std::string(it.remaining_word()), std::string(UTF8_E_ACUTE "t" UTF8_EURO LATIN1_E_ACUTE));
+	it.next();
+	assertEqual(std::string(it.remaining_word()), std::string("t" UTF8_EURO LATIN1_E_ACUTE));
+	it.next();
+	assertEqual(std::string(it.remaining_word()), std::string(UTF8_EURO LATIN1_E_ACUTE));
+	it.next();
+	assertEqual(std::string(it.remaining_word()), std::string(LATIN1_E_ACUTE));
+	it.next();
+	assertEqual(std::string(it.remaining_word()), std::string(" "));
+}
+
+void test_peek_utf8()
+{
+	MsgStr msg{};
+	init_msg(msg, "a" UTF8_E_ACUTE UTF8_EURO LATIN1_E_ACUTE " " UTF8_A_UMLAUT "b");
+	auto it = msg.create_iterator();
+
+	it.next(); // 'a'
+	assertEqual(it.peek(0), std::string(UTF8_E_ACUTE));
+	assertEqual(it.peek(1), std::string(UTF8_EURO));
+	assertEqual(it.peek(2), std::string(LATIN1_E_ACUTE));
+
+	it.next();
+	it.next();
+	it.next(); // The Latin-1 letter; word exhausted.
+	assertEqual(it.character, std::string(LATIN1_E_ACUTE));
+	// See test_peek_at_word_boundary for why this isn't the space.
+	assertEqual(it.peek(0), std::string(LATIN1_E_ACUTE));
+	assertEqual(it.peek(1), std::string(" "));
+	assertEqual(it.peek(2), std::string(UTF8_A_UMLAUT));
+	assertEqual(it.peek(3), std::string("b"));
+	assertEqual(it.peek(4), std::string(""));
+
+	it.next(); // ' '
+	assertEqual(it.peek(0), std::string(" "));
+	assertEqual(it.peek(1), std::string(UTF8_A_UMLAUT));
+}
+
+// Text injected for a command (a save name, say) is read the same way.
+void test_set_buffer_utf8()
+{
+	MsgStr msg{};
+	init_msg(msg, "");
+	auto it = msg.create_iterator();
+
+	it.set_buffer("Zo" UTF8_E_ACUTE LATIN1_E_ACUTE);
+	assertEqual(characters_in(it), (strings{"Z", "o", UTF8_E_ACUTE, LATIN1_E_ACUTE}));
+}
+
 // serialize(type) re-encodes without modifying the string. Game->GetMessage
 // relies on this to not permanently convert (and, for the legacy encoding,
 // lossily downgrade) a string as a side effect of reading it.
@@ -515,6 +624,10 @@ TestResults test_msgstr(bool verbose)
 		{ "post_segment_delay_forced", test_post_segment_delay_forced },
 		{ "peek_within_word", test_peek_within_word },
 		{ "peek_at_word_boundary", test_peek_at_word_boundary },
+		{ "characters", test_characters },
+		{ "remaining_word_utf8", test_remaining_word_utf8 },
+		{ "peek_utf8", test_peek_utf8 },
+		{ "set_buffer_utf8", test_set_buffer_utf8 },
 		{ "serialize_to_encoding_does_not_mutate", test_serialize_to_encoding_does_not_mutate },
 		{ "reparse_mid_iteration_ends_safely", test_reparse_mid_iteration_ends_safely },
 	};

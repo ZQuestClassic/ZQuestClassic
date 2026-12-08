@@ -1,4 +1,5 @@
 #include "zc/message_string.h"
+#include "base/utf8.h"
 #include "subscr.h"
 #include "core/msg_scroll.h"
 #include "core/zdefs.h"
@@ -1332,7 +1333,7 @@ bool putmsgchar(bool play_sfx)
 
 	// If the current word would overflow the margins, increment cursor to the next line.
 	const char* rem_word = cur_iterator->remaining_word();
-	int tlength = text_length(msg_font, rem_word) + ((int32_t)strlen(rem_word)*msgstring.hspace);
+	int tlength = text_length(msg_font, rem_word) + ((int32_t)utf8::count(rem_word)*msgstring.hspace);
 	if (msg_layout::char_wrap_needed(cursor_x, tlength, width, margins[right],
 		msgstring.stringflags & STRINGFLAG_WRAP, strcmp(rem_word," ")==0))
 	{

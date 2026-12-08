@@ -319,7 +319,11 @@ char *MsgString(int32_t index, bool show_number, bool pad_number)
 		}
 		else if (!msg_it.character.empty())
 		{
-			t[msgptr++] = msg_it.character[0];
+			// Don't cut a character short.
+			if (msgptr + msg_it.character.size() > 70)
+				break;
+			memcpy(t + msgptr, msg_it.character.data(), msg_it.character.size());
+			msgptr += msg_it.character.size();
 		}
 
 		msg_it.next();

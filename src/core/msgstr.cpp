@@ -1,7 +1,18 @@
 #include "msgstr.h"
 #include "allegro/debug.h"
+#include "base/utf8.h"
 #include "components/scc/scc.h"
 #include <string>
+
+// Returns the character at `pos` - one UTF-8 character, or one byte that isn't valid UTF-8 - and
+// moves `pos` past it.
+static std::string take_char(const std::string& s, int& pos)
+{
+	int len = utf8::seq_len(s, pos);
+	std::string c = s.substr(pos, len);
+	pos += len;
+	return c;
+}
 
 MsgStr *MsgStrings;
 
@@ -327,22 +338,37 @@ bool MsgStr::iterator::done() const
 
 std::string MsgStr::iterator::peek(byte n) const
 {
-	if (k + n < word.length())
-		return word.substr(k + n, 1);
+	// The rest of the current word.
+	size_t pos = k;
+	for (; pos < word.length(); pos = utf8::next(word, pos))
+	{
+		if (n == 0)
+			return word.substr(pos, utf8::seq_len(word, pos));
+		n--;
+	}
 
-	size_t i = j + n - (word.length() - k + 1);
-	if (i < buffer.length())
-		return buffer.substr(i, 1);
+	// Then the rest of the buffer. This starts with the last character of the current word
+	// again rather than the one after it; see test_peek_at_word_boundary.
+	pos = j;
+	if (n == 0)
+	{
+		if (pos == 0)
+			return "";
+		pos = utf8::prev(buffer, pos);
+	}
+	else
+	{
+		for (n--; n > 0 && pos < buffer.length(); n--)
+			pos = utf8::next(buffer, pos);
+	}
 
-	return "";
+	return buffer.substr(pos, utf8::seq_len(buffer, pos));
 }
 
 const char* MsgStr::iterator::remaining_word() const
 {
-	// `k` is the index just past `character`, so a CHARACTER state guarantees k >= 1.
-	if (k < 1)
-		return word.c_str();
-	return word.c_str() + k - 1;
+	// `k` is the index just past `character`.
+	return word.c_str() + k - character.size();
 }
 
 bool MsgStr::iterator::next_segment()
@@ -432,7 +458,8 @@ bool MsgStr::iterator::next_word()
 	}
 	else
 	{
-		word = buffer[j++];
+		// Every character is a word of its own.
+		word = take_char(buffer, j);
 	}
 
 	return false;
@@ -451,7 +478,7 @@ bool MsgStr::iterator::next_character()
 	if (k < word.size())
 	{
 		state = CHARACTER;
-		character = word[k++];
+		character = take_char(word, k);
 		return false;
 	}
 
