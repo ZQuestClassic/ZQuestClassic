@@ -2368,7 +2368,8 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 			bool change_cursor = true;
 			int32_t scursor = cursor_start, ecursor = cursor_end;
 			char upper_c = c>>8;
-			char lower_c = c&255;
+			// int, not char: bytes from 128 up must stay >= 32.
+			auto lower_c = c&0xFF;
 
 			if(shifted)
 			{
