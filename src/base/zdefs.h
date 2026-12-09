@@ -2688,6 +2688,12 @@ std::string get_qr_hexstr(byte* qrs = NULL, bool hash = false, bool disctags = t
 bool clipboard_has_text();
 bool get_al_clipboard(std::string& clipboard);
 void set_al_clipboard(std::string const& clipboard);
+
+// Text fields keep a letter from 128-255 as one Latin-1 byte, but the clipboard
+// holds UTF-8. These convert between the two. Valid UTF-8 already in the text is
+// left as it is, and so are characters past U+00FF, which have no Latin-1 byte.
+std::string utf8_from_latin1(std::string const& s);
+std::string utf8_to_latin1(std::string const& s);
 bool load_qr_hexstr(std::string hexstr);
 bool load_qr_hexstr_clipboard();
 bool load_dev_info(std::string const& devstr);

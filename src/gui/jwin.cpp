@@ -2398,13 +2398,14 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 					if(s[scursor])
 						oss << s[scursor];
 				}
-				set_al_clipboard(oss.str());
+				set_al_clipboard(utf8_from_latin1(oss.str()));
 			}
 			else if (ctrl && upper_c == KEY_V && clipboard_has_text())
 			{
 				std::string cb;
 				if(get_al_clipboard(cb))
 				{
+					cb = utf8_to_latin1(cb);
 					int ind = low_cursor, ind2 = high_cursor + 1;
 					if (range_selected)
 					{
@@ -2949,13 +2950,14 @@ int32_t jwin_edit_proc(int32_t msg, DIALOG *d, int32_t c)
 					if(s[scursor])
 						oss << s[scursor];
 				}
-				set_al_clipboard(oss.str());
+				set_al_clipboard(utf8_from_latin1(oss.str()));
 			}
 			else if (ctrl && upper_c == KEY_V && clipboard_has_text())
 			{
 				std::string cb;
 				if(get_al_clipboard(cb))
 				{
+					cb = utf8_to_latin1(cb);
 					int ind = low_cursor, ind2 = high_cursor + 1;
 					if (range_selected)
 					{
