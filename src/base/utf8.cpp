@@ -129,3 +129,34 @@ size_t utf8::count(std::string_view s)
 		n++;
 	return n;
 }
+
+std::string utf8::from_latin1(std::string_view s)
+{
+	std::string result;
+	result.reserve(s.size());
+	for (size_t pos = 0; pos < s.size();)
+	{
+		int len;
+		char32_t c = decode(s, pos, &len);
+		append(result, is_escaped(c) ? unescape(c) : c);
+		pos += len;
+	}
+	return result;
+}
+
+std::string utf8::to_latin1(std::string_view s)
+{
+	std::string result;
+	result.reserve(s.size());
+	for (size_t pos = 0; pos < s.size();)
+	{
+		int len;
+		char32_t c = decode(s, pos, &len);
+		if (c >= 0x80 && c <= 0xFF)
+			result += (char)c;
+		else
+			result.append(s.substr(pos, len));
+		pos += len;
+	}
+	return result;
+}

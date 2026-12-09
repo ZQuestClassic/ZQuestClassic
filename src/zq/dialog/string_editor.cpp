@@ -1,4 +1,5 @@
 #include "string_editor.h"
+#include "base/utf8.h"
 #include "components/scc/scc.h"
 #include "zalleg/zsys.h"
 #include "core/msgstr.h"
@@ -262,7 +263,7 @@ std::shared_ptr<GUI::Widget> StringEditorDialog::view()
 					forceFitH = true,
 					onPressFunc = [&]()
 					{
-						set_al_clipboard(tmpMsgStr.s);
+						set_al_clipboard(utf8::from_latin1(tmpMsgStr.s));
 					}),
 				Button(text = "Paste Text",
 					forceFitH = true,
@@ -271,7 +272,7 @@ std::shared_ptr<GUI::Widget> StringEditorDialog::view()
 						std::string tmp;
 						if(get_al_clipboard(tmp))
 						{
-							tmp = sanitize_pasted_msg_str_text(tmp);
+							tmp = sanitize_pasted_msg_str_text(utf8::to_latin1(tmp));
 							str_field->setText(tmp);
 							onTextUpdated(std::move(tmp));
 						}

@@ -177,6 +177,26 @@ static void test_count()
 		assertEqual(utf8::count(s), decode_all(s).size());
 }
 
+static void test_latin1()
+{
+	// Typed letters are Latin-1 bytes; pasted ones may already be UTF-8.
+	assertEqual(utf8::from_latin1("caf\xE9"), std::string("caf" E_ACUTE));
+	assertEqual(utf8::from_latin1("caf" E_ACUTE), std::string("caf" E_ACUTE));
+	assertEqual(utf8::from_latin1("\xE9t" E_ACUTE " " EURO), std::string(E_ACUTE "t" E_ACUTE " " EURO));
+	assertEqual(utf8::from_latin1("\xFE\xFF"), std::string("\xC3\xBE\xC3\xBF"));
+
+	assertEqual(utf8::to_latin1("caf" E_ACUTE), std::string("caf\xE9"));
+	assertEqual(utf8::to_latin1("\xC2\x80\xC3\xBF"), std::string("\x80\xFF"));
+	// No Latin-1 byte for these, so they stay UTF-8.
+	assertEqual(utf8::to_latin1(EURO EMOJI), std::string(EURO EMOJI));
+	assertEqual(utf8::to_latin1("caf\xE9"), std::string("caf\xE9"));
+
+	// Copying and pasting back gives the same text.
+	for (auto& s : mixed_strings)
+		assertEqual(utf8::from_latin1(utf8::to_latin1(utf8::from_latin1(s))), utf8::from_latin1(s));
+	assertEqual(utf8::to_latin1(utf8::from_latin1("caf\xE9 \xFE\xFF")), std::string("caf\xE9 \xFE\xFF"));
+}
+
 TestResults test_utf8(bool verbose)
 {
 	TestResults tr{};
@@ -185,6 +205,7 @@ TestResults test_utf8(bool verbose)
 		{ "encode", test_encode },
 		{ "next_prev", test_next_prev },
 		{ "count", test_count },
+		{ "latin1", test_latin1 },
 	};
 
 	for (auto& test : tests)

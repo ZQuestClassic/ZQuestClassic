@@ -1,6 +1,7 @@
 #include <ctype.h>
 #include <cstring>
 #include "base/zapp.h"
+#include "base/utf8.h"
 #include "zalleg/zalleg.h"
 #include <allegro/internal/aintern.h>
 #include "gui/jwin.h"
@@ -2619,13 +2620,14 @@ int32_t jwin_vedit_proc(int32_t msg, DIALOG *d, int32_t c)
 					if(s[scursor])
 						oss << s[scursor];
 				}
-				set_al_clipboard(oss.str());
+				set_al_clipboard(utf8::from_latin1(oss.str()));
 			}
 			else if (ctrl && upper_c == KEY_V && clipboard_has_text())
 			{
 				std::string cb;
 				if(get_al_clipboard(cb))
 				{
+					cb = utf8::to_latin1(cb);
 					if(d->flags & D_MSGSTR_PASTE)
 						cb = sanitize_pasted_msg_str_text(cb);
 					int ind = low_cursor, ind2 = high_cursor + 1;
@@ -3171,13 +3173,14 @@ int32_t jwin_edit_proc(int32_t msg, DIALOG *d, int32_t c)
 					if(s[scursor])
 						oss << s[scursor];
 				}
-				set_al_clipboard(oss.str());
+				set_al_clipboard(utf8::from_latin1(oss.str()));
 			}
 			else if (ctrl && upper_c == KEY_V && clipboard_has_text())
 			{
 				std::string cb;
 				if(get_al_clipboard(cb))
 				{
+					cb = utf8::to_latin1(cb);
 					if(d->flags & D_MSGSTR_PASTE)
 						cb = sanitize_pasted_msg_str_text(cb);
 					int ind = low_cursor, ind2 = high_cursor + 1;

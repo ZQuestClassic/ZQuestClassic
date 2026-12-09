@@ -47,4 +47,13 @@ namespace utf8
 
 	// Returns how many characters are in `s`.
 	size_t count(std::string_view s);
+
+	// The editor's text fields keep a letter from 128-255 as one Latin-1 byte, but the clipboard
+	// holds UTF-8. These convert between the two. Valid UTF-8 already in the text is left as it
+	// is, and so are characters past U+00FF, which have no Latin-1 byte.
+	//
+	// from_latin1 makes each byte that isn't valid UTF-8 the Latin-1 letter it stands for.
+	// to_latin1 makes each character from U+0080 to U+00FF one byte.
+	std::string from_latin1(std::string_view s);
+	std::string to_latin1(std::string_view s);
 }
