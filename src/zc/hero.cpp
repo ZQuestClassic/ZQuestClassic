@@ -17893,7 +17893,7 @@ bool HeroClass::scr_walkflag(zfix_round zdx,zfix_round zdy,int d2,bool kb, int* 
 	if(toogam) return false;
 	int dx = zdx.getRound(), dy = zdy.getRound();
 	
-	if(blockpath && dy<80) //Blocked top parts of rooms
+	if(blockpath && dy<(bigHitbox?80:88)) //Blocked top parts of rooms
 		return true;
 	
 	if(mblock2.active() && mblock2.hit(dx,dy,0,1,1,1))
