@@ -2616,6 +2616,16 @@ enum QR
 	// @versionadded 2.55.20
 	qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
 
+	// 'Newer Hero Movement can't hop into solid water or out of water'
+	//
+	// If enabled, with 'Newer Hero Movement' the Hero can't get into solid water by pushing against it with Flippers, and never hops out of the
+	// water onto land: they can't leave solid water, and unless 'Disable LA_HOPPING' is on, they keep swimming after leaving walkable water.
+	//
+	// If disabled, the Hero hops into and out of water as with the other movement rules.
+	//
+	// @versionadded 3.0
+	qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS,
+
 	// 'Old (Buggy) ZScript Volume Access'
 	//
 	// If enabled, Audio->AdjustMusicVolume() and Audio->AdjustSFXVolume() will use their old behavior, which was bugged and wrote directly to the

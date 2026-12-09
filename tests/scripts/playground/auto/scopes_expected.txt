@@ -11492,6 +11492,7 @@ debug data:
       - const QR qr_BROKEN_FFC_WRAP_CHANGERS @ Constant[4900000]
       - const QR qr_TURN_WHILE_CHARGING_HAMMER @ Constant[4910000]
       - const QR qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE @ Constant[4920000]
+      - const QR qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS @ Constant[4930000]
       - const QR qr_OLD_SCRIPT_VOLUME @ Constant[5600000]
       - const QR qr_OLD_DMAP_INTRO_STRINGS @ Constant[5610000]
       - const QR qr_SCRIPTDRAWSFROZENMSG @ Constant[5620000]

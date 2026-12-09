@@ -106,6 +106,7 @@
 #include "auto/mirrors_and_light.zs"
 #include "auto/msg_string_utf8.zs"
 #include "auto/msg_strings.zs"
+#include "auto/newer_movement_water_hops.zs"
 #include "auto/optional_params.zs"
 #include "auto/run_frozen_generic.zs"
 #include "auto/scc.zs"
