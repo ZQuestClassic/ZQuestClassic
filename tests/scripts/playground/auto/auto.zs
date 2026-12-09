@@ -50,6 +50,7 @@
 #include "auto/lightbeams.zs"
 #include "auto/literal_stack_slots.zs"
 #include "auto/mapdata_is_solid_layer.zs"
+#include "auto/newer_movement_collision.zs"
 #include "auto/newer_movement_water_hops.zs"
 #include "auto/stack_limit.zs"
 #include "auto/std_unit.zs"
