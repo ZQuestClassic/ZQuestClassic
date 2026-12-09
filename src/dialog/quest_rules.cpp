@@ -1053,6 +1053,12 @@ static GUI::ListData compatRulesList
 		" two tiles vertically, such as after walking up as far as possible"
 		" against solid water. Some 2.10 quests require this to pound a post"
 		" across a gap."},
+	{ "Newer Hero Movement can't hop into solid water or out of water", qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS,
+		"If enabled, with 'Newer Hero Movement' the Hero can't get into solid water by pushing"
+		" against it with Flippers, and never hops out of the water onto land: they can't leave"
+		" solid water, and unless 'Disable LA_HOPPING' is on, they keep swimming after leaving"
+		" walkable water."
+		"\nIf disabled, the Hero hops into and out of water as with the other movement rules." },
 };
 
 static GUI::ListData enemiesRulesList

@@ -17920,10 +17920,7 @@ bool HeroClass::scr_walkflag(zfix_round zdx,zfix_round zdy,int d2,bool kb, int* 
 	{
 		if(!solid)
 		{
-			int ls = 22;
-			if((get_qr(qr_DROWN) && isSwimming()) || (!diagonalMovement) || get_qr(qr_NO_HOPPING))
-				ls = 1;
-			if(landswim < ls)
+			if(landswim < hop_out_delay())
 			{
 				if(dx<0||dy<0);
 				else if(dx>=256);
@@ -18014,11 +18011,7 @@ bool HeroClass::scr_walkflag(zfix_round zdx,zfix_round zdy,int d2,bool kb, int* 
 				//ladder ignores water combos that are now walkable thanks to flippers -DD
 				unwalkablex = unwalkablex && (!wtrx);
 				
-				if(landswim >= 22)
-				{
-					solid = false;
-				}
-				else if(wtrx)
+				if(wtrx)
 				{
 					if(dir==d2)
 					{
@@ -19617,8 +19610,137 @@ void HeroClass::movehero()
 	if(conv_forcedir > -1 && !spins)
 		dir = conv_forcedir;
 	
+	if(newer_move_water_hop(dx, dy))
+		return;
+	
 	if(!new_engine_move(dx,dy))
 		pushing = push+1;
+}
+
+// How many frames the Hero has to push toward land before they can get out of the water.
+int HeroClass::hop_out_delay()
+{
+	return ((get_qr(qr_DROWN) && isSwimming()) || !diagonalMovement || get_qr(qr_NO_HOPPING)) ? 1 : 22;
+}
+
+// The 'Newer Hero Movement' version of what walkflag() does to hop into and out of water:
+// pushing against solid water with Flippers for a while hops the Hero in, and pushing against
+// land while swimming hops them out. Returns true if this handled the Hero's movement for the
+// frame (a hop started, or the Hero slid to line up with a gap), in which case the Hero doesn't
+// move.
+bool HeroClass::newer_move_water_hop(zfix dx, zfix dy)
+{
+	if (get_qr(qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS) || toogam || is_conveyor_stunned)
+		return false;
+	
+	int zs = SWITCHBLOCK_STATE;
+	auto solid = [&](int px, int py) { return _walkflag(px, py, 1, zs); };
+	auto water = [&](int px, int py) { return iswaterex_z3(MAPCOMBO(px, py), currmap, currscr, -1, px, py); };
+	// Solid things other than combos, which walkflag() also checks before any of its water logic.
+	auto blocked = [&](int px, int py) {
+		return (blockpath && py < (bigHitbox ? 80 : 88))
+			|| (mblock2.active() && mblock2.hit(px, py, 0, 1, 1, 1))
+			|| collide_object(px, py, 1, 1, this);
+	};
+	
+	int ix = x.getInt(), iy = y.getInt();
+	int left_x = ix, right_x = ix + 15;
+	int top_y = iy + (bigHitbox ? 0 : 8), bottom_y = iy + 15;
+	// The two rows walkflag() checks in the middle of the Hero's left and right sides.
+	int mid_y1 = iy + (bigHitbox ? 6 : 11), mid_y2 = iy + (bigHitbox ? 9 : 12);
+	
+	bool in_water = action == swimming || IsSideSwim();
+	if (in_water)
+	{
+		// With hopping off, the Hero walks out of walkable water, and only hops out of solid water.
+		bool in_solid_water = solid(ix + 7, mid_y1) || solid(ix + 7, mid_y2) || solid(ix + 8, mid_y1) || solid(ix + 8, mid_y2);
+		if (!in_solid_water && (get_qr(qr_NO_HOPPING) || CanSideSwim()))
+			return false;
+	}
+	else if (!current_item(itype_flippers) || z != 0 || fakez != 0 || ladderx || laddery)
+		return false;
+	
+	int dirs[2], num_dirs = 0;
+	if (dx) dirs[num_dirs++] = dx < 0 ? left : right;
+	if (dy) dirs[num_dirs++] = dy < 0 ? up : down;
+	
+	for (int i = 0; i < num_dirs; i++)
+	{
+		int d2 = dirs[i];
+		bool vertical = d2 == up || d2 == down;
+		// Just past the edge of the Hero's hitbox, in that direction.
+		int edge_x = d2 == left ? left_x - 1 : right_x + 1;
+		int edge_y = d2 == up ? top_y - 1 : bottom_y + 1;
+		
+		if (in_water)
+		{
+			if (dir != d2 && shiftdir != d2)
+				continue;
+			
+			// Like walkflag(), only the middle of the edge needs to reach land: the hop out
+			// sidesteps the Hero the rest of the way.
+			auto land = [&](int px, int py) {
+				return px >= 0 && py >= 0 && px < world_w && py < world_h - (show_bottom_8px ? 0 : 8)
+					&& !water(px, py) && !solid(px, py) && !blocked(px, py);
+			};
+			if (vertical ? !land(ix + 7, edge_y) || !land(ix + 8, edge_y) : !land(edge_x, mid_y1) || !land(edge_x, mid_y2))
+				continue;
+			
+			// If one corner of the edge is against a wall, slide toward the open side first, so
+			// that the hop doesn't end with the Hero partly inside the wall.
+			auto wall = [&](int px, int py) { return !water(px, py) && (solid(px, py) || blocked(px, py)); };
+			bool wall1 = vertical ? wall(left_x, edge_y) : wall(edge_x, top_y);
+			bool wall2 = vertical ? wall(right_x, edge_y) : wall(edge_x, bottom_y);
+			if (wall1 && wall2)
+				continue; // The gap is too narrow for the Hero.
+			if (wall1 || wall2)
+			{
+				int step = wall1 ? 1 : -1;
+				if (!movexy(vertical ? step : 0, vertical ? 0 : step))
+					continue;
+				ilswim = true;
+				return true;
+			}
+			
+			if (landswim >= hop_out_delay())
+			{
+				hopclk = 1;
+				hopdir = d2;
+				return true;
+			}
+			ilswim = true;
+			return false;
+		}
+		
+		// In sideview, the Hero can't sink into water they're standing on, as with walkflag().
+		if (dir != d2 || (vertical && isSideViewHero()))
+			continue;
+		
+		// Hop in if every point just past that edge is water the Hero can swim in, and some of it
+		// is solid. Walkable water is just walked into.
+		int px[3] = {vertical ? left_x : edge_x, vertical ? ix + 8 : edge_x, vertical ? right_x : edge_x};
+		int py[3] = {vertical ? edge_y : top_y, vertical ? edge_y : iy + 8, vertical ? edge_y : bottom_y};
+		bool all_water = true, any_solid = false;
+		for (int q = 0; q < 3 && all_water; q++)
+		{
+			int32_t cid = water(px[q], py[q]);
+			all_water = cid && !blocked(px[q], py[q]) && current_item(itype_flippers) >= combobuf[cid].attribytes[0]
+				&& (!(combobuf[cid].usrflags&cflag1) || (itemsbuf[current_item_id(itype_flippers)].flags & ITEM_FLAG3));
+			any_solid |= solid(px[q], py[q]);
+		}
+		if (!all_water || !any_solid)
+			continue;
+		
+		if (landswim >= 22)
+		{
+			hopclk = 2;
+			return true;
+		}
+		ilswim = true;
+		return false;
+	}
+	
+	return false;
 }
 
 void HeroClass::get_move(int movedir, zfix& dx, zfix& dy, int32_t& facedir)
