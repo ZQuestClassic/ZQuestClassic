@@ -17900,7 +17900,7 @@ bool HeroClass::scr_walkflag(zfix_round zdx,zfix_round zdy,int d2,bool kb, int* 
 		return true;
 	//collide_object handled in scr_canmove
 	
-	if(isdungeon() && currscr<128 && dy<40
+	if(isdungeon() && currscr<128 && dy<(bigHitbox?32:40)
 		&& ((x<=112||x>=128) || _walkflag(120,24,2,SWITCHBLOCK_STATE))
 		&& !get_qr(qr_FREEFORM))
 		return true; //Old NES dungeon stuff
