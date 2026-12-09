@@ -179,7 +179,7 @@ std::shared_ptr<GUI::Widget> StringEditorDialog::view()
 					forceFitH = true,
 					onPressFunc = [&]()
 					{
-						set_al_clipboard(preview->getText());
+						set_al_clipboard(utf8_from_latin1(preview->getText()));
 					}),
 				Button(text = "Paste Text",
 					forceFitH = true,
@@ -188,6 +188,7 @@ std::shared_ptr<GUI::Widget> StringEditorDialog::view()
 						std::string tmp;
 						if(get_al_clipboard(tmp))
 						{
+							tmp = utf8_to_latin1(tmp);
 							str_field->setText(tmp);
 							preview->setText(tmp);
 							tmpMsgStr.s = parse_msg_str(tmp);

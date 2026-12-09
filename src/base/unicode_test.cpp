@@ -4,6 +4,7 @@
 // a character of its own and is written back unchanged.
 
 #include "base/zc_alleg.h"
+#include "base/zdefs.h"
 #include "test_runner/test_runner.h"
 #include "test_runner/assert.h"
 #include <fmt/format.h>
@@ -82,6 +83,24 @@ static void test_sprintf()
 	assertEqual(std::string(buf), std::string("\xE9" "1\xA8\x84"));
 }
 
+static void test_latin1_clipboard()
+{
+	// Typed letters are Latin-1 bytes; pasted ones may already be UTF-8.
+	assertEqual(utf8_from_latin1("caf\xE9"), std::string("caf\xC3\xA9"));
+	assertEqual(utf8_from_latin1("caf\xC3\xA9"), std::string("caf\xC3\xA9"));
+	assertEqual(utf8_from_latin1("\xE9t\xC3\xA9 \xE2\x82\xAC"), std::string("\xC3\xA9t\xC3\xA9 \xE2\x82\xAC"));
+	assertEqual(utf8_from_latin1("\xFE\xFF"), std::string("\xC3\xBE\xC3\xBF"));
+
+	assertEqual(utf8_to_latin1("caf\xC3\xA9"), std::string("caf\xE9"));
+	assertEqual(utf8_to_latin1("\xC2\x80\xC3\xBF"), std::string("\x80\xFF"));
+	// No Latin-1 byte for this, so it stays UTF-8.
+	assertEqual(utf8_to_latin1("\xE2\x82\xAC"), std::string("\xE2\x82\xAC"));
+	assertEqual(utf8_to_latin1("caf\xE9"), std::string("caf\xE9"));
+
+	// Copying and pasting back gives the same text.
+	assertEqual(utf8_to_latin1(utf8_from_latin1("caf\xE9 \xFE\xFF")), std::string("caf\xE9 \xFE\xFF"));
+}
+
 TestResults test_unicode(bool verbose)
 {
 	TestResults tr{};
@@ -89,6 +108,7 @@ TestResults test_unicode(bool verbose)
 		{ "decode", test_decode },
 		{ "round_trip", test_round_trip },
 		{ "sprintf", test_sprintf },
+		{ "latin1_clipboard", test_latin1_clipboard },
 	};
 
 	for (auto& test : tests)
