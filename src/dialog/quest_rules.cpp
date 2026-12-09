@@ -1164,6 +1164,12 @@ static GUI::ListData compatRulesList
 		"\nIf unchecked, the FFC only checks for changers from where it re-entered the screen." },
 	{ "Can Turn While Charging Quake Hammer", qr_TURN_WHILE_CHARGING_HAMMER,
 		"If enabled, the player can change direction while charging the Quake Hammer, as in 2.50.0 and 2.50.1." },
+	{ "Newer Hero Movement can't hop into solid water or out of water", qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS,
+		"If enabled, with 'Newer Hero Movement' the Hero can't get into solid water by pushing"
+		" against it with Flippers, and never hops out of the water onto land: they can't leave"
+		" solid water, and unless 'Disable LA_HOPPING' is on, they keep swimming after leaving"
+		" walkable water."
+		"\nIf disabled, the Hero hops into and out of water as with the other movement rules." },
 };
 
 static GUI::ListData enemiesRulesList

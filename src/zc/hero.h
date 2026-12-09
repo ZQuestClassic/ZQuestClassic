@@ -399,6 +399,8 @@ public:
 	bool premove();
 	void movehero(bool premove_passed);
 	bool new_engine_move(zfix dx, zfix dy);
+	bool newer_move_water_hop(zfix dx, zfix dy);
+	int hop_out_delay();
 	void moveOld(int32_t d2);
 	void moveOld2(int32_t d2, int32_t forceRate = -1);
 	int32_t hithero(int32_t hit, int32_t force_hdir = -1);
