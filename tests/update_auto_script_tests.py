@@ -105,6 +105,8 @@ def compile():
             env={
                 **os.environ,
                 'ALLEGRO_LEGACY_TRACE': str(allegro_log_path),
+                # Record script source paths relative to the repo, not the build folder.
+                'ZC_SCRIPT_SOURCE_ROOT': str(root_dir),
             },
         )
     except Exception as e:

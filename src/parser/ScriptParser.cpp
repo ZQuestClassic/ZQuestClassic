@@ -2208,10 +2208,29 @@ void ScriptAssembler::finalize_labels()
 		assemble_err = true;
 }
 
+static bool is_outside(const fs::path& relative_path)
+{
+	return relative_path.empty() || *relative_path.begin() == "..";
+}
+
+// Source file paths in debug data are stored relative to base_path, the compiler's working
+// directory (the build folder). For a file outside it, that makes the path (and so script
+// stack traces, which replays record) depend on where the build folder is.
+// ZC_SCRIPT_SOURCE_ROOT, if set, is used instead for such files, so the tests can compile
+// a quest from any build folder and get the same paths.
 static std::string normalize_file_path(const std::string& file, const fs::path& base_path)
 {
 	auto path = fs::path(file).lexically_normal();
 	auto relative_path = path.lexically_relative(base_path);
+	if (is_outside(relative_path))
+	{
+		if (const char* root = std::getenv("ZC_SCRIPT_SOURCE_ROOT"); root && root[0])
+		{
+			auto root_relative_path = path.lexically_relative(fs::absolute(root).lexically_normal());
+			if (!is_outside(root_relative_path))
+				relative_path = root_relative_path;
+		}
+	}
 	return relative_path.empty() ? path.generic_string() : relative_path.generic_string();
 }
 
