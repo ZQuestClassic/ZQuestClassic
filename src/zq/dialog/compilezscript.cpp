@@ -155,7 +155,6 @@ bool do_compile_and_slots(int assign_mode, bool delay)
 		bool running = true;
 		if (console) 
 		{
-			char buf4[4096];
 			const dword def_idle = delay ? 60*60 : 0;
 			dword idle_seconds = def_idle;
 			while(running)
@@ -180,14 +179,15 @@ bool do_compile_and_slots(int assign_mode, bool delay)
 					case ZC_CONSOLE_INFO_CODE:
 						fseek(console, 0, SEEK_END);
 						current = ftell(console);
-						if (current != last)
+						if (current > last)
 						{
-							int amount = (current-last);
+							// Everything written since the last message. This can be more than any
+							// fixed buffer (a compile with many warnings), so size it to fit.
+							std::string text(current - last, '\0');
 							fseek(console, last, SEEK_SET);
 							last = current;
-							int end = fread(&buf4, sizeof(char), amount, console);
-							buf4[end] = 0;
-							ReadConsole(buf4, code);
+							text.resize(fread(text.data(), sizeof(char), text.size(), console));
+							ReadConsole(text.data(), code);
 						}
 						pm->write(&code, sizeof(int32_t));
 						break;
