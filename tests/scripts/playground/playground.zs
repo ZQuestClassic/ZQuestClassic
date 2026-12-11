@@ -12,8 +12,6 @@
 #include "screen_script.zs"
 #include "scrolling_debug.zs"
 
-#include "auto/auto.zs"
-
 ffc script EarlyExit
 {
     void run(int id, int x)

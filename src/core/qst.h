@@ -342,3 +342,5 @@ void init_favorites();
 #define TILESET_CLEARHEADER    0x04
 #define TILESET_BUGFIX         0x08
 #define TILESET_SCR_BUGFIX     0x10
+// What File > New uses unless the user changes it.
+#define TILESET_NEW_QUEST_DEFAULTS (TILESET_CLEARHEADER|TILESET_BUGFIX|TILESET_SCR_BUGFIX)

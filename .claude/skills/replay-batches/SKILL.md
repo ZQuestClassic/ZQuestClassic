@@ -29,7 +29,8 @@ Examples already fixed (good reference for the pattern):
 ## Tools
 
 Engine flags (build: `cmake --build build --config Release -t zplayer`, exe at
-`build/Release/zplayer`):
+`build/Release/zplayer`; the auto test replays also need `zeditor zscript` built, to
+generate their quest):
 
 - `-replay-batch <batch file>`: run every replay in the batch file in one process.
   Each line is `<absolute-path> [frame-limit]`. Mode comes from a bare

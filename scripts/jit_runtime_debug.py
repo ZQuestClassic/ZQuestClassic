@@ -138,6 +138,10 @@ def run_replay_folder(
     ]
     if update:
         a.append('--update')
+    if build != build_folder:
+        # Play the auto tests quest the JIT runs generated, not one compiled by the
+        # baseline build (see tests/lib/auto_tests_qst.py).
+        a.append('--reuse_auto_tests_qst')
     a.append(replay)
     p = run_replay(a)
     run = load_test_results(folder / 'test_results.json').runs[-1][0]

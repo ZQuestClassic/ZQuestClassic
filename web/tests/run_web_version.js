@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import puppeteer from 'puppeteer';
 import statikk from 'statikk';
 import { blockNonLocalRequests, setupConsoleListener } from './utils.js';
@@ -56,6 +58,33 @@ for (const [key, value] of Object.entries(processedArgs)) {
   }
 }
 
+// ZC_WEB_PRELOAD_FILES="hostsrc:pagedest,..." copies host files (or directories,
+// recursively) into the page's filesystem before the program starts.
+// ZC_WEB_OUTPUT_FILES="pagesrc:hostdest,..." copies files out after it exits (if they
+// exist).
+// Page paths have no ':', so split on the one nearest the page path: a Windows host
+// path (C:\...) can have one.
+function parsePairs(value, hostFirst) {
+  if (!value) return [];
+  return value.split(',').filter(Boolean).map(pair => {
+    const i = hostFirst ? pair.lastIndexOf(':') : pair.indexOf(':');
+    return [pair.slice(0, i), pair.slice(i + 1)];
+  });
+}
+
+function readPreloadFiles() {
+  const files = [];
+  const add = (src, dest) => {
+    if (fs.statSync(src).isDirectory()) {
+      for (const name of fs.readdirSync(src)) add(path.join(src, name), `${dest.replace(/\/$/, '')}/${name}`);
+    } else {
+      files.push({ dest, b64: fs.readFileSync(src).toString('base64') });
+    }
+  };
+  for (const [src, dest] of parsePairs(process.env.ZC_WEB_PRELOAD_FILES, true)) add(src, dest);
+  return files;
+}
+
 async function run() {
   console.log(openUrl.href);
   const browser = await puppeteer.launch({
@@ -63,6 +92,18 @@ async function run() {
   });
   const page = await browser.newPage();
   await blockNonLocalRequests(page);
+  if (process.env.ZC_WEB_PRELOAD_FILES) {
+    await page.exposeFunction('zcTestReadPreloadFiles', readPreloadFiles);
+    await page.evaluateOnNewDocument(() => {
+      window.zcTestBeforeMain = async () => {
+        for (const { dest, b64 } of await window.zcTestReadPreloadFiles()) {
+          const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+          FS.mkdirTree(dest.substring(0, dest.lastIndexOf('/')) || '/');
+          FS.writeFile(dest, bytes);
+        }
+      };
+    });
+  }
   let hasExited = false;
   let exitCode = -1;
   const onClose = async () => {
@@ -126,6 +167,21 @@ async function run() {
       return new TextDecoder().decode(FS.readFile('allegro.log'));
     });
     console.log(allegroLog);
+
+    for (const [src, dest] of parsePairs(process.env.ZC_WEB_OUTPUT_FILES, false)) {
+      const b64 = await page.evaluate((src) => {
+        if (!FS.analyzePath(src).exists) return null;
+        const bytes = FS.readFile(src);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        return btoa(binary);
+      }, src);
+      if (b64 === null) continue;
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, Buffer.from(b64, 'base64'));
+    }
   }
 
   await onClose();

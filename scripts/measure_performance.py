@@ -56,6 +56,10 @@ script_dir = Path(__file__).resolve().parent
 root_dir = script_dir.parent
 replays_dir = root_dir / 'tests' / 'replays'
 
+sys.path.append(str(root_dir / 'tests'))
+from lib import auto_tests_qst
+from lib.replay_helpers import read_replay_meta
+
 # name -> (jit, precompile, optimize_zasm)
 MODES = {
     'jit': dict(jit=True, precompile=True, optimize=True),
@@ -516,6 +520,16 @@ def main():
     if not benchmarks:
         print('error: no benchmarks to run', file=sys.stderr)
         sys.exit(1)
+
+    # The auto tests quest is generated with the build being measured.
+    def uses_auto_tests_qst(bench: dict) -> bool:
+        if bench['kind'] == 'test':
+            return replays_dir / bench['qst'] == auto_tests_qst.QST_PATH
+        meta = read_replay_meta(bench['path'])
+        return auto_tests_qst.uses_quest(bench['path'], meta['qst'])
+
+    if any(uses_auto_tests_qst(b) for b in benchmarks):
+        auto_tests_qst.ensure(args.build_folder)
 
     # Resolve to absolute: zplayer chdirs during qst load, so a relative
     # -replay-output-dir would be interpreted against the wrong directory and

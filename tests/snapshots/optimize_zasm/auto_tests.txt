@@ -1,0 +1,16 @@
+Finished optimizing scripts:
+	[goto_next_instruction] saved 5 instr (0.0%)
+	[unreachable_blocks] saved 69 instr (0.1%)
+	[conseq_additive] saved 3 instr (0.0%)
+	[load_store] saved 0 instr (0.0%)
+	[setv_pushr] saved 1732 instr (2.4%)
+	[setr_pushr] saved 820 instr (1.1%)
+	[stack] saved 434 instr (0.6%)
+	[spurious_branches] saved 0 instr (0.0%)
+	[reduce_comparisons] saved 1351 instr (1.9%)
+	[propagate_values] saved 1071 instr (1.5%)
+	[collapse_podarray] saved 0 instr (0.0%)
+	[strength_reduce] improved 46 instances
+	[unreachable_blocks_2] saved 85 instr (0.1%)
+	[dead_code] saved 721 instr (1.0%)
+	[total] saved 6291 instr (8.8%)

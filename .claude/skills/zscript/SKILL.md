@@ -102,16 +102,21 @@ Helpers: `Test::Init()`, `Test::End()`, `Test::AssertEqual(actual, expected)`,
 `Test::Assert(cond)`, `Test::Fail(msg)`. Assertion failures print and `Game->Exit()`.
 
 ```bash
-python tests/update_auto_script_tests.py          # regenerate auto.zs, recompile playground.qst, record/update replays
+python tests/update_auto_script_tests.py          # generate auto.zs and auto_tests.qst, record/update replays
 python tests/update_auto_script_tests.py --test   # just run them, no update
 ```
 
-- This recompiles `playground.qst`, so **all** auto replays churn (and `playground.qst`,
-  `auto.zs`). That's expected when adding/changing a script — commit them together.
+- This regenerates `auto_tests.qst`, so other auto replays may churn. That's expected
+  when adding/changing a script — commit them with it.
+- Auto tests don't run in `playground.qst`: `auto_tests.qst` and `auto.zs` are generated
+  (from the classic quest template and `auto_tests_quest.zs`,
+  by `tests/lib/auto_tests_qst.py`) and ignored by git: never commit them.
+  `run_replay_tests.py` generates the quest before running auto replays. A test that
+  needs more from the quest should set it up itself.
 - After adding a script you also need its compiler snapshot: run
   `python tests/test_zscript.py --update TestZScript.test_zscript_compiler_expected_zasm`
   (creates `<name>_expected.txt`), and `python tests/test_optimize_zasm.py --update`
-  (optimizer stats in `tests/snapshots/optimize_zasm/playground.txt` shift when a script
+  (optimizer stats in `tests/snapshots/optimize_zasm/auto_tests.txt` shift when a script
   is added).
 - See `tests/scripts/README.md`.
 

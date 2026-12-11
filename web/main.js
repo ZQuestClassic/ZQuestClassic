@@ -299,6 +299,8 @@ async function main() {
   document.body.classList.toggle('canvas-focus', true);
 
   await readyToRunPromise;
+  // Set by web/tests/run_web_version.js, to copy host files in before the program starts.
+  if (window.zcTestBeforeMain) await window.zcTestBeforeMain();
   callMain(Module.arguments);
 
   await renderQuestList();

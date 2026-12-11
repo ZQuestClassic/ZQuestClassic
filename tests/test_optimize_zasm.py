@@ -1,5 +1,8 @@
 # Optimizes ZASM and asserts the resulting code is as expected in snapshots.
 #
+# This includes the auto tests quest, which is generated first (see
+# tests/lib/auto_tests_qst.py): its snapshot changes with every new auto test.
+#
 # To update the snapshots:
 #
 #   python tests/test_optimize_zasm.py --update
@@ -16,6 +19,7 @@ import unittest
 from pathlib import Path
 
 from common import ZCTestCase, submit_all
+from lib import auto_tests_qst
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -93,6 +97,7 @@ class TestOptimizeZasm(ZCTestCase):
             self.expect_snapshot(expected_path, output, args.update)
 
     def test_optimize_zasm(self):
+        auto_tests_qst.ensure()
         qst_paths = [
             qst_path
             for qst_path in test_dir.rglob('*.qst')

@@ -17,9 +17,9 @@ stdout:
   "success": true,
   "diagnostics": [],
   "metadata": {
-    "currentFileSymbols": 2,
-    "symbols": 13,
-    "identifiers": 15,
+    "currentFileSymbols": 3,
+    "symbols": 14,
+    "identifiers": 19,
     "elided": true
   }
 }
@@ -81,23 +81,36 @@ SETR D2 GENDATARUNNING
 COMPAREV D2 0
 GOTOCMP 60 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0117; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0131; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
 GOTO 49; while() End
-CALLFUNC 0.0110; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0124; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
-SETR D4 SP2; void run() Body Start
+PUSHV 0; void run() Body Start
+SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0088; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0102; UsrFunc[void Init(int)] Call
 POP D4
-SETV D2 4; if() Test
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 2
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 86 ==; for() TestFail?
+SETV D2 4; if() Test AND for() Body Start
 PUSHR D2
 POP D0
 SETR D2 BUTTONINPUT
 COMPAREV D2 0
-GOTOCMP 87 !=; Test 'if' AND return (Void) AND if() Body
+GOTOCMP 100 !=; Test 'if' AND return (Void) AND if() Body
+NOP
+WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 69; for() End
 NOP
 SETV D2 1
 PUSHR D2
@@ -111,7 +124,8 @@ PUSHR D2
 POP D2
 SETR LINKHP D2
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn]
-GOTO 85; while() End
+GOTO 98; while() End
+POP D5
 RETURNFUNC; void run() Body End
 SETR D4 SP2; Func[void Init(int)] Body Start
 ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
@@ -126,7 +140,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 107 ==; Test 'if'
+GOTOCMP 121 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -145,7 +159,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void En
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 150 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 164 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -162,7 +176,7 @@ DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
 SETR D2 GD2; if() Test
 COMPAREV D2 0
-GOTOCMP 149 ==; Test 'if'
+GOTOCMP 163 ==; Test 'if'
 PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
 PUSHV 2
 PUSHV 10

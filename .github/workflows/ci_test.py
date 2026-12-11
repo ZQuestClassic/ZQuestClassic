@@ -372,6 +372,12 @@ def collect_baseline_results(
             f'--test_results_folder={p.baseline_results_dir}',
             f'--ci={runs_on}_{ctx.arch}',
             '--no_report_on_failure',
+            # The auto tests quest this job generated (see tests/lib/auto_tests_qst.py),
+            # not one compiled by the baseline build: the report compares how the
+            # builds play the same replays of the same quests. With a baseline branch
+            # that still has auto tests in playground.qst, this is still right: only its
+            # build is used, and the replays and quests are this branch's.
+            '--reuse_auto_tests_qst',
             *p.extra_args,
         ]
         if root_replays_folder:

@@ -14,6 +14,8 @@ import unittest
 
 from pathlib import Path
 
+from lib import auto_tests_qst
+
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
 
@@ -29,6 +31,8 @@ class TestZPlayer(unittest.TestCase):
         self.maxDiff = None
 
     def test_zplayer(self):
+        # The debugger tests play auto test replays.
+        auto_tests_qst.ensure()
         run_target.check_run(
             'zplayer',
             ['-test-zc', str(root_dir / 'tests')],

@@ -18,7 +18,7 @@ To update the expected output files, you can run `python tests/test_zscript.py -
 
 ## Playground
 
-The playground quest (`tests/replays/playground/playground.qst`) is a collection of random screens testing many different aspects of ZC. All the scripts used by `playground.qst` live in `tests/scripts/playground`. The quest file simply compiles `tests/scripts/playground/playground.zs`. There are dozens of replay tests for this quest, they live in `tests/replays/playground`. To run them all, execute this command:
+The playground quest (`tests/replays/playground/playground.qst`) is a collection of random screens testing many different aspects of ZC. All the scripts used by `playground.qst` live in `tests/scripts/playground`. The quest file simply compiles `tests/scripts/playground/playground.zs`. There are dozens of replay tests for this quest, they live in `tests/replays/playground`. To run them all (and the auto tests, below), execute this command:
 
 > python tests/run_replay_tests.py --filter playground
 
@@ -36,13 +36,26 @@ There's two ways to go about this. First, the more involved but more customizabl
 If you do _not_ need a particular screen setup (or it is trivial to configure via a script), there is an alternative, simpler option: an "auto" script test. Here's an example for how to add a test called `trigger_secrets.zs`:
 
 1. create a new script: `tests/scripts/playground/auto/trigger_secrets.zs`
-2. add `#include "#include "auto/test_runner.zs"`
+2. add `#include "auto/test_runner.zs"`
 3. add a `generic` script of the same name as the file (in this example, `trigger_secrets`)
 4. in the `run` method, first call `Test::Init()`
 5. implement all your test logic in this `generic` script. You can go for as many frames as you like, but the script must end
-6. run `python tests/update_auto_script_tests.py` - this recompiles `playground.qst` and creates the `.zplay` file for you
+6. run `python tests/update_auto_script_tests.py` - this generates the auto tests quest with your script and creates the `.zplay` file for you
 7. confirm it works as expected - `python tests/run_replay_tests.py --filter playground/auto_trigger_secrets.zplay`
+8. commit the script and the `.zplay` file (there is no quest to commit: see below)
 
 View the `Test` namespace in `test_runner.zs` for some helper methods for asserting values are as expected. In addition, anything printed to the console will end up in the `.zplay` file, as well as a hash of every game frame. If any of those things change, the replay test will fail.
 
-If you make any modification to the scripts used by `playground.qst`, or otherwise just want to update the `auto` replay tests, you can run `python tests/update_auto_script_tests.py` again to automatically recompile and update the replays. Make sure to validate any updates made to the replays!
+If you make any modification to the auto tests, or otherwise just want to update their replays, you can run `python tests/update_auto_script_tests.py` again to automatically regenerate the quest and update the replays. Make sure to validate any updates made to the replays!
+
+### The auto tests quest
+
+The auto tests don't run in `playground.qst`, but in `tests/replays/playground/auto_tests.qst`, which is not checked in. It is generated (by `tests/lib/auto_tests_qst.py`) from the classic quest template, as File > New makes a new quest with its default options, with:
+
+- the scripts in `tests/scripts/playground/auto_tests_quest.zs`: every test (through `auto/auto.zs`, also generated), and a global `Init` script that sets up the rest of what the tests need when the game starts. The tests run on DMap 5 (`Test::TestingDmap`), an overworld DMap whose map's screens are all plain floor, and there are three strings (copies of the template's one)
+
+`run_replay_tests.py` generates it before running any auto test replay, using the build it tests. Both generated files are ignored by git. To generate it by hand:
+
+> python tests/lib/auto_tests_qst.py
+
+Don't edit the generated quest: it is overwritten the next time it is generated. If a test needs something else from the quest, set it up in the test itself when you can (so the test says what it depends on), or else in `auto_tests_quest.zs`, then update the replays.

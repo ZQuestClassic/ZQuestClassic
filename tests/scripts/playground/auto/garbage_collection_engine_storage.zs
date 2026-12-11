@@ -118,10 +118,10 @@ generic script garbage_collection_engine_storage
 		Test::AssertEqual((<GCESNode>copy[3])->tag, 6, "ArrayCopy: copied object");
 
 		// mapdata->D[] can't hold objects, but on a DMap whose number is its map's
-		// number it writes the same storage as Screen->D[] - so it can overwrite an
-		// object there. It used to leave the object retained (leaked), and the GC
-		// treated the number written over it as an object.
-		Player->Warp(1, 0); // DMap 1 shows map 1.
+		// number (counting maps from 0) it writes the same storage as Screen->D[] - so
+		// it can overwrite an object there. It used to leave the object retained
+		// (leaked), and the GC treated the number written over it as an object.
+		Player->Warp(0, 0); // DMap 0 shows map 0.
 		Waitframe();
 		mapdata same = Game->LoadMapData(Game->CurMap, Game->CurScreen);
 		same->D[7] = 3;

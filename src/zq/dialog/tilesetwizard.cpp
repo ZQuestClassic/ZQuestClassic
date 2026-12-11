@@ -40,7 +40,7 @@ bool call_tileset_wizard()
 	return wizard.success();
 }
 
-TilesetWizard::TilesetWizard() : tileset_choice(cambria), tsetflags(TILESET_CLEARHEADER|TILESET_BUGFIX|TILESET_SCR_BUGFIX)
+TilesetWizard::TilesetWizard() : tileset_choice(cambria), tsetflags(TILESET_NEW_QUEST_DEFAULTS)
 {}
 
 #define TILESET_FLAG(bit, txt) \

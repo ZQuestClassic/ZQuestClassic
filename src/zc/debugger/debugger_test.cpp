@@ -892,11 +892,12 @@ static TestTask run_scopes_replay_coroutine()
 	verify_expression(debugger, "Screen->CreateNPC(NPC_GEL)->DeathSprite", "23.0000");
 	verify_expression(debugger, "Screen->CreateNPC(NPC_GEL)->isDead()", "false");
 	verify_expression(debugger, "Screen->CreateNPC(NPC_GEL)->isValid()", "true");
-	verify_expression(debugger, "Game->LoadMapData(2, 1)->ComboD[0]", "156.0000");
-	verify_expression(debugger, "SizeOfArray(Game->LoadMapData(2, 1)->ComboD)", "176.0000");
-	verify_expression(debugger, "Game->LoadMapData(2, 1)->GetExDoor(DIR_UP, 0)", "false");
-	verify_expression(debugger, "Game->LoadMapData(2, 1)->SetExDoor(DIR_UP, 0, true)", "");
-	verify_expression(debugger, "Game->LoadMapData(2, 1)->GetExDoor(DIR_UP, 0)", "true");
+	// The auto tests quest makes every screen of the testing map combo 12.
+	verify_expression(debugger, "Game->LoadMapData(Game->CurMap, 1)->ComboD[0]", "12.0000");
+	verify_expression(debugger, "SizeOfArray(Game->LoadMapData(Game->CurMap, 1)->ComboD)", "176.0000");
+	verify_expression(debugger, "Game->LoadMapData(Game->CurMap, 1)->GetExDoor(DIR_UP, 0)", "false");
+	verify_expression(debugger, "Game->LoadMapData(Game->CurMap, 1)->SetExDoor(DIR_UP, 0, true)", "");
+	verify_expression(debugger, "Game->LoadMapData(Game->CurMap, 1)->GetExDoor(DIR_UP, 0)", "true");
 	verify_expression_invalid(debugger, "Waitframe()", "Cannot call Waitframe for expressions evaluated in the debugger");
 	verify_expression_invalid(debugger, "DebugFunctionCallsWaitframe1()", "Cannot call Waitframe for expressions evaluated in the debugger");
 	verify_expression_invalid(debugger, "DebugFunctionInfiniteLoop(true)", "Detected possible infinite loop, aborting function call");

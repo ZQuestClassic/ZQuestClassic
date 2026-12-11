@@ -14,6 +14,7 @@ sys.path.insert(0, str((root_dir / 'scripts').absolute()))
 
 import run_target
 
+from lib import auto_tests_qst
 from lib.replay_helpers import (
     parse_result_txt_file,
     read_last_contentful_line,
@@ -40,7 +41,6 @@ import replays as replays_module
 import update_replay_fps
 
 playground_dir = script_dir / 'replays/playground'
-playground_qst = playground_dir / 'playground.qst'
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -787,12 +787,15 @@ GOOD_REPLAYS = [
 ]
 
 
-@pytest.fixture
+@pytest.fixture(scope='session')
 def build_folder():
     try:
-        return run_target.get_build_folder()
+        build_folder = run_target.get_build_folder()
     except Exception as e:
         pytest.skip(f'no build available: {e}')
+    # The tests below play auto test replays.
+    auto_tests_qst.ensure(build_folder)
+    return build_folder
 
 
 def _write_batch_file(path: Path, entries):
@@ -836,7 +839,7 @@ def _make_corrupt_copy(name: str, dst: Path) -> Path:
     last_frame = 0
     for line in lines:
         if line.startswith('M qst '):
-            line = f'M qst {playground_qst.absolute()}'
+            line = f'M qst {auto_tests_qst.QST_PATH}'
         out_lines.append(line)
         parts = line.split(' ')
         if (

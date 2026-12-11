@@ -16,6 +16,7 @@ import unittest
 
 from pathlib import Path
 
+from lib import auto_tests_qst
 from replays import ReplayTestResults
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
@@ -39,30 +40,6 @@ class TestZEditor(unittest.TestCase):
             'zeditor',
             ['-test-zc', root_dir / 'tests'],
         )
-
-    def quick_assign(self, qst_path):
-        allegro_log_path = tmp_dir / 'allegro.log'
-        if allegro_log_path.exists():
-            allegro_log_path.unlink()
-        args = [
-            '-headless',
-            '-quick-assign',
-            qst_path,
-        ]
-        try:
-            run_target.check_run(
-                'zeditor',
-                args,
-                env={
-                    **os.environ,
-                    'ALLEGRO_LEGACY_TRACE': str(allegro_log_path),
-                    # Record script source paths relative to the repo, not the build folder.
-                    'ZC_SCRIPT_SOURCE_ROOT': str(root_dir),
-                },
-            )
-        except Exception as e:
-            e.add_note(allegro_log_path.read_text())
-            raise e
 
     def run_replay(self, output_dir, args):
         failures = self.replay_failures(output_dir, args)
@@ -193,31 +170,33 @@ class TestZEditor(unittest.TestCase):
                     if failures:
                         self.fail(failures)
 
+    # The auto tests quest isn't here: every run of its replays generates it (see
+    # tests/lib/auto_tests_qst.py).
     def test_compile_and_quick_assign(self):
-        if 'emscripten' in str(run_target.get_build_folder()):
+        build_folder = run_target.get_build_folder()
+        if auto_tests_qst.is_web_build(build_folder):
             return
 
-        # TODO: set this via CLI
         include_paths = [
-            str(root_dir / 'resources/include'),
-            str(root_dir / 'resources/headers'),
-            str(root_dir / 'tests/scripts'),
-            str(root_dir / 'tests/scripts/playground'),
-            str(root_dir / 'tests/scripts/alucard/100_rooms_of_wisdom'),
-            str(root_dir / 'tests/scripts/alucard/combo_rotator'),
-            str(root_dir / 'tests/scripts/freeform_shutters'),
-            str(root_dir / 'tests/scripts/newbie_boss'),
-            str(root_dir / 'tests/scripts/compat'),
+            root_dir / 'resources/include',
+            root_dir / 'resources/headers',
+            root_dir / 'tests/scripts',
+            root_dir / 'tests/scripts/playground',
+            root_dir / 'tests/scripts/alucard/100_rooms_of_wisdom',
+            root_dir / 'tests/scripts/alucard/combo_rotator',
+            root_dir / 'tests/scripts/freeform_shutters',
+            root_dir / 'tests/scripts/newbie_boss',
+            root_dir / 'tests/scripts/compat',
         ]
-        resources_folder = run_target.get_build_folder()
-        if resources_folder.name == 'bin':
-            resources_folder = resources_folder / '../share/zquestclassic'
-        (resources_folder / 'includepaths.txt').write_text(';'.join(include_paths))
 
         test_cases = [
             (
                 root_dir / 'tests/replays/playground/playground.qst',
-                list((root_dir / 'tests/replays/playground').glob('*.zplay')),
+                [
+                    path
+                    for path in (root_dir / 'tests/replays/playground').glob('*.zplay')
+                    if not path.name.startswith('auto_')
+                ],
             ),
             (
                 root_dir / 'tests/replays/z3/z3.qst',
@@ -242,23 +221,13 @@ class TestZEditor(unittest.TestCase):
             with self.subTest(msg=f'compile and quick assign {qst_path.name}'):
                 tmp_qst_path = tmp_dir / qst_path.name
                 shutil.copy(qst_path, tmp_qst_path)
-
-                # Currently there is a flaky crash, seemingly only on ubuntu+clang.
-                #
-                #   Exception: got error running command: zeditor -headless -quick-assign .tmp/test_zeditor/newbie_boss.qst
-                #   do_compile_and_slots at compilezscript.cpp:440:1
-                #
-                # For now, repeat a few times (CI only).
-                attempts = 3 if 'CI' in os.environ else 1
-                for i in range(attempts):
-                    try:
-                        self.quick_assign(tmp_qst_path)
-                        break
-                    except Exception as e:
-                        if i == attempts - 1:
-                            raise e
-                        print(e)
-
+                auto_tests_qst.compile_qst(
+                    tmp_qst_path,
+                    build_folder,
+                    tmp_dir,
+                    include_paths=include_paths,
+                    assign='quick',
+                )
                 successful_qsts.append(qst_path)
 
         all_replay_paths = []

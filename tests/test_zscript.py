@@ -205,7 +205,8 @@ class TestZScript(ZCTestCase):
         script_paths = [
             script_path
             for script_path in script_paths
-            if script_path.name not in ['auto.zs', 'playground.zs', 'z3.zs']
+            if script_path.name
+            not in ['auto.zs', 'auto_tests_quest.zs', 'playground.zs', 'z3.zs']
         ]
 
         executor, futures = submit_all(self.compile_script, script_paths)

@@ -6,6 +6,10 @@
 #   python scripts/bisect_builds.py ... -- %zq
 #   python scripts/bisect_builds.py ... -- %zc -test "/absolute/path/to/quest.qst" 0 119
 #
+# The auto tests quest (tests/replays/playground/auto_tests.qst) is not checked in. To bisect with
+# it or its replays, generate it once with a local build first (python tests/lib/auto_tests_qst.py):
+# every revision then plays that same quest.
+#
 # Use the '--local_builds' flag to build additional commits locally. This will take much longer, so
 # run without first to get a more narrow range.
 

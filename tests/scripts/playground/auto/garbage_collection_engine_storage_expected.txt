@@ -548,7 +548,7 @@ WRITEPODSTRING D2 "ArrayCopy: copied object"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0710; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
-PUSHV 1; InlineFunc[void hero::Warp(int, int)] Params Start
+PUSHV 0; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
 WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End

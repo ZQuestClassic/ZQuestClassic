@@ -20,6 +20,8 @@
 #include "test_runner/test_runner.h"
 #include <fstream>
 
+extern std::string zScript;
+
 extern bool is_zq_replay_test;
 
 // Removes the top layer encoding from a quest file. See open_quest_file.
@@ -303,12 +305,37 @@ static void do_compile_command(std::string path, int mode)
 	set_headless_mode();
 	FFCore.initIncludePaths();
 
-	int load_ret = load_quest(path.c_str(), false);
+	// Options that change the quest before it is compiled, so a quest can be built
+	// from a template in one step:
+	//   -new-from <template.qst>: don't load <qst> - start a new quest from this
+	//     template, as File > New does with its default options, and save it as <qst>.
+	//   -script <file>: compile this file's text instead of the quest's script buffer,
+	//     and keep it as the new buffer.
+	int load_ret;
+	if (int new_from_arg = zapp_check_switch("-new-from", {"template.qst"}); new_from_arg > 0)
+	{
+		std::string template_path = zapp_get_arg_string(new_from_arg + 1);
+		load_ret = load_tileset(template_path.c_str(), TILESET_NEW_QUEST_DEFAULTS);
+	}
+	else
+		load_ret = load_quest(path.c_str(), false);
 	bool success = load_ret == qe_OK;
 	if (!success)
 	{
 		printf("Failed to load quest: %d\n", load_ret);
 		zq_exit(1);
+	}
+
+	if (int script_arg = zapp_check_switch("-script", {"file"}); script_arg > 0)
+	{
+		std::string script_path = zapp_get_arg_string(script_arg + 1);
+		std::ifstream file(script_path, std::ios::binary);
+		if (!file)
+		{
+			printf("Failed to read script: %s\n", script_path.c_str());
+			zq_exit(1);
+		}
+		zScript.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
 	}
 
 	success = do_compile_and_slots(mode, false);
