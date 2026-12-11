@@ -1972,18 +1972,18 @@ bool trigger_shooter(newcombo const& cmb, zfix wx, zfix wy)
 			radians = WrapAngle(DirToRadians(dir));
 		}
 		double spreadangle = WrapAngle(DegreesToRadians(double(cmb.c_attributes[3])));
-		double startangle = 0;
-		if(shotcount&1) //odd
-		{
-			startangle = radians - (spreadangle * floor(shotcount/2));
-		}
-		else
-		{
-			startangle = radians - (spreadangle * ((shotcount/2.0)-0.5));
-		}
+		// The middle shot's index; with an even count, it falls between two shots.
+		double middle = shotcount&1 ? floor(shotcount/2) : (shotcount/2.0)-0.5;
 		for(auto q = 0; q < shotcount; ++q)
 		{
-			double angle = WrapAngle(startangle + (q*spreadangle));
+			// Each shot is spreadangle times its offset from the middle shot. The
+			// volatile pins the rounding: under fast math, compilers were free to
+			// compute this (written as start + q*spreadangle) in different orders
+			// or fuse it into one fma, giving angles a bit apart on gcc and arm64.
+			// Autorotated shots truncate the angle to whole degrees, so shots drew
+			// rotated a degree off. This is the order x86 clang used.
+			volatile double offset = (q - middle) * spreadangle;
+			double angle = WrapAngle(radians + offset);
 			fire_shooter_wpn(cmb, wx, wy, angular, angle, dir);
 		}
 	}
