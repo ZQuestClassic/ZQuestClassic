@@ -688,16 +688,11 @@ if(MSVC)
 	# REQUIRED or else MSVC throws internal compiler error(!)
 	add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/fp:fast>")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-	# TODO: GCC w/ these flags don't quite match the behavior of MSVC or clang, as seen in a replay report:
-	#    https://zc-replay-compare-3700187020.surge.sh/
-	# The difference is trivial (and isolated to just stuff re: Patras, or maybe Sin/Cos, unclear), and actually GCC
-	# looks more "correct". Should re-assess fp-rounding to guarentee same playback for any compiler; should either:
-	# 1) ignore some frames for purposes of replay assert
-	# 2) investigate more how to get exact same behavior from gcc
-	# 3) investigate removing the fp flags from all compilers and seeing if results can be made to be consistent;
-	#    would require a workaround for the MSVC internal compiler error mentioned above.
-	#
-	# In the meantime, we just use clang or msvc (never gcc) for replay tests (and for building release), which seems fine long term.
+	# Like clang's -ffp-model=fast, these let the compiler reorder float math, and gcc
+	# picks different orders than clang. Replays need the same results from every
+	# compiler, so where it matters the order is pinned by hand with volatile temps (ex:
+	# scale_by_percent() in drawing.cpp). The gcc CI job runs every replay to catch new
+	# cases.
 
 	# https://stackoverflow.com/a/36502370/2788187
 	add_compile_options(-funsafe-math-optimizations -ffinite-math-only -fno-math-errno -fno-signaling-nans -fno-rounding-math -fcx-limited-range)

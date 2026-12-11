@@ -121,9 +121,8 @@ jobs:
             compiler: gcc
             num-shards: 1
             config: RelWithDebInfo
-            # Can't run all the replays, because under gcc replays don't produce exactly the same pixel output yet.
-            # See "TODO: GCC w/ these flags" in CMakeLists.txt
-            extra-args: --filter playground --frame=keys.zplay=20
+            # gcc isn't used for releases, so just run a subset of replays.
+            extra-args: --frame 10000
       fail-fast: false
     uses: ./.github/workflows/test.yml
     # What test.yml's uploaded replay jobs ask for (a called workflow gets no

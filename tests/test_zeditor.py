@@ -130,9 +130,6 @@ class TestZEditor(unittest.TestCase):
 
     # Resave some quests and assert their replays still pass, to make sure the loading/saving code is not introducing bugs.
     def test_save(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping tests because gcc')
-
         if 'emscripten' in str(run_target.get_build_folder()):
             return
 
@@ -197,9 +194,6 @@ class TestZEditor(unittest.TestCase):
                         self.fail(failures)
 
     def test_compile_and_quick_assign(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping tests because gcc')
-
         if 'emscripten' in str(run_target.get_build_folder()):
             return
 
@@ -246,9 +240,6 @@ class TestZEditor(unittest.TestCase):
         successful_qsts = []
         for qst_path, _ in test_cases:
             with self.subTest(msg=f'compile and quick assign {qst_path.name}'):
-                if not test_cases:
-                    raise Exception('where are the replays?')
-
                 tmp_qst_path = tmp_dir / qst_path.name
                 shutil.copy(qst_path, tmp_qst_path)
 

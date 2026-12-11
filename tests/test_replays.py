@@ -71,8 +71,6 @@ class TestReplays(unittest.TestCase):
         return ReplayTestResults(**test_results_json)
 
     def test_failing_replay_different_gfx_step(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         failing_replay_contents = (
             root_dir / 'tests/replays/classic_1st/classic_1st_lvl1.zplay'
@@ -141,8 +139,6 @@ class TestReplays(unittest.TestCase):
         )
 
     def test_failing_replay_missing_gfx_step(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         failing_replay_contents = (
             root_dir / 'tests/replays/classic_1st/classic_1st_lvl1.zplay'
@@ -176,8 +172,6 @@ class TestReplays(unittest.TestCase):
     # many frames are failing in a row. If gfx goes back to working as expected,
     # we should also save more unexpected snapshots if needed to again.
     def test_failing_replay_different_gfx_step_limit(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         failing_replay_contents = (
             root_dir / 'tests/replays/classic_1st/classic_1st_lvl1.zplay'
@@ -279,8 +273,6 @@ class TestReplays(unittest.TestCase):
         )
 
     def test_never_ending_failing_replay(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         failing_replay_contents = (
             root_dir / 'tests/replays/classic_1st/classic_1st_lvl1.zplay'
@@ -358,8 +350,6 @@ class TestReplays(unittest.TestCase):
     # A save file's replay may end a session without recording the quit (ex: replays from
     # older versions). Playback should end that session itself and continue in sync.
     def test_session_ended_without_recorded_quit(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         # The player quits to the desktop on frame 123, and continues the save next session.
         original_path = (
@@ -427,8 +417,6 @@ class TestReplays(unittest.TestCase):
     # Updating a replay must stop as soon as a screen isn't loaded when expected, since
     # the rest of the replay would be played on the wrong screen.
     def test_update_stops_at_missed_screen_load(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         # Expect a screen load 3 frames before it actually happens.
         original_path = root_dir / 'tests/replays/classic_1st/classic_1st_lvl1.zplay'
@@ -451,8 +439,6 @@ class TestReplays(unittest.TestCase):
     # Each file in tests/replay_batches runs several replays back-to-back in
     # one process (paths relative to the repo root).
     def test_batches(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         batches_dir = root_dir / 'tests/replay_batches'
         batch_files = sorted(batches_dir.glob('*.txt'))
@@ -517,8 +503,6 @@ class TestReplays(unittest.TestCase):
                 )
 
     def test_recording(self):
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         replay_path = tmp_dir / 'recorded.zplay'
         if replay_path.exists():
@@ -559,8 +543,6 @@ class TestReplays(unittest.TestCase):
 
     def prepare_upload_test(self) -> tuple[Path, Path]:
         """Returns tuple: replays folder, upload state path"""
-        if 'CI' in os.environ and os.environ.get('CXX') == 'gcc':
-            raise unittest.SkipTest('skipping test because gcc')
 
         resources_folder = run_target.get_build_folder()
         if resources_folder.name == 'bin':
