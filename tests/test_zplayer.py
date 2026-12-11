@@ -156,6 +156,63 @@ class TestZPlayer(unittest.TestCase):
         self.assertEqual(combos[5633]['from'], [{'combo': 5632, 'how': 'Bush->Next'}])
         self.assertIn({'combo': 5632, 'how': 'Lifting leaves'}, combos[245]['from'])
 
+    def test_dump_screen_secrets(self):
+        # What triggers a screen's secrets, and what changes when they do.
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+        if platform.system() == 'Windows':
+            raise unittest.SkipTest('zplayer does not print to stdout on Windows')
+
+        def dump(qst, map, screen):
+            p = run_target.check_run(
+                'zplayer', ['-headless', '-dump-screen', str(qst), str(map), str(screen)]
+            )
+            return json.loads(p.stdout)
+
+        # The first quest's first bombable wall: bombing it opens a cave.
+        d = dump(root_dir / 'tests/replays/classic_1st/classic_1st.qst', 0, 1)
+        self.assertEqual(
+            d['secrets_triggered_by'],
+            [
+                {
+                    'kind': 'flag',
+                    'flag': 6,
+                    'flag_name': 'Bomb Trigger (Any)',
+                    'cause': 'Hitting one with that weapon',
+                    'positions': [{'layer': 0, 'pos': 25, 'x': 9, 'y': 1}],
+                }
+            ],
+        )
+        [change] = d['secret_changes']
+        self.assertEqual(change['pos'], 25)
+        self.assertEqual(change['becomes_type_name'], 'Cave (Walk Down) [A]')
+        # A pushed block doesn't open it: only flags 16 to 31 change then.
+        self.assertEqual(change['becomes_when_only_16_31'], change['combo'])
+
+        # A first-quest dungeon room: pushing the block reveals the hidden stairs.
+        d = dump(root_dir / 'tests/replays/classic_1st/classic_1st.qst', 1, 5)
+        [source] = d['secrets_triggered_by']
+        self.assertEqual(source['flag_name'], 'Push Block (4-Way, Trigger)')
+        self.assertEqual(source['positions'], [{'layer': 0, 'pos': 87, 'x': 7, 'y': 5}])
+        self.assertEqual(
+            source['notes'], ["Reveals the screen's hidden stairs instead of triggering its secrets"]
+        )
+        [stairs] = d['secret_changes']
+        self.assertTrue(stairs['hidden_stairs'])
+        self.assertEqual((stairs['x'], stairs['y']), (13, 2))
+        self.assertEqual(stairs['becomes_type_name'], 'Stairs [A]')
+
+        # The torch puzzle: lighting the torches (a trigger group) triggers the secrets, which
+        # open the way on the right ("Secret Tile 00").
+        d = dump(root_dir / 'resources/quests/examples/trigger_example.qst', 0, 0x12)
+        [source] = d['secrets_triggered_by']
+        self.assertEqual(source['kind'], 'combo_trigger')
+        self.assertEqual(source['combo'], 5365)
+        self.assertEqual(source['causes'], ['Trigger Group 0 < 1'])
+        changes = [c for c in d['secret_changes'] if c['flag_name'] == 'Secret Tile 00']
+        self.assertEqual([c['pos'] for c in changes], [31, 47])
+        self.assertNotIn('becomes_when_only_16_31', changes[0])
+
     def test_dump_region_trigger_graph(self):
         # How screens are found in a scrolling region. What links them is covered by the
         # trigger_graph tests of -test-zc.

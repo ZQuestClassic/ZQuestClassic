@@ -11,6 +11,10 @@
 #include "ffc.h"
 #include "core/misctypes.h"
 #include "zc/zc_sys.h"
+#include "zc/zasm_utils.h"
+#include "core/msgstr.h"
+#include "components/scc/scc.h"
+#include "components/zasm/defines.h"
 #include "zc/zelda.h"
 #include "zalleg/zalleg.h"
 #include "zinfo.h"
@@ -19,6 +23,8 @@
 #include <nlohmann/json.hpp>
 
 using json = nlohmann::json;
+
+extern char* guy_string[];
 
 // Loads just enough to inspect quest data: no scripts compiled, no JIT, no save file.
 static void load_quest_for_inspection(const char* quest_path)
@@ -283,6 +289,595 @@ static std::map<int, std::vector<std::pair<int, std::string>>> reachable_combos(
 	return reached;
 }
 
+// Whether a script can trigger screen secrets: whether the code its entry function reaches
+// through calls has an instruction that does. It doesn't know whether that code runs.
+static bool script_can_trigger_secrets(const script_data* sd)
+{
+	if (!sd || !sd->valid())
+		return false;
+
+	struct analysis
+	{
+		StructuredZasm structured;
+		std::map<pc_t, std::vector<pc_t>> callees;
+	};
+	const zasm_script* zs = sd->zasm_script.get();
+	static std::map<const zasm_script*, analysis> cache;
+	auto it = cache.find(zs);
+	if (it == cache.end())
+	{
+		analysis a{zasm_construct_structured(zs), {}};
+		for (const auto& fn : a.structured.functions)
+			for (pc_t caller : fn.called_by_functions)
+				a.callees[caller].push_back(fn.id);
+		it = cache.emplace(zs, std::move(a)).first;
+	}
+	const StructuredZasm& structured = it->second.structured;
+	const auto& callees = it->second.callees;
+
+	auto entry = structured.start_pc_to_function.find(sd->pc);
+	if (entry == structured.start_pc_to_function.end())
+		return false;
+
+	std::set<pc_t> seen = {entry->second};
+	std::vector<pc_t> pending = {entry->second};
+	while (!pending.empty())
+	{
+		const ZasmFunction& fn = structured.functions[pending.back()];
+		pending.pop_back();
+		for (pc_t pc = fn.start_pc; pc <= fn.final_pc && pc < zs->size; pc++)
+		{
+			int command = zs->zasm[pc].command;
+			if (command == SECRETS || command == REGION_TRIGGER_SECRETS)
+				return true;
+		}
+		if (auto c = callees.find(fn.id); c != callees.end())
+			for (pc_t callee : c->second)
+				if (seen.insert(callee).second)
+					pending.push_back(callee);
+	}
+	return false;
+}
+
+// A script from one of the script arrays by id, or nullptr if the id is out of range (it comes
+// from quest data).
+template <size_t N>
+static script_data* script_at(script_data* const (&scripts)[N], int id)
+{
+	return id >= 0 && size_t(id) < N ? scripts[id] : nullptr;
+}
+
+// A script's name from its slot list, which is indexed one less than the script array for some
+// script types; `slot` is its index there.
+static std::string script_name(const std::map<int32_t, script_slot_data>& slots, int slot, const script_data* sd)
+{
+	if (auto it = slots.find(slot); it != slots.end() && !it->second.scriptname.empty())
+		return it->second.scriptname;
+	if (sd && !sd->meta.get().script_name.empty())
+		return sd->meta.get().script_name;
+	return "";
+}
+
+// The name of script `id` (counting from 1, 0 being none) of a script type whose slot list is
+// indexed one less than its script array, as for every type but global scripts.
+template <size_t N>
+static std::string script_name(const std::map<int32_t, script_slot_data>& slots, script_data* const (&scripts)[N], int id)
+{
+	return id ? script_name(slots, id - 1, script_at(scripts, id)) : "";
+}
+
+// Whether a string, or one it continues into, has the SCC that triggers secrets.
+static bool string_triggers_secrets(int str)
+{
+	std::set<int> seen;
+	while (str > 0 && str < msg_count && seen.insert(str).second)
+	{
+		const MsgStr& msg = MsgStrings[str];
+		msg.parse();
+		for (const auto& cmd : msg.parsed_msg_str.commands)
+			if (cmd.code == MSGC_TRIGSECRETS)
+				return true;
+		str = msg.nextstring;
+	}
+	return false;
+}
+
+// Where `cid` is placed on the screen: {layer, pos} for each position, FFCs as {ffc}, and, for a
+// combo that is only there once something changes, {layer, secret_combo} or {undercombo}.
+static json combo_placements(mapscr& scr, int cid)
+{
+	json placements = json::array();
+	for (int layer = 0; layer <= 6; layer++)
+	{
+		const mapscr* s = layer ? layer_screen(scr, layer) : &scr;
+		if (!s)
+			continue;
+
+		for (int pos = 0; pos < 176; pos++)
+			if (s->data[pos] == cid)
+				placements.push_back({{"layer", layer}, {"pos", pos}, {"x", pos % 16}, {"y", pos / 16}});
+		for (int i = 0; i < 128; i++)
+			if (s->secretcombo[i] == cid)
+				placements.push_back({{"layer", layer}, {"secret_combo", i}});
+	}
+	for (word i = 0; i < scr.numFFC(); i++)
+		if (scr.getFFC(i).data == cid)
+			placements.push_back({{"ffc", i}});
+	if (scr.undercombo == cid)
+		placements.push_back({{"undercombo", true}});
+	return placements;
+}
+
+// Whether a flag makes pushing the block on its position trigger the screen's secrets (in the
+// direction the flag allows).
+static bool is_push_trigger_flag(int flag)
+{
+	switch (flag)
+	{
+		case mfPUSHUD: case mfPUSHLR: case mfPUSH4:
+		case mfPUSHU: case mfPUSHD: case mfPUSHL: case mfPUSHR:
+			return true;
+	}
+	return false;
+}
+
+struct secret_step
+{
+	int flag;
+	int to;
+};
+
+// What a position becomes when the screen's secrets trigger, step by step, as
+// trigger_secrets_for_screen_internal does it: first the trigger flags (weapon flags and the
+// like) change it, unless `high16only`, and then flags 16 to 31 ("Secret Tile 00" to "15") do,
+// which also see the flag and combo the first pass left behind. `cid` and `sflag` are the
+// combo and placed flag (0 for an FFC); `s` is the screen whose secret combos the position uses.
+static std::vector<secret_step> secret_steps(const mapscr& s, int cid, int sflag, bool high16only)
+{
+	std::vector<secret_step> steps;
+	auto valid = [](int c) { return c >= 0 && c < int(combobuf.size()); };
+	if (!valid(cid))
+		return steps;
+
+	if (!high16only)
+	{
+		int msflag = 0;
+		int inherent = combobuf[cid].flag;
+		if (sflag >= mfSECRETS01 && sflag <= mfSECRETS16)
+			msflag = sSECRET01 + sflag - mfSECRETS01;
+		else if (inherent >= mfSECRETS01 && inherent <= mfSECRETS16)
+			msflag = sSECRET01 + inherent - mfSECRETS01;
+
+		int newflag = -1;
+		for (int iter = 0; iter < 2; iter++)
+		{
+			int flag = iter == 0 ? int(combobuf[cid].flag) : sflag;
+			int ft = combo_trigger_flag_to_secret_combo_index(flag);
+			if (ft == -1)
+				continue;
+
+			if (msflag)
+				ft = msflag;
+			cid = ft == sSECNEXT ? cid + 1 : s.secretcombo[ft];
+			if (!valid(cid))
+				return steps;
+			steps.push_back({flag, cid});
+			newflag = s.secretflag[ft];
+		}
+		if (newflag > -1)
+			sflag = newflag;
+	}
+
+	for (int iter = 0; iter < 2; iter++)
+	{
+		int flag = iter == 0 ? int(combobuf[cid].flag) : sflag;
+		if (flag >= mfSECRETS01 && flag <= mfSECRETS16)
+		{
+			cid = s.secretcombo[flag - mfSECRETS01 + sSECRET01];
+			if (!valid(cid))
+				return steps;
+			steps.push_back({flag, cid});
+		}
+	}
+	return steps;
+}
+
+// What can trigger the screen's secrets, and what each position changes into when they do.
+//
+// Secrets are the usual answer to "how does this door open", and the hardest thing to see in the
+// rest of the dump: the switch that triggers them may be under a pot, a different screen may carry
+// its secrets over to this one, and the door it opens may be on a layer, which uses its own
+// layer screen's secret combos.
+//
+// These are the sources the engine has that a dump can see. It can't tell what a script does,
+// only whether its code can trigger secrets at all.
+struct secrets_dump
+{
+	json triggered_by;
+	json changes;
+};
+static secrets_dump dump_secrets(mapscr& scr, int map, int screen)
+{
+	const std::set<int> placed = placed_combos(scr);
+	const auto reached = reachable_combos(placed);
+
+	json triggered_by = json::array();
+	bool has_stairs = (scr.stairx || scr.stairy) && scr.secretcombo[sSTAIRS];
+	// Pushed blocks only trigger flags on layers they can be pushed on.
+	int max_block_layer = get_qr(qr_PUSHBLOCK_LAYER_1_2) ? 2 : 0;
+
+	// Where a reached combo can be: where the placed combos it comes from are.
+	auto origin_placements = [&](int cid) {
+		json placements = json::array();
+		std::set<int> seen = {cid};
+		std::vector<int> pending = {cid};
+		while (!pending.empty())
+		{
+			int c = pending.back();
+			pending.pop_back();
+			if (placed.contains(c))
+			{
+				for (auto& p : combo_placements(scr, c))
+					placements.push_back(p);
+				continue;
+			}
+			if (auto it = reached.find(c); it != reached.end())
+				for (const auto& [from, how] : it->second)
+					if (seen.insert(from).second)
+						pending.push_back(from);
+		}
+		return placements;
+	};
+
+	std::set<int> strings_shown_by_combos;
+	auto add_combo_sources = [&](int cid, json from) {
+		const newcombo& cmb = combobuf[cid];
+		json placements = from.is_null() ? combo_placements(scr, cid) : origin_placements(cid);
+		auto describe = [&](json j, const json& where) {
+			j["combo"] = cid;
+			j["type_name"] = ZI.getComboTypeName(cmb.type);
+			if (from.is_null())
+				j["placements"] = where;
+			else
+			{
+				j["reached_from"] = from;
+				j["origin_placements"] = where;
+			}
+			triggered_by.push_back(j);
+		};
+
+		switch (cmb.type)
+		{
+			case cTRIGNOFLAG: case cTRIGFLAG: case cSTRIGNOFLAG: case cSTRIGFLAG:
+			{
+				// The hero only steps on combos on layer 0 and FFCs.
+				json where = json::array();
+				for (const auto& p : placements)
+					if (p.contains("ffc") || p.contains("undercombo") || p.value("layer", -1) == 0)
+						where.push_back(p);
+				if (where.empty())
+					break;
+
+				const char* cause = cmb.only_gentrig ?
+					"Only through one of its triggers' ->ComboType Effects; stepping on it does nothing" :
+					"Stepping on it";
+				describe({{"kind", "combo_type"}, {"cause", cause}}, where);
+				break;
+			}
+			case cLIGHTTARGET:
+				describe({{"kind", "combo_type"}, {"cause", "Lighting every light target on the screen"}}, placements);
+				break;
+			case cSIGNPOST:
+				if (int str = cmb.c_attributes[0].getTrunc(); str > 0)
+					strings_shown_by_combos.insert(str);
+				break;
+		}
+
+		for (const auto& trig : cmb.triggers)
+		{
+			if (trig.trig_msgstr > 0)
+				strings_shown_by_combos.insert(trig.trig_msgstr);
+			if (trig.fail_msgstr > 0)
+				strings_shown_by_combos.insert(trig.fail_msgstr);
+			if (!trig.trigger_flags.get(TRIGFLAG_SECRETS))
+				continue;
+
+			auto parts = trig.summarize_parts(cmb, cid);
+			json causes = json::array();
+			for (auto line : util::split(parts.causes, "\n"))
+			{
+				util::trimstr(line);
+				if (!line.empty())
+					causes.push_back(line);
+			}
+			describe({{"kind", "combo_trigger"}, {"causes", causes}}, placements);
+		}
+
+		int script = cmb.scrconfig.script;
+		if (script && script_can_trigger_secrets(script_at(comboscripts, script)))
+		{
+			describe({{"kind", "combo_script"}, {"script", script},
+				{"script_name", script_name(comboscriptmap, comboscripts, script)}}, placements);
+		}
+	};
+	for (int cid : placed)
+		add_combo_sources(cid, nullptr);
+	for (const auto& [cid, froms] : reached)
+	{
+		json from = json::array();
+		for (const auto& [from_cid, how] : froms)
+			from.push_back({{"combo", from_cid}, {"how", how}});
+		add_combo_sources(cid, from);
+	}
+
+	// Flags that trigger the secrets when the hero does something to their position: hits it
+	// with a weapon, plays the whistle on it, pushes blocks onto all of them, pushes the block
+	// on it, ...
+	std::map<int, json> flag_positions;
+	for (int layer = 0; layer <= 6; layer++)
+	{
+		const mapscr* s = layer ? layer_screen(scr, layer) : &scr;
+		if (!s)
+			continue;
+
+		for (int pos = 0; pos < 176; pos++)
+		{
+			int placed_flag = s->sflag[pos], inherent_flag = combobuf[s->data[pos]].flag;
+			for (int i = 0; i < 2; i++)
+			{
+				int flag = i == 0 ? placed_flag : inherent_flag;
+				// The same flag both placed and inherent is still one position.
+				if (i == 1 && flag == placed_flag)
+					continue;
+
+				bool block_flag = flag == mfBLOCKTRIGGER || is_push_trigger_flag(flag);
+				if (block_flag && layer > max_block_layer)
+					continue;
+
+				bool is_trigger = block_flag || flag == mfWHISTLE ||
+					(combo_trigger_flag_to_secret_combo_index(flag) != -1 && flag != mfSECRETSNEXT);
+				if (!is_trigger)
+					continue;
+
+				json p = {{"layer", layer}, {"pos", pos}, {"x", pos % 16}, {"y", pos / 16}};
+				// Trigger->Self: the other flag on the position makes triggering this one change
+				// only this position (and with "16-31", flags 16 to 31 too), with no carryover.
+				int other = flag == placed_flag ? inherent_flag : placed_flag;
+				if (!block_flag && other == mfSINGLE)
+					p["changes"] = "Only this position";
+				else if (!block_flag && other == mfSINGLE16)
+					p["changes"] = "Only this position, and flags 16 to 31";
+				flag_positions[flag].push_back(p);
+			}
+		}
+	}
+	for (auto& [flag, positions] : flag_positions)
+	{
+		json j = {{"kind", "flag"}, {"flag", flag}, {"flag_name", ZI.getMapFlagName(flag)}};
+		json notes = json::array();
+		if (flag == mfBLOCKTRIGGER || is_push_trigger_flag(flag))
+		{
+			j["cause"] = flag == mfBLOCKTRIGGER ? "Pushing blocks onto every one of them" :
+				"Pushing the block there, in a direction the flag allows";
+			if (has_stairs)
+				notes.push_back("Reveals the screen's hidden stairs instead of triggering its secrets");
+			else
+				notes.push_back("Only flags 16 to 31 change");
+			if (scr.flags & fSHUTTERS)
+				notes.push_back("Also opens the shutters, in a dungeon (Block->Shutters)");
+		}
+		else
+		{
+			j["cause"] = flag == mfWHISTLE ? "Playing the whistle on one" : "Hitting one with that weapon";
+			if (scr.flags6 & fTRIGGERF1631)
+				notes.push_back("Flags 16 to 31 only change once no trigger flags are left (Hit All Triggers->16-31)");
+			if (scr.flags6 & fTRIGGERFPERM)
+				notes.push_back("Only permanent once no trigger flags are left (Hit All Triggers->Perm Secret)");
+		}
+		if (!notes.empty())
+			j["notes"] = notes;
+		j["positions"] = positions;
+		triggered_by.push_back(j);
+	}
+
+	if (scr.flags2 & fCLEARSECRET)
+	{
+		json j = {{"kind", "screen_flag"}, {"cause", "Killing every enemy on the screen"}};
+		if (get_qr(qr_ENEMIES_SECRET_ONLY_16_31))
+			j["notes"] = {"Only flags 16 to 31 change"};
+		triggered_by.push_back(j);
+	}
+	if (scr.flags8 & fITEMSECRET)
+		triggered_by.push_back({{"kind", "screen_flag"}, {"cause", "Picking up the screen's item"}});
+
+	for (int i = 0; i < 10; i++)
+	{
+		int id = scr.enemy[i];
+		if (id <= 0 || id >= MAXGUYS)
+			continue;
+
+		const guydata& guy = guysbuf[id];
+		if (std::find(std::begin(guy.defense), std::end(guy.defense), edTRIGGERSECRETS) != std::end(guy.defense))
+		{
+			triggered_by.push_back({{"kind", "enemy"}, {"cause", "Hitting it with a weapon it has the Trigger Secrets defense for"},
+				{"enemy", id}, {"enemy_name", guy_string[id]}});
+		}
+
+		int script = guy.scrconfig.script;
+		if (script && script_can_trigger_secrets(script_at(guyscripts, script)))
+		{
+			triggered_by.push_back({{"kind", "npc_script"}, {"enemy", id}, {"enemy_name", guy_string[id]},
+				{"script", script}, {"script_name", script_name(npcmap, guyscripts, script)}});
+		}
+	}
+
+	if (string_triggers_secrets(scr.str))
+		triggered_by.push_back({{"kind", "string"}, {"cause", "Showing the screen's string"}, {"string", scr.str}});
+	for (int str : strings_shown_by_combos)
+	{
+		if (str != scr.str && string_triggers_secrets(str))
+			triggered_by.push_back({{"kind", "string"}, {"cause", "Showing a string a combo on the screen shows (a signpost, or a trigger's string)"}, {"string", str}});
+	}
+
+	for (word i = 0; i < scr.numFFC(); i++)
+	{
+		const ffcdata& ffc = scr.getFFC(i);
+		int id = ffc.scrconfig.script;
+		if (id && script_can_trigger_secrets(script_at(ffscripts, id)))
+		{
+			triggered_by.push_back({{"kind", "ffc_script"}, {"ffc", i}, {"script", id},
+				{"script_name", script_name(ffcmap, ffscripts, id)}});
+		}
+	}
+	if (int id = scr.scrconfig.script; id && script_can_trigger_secrets(script_at(screenscripts, id)))
+	{
+		triggered_by.push_back({{"kind", "screen_script"}, {"script", id},
+			{"script_name", script_name(screenmap, screenscripts, id)}});
+	}
+	for (int i = 0; i < MAXDMAPS; i++)
+	{
+		const dmap& d = DMaps[i];
+		if (d.map != map)
+			continue;
+
+		for (const script_config* config : {&d.active_scrconfig, &d.active_sub_scrconfig, &d.passive_sub_scrconfig, &d.onmap_scrconfig})
+		{
+			int id = config->script;
+			if (id && script_can_trigger_secrets(script_at(dmapscripts, id)))
+			{
+				triggered_by.push_back({{"kind", "dmap_script"}, {"dmap", i}, {"script", id},
+					{"script_name", script_name(dmapmap, dmapscripts, id)}});
+			}
+		}
+	}
+
+	// Scripts that run no matter the screen. The global ones' slots count from 0.
+	struct script_kind
+	{
+		const char* type;
+		script_data* const* scripts;
+		int count;
+		const std::map<int32_t, script_slot_data>* slots;
+		int slot_offset;
+	};
+	const script_kind script_kinds[] = {
+		{"global", globalscripts, NUMSCRIPTGLOBAL, &globalmap, 0},
+		{"generic", genericscripts, NUMSCRIPTSGENERIC, &genericmap, -1},
+		{"hero", playerscripts, NUMSCRIPTHERO, &playermap, -1},
+		{"item", itemscripts, NUMSCRIPTITEM, &itemmap, -1},
+		{"lweapon", lwpnscripts, NUMSCRIPTWEAPONS, &lwpnmap, -1},
+		{"eweapon", ewpnscripts, NUMSCRIPTWEAPONS, &ewpnmap, -1},
+		{"itemsprite", itemspritescripts, NUMSCRIPTSITEMSPRITE, &itemspritemap, -1},
+		{"subscreen", subscreenscripts, NUMSCRIPTSSUBSCREEN, &subscreenmap, -1},
+	};
+	for (const auto& kind : script_kinds)
+	{
+		for (int id = kind.slot_offset ? 1 : 0; id < kind.count; id++)
+		{
+			if (!script_can_trigger_secrets(kind.scripts[id]))
+				continue;
+
+			triggered_by.push_back({{"kind", "global_script"}, {"script_type", kind.type},
+				{"cause", "May trigger any screen's secrets"}, {"script", id},
+				{"script_name", script_name(*kind.slots, id + kind.slot_offset, kind.scripts[id])}});
+		}
+	}
+
+	// Screens whose secrets carry over to this one. The chain is followed from every screen, as
+	// the engine does (nextmap counts from 1), and only the first screen's "no carryover" matters.
+	for (int m = 0; m < map_count; m++)
+	{
+		for (int s = 0; s < 128; s++)
+		{
+			if (m == map && s == screen)
+				continue;
+
+			const mapscr& from = TheMaps[m * MAPSCRS + s];
+			if (from.nocarry & mSECRET)
+				continue;
+
+			std::set<int> seen = {m * MAPSCRS + s};
+			int nmap = from.nextmap, nscr = from.nextscr;
+			while (nmap != 0 && nmap <= map_count && nscr < 128 && seen.insert((nmap - 1) * MAPSCRS + nscr).second)
+			{
+				if (nmap - 1 == map && nscr == screen)
+				{
+					triggered_by.push_back({{"kind", "carryover"},
+						{"cause", "Triggering that screen's secrets permanently, or at all if both screens are in the same scrolling region"},
+						{"map", m}, {"screen", s}});
+					break;
+				}
+				const mapscr& next = TheMaps[(nmap - 1) * MAPSCRS + nscr];
+				nmap = next.nextmap;
+				nscr = next.nextscr;
+			}
+		}
+	}
+
+	// What changes. Each layer reads its own layer screen's secret combos. A position can change
+	// twice in one trigger (see secret_steps); "becomes" is where it ends up. Only flags 16 to 31
+	// change when pushed blocks (or, with some quest rules, killed enemies) trigger the secrets;
+	// where a position ends up then, if that's different, is "becomes_when_only_16_31" (its own
+	// combo, if it doesn't change at all).
+	json changes = json::array();
+	auto add_change = [&](const mapscr& s, json where, int cid, int sflag) {
+		auto steps = secret_steps(s, cid, sflag, false);
+		if (steps.empty())
+			return;
+
+		auto high16_steps = secret_steps(s, cid, sflag, true);
+		json j_steps = json::array();
+		for (const auto& step : steps)
+			j_steps.push_back({{"flag", step.flag}, {"flag_name", ZI.getMapFlagName(step.flag)}, {"becomes", step.to}});
+
+		int to = steps.back().to;
+		const newcombo& to_cmb = combobuf[to];
+		where.update({
+			{"combo", cid},
+			{"flag", steps[0].flag},
+			{"flag_name", ZI.getMapFlagName(steps[0].flag)},
+			{"becomes", to},
+			{"becomes_type_name", ZI.getComboTypeName(to_cmb.type)},
+			{"becomes_walk", to_cmb.walk},
+		});
+		if (int high16_to = high16_steps.empty() ? cid : high16_steps.back().to; high16_to != to)
+			where["becomes_when_only_16_31"] = high16_to;
+		if (steps.size() > 1)
+			where["steps"] = j_steps;
+		changes.push_back(where);
+	};
+	for (int layer = 0; layer <= 6; layer++)
+	{
+		const mapscr* s = layer ? layer_screen(scr, layer) : &scr;
+		if (!s)
+			continue;
+
+		for (int pos = 0; pos < 176; pos++)
+			add_change(*s, {{"layer", layer}, {"pos", pos}, {"x", pos % 16}, {"y", pos / 16}}, s->data[pos], s->sflag[pos]);
+	}
+	for (word i = 0; i < scr.numFFC(); i++)
+		if (scr.getFFC(i).data)
+			add_change(scr, {{"ffc", i}}, scr.getFFC(i).data, 0);
+
+	// The hidden stairs: placed when a pushed block would otherwise trigger the secrets, and when
+	// the screen loads with its secrets already triggered.
+	if (has_stairs)
+	{
+		int pos = (scr.stairy & 0xF0) + (scr.stairx >> 4);
+		int to = scr.secretcombo[sSTAIRS];
+		changes.push_back({
+			{"layer", 0}, {"pos", pos}, {"x", pos % 16}, {"y", pos / 16},
+			{"combo", scr.data[pos]},
+			{"hidden_stairs", true},
+			{"becomes", to},
+			{"becomes_type_name", ZI.getComboTypeName(combobuf[to].type)},
+			{"becomes_walk", combobuf[to].walk},
+		});
+	}
+
+	return {triggered_by, changes};
+}
+
 void do_dump_screen_command(const char* quest_path, int map, int screen)
 {
 	load_quest_for_inspection(quest_path);
@@ -452,6 +1047,10 @@ void do_dump_screen_command(const char* quest_path, int map, int screen)
 		});
 		cids.insert(cid);
 	}
+
+	auto secrets = dump_secrets(scr, map, screen);
+	j["secrets_triggered_by"] = secrets.triggered_by;
+	j["secret_changes"] = secrets.changes;
 
 	// Triggers of every combo the screen uses or can turn into, keyed by combo id. Triggers
 	// can act on their own every frame (trigger groups, timers, ...), so they explain a lot
