@@ -126,6 +126,36 @@ class TestZPlayer(unittest.TestCase):
         # A crystal block reads the GlobalState through a condition.
         self.assertEqual(hub_names(graph, card(graph, 5344)['triggers'][0]), ['GlobalState 0'])
 
+    def test_dump_screen_reachable_combos(self):
+        # Combos a screen doesn't start with, but that its combos turn into during play.
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+        if platform.system() == 'Windows':
+            raise unittest.SkipTest('zplayer does not print to stdout on Windows')
+
+        qst = root_dir / 'resources/quests/examples/trigger_example.qst'
+
+        def reachable(screen):
+            p = run_target.check_run(
+                'zplayer', ['-headless', '-dump-screen', str(qst), '0', str(screen)]
+            )
+            dump = json.loads(p.stdout)
+            return dump, {c['combo']: c for c in dump['reachable_combos']}
+
+        # Screen 02: the floor switch's trigger changes it into the pressed switch, which has
+        # triggers of its own.
+        dump, combos = reachable(2)
+        self.assertEqual(
+            combos[5137]['from'], [{'combo': 5136, 'how': 'Trigger changes combo by 1'}]
+        )
+        self.assertIn('5137', dump['combo_triggers'])
+
+        # Screen 18: bushes are cut into the next combo, and leave a combo when lifted. Neither
+        # is a combo trigger.
+        dump, combos = reachable(0x18)
+        self.assertEqual(combos[5633]['from'], [{'combo': 5632, 'how': 'Bush->Next'}])
+        self.assertIn({'combo': 5632, 'how': 'Lifting leaves'}, combos[245]['from'])
+
     def test_dump_region_trigger_graph(self):
         # How screens are found in a scrolling region. What links them is covered by the
         # trigger_graph tests of -test-zc.

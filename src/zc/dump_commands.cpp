@@ -130,6 +130,159 @@ static json ffc_flag_names(uint32_t flags)
 	return j;
 }
 
+// The screen a layer of `scr` shows (1 to 6), or nullptr if it has none. A layer screen that
+// isn't valid is no layer at all, as the engine has it (get_scr_layer_valid).
+static mapscr* layer_screen(const mapscr& scr, int layer)
+{
+	// Stored one-based, with 0 meaning "no layer".
+	int lmap = scr.layermap[layer - 1];
+	if (!lmap || lmap > map_count || scr.layerscreen[layer - 1] >= MAPSCRS)
+		return nullptr;
+
+	mapscr* s = &TheMaps[(lmap - 1) * MAPSCRS + scr.layerscreen[layer - 1]];
+	return s->is_valid() ? s : nullptr;
+}
+
+struct combo_change
+{
+	int to;
+	std::string how;
+};
+
+// The combos `cid` can turn into during play, and what does it: its combo type's own
+// behaviour (a pot that is cut, a chest that is opened), its animation cycling, being lifted,
+// and its triggers' combo changes. Not the screen's secrets, which are per position.
+static std::vector<combo_change> combo_changes(int cid)
+{
+	std::vector<combo_change> changes;
+	if (cid <= 0 || cid >= int(combobuf.size()))
+		return changes;
+
+	auto add = [&](int to, std::string how) {
+		if (to > 0 && to < int(combobuf.size()) && to != cid)
+			changes.push_back({to, std::move(how)});
+	};
+
+	const newcombo& cmb = combobuf[cid];
+	std::string type_name = ZI.getComboTypeName(cmb.type);
+	// A combo that is only triggered by its triggers doesn't do its type's own thing, unless a
+	// trigger runs it with "->ComboType Effects".
+	if (cmb.only_gentrig)
+		type_name += " (only through a trigger's ->ComboType Effects)";
+
+	int type_change = 0;
+	if (isNextType(cmb.type))
+		type_change = 1;
+	switch (cmb.type)
+	{
+		case cSTEP: case cSTEPSAME: case cSTEPALL: case cSTEPCOPY:
+		case cPOUND:
+		case cBSGRAVE:
+		case cSPINTILE1:
+		// The "2" types are copycats: they open along with the screen's chest or lock block.
+		case cCHEST: case cCHEST2: case cLOCKEDCHEST: case cLOCKEDCHEST2:
+		case cBOSSCHEST: case cBOSSCHEST2:
+		case cLOCKBLOCK: case cLOCKBLOCK2: case cBOSSLOCKBLOCK: case cBOSSLOCKBLOCK2:
+			type_change = 1;
+			break;
+		case cSTEPSFX:
+			if (!(cmb.usrflags & cflag3)) // "Don't Advance"
+				type_change = 1;
+			break;
+		case cLIGHTTARGET:
+			// The unlit version becomes the next combo when lit; the lit ("Solved") version
+			// becomes the previous one when the light leaves it.
+			type_change = (cmb.usrflags & cflag1) ? -1 : 1;
+			break;
+		case cCSWITCH: case cCSWITCHBLOCK:
+			type_change = cmb.c_attributes[0].getTrunc();
+			break;
+	}
+	if (type_change)
+		add(cid + type_change, type_name);
+
+	if (cmb.nextcombo)
+		add(cmb.nextcombo, "Animation cycles into");
+
+	if ((cmb.liftflags & LF_LIFTABLE) && cmb.liftundercmb)
+		add(cmb.liftundercmb, "Lifting leaves");
+
+	for (const auto& trig : cmb.triggers)
+	{
+		if (!trig.trigchange)
+			continue;
+
+		int to = trig.trigger_flags.get(TRIGFLAG_CMB_CHANGE_ABSOLUTE) ? trig.trigchange : cid + trig.trigchange;
+		add(to, trig.trigger_flags.get(TRIGFLAG_CMB_CHANGE_ABSOLUTE) ?
+			fmt::format("Trigger changes combo to {}", trig.trigchange) :
+			fmt::format("Trigger changes combo by {}", trig.trigchange));
+	}
+
+	return changes;
+}
+
+// Every combo the screen starts with: on each layer, on its FFCs, as one of its secret combos
+// or as its undercombo.
+static std::set<int> placed_combos(mapscr& scr)
+{
+	std::set<int> cids;
+	for (int layer = 0; layer <= 6; layer++)
+	{
+		const mapscr* s = layer ? layer_screen(scr, layer) : &scr;
+		if (!s)
+			continue;
+
+		for (int pos = 0; pos < 176; pos++)
+			cids.insert(s->data[pos]);
+		for (int i = 0; i < 128; i++)
+			cids.insert(s->secretcombo[i]);
+	}
+	for (word i = 0; i < scr.numFFC(); i++)
+		cids.insert(scr.getFFC(i).data);
+	cids.insert(scr.undercombo);
+	cids.erase(0);
+	return cids;
+}
+
+// The combos the screen's combos can turn into (see combo_changes) that it doesn't start with,
+// following each change to the next. A pot that becomes a floor switch when cut, and the switch
+// that triggers the secrets, are only found this way.
+//
+// `truncated`, if given, is set to whether there were more than the limit, and some were left out.
+static std::map<int, std::vector<std::pair<int, std::string>>> reachable_combos(const std::set<int>& placed, bool* truncated = nullptr)
+{
+	// Long animation cycles and runs of "next" combos could pull in much of the combo list.
+	constexpr size_t max_combos = 256;
+
+	if (truncated)
+		*truncated = false;
+	std::map<int, std::vector<std::pair<int, std::string>>> reached;
+	std::vector<int> pending(placed.begin(), placed.end());
+	while (!pending.empty())
+	{
+		int cid = pending.back();
+		pending.pop_back();
+		for (const auto& change : combo_changes(cid))
+		{
+			if (placed.contains(change.to))
+				continue;
+
+			bool is_new = !reached.contains(change.to);
+			if (is_new && reached.size() >= max_combos)
+			{
+				if (truncated)
+					*truncated = true;
+				continue;
+			}
+
+			reached[change.to].push_back({cid, change.how});
+			if (is_new)
+				pending.push_back(change.to);
+		}
+	}
+	return reached;
+}
+
 void do_dump_screen_command(const char* quest_path, int map, int screen)
 {
 	load_quest_for_inspection(quest_path);
@@ -274,17 +427,35 @@ void do_dump_screen_command(const char* quest_path, int map, int screen)
 		});
 	}
 
-	// Triggers of every combo the screen uses, keyed by combo id. Triggers can act on
-	// their own every frame (trigger groups, timers, ...), so they explain a lot of
-	// "this screen does something odd" reports.
-	std::set<int> cids;
-	for (int pos = 0; pos < 176; pos++)
-		cids.insert(scr.data[pos]);
-	for (int i = 0; i < 128; i++)
-		cids.insert(scr.secretcombo[i]);
-	for (word i = 0; i < scr.numFFC(); i++)
-		cids.insert(scr.getFFC(i).data);
-	cids.insert(scr.undercombo);
+	// Combos the screen doesn't start with but can turn into, with what turns each one into
+	// it. The combos a screen *becomes* are as much a part of it as the ones placed.
+	std::set<int> cids = placed_combos(scr);
+	bool reachable_truncated;
+	auto reached = reachable_combos(cids, &reachable_truncated);
+	// Whether some were left out, for there being too many to list.
+	j["reachable_combos_truncated"] = reachable_truncated;
+	j["reachable_combos"] = json::array();
+	for (const auto& [cid, froms] : reached)
+	{
+		const newcombo& cmb = combobuf[cid];
+		json from = json::array();
+		for (const auto& [from_cid, how] : froms)
+			from.push_back({{"combo", from_cid}, {"how", how}});
+		j["reachable_combos"].push_back({
+			{"combo", cid},
+			{"type", cmb.type},
+			{"type_name", ZI.getComboTypeName(cmb.type)},
+			{"cflag", cmb.flag},
+			{"cflag_name", ZI.getMapFlagName(cmb.flag)},
+			{"walk", cmb.walk},
+			{"from", from},
+		});
+		cids.insert(cid);
+	}
+
+	// Triggers of every combo the screen uses or can turn into, keyed by combo id. Triggers
+	// can act on their own every frame (trigger groups, timers, ...), so they explain a lot
+	// of "this screen does something odd" reports.
 
 	j["combo_triggers"] = json::object();
 	for (int cid : cids)
