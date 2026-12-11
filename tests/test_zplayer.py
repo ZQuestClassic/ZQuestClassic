@@ -246,6 +246,43 @@ class TestZPlayer(unittest.TestCase):
         self.assertEqual(d['doors'][0], {'side': 'up', 'door': 2, 'door_name': 'Locked'})
         self.assertEqual(d['walkability'][2][14:18], '####')
         self.assertEqual(d['walkability'][20][14:18], '....')
+
+    def test_dump_screen_names(self):
+        # Screen flags and scripts by name, and where secrets carry over to.
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+        if platform.system() == 'Windows':
+            raise unittest.SkipTest('zplayer does not print to stdout on Windows')
+
+        def dump(qst, map, screen):
+            p = run_target.check_run(
+                'zplayer', ['-headless', '-dump-screen', str(qst), str(map), str(screen)]
+            )
+            return json.loads(p.stdout)
+
+        d = dump(root_dir / 'resources/quests/examples/trigger_example.qst', 0, 4)
+        self.assertEqual(d['flag_names'], ['wfDOWN'])
+        self.assertIsNone(d['carryover'])
+        self.assertEqual(d['script_name'], '')
+
+        d = dump(root_dir / 'tests/replays/playground/playground.qst', 0, 0)
+        ffc = next(f for f in d['ffcs'] if f['script'])
+        self.assertEqual(ffc['script_name'], 'CircularMotion')
+
+    def test_dump_strings(self):
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+        if platform.system() == 'Windows':
+            raise unittest.SkipTest('zplayer does not print to stdout on Windows')
+
+        qst = root_dir / 'tests/replays/classic_1st/classic_1st.qst'
+        p = run_target.check_run('zplayer', ['-headless', '-dump-strings', str(qst)])
+        strings = [json.loads(line) for line in p.stdout.splitlines()]
+        self.assertEqual(
+            strings[0],
+            {'index': 1, 'next': 0, 'text': "  IT'S DANGEROUS TO GO      ALONE! TAKE THIS."},
+        )
+
     def test_dump_region_trigger_graph(self):
         # How screens are found in a scrolling region. What links them is covered by the
         # trigger_graph tests of -test-zc.

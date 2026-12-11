@@ -27,6 +27,7 @@
 using json = nlohmann::json;
 
 extern char* guy_string[];
+extern const char* screenstate_string[32];
 
 // Loads just enough to inspect quest data: no scripts compiled, no JIT, no save file.
 static void load_quest_for_inspection(const char* quest_path)
@@ -880,6 +881,25 @@ static secrets_dump dump_secrets(mapscr& scr, int map, int screen)
 	return {triggered_by, changes};
 }
 
+static json screen_flag_names(const mapscr& scr)
+{
+	struct named_flag
+	{
+		byte mapscr::* field;
+		int mask;
+		const char* name;
+	};
+#define F(byte, name, mask) {&mapscr::byte, mask, #name},
+	static const named_flag names[] = {SCREEN_FLAGS(F)};
+#undef F
+
+	json j = json::array();
+	for (const auto& f : names)
+		if (scr.*f.field & f.mask)
+			j.push_back(f.name);
+	return j;
+}
+
 static const json walkability_legend = {
 	{"#", "solid"},
 	{".", "walkable"},
@@ -1085,10 +1105,29 @@ void do_dump_screen_command(const char* quest_path, int map, int screen)
 	j["screen"] = screen;
 	j["valid"] = scr.is_valid();
 
-	// Screen flags are raw bytes; the fSOMETHING names are plain #defines with no
-	// table to decode against, so emit the numbers and let the caller consult mapscr.h.
+	// Screen flags as raw bytes, and the names (as in mapscr.h) of the ones set.
 	j["flags"] = {scr.flags, scr.flags2, scr.flags3, scr.flags4, scr.flags5, scr.flags6,
 		scr.flags7, scr.flags8, scr.flags9, scr.flags10, scr.flags11};
+	j["flag_names"] = screen_flag_names(scr);
+
+	// The screen this one's state carries over to: when this screen's secrets are triggered
+	// permanently, a door unlocked, a chest opened and so on, that screen's are too, and so on
+	// down the chain - except for the states in "not_carried" (the screen's "No Carryover"). This
+	// is the reverse of a "carryover" in "secrets_triggered_by".
+	if (scr.nextmap)
+	{
+		json not_carried = json::array();
+		for (int i = 0; i < 32; i++)
+			if ((scr.nocarry & (1u << i)) && strcmp(screenstate_string[i], "<Unused>") != 0)
+				not_carried.push_back(screenstate_string[i]);
+		j["carryover"] = {{"map", scr.nextmap - 1}, {"screen", scr.nextscr}, {"not_carried", not_carried}};
+	}
+	else
+		j["carryover"] = nullptr;
+
+	j["script"] = scr.scrconfig.script;
+	j["script_name"] = script_name(screenmap, screenscripts, scr.scrconfig.script);
+	j["script_initd"] = scr.scrconfig.run_args;
 
 	j["undercombo"] = scr.undercombo;
 	j["undercset"] = scr.undercset;
@@ -1232,6 +1271,7 @@ void do_dump_screen_command(const char* quest_path, int map, int screen)
 			{"link", ffc.link},
 			{"layer", ffc.layer},
 			{"script", ffc.scrconfig.script},
+			{"script_name", script_name(ffcmap, ffscripts, ffc.scrconfig.script)},
 			{"initd", ffc.scrconfig.run_args},
 		});
 	}
@@ -1322,5 +1362,24 @@ void do_dump_region_command(const char* quest_path, int map, int screen)
 	j["trigger_graph"] = trigger_graph_json(build_trigger_graph(region));
 
 	printf("%s\n", j.dump(2).c_str());
+	zapp_exit(0);
+}
+
+void do_dump_strings_command(const char* quest_path)
+{
+	load_quest_for_inspection(quest_path);
+
+	// One line per string, as JSON: its number, the string it continues into, and its text as the
+	// string editor shows it (SCCs included).
+	for (int i = 1; i < msg_count; i++)
+	{
+		const MsgStr& msg = MsgStrings[i];
+		if (msg.s.empty() && !msg.nextstring)
+			continue;
+
+		json j = {{"index", i}, {"next", msg.nextstring}, {"text", msg.serialize()}};
+		printf("%s\n", j.dump().c_str());
+	}
+
 	zapp_exit(0);
 }

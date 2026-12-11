@@ -209,112 +209,107 @@ struct screendata : mapscr {};
 #define RFL_ALWAYS_GUY 0x0001
 #define RFL_GUYFIRES   0x0002
 
-// screen flags
-#define fSHUTTERS           0x01
-#define fITEM               0x02
-#define fDARK               0x04
-#define fROAR               0x08 // DEFUNCT
-#define fWHISTLE            0x10
-#define fLADDER             0x20
-#define fMAZE               0x40
-#define fSEA_SFX            0x80 // DEFUNCT
+// Screen flags: X(byte, name, mask), where byte is the mapscr member the flag is in.
+// Add new screen flags here, so that everything that lists them (like the names in
+// -dump-screen) picks them up.
+#define SCREEN_FLAGS(X) \
+	X(flags, fSHUTTERS, 0x01) \
+	X(flags, fITEM, 0x02) \
+	X(flags, fDARK, 0x04) \
+	X(flags, fROAR, 0x08)                           /* DEFUNCT */ \
+	X(flags, fWHISTLE, 0x10) \
+	X(flags, fLADDER, 0x20) \
+	X(flags, fMAZE, 0x40) \
+	X(flags, fSEA_SFX, 0x80)                        /* DEFUNCT */ \
+	\
+	X(flags2, wfUP, 0x01)                           /* Side warp */ \
+	X(flags2, wfDOWN, 0x02)                         /* Side warp */ \
+	X(flags2, wfLEFT, 0x04)                         /* Side warp */ \
+	X(flags2, wfRIGHT, 0x08)                        /* Side warp */ \
+	X(flags2, fSECRET_SFX, 0x10) \
+	X(flags2, fAIRCOMBOS, 0x20) \
+	X(flags2, fFLOATTRAPS, 0x40) \
+	X(flags2, fCLEARSECRET, 0x80) \
+	\
+	X(flags3, fHOLDITEM, 0x01) \
+	X(flags3, fCYCLEONINIT, 0x02) \
+	X(flags3, fINVISROOM, 0x04) \
+	X(flags3, fINVISHERO, 0x08) \
+	X(flags3, fNOSUBSCR, 0x10) \
+	X(flags3, fIWARP_SPRITE_CARRYOVER, 0x20) \
+	X(flags3, fNOSUBSCROFFSET, 0x40) \
+	X(flags3, fENEMIESRETURN, 0x80) \
+	\
+	X(flags4, fOVERHEADTEXT, 0x01)                  /* What's this? */ \
+	X(flags4, fITEMWARP, 0x02)                      /* What's this? */ \
+	X(flags4, fTIMEDDIRECT, 0x04) \
+	X(flags4, fDISABLETIME, 0x08) \
+	X(flags4, fENEMYSCRTPERM, 0x10) \
+	X(flags4, fNOITEMRESET, 0x20)                   /* What's this? */ \
+	X(flags4, fSAVEROOM, 0x40) \
+	X(flags4, fAUTOSAVE, 0x80) \
+	\
+	X(flags5, fRANDOMTIMEDWARP, 0x01) \
+	X(flags5, fDAMAGEWITHBOOTS, 0x02) \
+	X(flags5, fDIRECTAWARP, 0x04) \
+	X(flags5, fDIRECTSWARP, 0x08) \
+	X(flags5, fTEMPSECRETS, 0x10) \
+	/* what is going on with 0x20? */ \
+	X(flags5, fTOGGLEDIVING, 0x40) \
+	X(flags5, fNOFFCARRYOVER, 0x80) \
+	\
+	X(flags6, fCAVEROOM, 0x01) \
+	X(flags6, fDUNGEONROOM, 0x02) \
+	X(flags6, fTRIGGERFPERM, 0x04) \
+	X(flags6, fCONTINUEHERE, 0x08) \
+	X(flags6, fNOCONTINUEHERE, 0x10) \
+	X(flags6, fTRIGGERF1631, 0x20) \
+	X(flags6, fTOGGLERINGDAMAGE, 0x40) \
+	X(flags6, fWRAPAROUNDFF, 0x80) \
+	\
+	X(flags7, fLAYER3BG, 0x01) \
+	X(flags7, fLAYER2BG, 0x02) \
+	X(flags7, fITEMFALLS, 0x04) \
+	X(flags7, fSIDEVIEW, 0x08) \
+	X(flags7, fNOHEROMARK, 0x10) \
+	X(flags7, fSPECITEMMARK, 0x20)                  /* What's this? */ \
+	X(flags7, fWHISTLEPAL, 0x40) \
+	X(flags7, fWHISTLEWATER, 0x80) \
+	\
+	X(flags8, fGENERALSCRIPT1, 0x01) \
+	X(flags8, fGENERALSCRIPT2, 0x02) \
+	X(flags8, fGENERALSCRIPT3, 0x04) \
+	X(flags8, fGENERALSCRIPT4, 0x08) \
+	X(flags8, fGENERALSCRIPT5, 0x10) \
+	X(flags8, fMAZEvSIDEWARP, 0x20) \
+	X(flags8, fSECRETITEM, 0x40) \
+	X(flags8, fITEMSECRET, 0x80) \
+	\
+	X(flags9, fITEMSECRETPERM, 0x01) \
+	X(flags9, fITEMRETURN, 0x02) \
+	X(flags9, fBELOWRETURN, 0x04)                   /* Special Item Always Returns */ \
+	X(flags9, fDARK_DITHER, 0x08) \
+	X(flags9, fDARK_TRANS, 0x10) \
+	X(flags9, fDISABLE_MIRROR, 0x20) \
+	X(flags9, fENEMY_WAVES, 0x40) \
+	X(flags9, fENEMIES_STAY_DEAD, 0x80) \
+	\
+	X(flags10, fMAZE_CAN_GET_LOST, 0x01) \
+	X(flags10, fMAZE_LOOPY, 0x02) \
+	X(flags10, fSCREEN_GRAVITY, 0x03) \
+	\
+	X(flags11, efZORA, 0x01) \
+	X(flags11, efTRAP4, 0x02) \
+	X(flags11, efTRAP2, 0x04) \
+	X(flags11, efROCKS, 0x08) \
+	X(flags11, efFIREBALLS, 0x10) \
+	X(flags11, efLEADER, 0x20) \
+	X(flags11, efCARRYITEM, 0x40) \
+	X(flags11, efBOSS, 0x80)
 
-// flags2
-#define wfUP                0x01 // Side warp
-#define wfDOWN              0x02 // Side warp
-#define wfLEFT              0x04 // Side warp
-#define wfRIGHT             0x08 // Side warp
-#define fSECRET_SFX         0x10
-#define fAIRCOMBOS          0x20
-#define fFLOATTRAPS         0x40
-#define fCLEARSECRET        0x80
-
-// flags3
-#define fHOLDITEM           0x01
-#define fCYCLEONINIT        0x02
-#define fINVISROOM          0x04
-#define fINVISHERO          0x08
-#define fNOSUBSCR           0x10
-#define fIWARP_SPRITE_CARRYOVER    0x20
-#define fNOSUBSCROFFSET     0x40
-#define fENEMIESRETURN      0x80
-
-//flags4
-#define fOVERHEADTEXT       0x01 // What's this?
-#define fITEMWARP           0x02 // What's this?
-#define fTIMEDDIRECT        0x04
-#define fDISABLETIME        0x08
-#define fENEMYSCRTPERM      0x10
-#define fNOITEMRESET        0x20 // What's this?
-#define fSAVEROOM           0x40
-#define fAUTOSAVE           0x80
-
-//flags5
-#define fRANDOMTIMEDWARP    0x01
-#define fDAMAGEWITHBOOTS    0x02
-#define fDIRECTAWARP        0x04
-#define fDIRECTSWARP        0x08
-#define fTEMPSECRETS        0x10
-// what is going on with 0x20?
-#define fTOGGLEDIVING       0x40
-#define fNOFFCARRYOVER      0x80
-
-//flags6
-#define fCAVEROOM           0x01
-#define fDUNGEONROOM        0x02
-#define fTRIGGERFPERM       0x04
-#define fCONTINUEHERE       0x08
-#define fNOCONTINUEHERE     0x10
-#define fTRIGGERF1631       0x20
-#define fTOGGLERINGDAMAGE   0x40
-#define fWRAPAROUNDFF       0x80
-
-//flags7
-#define fLAYER3BG           0x01
-#define fLAYER2BG           0x02
-#define fITEMFALLS          0x04
-#define fSIDEVIEW           0x08
-#define fNOHEROMARK         0x10
-#define fSPECITEMMARK       0x20 // What's this?
-#define fWHISTLEPAL         0x40
-#define fWHISTLEWATER       0x80
-
-//flags8
-// 1 - 16 are General Purpose (Scripts)
-#define fGENERALSCRIPT1     0x01
-#define fGENERALSCRIPT2     0x02
-#define fGENERALSCRIPT3     0x04
-#define fGENERALSCRIPT4     0x08
-#define fGENERALSCRIPT5     0x10
-#define fMAZEvSIDEWARP      0x20
-#define fSECRETITEM         0x40
-#define fITEMSECRET         0x80
-
-//flags9
-#define fITEMSECRETPERM     0x01
-#define fITEMRETURN         0x02
-#define fBELOWRETURN        0x04 // Special Item Always Returns
-#define fDARK_DITHER        0x08
-#define fDARK_TRANS         0x10
-#define fDISABLE_MIRROR     0x20
-#define fENEMY_WAVES        0x40
-#define fENEMIES_STAY_DEAD  0x80
-
-//flags10
-#define fMAZE_CAN_GET_LOST  0x01
-#define fMAZE_LOOPY         0x02
-#define fSCREEN_GRAVITY     0x03
-// ----
-
-// flags11 aka enemy flags
-#define efZORA          1
-#define efTRAP4         2
-#define efTRAP2         4
-#define efROCKS         8
-#define efFIREBALLS     16
-#define efLEADER        32
-#define efCARRYITEM     64
-#define efBOSS          128
+#define SCREEN_FLAG_CONSTANT(byte, name, mask) constexpr int name = mask;
+SCREEN_FLAGS(SCREEN_FLAG_CONSTANT)
+#undef SCREEN_FLAG_CONSTANT
 
 //lens layer effects
 #define llNORMAL        0
