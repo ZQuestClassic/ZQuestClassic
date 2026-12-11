@@ -533,6 +533,7 @@ std::array<mapscr, 7> loadscr2(int32_t screen);
 void loadscr_old(int32_t destdmap, int32_t screen, int32_t ldir, bool overlay);
 void putscr(mapscr* scr, BITMAP* dest, int32_t x, int32_t y);
 void putscrdoors(mapscr* scr, BITMAP *dest, int32_t x, int32_t y);
+void draw_screen_for_map_view(BITMAP* dest, const screen_handles_t& screen_handles, int x, int y);
 bool _walkflag_new(std::array<const mapscr*, 7> screens, zfix_round zx, zfix_round zy, zfix const& switchblockstate, bool is_temp_screens);
 bool _walkflag(zfix_round x,zfix_round y,int32_t cnt);
 bool _walkflag(zfix_round x,zfix_round y,int32_t cnt,zfix const& switchblockstate);

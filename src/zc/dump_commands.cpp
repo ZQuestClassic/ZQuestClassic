@@ -12,6 +12,9 @@
 #include "core/misctypes.h"
 #include "zc/zc_sys.h"
 #include "zc/zasm_utils.h"
+#include "pal.h"
+#include "tiles.h"
+#include "zalleg/pal_tables.h"
 #include "core/msgstr.h"
 #include "components/scc/scc.h"
 #include "components/zasm/defines.h"
@@ -1381,5 +1384,170 @@ void do_dump_strings_command(const char* quest_path)
 		printf("%s\n", j.dump().c_str());
 	}
 
+	zapp_exit(0);
+}
+
+// Draws `color` on every other pixel of a rectangle of a 32-bit bitmap, so what's under it shows
+// through.
+static void checker_rect(BITMAP* dest, int x0, int y0, int w, int h, int color)
+{
+	for (int y = y0; y < y0 + h; y++)
+		for (int x = x0; x < x0 + w; x++)
+			if (((x + y) & 1) == 0)
+				putpixel(dest, x, y, color);
+}
+
+// Blends a color over a rectangle of a 32-bit bitmap, `alpha` (0 to 255) being how much of it.
+static void tint_rect(BITMAP* dest, int x0, int y0, int w, int h, int r, int g, int b, int alpha)
+{
+	auto mix = [&](int under, int over) { return (under * (255 - alpha) + over * alpha) / 255; };
+	for (int y = y0; y < y0 + h; y++)
+	{
+		for (int x = x0; x < x0 + w; x++)
+		{
+			int c = getpixel(dest, x, y);
+			putpixel(dest, x, y, makeacol32(mix(getr32(c), r), mix(getg32(c), g), mix(getb32(c), b), 255));
+		}
+	}
+}
+
+// Draws a screen as the game would on entry (with its dungeon doors, without anything only the
+// Lens of Truth shows), with no sprites, as a PNG. It is drawn by the map view's code, in the
+// layer order the quest's rules give, translucent layers included. With `overlay`, it is drawn
+// at twice the size, in full color, with the walkability grid over it (solid quarters tinted red,
+// liquid checkered blue, pitfalls black, damaging combos orange; push blocks outlined yellow,
+// warps magenta) and every position that secrets change outlined green.
+void do_render_screen_command(const char* quest_path, int map, int screen, const char* out_path, int dmap_index, bool overlay)
+{
+	load_quest_for_inspection(quest_path);
+
+	if (map < 0 || map >= map_count || screen < 0 || screen >= MAPSCRS)
+	{
+		fprintf(stderr, "-render-screen: quest has %d maps and %d screens per map; got map %d, screen %d\n",
+			map_count, MAPSCRS, map, screen);
+		zapp_exit(1);
+	}
+
+	if (dmap_index < 0)
+		dmap_index = dmap_for_screen(map, screen);
+	else if (dmap_index >= MAXDMAPS)
+	{
+		fprintf(stderr, "-render-screen: there are only %d dmaps; got -render-dmap %d\n", MAXDMAPS, dmap_index);
+		zapp_exit(1);
+	}
+	if (dmap_index < 0)
+	{
+		fprintf(stderr, "-render-screen: no dmap shows map %d screen %d; pass one with -render-dmap\n", map, screen);
+		zapp_exit(1);
+	}
+
+	// Caves and item cellars (screens 0x80 and up) use level palette 0xB, whatever the dmap's.
+	int level_palette = screen >= 0x80 ? 0xB : DMaps[dmap_index].color;
+	fprintf(stderr, "dmap %d, level palette %d\n", dmap_index, level_palette);
+
+	loadfullpal();
+	loadlvlpal(level_palette);
+
+	// As the screen is when the hero enters it, with its dungeon doors in place, and its layers.
+	// Value-initialized, so that a layer the screen doesn't have isn't valid.
+	std::array<mapscr, 7> scrs{};
+	scrs[0] = screen_on_entry(TheMaps[map * MAPSCRS + screen], dmap_index);
+	for (int layer = 1; layer <= 6; layer++)
+	{
+		if (mapscr* s = layer_screen(scrs[0], layer); s && s->is_valid())
+			scrs[layer] = *s;
+	}
+	screen_handles_t screen_handles;
+	for (int i = 0; i <= 6; i++)
+		screen_handles[i] = {&scrs[0], scrs[i].is_valid() ? &scrs[i] : nullptr, screen, i};
+
+	// Drawn by the map view's own code, which follows the quest's layer rules. It reads these
+	// globals: the dmap decides which layers are background ones, and while ViewingMap the combos
+	// aren't looked up where the hero is.
+	cur_map = map;
+	cur_screen = screen;
+	cur_dmap = dmap_index;
+	ViewingMap = true;
+	color_map = trans_table;
+
+	BITMAP* bmp = create_bitmap_ex(8, 256, 176);
+	clear_bitmap(bmp);
+	draw_screen_for_map_view(bmp, screen_handles, 0, -playing_field_offset);
+	// No darkness is drawn, so these go on top of everything.
+	if (get_qr(qr_NEWDARK_L6))
+		do_ffc_layer(bmp, 7, screen_handles[0], 0, -playing_field_offset);
+
+	PALETTE pal;
+	memcpy(pal, RAMpal, sizeof(PALETTE));
+
+	if (overlay)
+	{
+		// The overlay blends with what's under it, which an 8-bit image can't, so it is drawn on a
+		// 32-bit copy of the screen.
+		BITMAP* big = create_bitmap_ex(32, 512, 352);
+		for (int y = 0; y < big->h; y++)
+		{
+			for (int x = 0; x < big->w; x++)
+			{
+				const RGB& c = pal[getpixel(bmp, x / 2, y / 2)];
+				putpixel(big, x, y, makeacol32(c.r, c.g, c.b, 255));
+			}
+		}
+		destroy_bitmap(bmp);
+		bmp = big;
+
+		int blue = makeacol32(0, 80, 255, 255), black = makeacol32(0, 0, 0, 255);
+		int orange = makeacol32(255, 140, 0, 255), yellow = makeacol32(255, 255, 0, 255);
+		int magenta = makeacol32(255, 0, 255, 255), green = makeacol32(0, 255, 0, 255);
+
+		std::vector<std::string> grid = walkability_grid(TheMaps[map * MAPSCRS + screen], dmap_index);
+		for (int gy = 0; gy < 22; gy++)
+		{
+			const std::string& row = grid[gy];
+			for (int gx = 0; gx < 32; gx++)
+			{
+				int x = gx * 16, y = gy * 16;
+				switch (row[gx])
+				{
+					case '#': tint_rect(bmp, x, y, 16, 16, 255, 0, 0, 170); break;
+					case '~': case ',': checker_rect(bmp, x, y, 16, 16, blue); break;
+					case 'o': checker_rect(bmp, x, y, 16, 16, black); break;
+					case 'x': checker_rect(bmp, x, y, 16, 16, orange); break;
+				}
+			}
+		}
+		for (int pos = 0; pos < 176; pos++)
+		{
+			// Any of the combo's quarters, since some of a warp can be solid.
+			auto has = [&](char kind) {
+				int gx = (pos % 16) * 2, gy = (pos / 16) * 2;
+				return grid[gy][gx] == kind || grid[gy][gx + 1] == kind ||
+					grid[gy + 1][gx] == kind || grid[gy + 1][gx + 1] == kind;
+			};
+			int x = (pos % 16) * 32, y = (pos / 16) * 32;
+			if (has('B'))
+				rect(bmp, x + 1, y + 1, x + 30, y + 30, yellow);
+			else if (has('w'))
+				rect(bmp, x + 1, y + 1, x + 30, y + 30, magenta);
+		}
+
+		for (const auto& change : dump_secrets(TheMaps[map * MAPSCRS + screen], map, screen).changes)
+		{
+			if (change.contains("ffc"))
+				continue;
+
+			int pos = change["pos"];
+			int x = (pos % 16) * 32, y = (pos / 16) * 32;
+			rect(bmp, x, y, x + 31, y + 31, green);
+			rect(bmp, x + 2, y + 2, x + 29, y + 29, green);
+		}
+	}
+
+	if (save_bitmap(out_path, bmp, pal))
+	{
+		fprintf(stderr, "-render-screen: could not write %s\n", out_path);
+		zapp_exit(1);
+	}
+	destroy_bitmap(bmp);
 	zapp_exit(0);
 }

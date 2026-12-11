@@ -3431,7 +3431,6 @@ int32_t onSaveMapPic()
 	
 	// draw the map
 	
-	bool old_layer_draw_order = get_qr(qr_OLD_LAYER_DRAW_ORDER);
 	for(int32_t y=0; y<8; y++)
 	{
 		for(int32_t x=0; x<16; x++)
@@ -3451,74 +3450,10 @@ int32_t onSaveMapPic()
 
 			int xx = 0;
 			int yy = -playing_field_offset;
-			
-			if (!old_layer_draw_order)
-				for (int layer = -7; layer <= -4; ++layer)
-					do_ffc_layer(_screen_draw_buffer, layer, screen_handles[0], xx, yy);
-
-			if(old_layer_draw_order)
-			{
-				if(XOR(scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG))
-					do_layer(_screen_draw_buffer, 0, screen_handles[2], xx, yy);
-				do_ffc_layer(_screen_draw_buffer, -2, screen_handles[0], xx, yy);
-			}
-
-			if(XOR(scr->flags7&fLAYER3BG, DMaps[cur_dmap].flags&dmfLAYER3BG))
-				do_layer(_screen_draw_buffer, 0, screen_handles[3], xx, yy);
-			do_ffc_layer(_screen_draw_buffer, -3, screen_handles[0], xx, yy);
-
-			if(!old_layer_draw_order)
-			{
-				if(XOR(scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG))
-					do_layer(_screen_draw_buffer, 0, screen_handles[2], xx, yy);
-				do_ffc_layer(_screen_draw_buffer, -2, screen_handles[0], xx, yy);
-				do_ffc_layer(_screen_draw_buffer, -1, screen_handles[0], xx, yy);
-			}
-
-			if(lenscheck(scr,0))
-				putscr(scr, _screen_draw_buffer, 0, 0);
-			do_ffc_layer(_screen_draw_buffer, 0, screen_handles[0], xx, yy);
-			do_layer(_screen_draw_buffer, 0, screen_handles[1], xx, yy);
-			do_ffc_layer(_screen_draw_buffer, 1, screen_handles[0], xx, yy);
-			
-			if(!XOR(scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG))
-			{
-				do_layer(_screen_draw_buffer, 0, screen_handles[2], xx, yy);
-				do_ffc_layer(_screen_draw_buffer, 2, screen_handles[0], xx, yy);
-			}
-			
-			putscrdoors(scr, _screen_draw_buffer, xx, yy);
-			if(get_qr(qr_PUSHBLOCK_SPRITE_LAYER))
-			{
-				do_layer(_screen_draw_buffer, -2, screen_handles[0], xx, yy);
-				if(get_qr(qr_PUSHBLOCK_LAYER_1_2))
-				{
-					do_layer(_screen_draw_buffer, -2, screen_handles[1], xx, yy);
-					do_layer(_screen_draw_buffer, -2, screen_handles[2], xx, yy);
-				}
-			}
-			
-			if(!XOR(scr->flags7&fLAYER3BG, DMaps[cur_dmap].flags&dmfLAYER3BG))
-			{
-				do_layer(_screen_draw_buffer, 0, screen_handles[3], xx, yy);
-				do_ffc_layer(_screen_draw_buffer, 3, screen_handles[0], xx, yy);
-			}
-			
-			do_layer(_screen_draw_buffer, 0, screen_handles[4], xx, yy);
-			do_ffc_layer(_screen_draw_buffer, 4, screen_handles[0], xx, yy);
-			do_layer(_screen_draw_buffer, -1, screen_handles[0], xx, yy);
-			if(get_qr(qr_OVERHEAD_COMBOS_L1_L2))
-			{
-				do_layer(_screen_draw_buffer, -1, screen_handles[1], xx, yy);
-				do_layer(_screen_draw_buffer, -1, screen_handles[2], xx, yy);
-			}
-			do_layer(_screen_draw_buffer, 0, screen_handles[5], xx, yy);
-			do_ffc_layer(_screen_draw_buffer, 5, screen_handles[0], xx, yy);
-			if(replay_version_check(40))
-				do_ffc_layer(_screen_draw_buffer, -1000, screen_handles[0], xx, yy);
-			do_layer(_screen_draw_buffer, 0, screen_handles[6], xx, yy);
-			do_ffc_layer(_screen_draw_buffer, 6, screen_handles[0], xx, yy);
-			do_ffc_layer(_screen_draw_buffer, 7, screen_handles[0], xx, yy);
+			draw_screen_for_map_view(_screen_draw_buffer, screen_handles, xx, yy);
+			// There's no darkness here for these to be drawn above.
+			if (get_qr(qr_NEWDARK_L6))
+				do_ffc_layer(_screen_draw_buffer, 7, screen_handles[0], xx, yy);
 
 			blit(_screen_draw_buffer, mappic, 0, 0, x*256, y*176, 256, 176);
 		}

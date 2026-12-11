@@ -235,6 +235,19 @@ void zplayer_handle_commands()
 		do_dump_strings_command(path.c_str());
 	}
 
+	int render_screen_arg = zapp_check_switch("-render-screen", {"qst", "map", "screen", "out.png"});
+	if (render_screen_arg > 0)
+	{
+		std::string path = zapp_get_arg_string(render_screen_arg + 1);
+		int map = zapp_get_arg_int(render_screen_arg + 2);
+		int screen = zapp_get_arg_int(render_screen_arg + 3);
+		std::string out_path = zapp_get_arg_string(render_screen_arg + 4);
+		int dmap_arg = zapp_check_switch("-render-dmap", {"dmap"});
+		int dmap_index = dmap_arg > 0 ? zapp_get_arg_int(dmap_arg + 1) : -1;
+		bool overlay = zapp_check_switch("-render-overlay") > 0;
+		do_render_screen_command(path.c_str(), map, screen, out_path.c_str(), dmap_index, overlay);
+	}
+
 	int extract_zasm_arg = zapp_check_switch("-extract-zasm", {"qst"});
 	if (extract_zasm_arg > 0)
 	{

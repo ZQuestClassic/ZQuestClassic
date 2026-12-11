@@ -283,6 +283,35 @@ class TestZPlayer(unittest.TestCase):
             {'index': 1, 'next': 0, 'text': "  IT'S DANGEROUS TO GO      ALONE! TAKE THIS."},
         )
 
+    def test_render_screen(self):
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+
+        qst = root_dir / 'tests/replays/classic_1st/classic_1st.qst'
+
+        def png_size(path):
+            data = path.read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+            return int.from_bytes(data[16:20], 'big'), int.from_bytes(data[20:24], 'big')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'screen.png'
+            run_target.check_run('zplayer', ['-headless', '-render-screen', str(qst), '0', '119', str(out)])
+            self.assertEqual(png_size(out), (256, 176))
+
+            # Nothing left uninitialized changes what is drawn from one run to the next.
+            again = Path(tmp) / 'again.png'
+            run_target.check_run('zplayer', ['-headless', '-render-screen', str(qst), '0', '119', str(again)])
+            self.assertEqual(out.read_bytes(), again.read_bytes())
+
+            # The overlay is drawn at twice the size.
+            out = Path(tmp) / 'overlay.png'
+            run_target.check_run(
+                'zplayer',
+                ['-headless', '-render-screen', str(qst), '0', '1', str(out), '-render-overlay'],
+            )
+            self.assertEqual(png_size(out), (512, 352))
+
     def test_dump_region_trigger_graph(self):
         # How screens are found in a scrolling region. What links them is covered by the
         # trigger_graph tests of -test-zc.

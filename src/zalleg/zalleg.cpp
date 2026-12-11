@@ -287,11 +287,12 @@ void zalleg_setup_allegro(App id, int argc, char **argv)
 	}
 
 	// A -dump-* command's stdout is its output - JSON, a list to diff - so the startup
-	// banner and quest-load chatter have to stay off it. This has to happen before the
-	// banner is printed, which is why it is here and not in the command itself.
+	// banner and quest-load chatter have to stay off it. -render-screen's output is its PNG,
+	// and it reports to stderr. This has to happen before the banner is printed, which is why
+	// it is here and not in the command itself.
 	for (int i = 1; i < argc; i++)
 	{
-		if (strncmp(argv[i], "-dump-", 6) == 0)
+		if (strncmp(argv[i], "-dump-", 6) == 0 || strcmp(argv[i], "-render-screen") == 0)
 		{
 			zconsole_set_muted(true);
 			break;
