@@ -18,7 +18,9 @@
 #include "zc/zelda.h"
 #include "zalleg/zalleg.h"
 #include "zinfo.h"
+#include "zc/maps.h"
 #include <fmt/format.h>
+#include <array>
 #include <set>
 #include <nlohmann/json.hpp>
 
@@ -878,6 +880,191 @@ static secrets_dump dump_secrets(mapscr& scr, int map, int screen)
 	return {triggered_by, changes};
 }
 
+static const json walkability_legend = {
+	{"#", "solid"},
+	{".", "walkable"},
+	{"B", "push block"},
+	{"o", "pitfall"},
+	{"~", "liquid"},
+	{",", "shallow liquid"},
+	{"x", "damages the hero"},
+	{"w", "warp"},
+};
+
+// The dmap the game would show a screen on: the first one on the map whose columns include the
+// screen (any one on the map, for a cave or item cellar, at 0x80 and up), or -1 if none does.
+static int dmap_for_screen(int map, int screen)
+{
+	for (int i = 0; i < MAXDMAPS; i++)
+	{
+		const dmap& d = DMaps[i];
+		if (d.map != map)
+			continue;
+
+		int col = (screen % 16) - d.xoff;
+		if (screen >= 0x80 || (d.type & dmfTYPE) == dmOVERW || (col >= 0 && col < 8))
+			return i;
+	}
+	return -1;
+}
+
+static const char* door_name(int door)
+{
+	switch (door)
+	{
+		case dWALL: return "Wall";
+		case dOPEN: return "Open";
+		case dLOCKED: return "Locked";
+		case dUNLOCKED: return "Unlocked";
+		case dSHUTTER: return "Shutter";
+		case dBOMB: return "Bombable";
+		case dBOMBED: return "Bombed";
+		case dWALK: return "Walk-through wall";
+		case dBOSS: return "Boss";
+		case dOPENBOSS: return "Open boss";
+		case dOPENSHUTTER: return "Open shutter";
+		case d1WAYSHUTTER: return "One-way shutter";
+		case dNONE: return "None";
+	}
+	return "?";
+}
+
+// Whether a screen gets its dungeon doors (door[]) when shown on `dmap`, as isdungeon decides.
+static bool screen_has_doors(const mapscr& scr, int dmap_index)
+{
+	if (dmap_index < 0 || dmap_index >= MAXDMAPS)
+		return false;
+	if ((DMaps[dmap_index].type & dmfTYPE) == dmDNGN)
+		return !(scr.flags6 & fCAVEROOM);
+	return scr.flags6 & fDUNGEONROOM;
+}
+
+// The screen as it is when the hero enters it from somewhere else: with its dungeon doors put in
+// place, as loading the screen does. A locked door that was opened before isn't known here.
+static mapscr screen_on_entry(const mapscr& scr, int dmap_index)
+{
+	mapscr copy = scr;
+	if (screen_has_doors(scr, dmap_index))
+		for (int side = 0; side < 4; side++)
+			update_door(&copy, side, copy.door[side]);
+	return copy;
+}
+
+// The screen as the hero walks it: one character per 8x8 pixel quarter of a combo (32 across, 22
+// down), and the combo types that matter for getting around. See walkability_legend. Solidity is
+// the engine's own (_walkflag_new): layers 0 to 2, with bridges and (with their quest rules)
+// liquid on layers 1 and 2 changing what's below, bridges above layer 2, and solid FFCs. The hero
+// collides with the lower half of their 16x16 box, so a corridor one character high is wide
+// enough left to right, while going up or down needs one two characters wide (four with the "Big
+// Hitbox" quest rule). `dmap_index` decides whether the screen has dungeon doors. Doesn't know
+// about anything that changes during play, like doors opened by secrets: see "secret_changes".
+static std::vector<std::string> walkability_grid(mapscr& base, int dmap_index = -1)
+{
+	mapscr scr = screen_on_entry(base, dmap_index);
+	// A layer the screen doesn't have is the screen itself, as the engine has it.
+	std::array<const mapscr*, 7> screens = {&scr};
+	for (int layer = 1; layer <= 6; layer++)
+	{
+		screens[layer] = layer_screen(scr, layer);
+		if (!screens[layer])
+			screens[layer] = &scr;
+	}
+
+	std::vector<std::string> grid(22, std::string(32, '.'));
+	auto cell = [&](int pos, int q) -> char& {
+		// Quadrant bits 0 to 3: top-left, bottom-left, top-right, bottom-right.
+		return grid[(pos / 16) * 2 + q % 2][(pos % 16) * 2 + q / 2];
+	};
+
+	// _walkflag_new asks whether the whistle has dried up the hero's screen's lake; with no
+	// game running, it hasn't.
+	mapscr* old_hero_scr = hero_scr;
+	int old_whistleclk = whistleclk;
+	hero_scr = &scr;
+	whistleclk = -1;
+	for (int y = 0; y < 176; y += 8)
+		for (int x = 0; x < 256; x += 8)
+			if (_walkflag_new(screens, x, y, 0, false))
+				grid[y / 8][x / 8] = '#';
+	hero_scr = old_hero_scr;
+	whistleclk = old_whistleclk;
+
+	// Combo types, where the hero can be. Pitfalls and liquid only act on the quarters their
+	// combo's effect flags (the high bits of its walkability) say.
+	for (int layer = 0; layer <= 2; layer++)
+	{
+		if (layer && screens[layer] == screens[0])
+			continue;
+
+		for (int pos = 0; pos < 176; pos++)
+		{
+			const newcombo& cmb = combobuf[screens[layer]->data[pos]];
+			char kind = 0;
+			bool by_effect = false;
+			if (cmb.type == cPITFALL)
+				kind = 'o', by_effect = true;
+			else if (cmb.type == cSHALLOWWATER)
+				kind = ',', by_effect = true;
+			else if (iswater_type(cmb.type) && (layer == 0 || get_qr(layer == 1 ? qr_WATER_ON_LAYER_1 : qr_WATER_ON_LAYER_2)))
+				kind = '~', by_effect = true;
+			else if (isDamageType(cmb.type))
+				kind = 'x';
+			else if (isWarpType(cmb.type))
+				kind = 'w';
+			if (!kind)
+				continue;
+
+			for (int q = 0; q < 4; q++)
+			{
+				if (by_effect && !((cmb.walk >> 4) & (1 << q)))
+					continue;
+				if (cell(pos, q) != '#')
+					cell(pos, q) = kind;
+			}
+		}
+	}
+
+	for (word i = 0; i < scr.numFFC(); i++)
+	{
+		const ffcdata& ffc = scr.getFFC(i);
+		if (!ffc.data || (ffc.flags & ffc_changer) || !ffc.checkSolid())
+			continue;
+
+		int x0 = ffc.x.getInt(), y0 = ffc.y.getInt();
+		for (int y = std::max(0, y0 / 8); y < std::min(22, (y0 + scr.ffEffectHeight(i) + 7) / 8); y++)
+			for (int x = std::max(0, x0 / 8); x < std::min(32, (x0 + scr.ffEffectWidth(i) + 7) / 8); x++)
+				grid[y][x] = '#';
+	}
+
+	// Push blocks, on the layers blocks can be pushed on.
+	for (int layer = 0; layer <= (get_qr(qr_PUSHBLOCK_LAYER_1_2) ? 2 : 0); layer++)
+	{
+		if (layer && screens[layer] == screens[0])
+			continue;
+
+		for (int pos = 0; pos < 176; pos++)
+			if (is_push(const_cast<mapscr*>(screens[layer]), pos))
+				for (int q = 0; q < 4; q++)
+					cell(pos, q) = 'B';
+	}
+
+	return grid;
+}
+
+// The screen's dungeon doors, if it has them on `dmap_index`.
+static json dump_doors(const mapscr& scr, int dmap_index)
+{
+	json doors = json::array();
+	if (!screen_has_doors(scr, dmap_index))
+		return doors;
+
+	static const char* sides[] = {"up", "down", "left", "right"};
+	for (int side = 0; side < 4; side++)
+		if (scr.door[side] != dNONE)
+			doors.push_back({{"side", sides[side]}, {"door", scr.door[side]}, {"door_name", door_name(scr.door[side])}});
+	return doors;
+}
+
 void do_dump_screen_command(const char* quest_path, int map, int screen)
 {
 	load_quest_for_inspection(quest_path);
@@ -963,6 +1150,33 @@ void do_dump_screen_command(const char* quest_path, int map, int screen)
 
 		j["combos"].push_back(dump_combo_position(scr, pos));
 	}
+
+	// The same for layers 1 to 6, which is where much of a screen's solidity and many of its
+	// doors are. Each entry also has its layer.
+	j["layer_combos"] = json::array();
+	for (int layer = 1; layer <= 6; layer++)
+	{
+		const mapscr* s = layer_screen(scr, layer);
+		if (!s)
+			continue;
+
+		for (int pos = 0; pos < 176; pos++)
+		{
+			if (!s->data[pos] && !s->sflag[pos])
+				continue;
+
+			json c = dump_combo_position(*s, pos);
+			c["layer"] = layer;
+			j["layer_combos"].push_back(c);
+		}
+	}
+
+	j["walkability_legend"] = walkability_legend;
+	// Doors and walkability depend on the dmap the screen is shown on.
+	int dmap_index = dmap_for_screen(map, screen);
+	j["dmap"] = dmap_index;
+	j["doors"] = dump_doors(scr, dmap_index);
+	j["walkability"] = walkability_grid(scr, dmap_index);
 
 	j["secrets"] = json::array();
 	for (int i = 0; i < 128; i++)

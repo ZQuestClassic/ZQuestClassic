@@ -213,6 +213,39 @@ class TestZPlayer(unittest.TestCase):
         self.assertEqual([c['pos'] for c in changes], [31, 47])
         self.assertNotIn('becomes_when_only_16_31', changes[0])
 
+    def test_dump_screen_layers_and_walkability(self):
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+        if platform.system() == 'Windows':
+            raise unittest.SkipTest('zplayer does not print to stdout on Windows')
+
+        def dump(qst, map, screen):
+            p = run_target.check_run(
+                'zplayer', ['-headless', '-dump-screen', str(qst), str(map), str(screen)]
+            )
+            return json.loads(p.stdout)
+
+        # The torch puzzle's torches are on layer 1.
+        d = dump(root_dir / 'resources/quests/examples/trigger_example.qst', 0, 0x12)
+        torches = [c for c in d['layer_combos'] if c['type_name'] == 'Torch']
+        self.assertTrue(torches)
+        self.assertTrue(all(c['layer'] == 1 for c in torches))
+
+        # One character per quarter of a combo. The first quest's bombable wall at (9, 1) is
+        # solid.
+        d = dump(root_dir / 'tests/replays/classic_1st/classic_1st.qst', 0, 1)
+        grid = d['walkability']
+        self.assertEqual(len(grid), 22)
+        self.assertTrue(all(len(row) == 32 for row in grid))
+        self.assertEqual(grid[2][18:20], '##')
+        self.assertEqual(set(''.join(grid)) - set(d['walkability_legend']), set())
+
+        # A first-quest dungeon room with a locked door at the top: the door is in place, and
+        # solid, as when the hero enters the room.
+        d = dump(root_dir / 'tests/replays/classic_1st/classic_1st.qst', 1, 115)
+        self.assertEqual(d['doors'][0], {'side': 'up', 'door': 2, 'door_name': 'Locked'})
+        self.assertEqual(d['walkability'][2][14:18], '####')
+        self.assertEqual(d['walkability'][20][14:18], '....')
     def test_dump_region_trigger_graph(self):
         # How screens are found in a scrolling region. What links them is covered by the
         # trigger_graph tests of -test-zc.
