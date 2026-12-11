@@ -43,14 +43,17 @@ extern dword light_wave_clk;
 #define LIGHT_WAVE_CLK 0
 #endif
 
-// Scales val by perc/100, truncating like the original double math. The
-// volatile temp forces the product to round to a double before truncation,
-// so the result doesn't depend on per-target fusion/reassociation choices
-// made under -ffp-model=fast. Without it, light radii computed here differ
-// by a pixel between x86 and arm64, breaking cross-platform replays.
+// Scales val by perc/100, truncating. The math is spelled out one rounded step
+// at a time, with volatile temps, so no compiler can reorder it: under fast
+// math, `val * (perc/100.0)` was free to become `(val*0.01)*perc` (clang, on
+// every target) or `(val*perc)*0.01` (gcc), which truncate to different
+// integers for some inputs (ex: 29 at 100% is 28 vs 29). That made light radii
+// differ by a pixel, so replays failed. This keeps clang's order, which is what
+// existing replays expect.
 static int32_t scale_by_percent(int32_t val, int perc)
 {
-	volatile double prod = val * (perc/(double)100.0);
+	volatile double scaled = val * 0.01;
+	volatile double prod = scaled * perc;
 	return (int32_t)prod;
 }
 
