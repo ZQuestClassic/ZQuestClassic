@@ -1348,6 +1348,23 @@ class Game {
 	//   SETR D2 REFMSGDATA
 	internal messagedata LoadMessageData(int id);
 
+	// Adds a new message string to the quest, and returns it. It gets the next ID after
+	// the highest one ([NumMessages]), which is its [messagedata::ID].
+	//
+	// It has the same properties as a new string in the editor, and no text. To make it
+	// look like an existing string, use [messagedata::CopyStyle].
+	//
+	// Like other changes scripts make to quest data, the new string is not saved: it
+	// lasts until the quest is next loaded.
+	//
+	// Returns NULL if the quest can't hold more strings.
+	//
+	// @versionadded 3.0
+	// @zasm
+	//   GAME_CREATE_MESSAGE
+	//   SETR D2 REFMSGDATA
+	internal messagedata CreateMessage();
+
 	// Loads a dmapdata ref for dmap ID [dmap] to a [dmapdata] typed pointer.
 	//
 	// @zasm

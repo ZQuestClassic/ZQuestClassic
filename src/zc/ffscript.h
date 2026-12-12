@@ -816,6 +816,8 @@ static void do_triggersecret(const bool v);
 	static int32_t do_getSFX_pan();
 	
 	static void do_loadmessagedata(const bool v);
+	static void do_createmessagedata();
+	static void do_messagedata_copystyle();
 	static void do_messagedata_setstring(const bool v);
 	static void do_messagedata_getstring(const bool v);
 	

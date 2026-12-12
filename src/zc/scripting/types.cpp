@@ -901,6 +901,7 @@ constexpr EngineSubsystem getEngineSubsystemForRegister(int reg)
 		case MESSAGEDATAX:
 		case MESSAGEDATAY:
 		case MESSAGEDATA_SHADOW_TYPE:
+		case MESSAGEDATA_ID:
 		case MESSAGEDATA_SHADOW_COLOR:
 		case MESSAGEDATA_ICON_MORE_SPRITE:
 		case MESSAGEDATA_ICON_MORE_ANCHOR:

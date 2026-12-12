@@ -7061,6 +7061,31 @@ void FFScript::do_loadnpcdata(const bool v)
 		
 	else ri->npcdataref() = ID;
 }
+// Adds a string to the end of the quest's strings. The new one is the highest ID, so
+// nothing that refers to a string by ID is affected.
+void FFScript::do_createmessagedata()
+{
+	if (msg_count >= msg_strings_size)
+	{
+		scripting_log_error_with_context("Cannot create a message: the quest already has the most it can hold ({})", msg_strings_size - 1);
+		ri->msgdataref() = 0;
+		return;
+	}
+
+	int32_t id = msg_count++;
+	init_msgstr(&MsgStrings[id]);
+	MsgStrings[id].listpos = id;
+	ri->msgdataref() = id;
+}
+
+void FFScript::do_messagedata_copystyle()
+{
+	MsgStr* dest = checkMessageData(GET_REF(msgdataref));
+	MsgStr* src = checkMessageData(get_register(sarg1));
+	if (dest && src && dest != src)
+		dest->copyStyle(*src);
+}
+
 void FFScript::do_loadmessagedata(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
@@ -11941,6 +11966,13 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				FFScript::do_setDMapData_music(false); break;
 			case DMAPDATASETMUSICV: //command, string to load a music file
 				FFScript::do_setDMapData_music(true); break;
+
+			case GAME_CREATE_MESSAGE:
+				FFScript::do_createmessagedata();
+				break;
+			case MESSAGEDATA_COPY_STYLE:
+				FFScript::do_messagedata_copystyle();
+				break;
 
 			case LOADMESSAGEDATAR: //COMMAND
 				FFScript::do_loadmessagedata(false);

@@ -1014,6 +1014,7 @@ const char* scripting_get_zasm_register_context_string(int reg)
 		case MESSAGEDATA_ICON_SCROLLUP_X: return "messagedata::ScrollUpIconX";
 		case MESSAGEDATA_ICON_SCROLLUP_Y: return "messagedata::ScrollUpIconY";
 		case MESSAGEDATASEGMENTS: return "messagedata::Segments[]";
+		case MESSAGEDATA_ID: return "messagedata::ID";
 		case MESSAGEDATA_SHADOW_COLOR: return "messagedata::ShadowColor";
 		case MESSAGEDATA_SHADOW_TYPE: return "messagedata::ShadowType";
 		case MESSAGEDATASFX: return "messagedata::Sound";
@@ -1784,6 +1785,8 @@ const char* scripting_get_zasm_command_context_string(ASM_DEFINE command)
 		case LOADINFOSHOPR: return "Game->LoadInfoShopData()";
 		case LOADITEMDATAR: return "Game->LoadItemData()";
 		case LOADMESSAGEDATAR: return "Game->LoadMessageData()";
+		case GAME_CREATE_MESSAGE: return "Game->CreateMessage()";
+		case MESSAGEDATA_COPY_STYLE: return "messagedata::CopyStyle()";
 		case LOADNPCDATAR: return "Game->LoadNPCData()";
 		case LOADSAVEMENU: return "Game->LoadSaveMenu()";
 		case LOADSAVPORTAL: return "Game->LoadSavedPortal()";

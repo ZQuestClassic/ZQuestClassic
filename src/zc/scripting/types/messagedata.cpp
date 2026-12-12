@@ -272,6 +272,16 @@ int32_t messagedata_get_register(int32_t reg)
 				ret = 10000 * MsgStrings[ID].shadow_type;
 			break;
 		}
+		case MESSAGEDATA_ID:
+		{
+			int32_t ID = GET_REF(msgdataref);
+
+			if(BC::checkMessage(ID) != SH::_NoError)
+				ret = -10000;
+			else
+				ret = 10000 * ID;
+			break;
+		}
 		case MESSAGEDATA_SHADOW_COLOR:
 		{
 			int32_t ID = GET_REF(msgdataref);

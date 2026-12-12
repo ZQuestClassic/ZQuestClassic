@@ -42,13 +42,19 @@ enum MessageAnchor
 
 // For accessing and editing message strings (`Quests > Strings`).
 // 
-// Load with [Game->LoadMessageData].
+// Load with [Game->LoadMessageData], or add a new one with [Game->CreateMessage].
 //
 // @tutorial /tutorials/scc
 // @zasm_ref REFMSGDATA
 class messagedata {
 	// @delete
 	internal messagedata();
+
+	// The ID of this message, as used by [Game->LoadMessageData] and [Screen->Message].
+	//
+	// @versionadded 3.0
+	// @zasm_var MESSAGEDATA_ID
+	internal const int ID;
 
 	// The 'next' message, which will be automatically displayed when this
 	// message finishes.
@@ -349,4 +355,14 @@ class messagedata {
 	//   POP REFMSGDATA
 	//   MESSAGEDATASETSTRINGR D3
 	internal void Set(char32[] str);
+
+	// Copies the style of [other] to this message: everything but its text, [Next] and
+	// [ListPosition] (frame, font, position, size, sounds, portrait, icons, etc.).
+	//
+	// @versionadded 3.0
+	// @zasm
+	//   POP D3
+	//   POP REFMSGDATA
+	//   MESSAGEDATA_COPY_STYLE D3
+	internal void CopyStyle(messagedata other);
 }

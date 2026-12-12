@@ -1285,6 +1285,8 @@ enum ASM_DEFINE
 	GOTORANGES,
 
 	VIEWPORT_RESET_FOLLOW_SETTINGS,
+	GAME_CREATE_MESSAGE,
+	MESSAGEDATA_COPY_STYLE,
 
 	NUMCOMMANDS
 };
@@ -3547,6 +3549,7 @@ enum ASM_DEFINE
 
 #define COMBODATA_DELAY                       0x172F
 #define COMBODATA_CSET2_FLASH_DURATION        0x1730
+#define MESSAGEDATA_ID                        0x1731
 
 // fill in gap here
 
