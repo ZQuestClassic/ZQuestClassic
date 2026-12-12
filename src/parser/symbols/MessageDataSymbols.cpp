@@ -7,6 +7,10 @@ static AccessorTable MessageDataTable[] =
 	//name,                       tag,            rettype,   var,               funcFlags,  params,optparams
 	{ "Get",                        0,          ZTID_VOID,   -1,                   FL_INL,  { ZTID_ZMESSAGE, ZTID_FLOAT },{} },
 	{ "Set",                        0,          ZTID_VOID,   -1,                        0,  { ZTID_ZMESSAGE, ZTID_FLOAT },{} },
+	{ "CopyStyle",                  0,          ZTID_VOID,   -1,                        0,  { ZTID_ZMESSAGE, ZTID_ZMESSAGE },{} },
+	
+	{ "getID",                      0,         ZTID_FLOAT,   MESSAGEDATA_ID,            0,  { ZTID_ZMESSAGE },{} },
+	{ "setID",                      0,          ZTID_VOID,   MESSAGEDATA_ID,    FL_RDONLY,  { ZTID_ZMESSAGE, ZTID_FLOAT },{} },
 	
 	{ "getNext",                    0,         ZTID_FLOAT,   MESSAGEDATANEXT,           0,  { ZTID_ZMESSAGE },{} },
 	{ "setNext",                    0,          ZTID_VOID,   MESSAGEDATANEXT,           0,  { ZTID_ZMESSAGE, ZTID_FLOAT },{} },
@@ -97,5 +101,17 @@ void MessageDataSymbols::generateCode()
 	    RETURN(); 
         function->giveCode(code);
     }
+	// CopyStyle(messagedata other)
+	{
+		Function* function = getFunction("CopyStyle");
+		int32_t label = function->getLabel();
+		vector<shared_ptr<Opcode>> code;
+		addOpcode2 (code, new OPopRegister(new VarArgument(EXP2)));
+		LABELBACK(label);
+		POPREF();
+		addOpcode2 (code, new OMessageDataCopyStyle(new VarArgument(EXP2)));
+		RETURN();
+		function->giveCode(code);
+	}
 }
 

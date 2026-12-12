@@ -351,6 +351,8 @@ string ZScript::VarToString(int32_t ID)
 			return "SCREEN_FLAG";
 		case MAPDATA_FLAG:
 			return "MAPDATA_FLAG";
+		case MESSAGEDATA_ID:
+			return "MESSAGEDATA_ID";
 		
 		case REFMAPDATA: return "REFMAPDATA";
 		case REFSCREENDATA: return "REFSCREENDATA";
@@ -3576,6 +3578,16 @@ string OLoadInfoShopDataRegister::toString() const
 string OLoadMessageDataRegister::toString() const
 {
     return "LOADMESSAGEDATAR " + getArgument()->toString();
+}
+
+string OGameCreateMessage::toString() const
+{
+	return "GAME_CREATE_MESSAGE";
+}
+
+string OMessageDataCopyStyle::toString() const
+{
+	return "MESSAGEDATA_COPY_STYLE " + getArgument()->toString();
 }
 
 string OLoadDMapDataRegister::toString() const

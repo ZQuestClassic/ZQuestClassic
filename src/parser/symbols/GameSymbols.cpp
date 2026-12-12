@@ -168,6 +168,7 @@ static AccessorTable gameTable[] =
 	{ "LoadInfoShopData",           0,      ZTID_SHOPDATA,   -1,                   FL_INL,  { ZTID_GAME, ZTID_FLOAT },{} },
 	{ "LoadBitmapID",               0,        ZTID_BITMAP,   -1,                   FL_INL,  { ZTID_GAME, ZTID_FLOAT },{} },
 	{ "LoadMessageData",            0,      ZTID_ZMESSAGE,   -1,                   FL_INL,  { ZTID_GAME, ZTID_FLOAT },{} },
+	{ "CreateMessage",              0,      ZTID_ZMESSAGE,   -1,                        0,  { ZTID_GAME },{} },
 	{ "LoadDMapData",               0,      ZTID_DMAPDATA,   -1,                   FL_INL,  { ZTID_GAME, ZTID_FLOAT },{} },
 	{ "LoadDropset",                0,       ZTID_DROPSET,   -1,                   FL_INL,  { ZTID_GAME, ZTID_FLOAT },{} },
 	{ "LoadRNG",                    0,           ZTID_RNG,   -1,                   FL_INL,  { ZTID_GAME },{} },
@@ -588,6 +589,19 @@ void GameSymbols::generateCode()
 		//pop pointer, and ignore it
 		POPREF();
 		addOpcode2 (code, new OLoadMessageDataRegister(new VarArgument(EXP1)));
+		addOpcode2 (code, new OSetRegister(new VarArgument(EXP1), new VarArgument(REFMSGDATA)));
+		RETURN();
+		function->giveCode(code);
+	}
+	//messagedata CreateMessage(game)
+	{
+		Function* function = getFunction("CreateMessage");
+		int32_t label = function->getLabel();
+		vector<shared_ptr<Opcode>> code;
+		//pop pointer, and ignore it
+		ASSERT_NUL();
+		addOpcode2 (code, new OGameCreateMessage());
+		LABELBACK(label);
 		addOpcode2 (code, new OSetRegister(new VarArgument(EXP1), new VarArgument(REFMSGDATA)));
 		RETURN();
 		function->giveCode(code);

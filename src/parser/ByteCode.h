@@ -1770,8 +1770,9 @@
 
 #define SCREEN_FLAG             1658
 #define MAPDATA_FLAG            1659
+#define MESSAGEDATA_ID          1660
 
-#define LAST_BYTECODE           1660
+#define LAST_BYTECODE           1661
 
 //} END OF BYTECODE
 
@@ -4283,6 +4284,27 @@ namespace ZScript
 		Opcode* clone() const
 		{
 			return new OLoadMessageDataRegister(a->clone());
+		}
+	};
+
+	class OGameCreateMessage : public Opcode
+	{
+	public:
+		std::string toString() const;
+		Opcode* clone() const
+		{
+			return new OGameCreateMessage();
+		}
+	};
+
+	class OMessageDataCopyStyle : public UnaryOpcode
+	{
+	public:
+		OMessageDataCopyStyle(Argument *A) : UnaryOpcode(A) {}
+		std::string toString() const;
+		Opcode* clone() const
+		{
+			return new OMessageDataCopyStyle(a->clone());
 		}
 	};
 

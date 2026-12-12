@@ -11735,6 +11735,16 @@ int32_t get_register_slow(const int32_t arg)
 				ret = ((int32_t)MsgStrings[ID].listpos) * 10000;
 			break;
 		}	
+		case MESSAGEDATA_ID:
+		{
+			int32_t ID = ri->zmsgref;
+
+			if(BC::checkMessage(ID, "messagedata->ID") != SH::_NoError)
+				ret = -10000;
+			else
+				ret = 10000 * ID;
+			break;
+		}
 		case MESSAGEDATAVSPACE: //BYTE
 		{
 			int32_t ID = ri->zmsgref;	
@@ -33263,6 +33273,40 @@ void FFScript::do_loadnpcdata(const bool v)
 	else ri->npcdataref = ID;
 	//Z_eventlog("Script loaded npcdata with ID = %ld\n", ri->idata);
 }
+// Adds a string to the end of the quest's strings. The new one is the highest ID, so
+// nothing that refers to a string by ID is affected.
+void FFScript::do_createmessagedata()
+{
+	if (msg_count >= msg_strings_size)
+	{
+		Z_scripterrlog("Cannot create a message: the quest already has the most it can hold (%d)\n", msg_strings_size - 1);
+		ri->zmsgref = 0;
+		return;
+	}
+
+	int32_t id = msg_count++;
+	init_msgstr(&MsgStrings[id]);
+	MsgStrings[id].listpos = id;
+	ri->zmsgref = id;
+}
+
+void FFScript::do_messagedata_copystyle()
+{
+	int32_t refs[] = {(int32_t)ri->zmsgref, get_register(sarg1)};
+	for (int32_t ref : refs)
+	{
+		// 0 is NULL.
+		if (ref <= 0 || ref >= msg_strings_size)
+		{
+			Z_scripterrlog("Invalid messagedata passed to messagedata->CopyStyle: %d\n", ref);
+			return;
+		}
+	}
+
+	if (refs[0] != refs[1])
+		MsgStrings[refs[0]].copyStyle(MsgStrings[refs[1]]);
+}
+
 void FFScript::do_loadmessagedata(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
@@ -38123,6 +38167,13 @@ j_command:
 				FFScript::do_setDMapData_music(false); break;
 			case DMAPDATASETMUSICV: //command, string to load a music file
 				FFScript::do_setDMapData_music(true); break;
+
+			case GAME_CREATE_MESSAGE:
+				FFScript::do_createmessagedata();
+				break;
+			case MESSAGEDATA_COPY_STYLE:
+				FFScript::do_messagedata_copystyle();
+				break;
 
 			case LOADMESSAGEDATAR: //COMMAND
 				FFScript::do_loadmessagedata(false);
@@ -46948,6 +46999,56 @@ script_command ZASMcommands[NUMCOMMANDS+1]=
 
 	{"LOAD_FFC", 1, 0, 0, 0},
 
+	{ "NOT_IN_255_REPAIRSHIELD" },
+	{ "NOT_IN_255_SUBWIDG_CHECK_CONDITIONS" },
+	{ "NOT_IN_255_SUBWIDG_CHECK_VISIBLE" },
+	{ "NOT_IN_255_SCRTRIGGERCOMBO2" },
+	{ "NOT_IN_255_CMBTRIG_GET_LABEL" },
+	{ "NOT_IN_255_CMBTRIG_SET_LABEL" },
+	{ "NOT_IN_255_COMBOD_GET_TRIGGER" },
+	{ "NOT_IN_255_LOAD_INTERNAL_ARRAY" },
+	{ "NOT_IN_255_LOAD_INTERNAL_ARRAY_REF" },
+	{ "NOT_IN_255_SAVEMENU_GETNAME" },
+	{ "NOT_IN_255_SAVEMENU_SETNAME" },
+	{ "NOT_IN_255_SAVEMENU_REMOVE_OPT" },
+	{ "NOT_IN_255_SAVEMENU_ADD_OPT" },
+	{ "NOT_IN_255_SAVEMENU_SWAP_OPT" },
+	{ "NOT_IN_255_SAVEMENU_OPT_GET_STRING" },
+	{ "NOT_IN_255_SAVEMENU_OPT_SET_STRING" },
+	{ "NOT_IN_255_SAVEMENU_OPEN" },
+	{ "NOT_IN_255_LOADSAVEMENU" },
+	{ "NOT_IN_255_MUSICDATA_GETPATH" },
+	{ "NOT_IN_255_MUSICDATA_SETPATH" },
+	{ "NOT_IN_255_MUSICDATA_GETNAME" },
+	{ "NOT_IN_255_MUSICDATA_SETNAME" },
+	{ "NOT_IN_255_PLAY_MUSIC" },
+	{ "NOT_IN_255_LOADMUSICDATA" },
+	{ "NOT_IN_255_GETMUSICDATABYNAME" },
+	{ "NOT_IN_255_SUBDATA_OPEN" },
+	{ "NOT_IN_255_SUBDATA_CLOSE" },
+	{ "NOT_IN_255_DRAWMAPDATA" },
+	{ "NOT_IN_255_BMPDRAWMAPDATA" },
+	{ "NOT_IN_255_FFCTRIGGER" },
+	{ "NOT_IN_255_DRAWMINITILE" },
+	{ "NOT_IN_255_BMPDRAWMINITILE" },
+	{ "NOT_IN_255_NPC_SUMMON_MINION" },
+	{ "NOT_IN_255_NPC_SUMMON_MINION_LAYER" },
+	{ "NOT_IN_255_CREATEWEAPDATA" },
+	{ "NOT_IN_255_WEAPDATA_COPY" },
+	{ "NOT_IN_255_WEAPDATA_APPLY" },
+	{ "NOT_IN_255_MARK_TYPE_VARG" },
+	{ "NOT_IN_255_SAVEMENU_REMOVE_MISCTEXT" },
+	{ "NOT_IN_255_SAVEMENU_ADD_MISCTEXT" },
+	{ "NOT_IN_255_SAVEMENU_SWAP_MISCTEXT" },
+	{ "NOT_IN_255_SAVEMENU_MISCTEXT_GET_STRING" },
+	{ "NOT_IN_255_SAVEMENU_MISCTEXT_SET_STRING" },
+	{ "NOT_IN_255_GOTOTABLE" },
+	{ "NOT_IN_255_GOTORANGES" },
+	{ "NOT_IN_255_VIEWPORT_RESET_FOLLOW_SETTINGS" },
+
+	{ "GAME_CREATE_MESSAGE", 0, 0, 0, 0 },
+	{ "MESSAGEDATA_COPY_STYLE", 1, 0, 0, 0 },
+
 	{ "", 0, 0, 0, 0 }
 };
 
@@ -47085,6 +47186,7 @@ script_variable ZASMVars[]=
 	{ "SCREEN_DRAW_ORIGIN",SCREEN_DRAW_ORIGIN,         0,             0 },
 	{ "SCREEN_FLAG",SCREEN_FLAG,         0,             0 },
 	{ "MAPDATA_FLAG",MAPDATA_FLAG,         0,             0 },
+	{ "MESSAGEDATA_ID", MESSAGEDATA_ID, 0, 0 },
 	{ "CURDSCR",           CURDSCR,              0,             0 },
 	{ "CURDMAP",           CURDMAP,              0,             0 },
 	{ "COMBODD",           COMBODD,              0,             0 },
