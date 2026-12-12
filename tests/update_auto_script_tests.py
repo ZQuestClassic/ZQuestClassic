@@ -1,6 +1,6 @@
-# Generates and updates replay tests for the scripts in `tests/scripts/playground/auto`
+# Generates and updates replay tests for the scripts in `tests/scripts/auto`
 #
-# The replay tests this script generates are `tests/replays/playground/auto_*.zplay`
+# The replay tests this script generates are `tests/replays/auto/auto_*.zplay`
 #
 # When adding or modifying existing scripts in the `auto` folder, you must
 # run this script. See tests/scripts/README.md for more information.
@@ -29,7 +29,7 @@ from replays import ReplayTestResults
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
-auto_replays_dir = root_dir / 'tests/replays/playground'
+auto_replays_dir = root_dir / 'tests/replays/auto'
 qst_path = auto_tests_qst.QST_PATH
 tmp_dir = root_dir / '.tmp/update_auto_script_tests'
 is_ci = 'CI' in os.environ
@@ -302,7 +302,7 @@ def update_auto_script_tests():
 
 
 parser = argparse.ArgumentParser(
-    description='Generates and updates replay tests for the scripts in `tests/scripts/playground/auto`'
+    description='Generates and updates replay tests for the scripts in `tests/scripts/auto`'
 )
 parser.add_argument(
     '--test',

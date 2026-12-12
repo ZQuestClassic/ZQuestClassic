@@ -104,7 +104,7 @@ jobs:
             config: RelWithDebInfo
             # Mac runners are slower, and if we were paying for Actions are 10x more expensive than linux.
             # So let's test a subset of replays.
-            extra-args: --filter playground --filter misc --filter terror
+            extra-args: --filter playground --filter auto/ --filter misc --filter terror
           - runs-on: ubuntu-22.04
             arch: x64
             compiler: clang
@@ -326,6 +326,7 @@ jobs:
           --test_results_folder .tmp/test_results
           --filter classic_1st_lvl1
           --filter playground
+          --filter auto/
           --filter freedom_in_chains
           --filter terror_of_necromancy_demo6_05_of_54
           --filter stellar_seas_intro

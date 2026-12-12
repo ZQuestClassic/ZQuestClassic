@@ -1179,11 +1179,11 @@ TestResults test_debugger([[maybe_unused]] bool verbose)
 	});
 
 	TEST("scopes.zplay", tr, [](){
-		return run_replay_test(run_scopes_replay_coroutine(), test_dir + "/replays/playground/auto_scopes.zplay");
+		return run_replay_test(run_scopes_replay_coroutine(), test_dir + "/replays/auto/auto_scopes.zplay");
 	});
 
 	TEST("call_limit.zplay", tr, [](){
-		bool success = run_replay_test(run_call_limit_replay_coroutine(), test_dir + "/replays/playground/auto_call_limit.zplay");
+		bool success = run_replay_test(run_call_limit_replay_coroutine(), test_dir + "/replays/auto/auto_call_limit.zplay");
 		// The test left the debugger stepping out of a script that then ended. Nothing is left to
 		// step through, so the debugger must have gone back to just playing. The game exits right
 		// after that script ends, so this can only be checked here.

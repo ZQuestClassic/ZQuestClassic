@@ -122,6 +122,7 @@ def replay_tests(ctx: CiContext, args):
         base_cmd.extend(
             [
                 "--filter=playground",
+                "--filter=auto/",
                 "--filter=keys.zplay",
                 "--filter=yuurand_riviere.zplay",
                 "--filter=crucible_quest_short",
@@ -135,6 +136,7 @@ def replay_tests(ctx: CiContext, args):
         base_cmd.extend(
             [
                 "--filter=playground",
+                "--filter=auto/",
                 "--filter=keys.zplay",
                 "--filter=yuurand_riviere.zplay",
                 "--filter=crucible_quest_short",

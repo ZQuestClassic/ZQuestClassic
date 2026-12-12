@@ -192,11 +192,7 @@ class TestZEditor(unittest.TestCase):
         test_cases = [
             (
                 root_dir / 'tests/replays/playground/playground.qst',
-                [
-                    path
-                    for path in (root_dir / 'tests/replays/playground').glob('*.zplay')
-                    if not path.name.startswith('auto_')
-                ],
+                list((root_dir / 'tests/replays/playground').glob('*.zplay')),
             ),
             (
                 root_dir / 'tests/replays/z3/z3.qst',

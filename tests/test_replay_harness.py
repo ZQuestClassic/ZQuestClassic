@@ -40,7 +40,7 @@ from replays import (
 import replays as replays_module
 import update_replay_fps
 
-playground_dir = script_dir / 'replays/playground'
+auto_replays_dir = script_dir / 'replays/auto'
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -779,7 +779,7 @@ def test_make_replay_batches_unique_basenames_per_batch():
 
 ASSERT_FAILED_EXIT_CODE = 120
 
-# Small playground replays (66 frames each) used as known-good batch members.
+# Small auto test replays (66 frames each) used as known-good batch members.
 GOOD_REPLAYS = [
     'auto_init_scripts',
     'auto_bug_convert_rgb',
@@ -831,10 +831,10 @@ def _batch_result(output_dir: Path, name: str):
 
 
 def _make_corrupt_copy(name: str, dst: Path) -> Path:
-    """Copy a playground replay, repoint its quest to an absolute path (so it loads from any
+    """Copy an auto test replay, repoint its quest to an absolute path (so it loads from any
     directory) and append a bogus trailing step. The extra step makes the replay log longer
     than what the engine records, a deterministic assert failure."""
-    lines = (playground_dir / f'{name}.zplay').read_text().splitlines()
+    lines = (auto_replays_dir / f'{name}.zplay').read_text().splitlines()
     out_lines = []
     last_frame = 0
     for line in lines:
@@ -857,7 +857,7 @@ def test_batch_runs_all_replays_in_one_process(tmp_path, build_folder):
     out = tmp_path / 'out'
     out.mkdir()
     batch_file = tmp_path / 'list.txt'
-    _write_batch_file(batch_file, [playground_dir / f'{n}.zplay' for n in GOOD_REPLAYS])
+    _write_batch_file(batch_file, [auto_replays_dir / f'{n}.zplay' for n in GOOD_REPLAYS])
 
     p = _run_batch(batch_file, out, build_folder)
 
@@ -876,9 +876,9 @@ def test_batch_continues_and_reports_after_a_failure(tmp_path, build_folder):
     _write_batch_file(
         batch_file,
         [
-            playground_dir / 'auto_init_scripts.zplay',
+            auto_replays_dir / 'auto_init_scripts.zplay',
             bad,
-            playground_dir / 'auto_bug_empty_constructor.zplay',
+            auto_replays_dir / 'auto_bug_empty_constructor.zplay',
         ],
     )
 
@@ -899,9 +899,9 @@ def test_batch_skips_missing_replay_without_hanging(tmp_path, build_folder):
     _write_batch_file(
         batch_file,
         [
-            playground_dir / 'auto_init_scripts.zplay',
+            auto_replays_dir / 'auto_init_scripts.zplay',
             tmp_path / 'does_not_exist.zplay',
-            playground_dir / 'auto_bug_empty_constructor.zplay',
+            auto_replays_dir / 'auto_bug_empty_constructor.zplay',
         ],
     )
 
@@ -919,7 +919,7 @@ def test_batch_honors_per_replay_frame_limit(tmp_path, build_folder):
     out.mkdir()
     batch_file = tmp_path / 'list.txt'
     # auto_init_scripts is 66 frames; cap it at 20.
-    _write_batch_file(batch_file, [(playground_dir / 'auto_init_scripts.zplay', 20)])
+    _write_batch_file(batch_file, [(auto_replays_dir / 'auto_init_scripts.zplay', 20)])
 
     p = _run_batch(batch_file, out, build_folder)
 

@@ -246,7 +246,7 @@ parser.add_argument(
 parser.add_argument(
     '--reuse_auto_tests_qst',
     action='store_true',
-    help='Play the existing tests/replays/playground/auto_tests.qst as is, instead of '
+    help='Play the existing tests/replays/auto/auto_tests.qst as is, instead of '
     'generating it with this build. For a baseline run with another build, which must '
     'play the same quest as the run it is compared against.',
 )
@@ -1060,7 +1060,7 @@ if sys.stdout.isatty() and not is_ci and interactive:
             )
 # Cap the duration in CI, in case it somehow never ends.
 # Only now, so --print_shards and re-opening old results don't need zeditor.
-if any(auto_tests_qst.uses_quest(r.path, r.meta['qst']) for r in replays):
+if any(auto_tests_qst.uses_quest(r.path) for r in replays):
     try:
         auto_tests_qst.ensure(args.build_folder, reuse=args.reuse_auto_tests_qst)
     except:

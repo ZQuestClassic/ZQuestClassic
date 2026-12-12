@@ -80,10 +80,10 @@ build/Release/zplayer -headless -replay <file.zplay> -frame 0 \
 
 ```bash
 # Quick set (fast):
-python tests/run_replay_tests.py --filter playground --filter z3 --filter misc --build_folder build/Release
+python tests/run_replay_tests.py --filter playground --filter auto/ --filter z3 --filter misc --build_folder build/Release
 
 # A specific replay (pass an ABSOLUTE path; relative paths fail to load):
-python tests/run_replay_tests.py --build_folder build/Release "$PWD/tests/replays/playground/auto_bug_mod_int_min.zplay"
+python tests/run_replay_tests.py --build_folder build/Release "$PWD/tests/replays/auto/auto_bug_mod_int_min.zplay"
 ```
 
 Useful flags: `--jit`/`--no-jit` (default jit on), `--optimize-zasm`/`--no-optimize-zasm`
@@ -96,7 +96,7 @@ Useful flags: `--jit`/`--no-jit` (default jit on), `--optimize-zasm`/`--no-optim
 
 ## Auto script tests (the easy way to add a scripted test)
 
-Each `tests/scripts/playground/auto/<name>.zs` is a `generic script <name>` that
+Each `tests/scripts/auto/<name>.zs` is a `generic script <name>` that
 `#include "auto/test_runner.zs"`, calls `Test::Init()` first and `Test::End()` last.
 Helpers: `Test::Init()`, `Test::End()`, `Test::AssertEqual(actual, expected)`,
 `Test::Assert(cond)`, `Test::Fail(msg)`. Assertion failures print and `Game->Exit()`.
@@ -108,7 +108,7 @@ python tests/update_auto_script_tests.py --test   # just run them, no update
 
 - This regenerates `auto_tests.qst`, so other auto replays may churn. That's expected
   when adding/changing a script — commit them with it.
-- Auto tests don't run in `playground.qst`: `auto_tests.qst` and `auto.zs` are generated
+- Auto tests run in their own quest, not `playground.qst`: `auto_tests.qst` and `auto.zs` are generated
   (from the classic quest template and `auto_tests_quest.zs`,
   by `tests/lib/auto_tests_qst.py`) and ignored by git: never commit them.
   `run_replay_tests.py` generates the quest before running auto replays. A test that
@@ -163,7 +163,7 @@ build/Release/zplayer -headless -test <qst> <dmap> <scr> \
 - **The `-no-optimize-zasm` CI pass exists to catch JIT bugs the optimizer hides** — the
   optimizer often rewrites away the exact bytecode pattern that triggers a JIT bug, so the
   default suite (optimizer on) misses them. `ci.py replay-tests --no-optimize-zasm` /
-  `test.yml` run the playground subset with the optimizer off.
+  `test.yml` run the playground and auto subsets with the optimizer off.
 - The `const` type modifier only makes that variable unassignable - it does not prevent
   modifying the variable's fields.
 

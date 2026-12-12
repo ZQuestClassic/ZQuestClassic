@@ -88,7 +88,7 @@ cmake --build build_emscripten --config Release -t web
 You can run a small, quick set of replays like this:
 
 ```bash
-python tests/run_replay_tests.py --filter playground --filter z3 --filter misc --build_folder build/Release
+python tests/run_replay_tests.py --filter playground --filter auto/ --filter z3 --filter misc --build_folder build/Release
 ```
 
 where the builder folder is a path to where the zplayer executable is.

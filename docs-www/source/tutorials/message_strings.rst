@@ -264,7 +264,7 @@ The first test script shows examples for writing in both the ASCII and binary en
 .. only:: html
 
    .. zscript::
-      :url: https://raw.githubusercontent.com/ZQuestClassic/ZQuestClassic/refs/heads/main/tests/scripts/playground/auto/tango.zs
+      :url: https://raw.githubusercontent.com/ZQuestClassic/ZQuestClassic/refs/heads/main/tests/scripts/auto/tango.zs
 
 
 The second test script shows just writing SCCs in the binary encoding:
@@ -272,7 +272,7 @@ The second test script shows just writing SCCs in the binary encoding:
 .. only:: html
 
    .. zscript::
-      :url: https://raw.githubusercontent.com/ZQuestClassic/ZQuestClassic/refs/heads/main/tests/scripts/playground/auto/scc.zs
+      :url: https://raw.githubusercontent.com/ZQuestClassic/ZQuestClassic/refs/heads/main/tests/scripts/auto/scc.zs
 
 
 Example: Reading SCCs

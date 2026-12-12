@@ -58,7 +58,6 @@ replays_dir = root_dir / 'tests' / 'replays'
 
 sys.path.append(str(root_dir / 'tests'))
 from lib import auto_tests_qst
-from lib.replay_helpers import read_replay_meta
 
 # name -> (jit, precompile, optimize_zasm)
 MODES = {
@@ -525,8 +524,7 @@ def main():
     def uses_auto_tests_qst(bench: dict) -> bool:
         if bench['kind'] == 'test':
             return replays_dir / bench['qst'] == auto_tests_qst.QST_PATH
-        meta = read_replay_meta(bench['path'])
-        return auto_tests_qst.uses_quest(bench['path'], meta['qst'])
+        return auto_tests_qst.uses_quest(bench['path'])
 
     if any(uses_auto_tests_qst(b) for b in benchmarks):
         auto_tests_qst.ensure(args.build_folder)

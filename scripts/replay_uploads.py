@@ -1047,6 +1047,8 @@ def make_coverage_csv():
     for path in (root_dir / 'tests/replays').rglob('*.zplay'):
         if 'playground' in str(path):
             continue
+        if path.parent.name == 'auto':
+            continue
         if 'z3' in str(path):
             continue
         if 'misc' in str(path):

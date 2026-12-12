@@ -142,7 +142,7 @@ TestResults test_parser([[maybe_unused]] bool verbose)
 	CHECK(test_zc_arg > 0);
 	std::string test_dir = zapp_get_arg_string(test_zc_arg + 1);
 
-	auto results = runCompiler(test_dir + "/scripts/playground/auto/scopes.zs");
+	auto results = runCompiler(test_dir + "/scripts/auto/scopes.zs");
 	if (!results->success)
 	{
 		tr.failed++;
@@ -150,7 +150,7 @@ TestResults test_parser([[maybe_unused]] bool verbose)
 	}
 
 	TEST("export metadata", tr, [&]{
-		// tests/scripts/playground/auto/scopes.zs exports three instance
+		// tests/scripts/auto/scopes.zs exports three instance
 		// variables in the `scopes` script. Instance slots: `this` = 0,
 		// script_scoped_local = 1, then the exports in declaration order.
 		auto& dsd = results->zasmCompilerResult.theScripts.at("scopes");
@@ -497,7 +497,7 @@ TestResults test_parser([[maybe_unused]] bool verbose)
 		std::string scopes_fname;
 		for (const auto& fname : debugData.source_files)
 		{
-			if (fname.path.ends_with("tests/scripts/playground/auto/scopes.zs"))
+			if (fname.path.ends_with("tests/scripts/auto/scopes.zs"))
 			{
 				scopes_fname = fname.path;
 				break;
@@ -531,7 +531,7 @@ TestResults test_parser([[maybe_unused]] bool verbose)
 		{
 			resolveScope(debugData, "Trace", scope); // internal
 			resolveScope(debugData, "Above", scope); // std
-			resolveSymbol(debugData, "globalThing", scope); // tests/scripts/playground/auto/global_objects.zs
+			resolveSymbol(debugData, "globalThing", scope); // tests/scripts/auto/global_objects.zs
 
 			const DebugSymbol* symbol = resolveSymbol(debugData, "GLOBAL_VAR_NEVER_SHADOWED", scope);
 			if (symbol != global_var_never_shadowed)
