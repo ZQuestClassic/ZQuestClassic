@@ -58,6 +58,6 @@ Function Function #4
 
 Function Function #5
    43: SETR            D0               LINKX       [Block 0 -> ]
-   44: TRACER          D0
+   44: TRACER          LINKX
    45: TRACER          D0
    46: RETURNFUNC

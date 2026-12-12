@@ -5,7 +5,7 @@ Finished optimizing scripts:
 	[load_store] saved 0 instr (0.0%)
 	[setv_pushr] saved 3088 instr (3.0%)
 	[setr_pushr] saved 1254 instr (1.2%)
-	[stack] saved 412 instr (0.4%)
+	[stack] saved 408 instr (0.4%)
 	[spurious_branches] saved 0 instr (0.0%)
 	[reduce_comparisons] saved 2852 instr (2.8%)
 	[propagate_values] saved 1437 instr (1.4%)
@@ -13,4 +13,4 @@ Finished optimizing scripts:
 	[strength_reduce] improved 164 instances
 	[unreachable_blocks_2] saved 303 instr (0.3%)
 	[dead_code] saved 1694 instr (1.7%)
-	[total] saved 11188 instr (11.0%)
+	[total] saved 11184 instr (10.9%)

@@ -20,7 +20,7 @@ Function Function #1
    15: NOP                                          [Block 0 -> ]
    16: TRACER          LINKX
    17: SETR            D3               LINKY
-   18: TRACER          D3
+   18: TRACER          LINKY
    19: TRACER          D3
    20: RETURNFUNC
 

@@ -739,6 +739,16 @@ static bool optimize_stack(OptContext& ctx)
 				if (command == CALLFUNC)
 					break;
 
+				// Commands can write to registers that aren't among their arguments: loading or
+				// creating an object sets its type's object register (LOADMESSAGEDATAR sets
+				// REFMSGDATA), which nothing here knows about. Only D registers have their
+				// implicit uses listed (get_command_implicit_dependencies), so for any other
+				// register keep the stack usage unless every command in between is known to
+				// write nothing but its arguments.
+				bool is_d_reg = reg >= D(0) && reg < D(INITIAL_D);
+				if (!is_d_reg && !command_is_pure(command) && !one_of(command, PUSHR, PUSHV, PUSHARGSR, PUSHARGSV, POP, POPARGS))
+					break;
+
 				// These commands access the stack relative to the stack pointer. Removing
 				// the PUSHR would shift the stack pointer for them, so they could read or
 				// write the wrong slot. Be conservative and keep the stack usage.
@@ -1252,6 +1262,23 @@ static void simulate(OptContext& ctx, SimulationState& state)
 
 		default:
 			command_handled = false;
+			// Commands can write to registers that aren't among their arguments: loading or
+			// creating an object sets its type's object register (LOADMESSAGEDATAR sets
+			// REFMSGDATA), and many change engine state that other registers read. Only D
+			// registers have their implicit uses listed (get_command_implicit_dependencies),
+			// so unless the command is known to write nothing but its arguments, forget
+			// every value that stands for some other register.
+			if (!command_is_pure(command))
+			{
+				auto forget = [](SimulationValue& v){
+					if (v.is_register() && !IS_GENERIC_REG(v.data))
+						v = {ValueType::Unknown};
+				};
+				for (auto& v : state.stack)
+					forget(v);
+				for (int i = 0; i < INITIAL_D; i++)
+					forget(state.d[i]);
+			}
 	}
 
 	for_every_register_side_effect(C(state.pc), [&]([[maybe_unused]] bool read, bool write, int reg, int argn){

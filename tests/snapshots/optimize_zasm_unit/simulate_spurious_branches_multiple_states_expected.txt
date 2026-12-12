@@ -7,38 +7,50 @@
 2: POP             D0              
 	side_effects
 3: READPODARRAYV   D2               70000  
+	D0 = ?
 	side_effects
 4: PUSHR           D2              
+	D0 = ?
 	side_effects
 5: SETV            D2               20000  
+	D0 = ?
 	D2 = 20000
 	side_effects
 6: POP             D3              
+	D0 = ?
 	D2 = 20000
 	side_effects
 7: COMPARER        D2               D3     
+	D0 = ?
 	D2 = 20000
 	side_effects
 8: SETTRUEI        D2              
+	D0 = ?
 	D2 = D3 I== 20000
 	side_effects
 9: COMPAREV        D2               1      
+	D0 = ?
 	D2 = D3 I== 20000
 	side_effects
 10: GOTOMORE        22              
+	D0 = ?
 	D2 = D3 I== 20000
 	side_effects
 inferred D2: 10000
 22: SETMOREI        D2              
+	D0 = ?
 	D2 = 10000
 	D3 = 20000
 23: COMPAREV        D2               1      
+	D0 = ?
 	D2 = 10000
 	D3 = 20000
 24: GOTOMORE        27              
+	D0 = ?
 	D2 = 10000
 	D3 = 20000
 27: QUIT           
+	D0 = ?
 	D2 = 10000
 	D3 = 20000
 	side_effects
