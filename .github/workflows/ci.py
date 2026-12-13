@@ -740,6 +740,7 @@ def replay_tests(ctx: CiContext, args):
         base_cmd.extend(
             [
                 "--filter=playground",
+                "--filter=auto/",
                 "--filter=keys.zplay",
                 "--no-jit",
                 "--no-headless",
@@ -938,6 +939,10 @@ def collect_replay_baseline(ctx: CiContext, args):
             f'--test_results_folder={baseline_results_dir}',
             f'--ci={args.runs_on}_{ctx.arch}',
             '--no_report_on_failure',
+            # The auto tests quest this job generated (see tests/lib/auto_tests_qst.py),
+            # not one compiled by the baseline build: the report compares how the
+            # builds play the same replays of the same quests.
+            '--reuse_auto_tests_qst',
             *replay_args,
         ]
         logger.info(f"Running: {shlex.join(str(c) for c in cmd)}")

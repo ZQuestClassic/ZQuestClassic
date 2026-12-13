@@ -346,9 +346,12 @@ def load_replays(replay_paths: list[Path], relative_to: Path) -> list[Replay]:
         meta = read_replay_meta(path)
         frames = meta['frames']
 
-        if meta['qst'] == 'playground.qst' and meta['version'] != 'latest':
+        if (
+            meta['qst'] in ('playground.qst', 'auto_tests.qst')
+            and meta['version'] != 'latest'
+        ):
             raise Exception(
-                f'all playground.qst replays must set version to "latest": {path}'
+                f'all {meta["qst"]} replays must set version to "latest": {path}'
             )
         replay = Replay(
             name=name,

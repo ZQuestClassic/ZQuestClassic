@@ -1,8 +1,0 @@
-Compiling 'instant_reload_on_death.zs'
-Pass 1: Parsing
-Pass 2: Preprocessing
-Pass 3: Registration
-Pass 4: Analyzing Code
-ZQ_BUFFER Line 11 @ Columns 21-25 - Error S009: Variable CB_A has not been declared.
-Failure!
-Compile finished with exit code '9' (compiled with errors)

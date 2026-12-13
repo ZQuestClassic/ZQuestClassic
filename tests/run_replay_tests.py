@@ -27,6 +27,9 @@
 # To run just the tests containing a substring, run:
 #   python tests/run_replay_tests.py --filter playground
 #
+# The auto tests quest isn't checked in: it is generated with the build being tested
+# before any replay that uses it runs. See tests/lib/auto_tests_qst.py.
+#
 # Add `--frame <frame #>` to run the test only up to the specified frame.
 # Instead of the command line, you can also use the ZC > Replay menu.
 
@@ -70,6 +73,7 @@ from compare_replays import (
     start_webserver,
 )
 from github import Github
+from lib import auto_tests_qst
 from lib.replay_helpers import read_replay_meta
 from replays import (
     Replay,
@@ -199,6 +203,13 @@ parser.add_argument('--not_interactive', action='store_true', default=is_agent o
 parser.add_argument('--extra_args')
 parser.add_argument(
     '--for_dev_server', action=argparse.BooleanOptionalAction, default=False
+)
+parser.add_argument(
+    '--reuse_auto_tests_qst',
+    action='store_true',
+    help='Play the existing tests/replays/auto/auto_tests.qst as is, instead of '
+    'generating it with this build. For a baseline run with another build, which must '
+    'play the same quest as the run it is compared against.',
 )
 
 
@@ -804,6 +815,9 @@ def prompt_to_create_compare_report(failing_test_results_list: list[ReplayTestRe
             '--root_replays_folder',
             str(replays_dir),
             '--retries=2',
+            # Play the same auto tests quest as the failing run, not one compiled by
+            # the baseline build.
+            '--reuse_auto_tests_qst',
             *get_args_for_collect_baseline_from_test_results([test_results_path]),
         ]
         if not args.jit:
@@ -1048,6 +1062,15 @@ def on_update(progress: RunReplayTestsProgress):
 
     display.on_update(progress)
 
+
+# Only now, so --print_shards and re-opening old results don't need zeditor.
+if any(auto_tests_qst.uses_quest(r.path) for r in replays):
+    try:
+        auto_tests_qst.ensure(args.build_folder, reuse=args.reuse_auto_tests_qst)
+    except:
+        if is_web:
+            webserver_p.kill()
+        raise
 
 # Cap the duration in CI, in case it somehow never ends.
 timeout = is_ci

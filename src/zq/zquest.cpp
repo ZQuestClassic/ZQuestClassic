@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <cstring>
 #include <sstream>
+#include <fstream>
 #include <chrono>
 #include <ctype.h>
 #include <assert.h>
@@ -26197,12 +26198,35 @@ int32_t main(int32_t argc,char **argv)
 		set_headless_mode();
 		FFCore.initIncludePaths();
 
-		int load_ret = load_quest(argv[smart_assign_arg + 1], false);
+		// Options that change the quest before it is compiled, so a quest can be built
+		// from a template in one step:
+		//   -new-from <template.qst>: don't load <qst> - start a new quest from this
+		//     template, as File > New does with its default options, and save it as <qst>.
+		//   -script <file>: compile this file's text instead of the quest's script buffer,
+		//     and keep it as the new buffer.
+		int load_ret;
+		int new_from_arg = used_switch(argc, argv, "-new-from");
+		if (new_from_arg > 0 && new_from_arg + 1 < argc)
+			load_ret = load_tileset(argv[new_from_arg + 1], TILESET_NEW_QUEST_DEFAULTS);
+		else
+			load_ret = load_quest(argv[smart_assign_arg + 1], false);
 		bool success = load_ret == qe_OK;
 		if (!success)
 		{
 			printf("Failed to load quest: %d\n", load_ret);
 			exit(1);
+		}
+
+		int script_arg = used_switch(argc, argv, "-script");
+		if (script_arg > 0 && script_arg + 1 < argc)
+		{
+			std::ifstream file(argv[script_arg + 1], std::ios::binary);
+			if (!file)
+			{
+				printf("Failed to read script: %s\n", argv[script_arg + 1]);
+				exit(1);
+			}
+			zScript.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
 		}
 
 		success = do_compile_and_slots(2, false);

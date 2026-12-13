@@ -83,7 +83,7 @@ class TestZScript(unittest.TestCase):
 
     def test_zscript_compiler_expected_zasm(self):
         for script_path in test_scripts_dir.rglob('*.zs'):
-            if script_path.name in ['auto.zs', 'playground.zs']:
+            if script_path.name in ['auto.zs', 'auto_tests_quest.zs', 'playground.zs']:
                 continue
 
             with self.subTest(msg=f'compile {script_path.name}'):
