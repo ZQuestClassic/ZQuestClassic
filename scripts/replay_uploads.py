@@ -80,6 +80,20 @@
 # its own part of the list, for the workflow to put together, and runs with just the
 # qst of each quest.
 #
+# Players upload more than can be run on every change, so a pin also says how much of
+# its baseline to run: `assert_frames`, the frame an --assert stops at, which is 0 for a
+# replay that is skipped. (--full_length runs every baseline to its end; so do --update
+# and --replay.) They are chosen by what code each replay covers, to fit a set number of
+# frames in total: see scripts/replay_uploads_coverage.py. That needs a second build,
+# which counts the code that runs (cmake -DWANT_REPLAY_COVERAGE=ON, clang only). Give
+# it to the rebuild above as --coverage_build_folder, or choose again for the list as
+# it is:
+#
+#   python scripts/replay_uploads.py --update_assert_frames --coverage_build_folder <folder>
+#
+# With --shard both only write what they measured to --coverage_file, since choosing
+# takes every shard's.
+#
 # Two things keep a baseline trustworthy. First, --update records with the JIT and
 # ZASM optimizer disabled. When building or refreshing the list, each replay that
 # updates is then asserted with both enabled. Those that fail are asserted again with
@@ -126,6 +140,7 @@ replays_dir = (root_dir / '.tmp/replay_uploads').resolve()
 os.sys.path.append(str((root_dir / 'tests/lib').absolute()))
 os.sys.path.append(str((root_dir / 'tests').absolute()))
 import replay_helpers
+import replay_uploads_coverage
 
 from replays import ReplayTestResults
 
@@ -157,6 +172,26 @@ parser.add_argument(
     '--refresh_known_good',
     action='store_true',
     help='Re-record the baselines of the known good replays. Fails if any no longer pass',
+)
+parser.add_argument(
+    '--update_assert_frames',
+    action='store_true',
+    help='Choose again how much of each known good replay an --assert runs (its assert_frames), from the code each one covers. Needs --coverage_build_folder',
+)
+parser.add_argument(
+    '--coverage_build_folder',
+    help='The folder containing a zplayer built with WANT_REPLAY_COVERAGE. With --update_known_good, also choose the assert_frames of the rebuilt list',
+)
+parser.add_argument(
+    '--coverage_file',
+    type=Path,
+    default=root_dir / '.tmp/replay_uploads_coverage.zip',
+    help='Where to write what code each replay covers, when measuring with --coverage_build_folder',
+)
+parser.add_argument(
+    '--full_length',
+    action='store_true',
+    help='Assert every known good replay to the end of its baseline, whatever its assert_frames',
 )
 parser.add_argument(
     '--only',
@@ -705,6 +740,87 @@ def get_known_good_replays() -> dict[str, dict]:
     return json.loads(args.known_good_file.read_text())
 
 
+# How many frames of a known good replay an --assert runs: all of its baseline, unless
+# its pin says otherwise.
+def get_assert_frames(pin: dict) -> int:
+    return min(pin.get('assert_frames', pin['frames']), pin['frames'])
+
+
+# Plays the given updated copies with the build that counts the code that runs, and
+# writes what each one covers at set frames to --coverage_file (see
+# scripts/replay_uploads_coverage.py). Returns that, by replay key. A replay that does
+# not pass with that build is left out, since what it covered is then not what CI runs.
+def measure_coverage(original_keys: list[str], updated_paths: list[Path]) -> dict:
+    snapshots_dir = args.test_results_folder.with_name(
+        f'{args.test_results_folder.name}_coverage_snapshots'
+    )
+    if snapshots_dir.exists():
+        shutil.rmtree(snapshots_dir)
+    snapshots_dir.mkdir(parents=True)
+    # run_replay_tests.py splits --extra_args on spaces.
+    if ' ' in str(snapshots_dir):
+        raise Exception(f'needs a path without spaces: {snapshots_dir}')
+
+    coverage = {}
+    if updated_paths:
+        run_args = [
+            '--assert',
+            '--no_report_on_failure',
+            '--build_folder',
+            args.coverage_build_folder,
+            f'--extra_args=-replay-coverage-dir {snapshots_dir}',
+        ]
+        test_results = run_replays_process(
+            [*run_args, *updated_paths],
+            args.test_results_folder.with_name(
+                f'{args.test_results_folder.name}_coverage'
+            ),
+        )
+        passed = get_passed_paths(test_results)
+        snapshots = replay_uploads_coverage.read_snapshots(snapshots_dir)
+        for key, path in zip(original_keys, updated_paths):
+            if path in passed and path.stem in snapshots:
+                coverage[key] = snapshots[path.stem]
+        print_failing_replays(
+            'These replays did not pass with the coverage build, so what they cover is not known:',
+            [p for k, p in zip(original_keys, updated_paths) if k not in coverage],
+        )
+    shutil.rmtree(snapshots_dir)
+
+    args.coverage_file.parent.mkdir(parents=True, exist_ok=True)
+    replay_uploads_coverage.write_coverage(coverage, args.coverage_file)
+    print(f'Wrote what {len(coverage)} replays cover to {args.coverage_file}')
+    return coverage
+
+
+# Chooses the assert_frames of every known good replay in the list, given what each one
+# covers, and writes the list back. `previous` is the list the choice was last made
+# for, which it stays close to.
+def write_assert_frames(coverage: dict, previous: dict[str, dict]):
+    known_good = get_known_good_replays()
+    assert_frames = replay_uploads_coverage.select(
+        {key: pin['frames'] for key, pin in known_good.items()},
+        coverage,
+        {key: get_assert_frames(pin) for key, pin in previous.items()},
+    )
+    for key, pin in known_good.items():
+        pin.pop('assert_frames', None)
+        if assert_frames[key] != pin['frames']:
+            pin['assert_frames'] = assert_frames[key]
+    args.known_good_file.write_text(json.dumps(known_good, indent=2))
+
+    frames = {key: pin['frames'] for key, pin in known_good.items()}
+    covered, everything = replay_uploads_coverage.coverage_of(
+        frames, assert_frames, coverage
+    )
+    total = sum(frames.values())
+    print(
+        f'An assert runs {sum(assert_frames.values()):,} of {total:,} frames, '
+        f'of {sum(1 for f in assert_frames.values() if f)} of {len(known_good)} replays, '
+        f'and covers {covered:,} of the {everything:,} code regions that they cover in full'
+    )
+
+
 def run_replays():
     if args.update:
         mode = 'update'
@@ -724,9 +840,19 @@ def run_replays():
         # originals, nor whole quest releases), which is what lets a refresh
         # run in CI.
         wanted_keys = args.only or list(known_good)
+        # An assert runs only as much of each replay as its pin says, and so
+        # none of some (unless asked for by name).
+        assert_frames = {}
+        if mode == 'assert' and not args.full_length and not args.update_assert_frames:
+            assert_frames = {key: get_assert_frames(known_good[key]) for key in wanted_keys}
+            if not args.only:
+                wanted_keys = [key for key in wanted_keys if assert_frames[key]]
         # Shard first, so each shard downloads only what it runs.
         if args.shard:
-            costs = {key: known_good[key]['frames'] for key in wanted_keys}
+            costs = {
+                key: assert_frames.get(key, known_good[key]['frames'])
+                for key in wanted_keys
+            }
             wanted_keys = get_shard(wanted_keys, costs, args.shard)
         original_keys = prepare_known_good_replays(wanted_keys, known_good)
         # A known good replay whose quest went missing from the database would
@@ -751,6 +877,12 @@ def run_replays():
     updated_keys = [get_updated_key(key) for key in original_keys]
     updated_paths = [get_replay_path(key) for key in updated_keys]
 
+    if args.update_assert_frames:
+        coverage = measure_coverage(original_keys, updated_paths)
+        if not args.shard:
+            write_assert_frames(coverage, known_good)
+        return
+
     # Baselines are recorded with the plain interpreter, so a JIT or optimizer bug can't
     # end up in them.
     use_jit = args.jit if args.jit is not None else mode != 'update'
@@ -768,6 +900,11 @@ def run_replays():
         run_args.append('--no-optimize-zasm')
     if args.extra_args:
         run_args.append(f'--extra_args={args.extra_args}')
+    if args.only_known_good:
+        for key, updated_key in zip(original_keys, updated_keys):
+            frames = assert_frames.get(key)
+            if frames and frames < known_good[key]['frames']:
+                run_args.append(f'--frame={updated_key}={frames}')
     # With no paths, run_replay_tests.py would run every replay in replays_dir instead.
     if not updated_paths:
         print('No replays to run')
@@ -836,6 +973,20 @@ def run_replays():
                 sys.exit(1)
 
         write_known_good(original_keys, updated_paths, jit_passed)
+
+        if args.update_known_good and args.coverage_build_folder:
+            good = [
+                (k, p) for k, p in zip(original_keys, updated_paths) if p in jit_passed
+            ]
+            # The list is rebuilt either way. Replays with nothing measured keep the
+            # assert_frames they had, and new ones run in full.
+            try:
+                coverage = measure_coverage([k for k, _ in good], [p for _, p in good])
+            except Exception as e:
+                print(f'warning: could not measure what the replays cover: {e}')
+                coverage = {}
+            if not args.shard:
+                write_assert_frames(coverage, previous_known_good)
     elif failing_paths:
         # Plain --update over every uploaded replay is expected to have failures
         # (the ones that are not known good), so that is not an error.
@@ -911,7 +1062,13 @@ def write_known_good(
     for index, path in enumerate(updated_paths):
         if path in shas:
             key = original_keys[index]
-            known_good[key] = {**read_updated_replay_pin(path), 'baseline': shas[path]}
+            pin = {**read_updated_replay_pin(path), 'baseline': shas[path]}
+            # A refreshed baseline is as long as the one it replaces, so how much of
+            # it to run holds. A rebuilt list has that chosen for it afterwards.
+            previous = known_good.get(key, {})
+            if 'assert_frames' in previous and previous['frames'] == pin['frames']:
+                pin['assert_frames'] = previous['assert_frames']
+            known_good[key] = pin
     known_good = dict(sorted(known_good.items()))
     args.known_good_file.write_text(json.dumps(known_good, indent=2))
     print(f'Wrote {len(known_good)} known good replays to {args.known_good_file}')
@@ -1400,6 +1557,15 @@ def main():
         args.only_known_good = True
     if args.ci:
         args.only_known_good = True
+    if args.update_assert_frames:
+        args.assertmode = True
+        args.only_known_good = True
+    if (args.update_assert_frames or args.coverage_build_folder) and not (
+        args.coverage_build_folder and (args.update_assert_frames or args.update_known_good)
+    ):
+        parser.error(
+            '--coverage_build_folder goes with --update_assert_frames or --update_known_good'
+        )
     db = database.Database()
 
     if args.coverage:

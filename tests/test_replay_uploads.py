@@ -24,6 +24,7 @@ root_dir = script_dir.parent
 
 sys.path.append(str((root_dir / 'scripts').absolute()))
 import replay_uploads
+import replay_uploads_coverage
 
 # In frames.
 MINUTE = 60 * 60
@@ -383,6 +384,98 @@ class TestReplayUploads(unittest.TestCase):
         self.assertEqual(
             json.loads(replay_uploads.args.known_good_file.read_text()), previous
         )
+
+        # A refresh keeps how much of the replay an assert runs.
+        previous[f'{QST}/b.zplay'] = {'length': 9, 'frames': 10, 'baseline': 'stale', 'assert_frames': 4}
+        known_good = self.write_known_good(previous, keys, keys)
+        self.assertEqual(
+            known_good[f'{QST}/b.zplay'],
+            {**pin, 'baseline': 'sha of b-updated-main.zplay', 'assert_frames': 4},
+        )
+
+    def test_get_assert_frames(self):
+        self.assertEqual(replay_uploads.get_assert_frames({'frames': 10}), 10)
+        self.assertEqual(replay_uploads.get_assert_frames({'frames': 10, 'assert_frames': 4}), 4)
+        self.assertEqual(replay_uploads.get_assert_frames({'frames': 10, 'assert_frames': 0}), 0)
+
+    def test_coverage_snapshots(self):
+        folder = self.work_dir / 'snapshots'
+        folder.mkdir()
+
+        def write(name, bits):
+            (folder / name).write_bytes(bits.to_bytes(4, 'little'))
+
+        write('a-updated-main.1000.bits', 0b0011)
+        write('a-updated-main.2000.bits', 0b0111)
+        write('a-updated-main.2500.end.bits', 0b1111)
+        # Never got to its end.
+        write('b-updated-main.1000.bits', 0b1)
+        snapshots = replay_uploads_coverage.read_snapshots(folder)
+        self.assertEqual(
+            snapshots, {'a-updated-main': [(1000, 0b0011), (2000, 0b0111), (2500, 0b1111)]}
+        )
+
+        coverage = {f'{QST}/a.zplay': snapshots['a-updated-main'], f'{QST}/c.zplay': [(7, 0)]}
+        path = self.work_dir / 'coverage.zip'
+        replay_uploads_coverage.write_coverage(coverage, path)
+        self.assertEqual(replay_uploads_coverage.read_coverage([path]), coverage)
+
+    def test_select_assert_frames(self):
+        select = replay_uploads_coverage.select
+        A, B, C = (f'{q * 32}/r.zplay' for q in 'ABC')
+        frames = {A: 100_000, B: 100_000, C: 50_000}
+        coverage = {
+            # Covers a lot early, and a little more by its end.
+            A: [(1000, 0b0000_1111), (50_000, 0b0000_1111), (100_001, 0b0001_1111)],
+            # Nothing that A does not cover, until late.
+            B: [(1000, 0b0000_0011), (50_000, 0b0000_0011), (100_000, 0b1100_0011)],
+        }
+
+        # Every quest runs up to its floor. The budget then goes to whatever covers
+        # the most new code per frame, which is the rest of B. The rest of A no
+        # longer fits.
+        with mock.patch.object(replay_uploads_coverage, 'quest_floor_frames', 1000):
+            self.assertEqual(
+                select(frames, coverage, {}, budget=160_000),
+                # C was not measured and is new, so it runs in full.
+                {A: 1000, B: 100_000, C: 50_000},
+            )
+            # With room for everything, everything that covers something runs.
+            self.assertEqual(
+                select(frames, coverage, {}, budget=10**9),
+                {A: 100_000, B: 100_000, C: 50_000},
+            )
+            # Not measured, but it had a length before.
+            self.assertEqual(select(frames, coverage, {C: 0}, budget=10**9)[C], 0)
+
+            # A replay that covers nothing new is not run at all.
+            same = {A: coverage[A], B: [(1000, 0b1), (100_000, 0b11)]}
+            self.assertEqual(
+                select(frames, same, {C: 0}, budget=10**9), {A: 100_000, B: 1000, C: 0}
+            )
+            with mock.patch.object(replay_uploads_coverage, 'quest_floor_frames', 0):
+                self.assertEqual(select(frames, same, {C: 0}, budget=10**9)[B], 0)
+
+            # What ran before is cheaper to keep than something else is to start.
+            # The rest of B covers more per frame than A up to 50,000 does, unless
+            # A ran that far before.
+            close = {
+                A: [(1000, 0b01), (50_000, 0b11), (100_000, 0b11)],
+                B: [(1000, 0b01), (50_000, 0b01), (100_000, 0b11101)],
+            }
+            self.assertEqual(
+                select(frames, close, {C: 0}, budget=101_000),
+                {A: 1000, B: 100_000, C: 0},
+            )
+            self.assertEqual(
+                select(frames, close, {A: 50_000, C: 0}, budget=101_000),
+                {A: 50_000, B: 1000, C: 0},
+            )
+
+        covered, everything = replay_uploads_coverage.coverage_of(
+            frames, {A: 1000, B: 100_000}, coverage
+        )
+        self.assertEqual((covered, everything), (6, 7))
 
 
 if __name__ == '__main__':
