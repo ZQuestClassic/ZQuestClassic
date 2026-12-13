@@ -1359,7 +1359,7 @@ class Game {
 	//
 	// Returns NULL if the quest can't hold more strings.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.20
 	// @zasm
 	//   GAME_CREATE_MESSAGE
 	//   SETR D2 REFMSGDATA

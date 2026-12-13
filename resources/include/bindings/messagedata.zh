@@ -52,7 +52,7 @@ class messagedata {
 
 	// The ID of this message, as used by [Game->LoadMessageData] and [Screen->Message].
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.20
 	// @zasm_var MESSAGEDATA_ID
 	internal const int ID;
 
@@ -359,7 +359,7 @@ class messagedata {
 	// Copies the style of [other] to this message: everything but its text, [Next] and
 	// [ListPosition] (frame, font, position, size, sounds, portrait, icons, etc.).
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.20
 	// @zasm
 	//   POP D3
 	//   POP REFMSGDATA
