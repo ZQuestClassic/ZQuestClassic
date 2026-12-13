@@ -36,9 +36,9 @@ Some guidelines:
   4. Cite as `Regressed in 2.55.<x> (<10-char sha>).`
   5. If the regressing commit was never cherry-picked to 2.55, investigate how the bug got into 2.55; if the fix is still relevant but no 2.55 commit can be cited, drop the "Regressed in" line rather than citing a 3.0 commit.
 - Write a file .tmp/CHERRY_PICK_PROGRESS.md and record notes for every commit you assess. Be sure to append to the file, not overwrite it.
-- Validate each cherry-pick'd commit via `cmake --build build --config Release -t all` and `python tests/run_replay_tests.py --filter playground`
+- Validate each cherry-pick'd commit via `cmake --build build --config Release -t all` and `python tests/run_replay_tests.py --filter playground --filter auto/`
 - If a commit modifies anything in `tests`, you should probably take only the .zs changes and drop playground.qst or .zplay changes. Will need to regenerate those for 2.55.
-- The auto script tests are in `tests/scripts/auto` on main, but in `tests/scripts/playground/auto` on 2.55 (with their replays in `tests/replays/playground`, not `tests/replays/auto`): move a cherry-picked change to them over.
+- The auto script tests are laid out the same on both branches (`tests/scripts/auto`, replays in `tests/replays/auto`), and run in a quest generated at test time, so a cherry-picked test needs no quest change. Take the test's .zs, then run `python tests/update_auto_script_tests.py` on 2.55 to make its replay and `python tests/test_zscript.py --update` for its `_expected.txt`. 2.55 has no ZASM optimizer: drop `tests/snapshots/optimize_zasm` changes.
 - I'm pretty certain most candidate commits are relevant to cherry-pick, but I may be wrong about some. If the merge conflict suggests many things are missing, skip it and make a note about why
 - Never update the replay version in replay.cpp - when a cherry-pick'd commit uses a new replay check, you must add a new function in replay_compat.cpp and use that instead.
 - The main branch may have other changes that make cherry-picks not apply cleanly. If possible, make as minimal a change as possible to adapt the commit. If too much is missing, just skip it and move on.
