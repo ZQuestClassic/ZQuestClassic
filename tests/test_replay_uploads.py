@@ -305,6 +305,30 @@ class TestReplayUploads(unittest.TestCase):
             _, downloaded = self.prepare_known_good(known_good)
         self.assertEqual(downloaded, [known_good[key]['baseline']])
 
+    def test_restore_previous_pin(self):
+        steps = ['K 0 1 2', 'D 10 A', 'U 20 A', 'D 30 B']
+        self.write_original(steps)
+        self.set_args(update=True)
+        # The whole replay was tried, and failed to update.
+        replay_uploads.init_updated_replay(KEY, None)
+        path = self.updated_path()
+
+        def download_baseline(sha, path):
+            path.write_text(f'baseline {sha}')
+
+        # The baseline that was validated comes back as it was, so that its
+        # pin does not change.
+        pin = {'length': 3, 'frames': 20, 'baseline': 'sha1'}
+        with mock.patch.object(replay_uploads, 'download_baseline', download_baseline):
+            replay_uploads.restore_previous_pin(KEY, pin, path)
+        self.assertEqual(path.read_text(), 'baseline sha1')
+
+        # A pin from before there were baselines is cut from the original.
+        replay_uploads.restore_previous_pin(KEY, {'length': 3, 'frames': 20}, path)
+        self.assertEqual(
+            replay_uploads.read_updated_replay_pin(path), {'length': 3, 'frames': 20}
+        )
+
     # Writes the known good file over `previous`, after a run of `keys` in
     # which `good_keys` passed. Returns what the file then has.
     def write_known_good(

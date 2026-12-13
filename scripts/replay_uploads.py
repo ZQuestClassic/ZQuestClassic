@@ -69,9 +69,9 @@
 # the original, so that its baseline only changes when what it records does. A pin also
 # records how much of the replay was validated, so that everyone runs the same thing
 # after the player uploads a longer version; a replay whose newly uploaded part fails
-# falls back to its previous pin. No more than the first million frames of a replay
-# are used (see max_frames), and nothing from where it sits idle for half an hour
-# (see max_idle_frames).
+# falls back to its previous pin, and keeps its baseline. No more than the first
+# million frames of a replay are used (see max_frames), and nothing from where it sits
+# idle for half an hour (see max_idle_frames).
 #
 #   python scripts/replay_uploads.py --update --update_known_good
 #
@@ -642,6 +642,23 @@ def init_updated_replay(
     updated_replay_path.write_text('\n'.join(new_lines), 'utf-8')
 
 
+# Puts back the copy of a known good replay that was validated before, after the
+# rest of what was uploaded failed to update. That is its pinned baseline, not a
+# new copy of that much of the original: a new copy differs from the baseline in
+# when and with what version it was updated, so the replay would get a new
+# baseline each time the list is rebuilt though nothing it records changed.
+def restore_previous_pin(key: str, pin: dict, updated_replay_path: Path):
+    if pin.get('baseline'):
+        print(f'downloading baseline: {key}')
+        download_baseline(pin['baseline'], updated_replay_path)
+    else:
+        init_updated_replay(
+            key,
+            {'length': pin['length'], 'frames': pin['frames']},
+            updated_replay_path=updated_replay_path,
+        )
+
+
 def run_replays_process(run_args: list, test_results_folder: Path = None):
     if test_results_folder is None:
         test_results_folder = args.test_results_folder
@@ -782,7 +799,7 @@ def run_replays():
                 continue
             previous_pin = {'length': pin['length'], 'frames': pin['frames']}
             if previous_pin != read_updated_replay_pin(path):
-                init_updated_replay(key, previous_pin)
+                restore_previous_pin(key, pin, path)
                 retry_paths.append(path)
         if retry_paths:
             retry_test_results = run_replays_process(
