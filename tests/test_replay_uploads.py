@@ -394,9 +394,20 @@ class TestReplayUploads(unittest.TestCase):
         )
 
     def test_get_assert_frames(self):
-        self.assertEqual(replay_uploads.get_assert_frames({'frames': 10}), 10)
-        self.assertEqual(replay_uploads.get_assert_frames({'frames': 10, 'assert_frames': 4}), 4)
-        self.assertEqual(replay_uploads.get_assert_frames({'frames': 10, 'assert_frames': 0}), 0)
+        get_assert_frames = replay_uploads_coverage.get_assert_frames
+        self.assertEqual(get_assert_frames({'frames': 10}), 10)
+        self.assertEqual(get_assert_frames({'frames': 10, 'assert_frames': 4}), 4)
+        self.assertEqual(get_assert_frames({'frames': 10, 'assert_frames': 0}), 0)
+
+        # Choosing for a list: nothing was measured, so what ran before still runs,
+        # and a new replay runs in full.
+        A, B = f'{QST}/a.zplay', f'{QST}/b.zplay'
+        pin = {'length': 2, 'frames': 10, 'baseline': 'x'}
+        known_good, summary = replay_uploads_coverage.choose_assert_frames(
+            {A: {**pin, 'assert_frames': 9}, B: pin}, {}, {A: {**pin, 'assert_frames': 4}}
+        )
+        self.assertEqual(known_good, {A: {**pin, 'assert_frames': 4}, B: pin})
+        self.assertIn('CI runs 14 of their 20 frames (before: 4), in 2 of 2 replays', summary)
 
     def test_coverage_snapshots(self):
         folder = self.work_dir / 'snapshots'

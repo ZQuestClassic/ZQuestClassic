@@ -132,7 +132,6 @@ jobs:
           --shard ${{ matrix.shard_index }}/${{ matrix.num_shards }}
           --build_folder zc-extracted/bin
           --coverage_build_folder zc-coverage-extracted/bin
-          --coverage_file ${{ github.workspace }}/.tmp/replay_uploads_coverage.zip
 
       # The script left this shard's part of the list in place of the list, and
       # what its replays cover next to it (which has nothing of what a player

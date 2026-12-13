@@ -319,8 +319,6 @@ class TestReplayReport(unittest.TestCase):
         # How much of a replay CI runs is not a change to the replay.
         shorter = {k: {**pin, 'assert_frames': 3} for k, pin in before.items()}
         self.assertEqual(self.ci._describe_replay_uploads_update(before, shorter), {})
-        self.assertEqual(self.ci._frames_run(before), 30)
-        self.assertEqual(self.ci._frames_run(shorter), 9)
         self.ci._check_pins(shorter)
 
     def test_count_failing_replays(self):
