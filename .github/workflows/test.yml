@@ -365,8 +365,11 @@ jobs:
       # With replay-uploads-playback they are played back without asserting. The
       # weekly Asan run does, and plays every one to its end: a memory error
       # can be anywhere, and nothing else looks past a replay's assert_frames.
+      # A replay that fails in the Coverage build does not fail the run: its
+      # report is of what ran.
       - name: Run known good uploaded replays
         if: ${{ env.HAS_ZC_REPLAYS_KEY == 'true' }}
+        continue-on-error: ${{ inputs.config == 'Coverage' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.ZC_REPLAYS_READ_SECRET_ACCESS_KEY }}
@@ -378,6 +381,22 @@ jobs:
           --build_folder zc-extracted/bin
           ${{ inputs.replay-uploads-playback && '--replay' || '' }}
           ${{ inputs.config == 'Asan' && '--full_length' || '' }}
+
+      # Coverage merges every job's coverage.json.
+      - name: Generate coverage json
+        if: ${{ inputs.config == 'Coverage' && env.HAS_ZC_REPLAYS_KEY == 'true' }}
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py coverage
+          --repo ${{ github.repository }}
+          --compiler ${{ inputs.compiler }}
+          --config ${{ inputs.config }}
+
+      - name: Upload Coverage JSON
+        uses: actions/upload-artifact@v7
+        if: ${{ inputs.config == 'Coverage' && env.HAS_ZC_REPLAYS_KEY == 'true' }}
+        with:
+          name: coverage-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-replay-uploads-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
+          path: ${{ github.workspace }}/tests/.coverage/coverage.json
 
       # Re-run the failing replays with the latest build of the base branch that
       # passed them, as the Replays job does. The results go out with the test

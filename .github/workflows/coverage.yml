@@ -50,7 +50,7 @@ jobs:
     needs: warm-lfs-cache
     uses: ./.github/workflows/test.yml
     # What test.yml's uploaded replay jobs ask for (a called workflow gets no
-    # more than its caller has), though they don't run here.
+    # more than its caller has).
     permissions:
       actions: read
       contents: read
@@ -63,8 +63,14 @@ jobs:
       # TODO yuurand.zplay rng desyncs on frame 449856, because Debug mode.
       extra-args: --replay --frame=yuurand.zplay=449855
       from-ci-workflow: true
+      # The known good uploaded replays too, played back for as many frames as
+      # CI asserts (their assert_frames: see scripts/replay_uploads.py).
+      replay-uploads: true
+      replay-uploads-playback: true
     secrets:
       GH_PAT_ZSCRIPT_DATABASE: ${{ secrets.GH_PAT_ZSCRIPT_DATABASE }}
+      ZC_REPLAYS_READ_ACCESS_KEY_ID: ${{ secrets.ZC_REPLAYS_READ_ACCESS_KEY_ID }}
+      ZC_REPLAYS_READ_SECRET_ACCESS_KEY: ${{ secrets.ZC_REPLAYS_READ_SECRET_ACCESS_KEY }}
 
   upload-coverage:
     needs: ["collect-coverage"]

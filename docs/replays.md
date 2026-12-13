@@ -80,6 +80,8 @@ TODO: there's a lot more to say about how it actually works. replay versions, zp
 - `bash tests/generate_coverage_report.sh`
 - `open tests/.coverage/report/index.html`
 
+The weekly report (`.github/workflows/coverage.yml`) also plays back the known good uploaded replays, each for the frames CI asserts.
+
 Coverage reports are hosted at https://zquestclassic.github.io/ZQuestClassic/coverage and are updated automatically.
 
 ### Which code a replay runs
