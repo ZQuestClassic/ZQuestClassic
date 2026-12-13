@@ -981,6 +981,9 @@ static GUI::ListData compatRulesList
 		"\nHas no effect at all if `Subscreen Appears Above Sprites` is unchecked." + QRHINT({qr_SUBSCREENOVERSPRITES})},
 	{ "Rope enemies speed is not configurable", qr_ROPE_ENEMIES_SPEED_NOT_CONFIGURABLE,
 		"If disabled, when misc attribute 10 is positive for rope enemies it will be used to configure the charging speed." },
+	{ "Sometimes scroll over pits/water", qr_BROKEN_SCROLL_INSTEAD_OF_DROWN_FALL,
+		"If checked, the player may be able to scroll over thin patches of liquid/pitfall combos"
+		" that are close to the screen edge." },
 	{ "Pitfall BlockHoles use wrong Next combo", qr_BROKEN_BLOCKHOLE_PITFALLS,
 		"If checked, Block Hole flags placed on Pitfalls will use the next combo of"
 		" the pitfall (if the pitfall and block are on the same layer)."
@@ -1790,10 +1793,7 @@ GUI::ListData bugfixRulesList
 		" This means the features of 'WARP_FLAG_FORCE_RESET_MUSIC' and 'WARP_FLAG_FORCE_CONTINUE_MUSIC'"
 		" will not work properly, and instead a mixture of the two settings will occur (Always resetting if it's off,"
 		" and always continuing if it's on)."
-		"\nIf disabled, the reset and continue flags will work separately, not using the old behavior." },
-	{ "Sometimes scroll over pits/water", qr_BROKEN_SCROLL_INSTEAD_OF_DROWN_FALL,
-		"If checked, the player may be able to scroll over thin patches of liquid/pitfall combos"
-		" that are close to the screen edge." }
+		"\nIf disabled, the reset and continue flags will work separately, not using the old behavior." }
 };
 
 extern GUI::ListData compileSettingList;
