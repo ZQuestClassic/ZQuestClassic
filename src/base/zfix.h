@@ -76,7 +76,8 @@ public:
 	}
 	double getFloat() const
 	{
-		return val/10000.0;
+		// A multiply, as zslong_to_double in zc_math.h is (and for its reason).
+		return val*0.0001;
 	}
 	constexpr ZLong getZLong() const
 	{

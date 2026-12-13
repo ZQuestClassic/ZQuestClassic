@@ -5,6 +5,17 @@
 #define PI 3.14159265358979323846
 #define PI2 (2*PI)
 
+// A script number (stored in ten-thousandths) as a double. Use this instead of
+// dividing by 10000.0: an optimized build turns that division into this multiply
+// (-ffp-model=fast), and an unoptimized one does not, so the last bit could differ
+// between build types. That is enough to play a replay differently, ex: a script's
+// Sqrt(8.9401) was 2.9899 in a Debug or Coverage build and 2.99 otherwise.
+inline double zslong_to_double(int32_t v) { return v * 0.0001; }
+
+// Degrees as a script number, to radians. One multiply, for the reason above: an
+// optimized build folds (v / 10000.0) * PI / 180.0 into it.
+inline double zslong_degrees_to_radians(int32_t v) { return v * (PI / 180.0 / 10000.0); }
+
 namespace zc
 {
 

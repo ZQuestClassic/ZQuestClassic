@@ -1,3 +1,4 @@
+#include "base/zc_math.h"
 #include "zc/scripting/types/global.h"
 
 #include "base/check.h"
@@ -19,10 +20,10 @@ int32_t global_get_register(int32_t reg)
 	{
 		case DISTANCE: 
 		{
-			double x1 = double(GET_D(rSFTEMP) / 10000.0);
-			double y1 = double(GET_D(rINDEX) / 10000.0);
-			double x2 = double(GET_D(rINDEX2) / 10000.0);
-			double y2 = double(GET_D(rEXP1) / 10000.0);
+			double x1 = zslong_to_double(GET_D(rSFTEMP));
+			double y1 = zslong_to_double(GET_D(rINDEX));
+			double x2 = zslong_to_double(GET_D(rINDEX2));
+			double y2 = zslong_to_double(GET_D(rEXP1));
 
 
 
@@ -33,10 +34,10 @@ int32_t global_get_register(int32_t reg)
 		}
 		case DISTANCESCALE: 
 		{
-			double x1 = (double)(GET_D(rSFTEMP) / 10000.0);
-			double y1 = (double)(GET_D(rINDEX) / 10000.0);
-			double x2 = (double)(GET_D(rINDEX2) / 10000.0);
-			double y2 = (double)(GET_D(rEXP1) / 10000.0);
+			double x1 = zslong_to_double(GET_D(rSFTEMP));
+			double y1 = zslong_to_double(GET_D(rINDEX));
+			double x2 = zslong_to_double(GET_D(rINDEX2));
+			double y2 = zslong_to_double(GET_D(rEXP1));
 
 			int32_t scale = (GET_D(rWHAT_NO_7)/10000);
 

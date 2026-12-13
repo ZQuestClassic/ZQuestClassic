@@ -3912,7 +3912,7 @@ void do_mod(bool v, const bool inv = false)
 
 void do_trig(const bool v, const byte type)
 {
-	double rangle = (SH::get_arg(sarg2, v) / 10000.0) * PI / 180.0;
+	double rangle = zslong_degrees_to_radians(SH::get_arg(sarg2, v));
 	
 	switch(type)
 	{
@@ -3932,7 +3932,7 @@ void do_trig(const bool v, const byte type)
 
 void do_degtorad()
 {
-	double rangle = (SH::get_arg(sarg2, false) / 10000.0) * (PI / 180.0);
+	double rangle = zslong_degrees_to_radians(SH::get_arg(sarg2, false));
 	rangle += rangle < 0?-0.00005:0.00005;
 	
 	set_register(sarg1, int32_t(rangle * 10000.0));
@@ -3940,14 +3940,14 @@ void do_degtorad()
 
 void do_radtodeg()
 {
-	double rangle = (SH::get_arg(sarg2, false) / 10000.0) * (180.0 / PI);
-	
-	set_register(sarg1, int32_t(rangle * 10000.0));
+	// One multiply: see zslong_to_double.
+	static const double radians_arg_to_degrees_arg = 180.0 / PI;
+	set_register(sarg1, int32_t(SH::get_arg(sarg2, false) * radians_arg_to_degrees_arg));
 }
 
 void do_asin(const bool v)
 {
-	double temp = double(SH::get_arg(sarg2, v)) / 10000.0;
+	double temp = zslong_to_double(SH::get_arg(sarg2, v));
 	
 	if(temp >= -1 && temp <= 1)
 		set_register(sarg1, int32_t(zc::math::ArcSin(temp) * 10000.0));
@@ -3960,7 +3960,7 @@ void do_asin(const bool v)
 
 void do_acos(const bool v)
 {
-	double temp = double(SH::get_arg(sarg2, v)) / 10000.0;
+	double temp = zslong_to_double(SH::get_arg(sarg2, v));
 	
 	if(temp >= -1 && temp <= 1)
 		set_register(sarg1, int32_t(zc::math::ArcCos(temp) * 10000.0));
@@ -3973,8 +3973,8 @@ void do_acos(const bool v)
 
 void do_arctan()
 {
-	double xpos = GET_D(rINDEX) / 10000.0;
-	double ypos = GET_D(rINDEX2) / 10000.0;
+	double xpos = zslong_to_double(GET_D(rINDEX));
+	double ypos = zslong_to_double(GET_D(rINDEX2));
 
 	set_register(sarg1, int32_t(zc::math::ArcTan2(ypos, xpos) * 10000.0));
 }
@@ -3987,7 +3987,7 @@ void do_abs(const bool v)
 
 void do_log10(const bool v)
 {
-	double temp = double(SH::get_arg(sarg1, v)) / 10000.0;
+	double temp = zslong_to_double(SH::get_arg(sarg1, v));
 	
 	if(temp > 0)
 		set_register(sarg1, int32_t(zc::math::Log10(temp) * 10000.0));
@@ -4000,7 +4000,7 @@ void do_log10(const bool v)
 
 void do_naturallog(const bool v)
 {
-	double temp = double(SH::get_arg(sarg1, v)) / 10000.0;
+	double temp = zslong_to_double(SH::get_arg(sarg1, v));
 	
 	if(temp > 0)
 		set_register(sarg1, int32_t(zc::math::Ln(temp) * 10000.0));
@@ -4100,8 +4100,8 @@ void do_power(bool v, const bool inv = false)
 	bool v2 = false;
 	if(inv) zc_swap(v,v2);
 	auto destreg = (inv ? sarg2 : sarg1);
-	double temp = double(SH::get_arg(sarg2, v)) / 10000.0;
-	double temp2 = double(SH::get_arg(sarg1, v2)) / 10000.0;
+	double temp = zslong_to_double(SH::get_arg(sarg2, v));
+	double temp2 = zslong_to_double(SH::get_arg(sarg1, v2));
 	
 	if(temp == 0 && temp2 == 0)
 	{
@@ -4140,7 +4140,7 @@ void do_ipower(const bool v)
 		return;
 	}
 	double temp = 10000.0 / sarg2val;
-	double temp2 = double(get_register(sarg1)) / 10000.0;
+	double temp2 = zslong_to_double(get_register(sarg1));
 	
 	if(temp == 0 && temp2 == 0)
 	{
@@ -4153,7 +4153,7 @@ void do_ipower(const bool v)
 
 void do_sqroot(const bool v)
 {
-	double temp = double(SH::get_arg(sarg2, v)) / 10000.0;
+	double temp = zslong_to_double(SH::get_arg(sarg2, v));
 	
 	if(temp < 0)
 	{
@@ -5003,7 +5003,7 @@ void do_lwpnmakeangular()
 			}
 			w->angular = true;
 			w->angle=zc::math::ArcTan2(vy, vx);
-			w->step=FFCore.Distance(0, 0, vx, vy)/10000.0;
+			w->step=zslong_to_double(FFCore.Distance(0, 0, vx, vy));
 			w->doAutoRotate();
 		}
 	}
@@ -5067,7 +5067,7 @@ void do_ewpnmakeangular()
 			}
 			w->angular = true;
 			w->angle=zc::math::ArcTan2(vy, vx);
-			w->step=FFCore.Distance(0, 0, vx, vy)/10000.0;
+			w->step=zslong_to_double(FFCore.Distance(0, 0, vx, vy));
 			w->doAutoRotate();
 		}
 	}
@@ -5424,7 +5424,7 @@ void FFScript::do_mix_clr()
 {
 	int32_t clr_start = SH::read_stack(ri->sp + 3);
 	int32_t clr_end = SH::read_stack(ri->sp + 2);
-	float percent = SH::read_stack(ri->sp + 1) / 10000.0;
+	float percent = zslong_to_double(SH::read_stack(ri->sp + 1));
 	int32_t color_space = SH::read_stack(ri->sp + 0) / 10000;
 
 	RGB ref1c = _RGB((clr_start >> 16) & 0xFF, (clr_start >> 8) & 0xFF, clr_start & 0xFF);
@@ -5548,7 +5548,7 @@ void FFScript::do_convert_to_rgb()
 	double convert[4];
 	for (int32_t q = 0; q < target_size; ++q)
 	{
-		convert[q] = am.get(q) / 10000.0;
+		convert[q] = zslong_to_double(am.get(q));
 	}
 	RGB c = user_paldata::RGBFrom(convert, color_space);
 
@@ -6195,7 +6195,7 @@ void FFScript::do_paldata_mix()
 	{
 		int32_t ref1 = SH::read_stack(ri->sp + 3);
 		int32_t ref2 = SH::read_stack(ri->sp + 2);
-		double percent = SH::read_stack(ri->sp + 1)/10000.0;
+		double percent = zslong_to_double(SH::read_stack(ri->sp + 1));
 		int32_t color_space = SH::read_stack(ri->sp + 0)/10000;
 		if (user_paldata* pd_start = checkPalData(ref1))
 		{
@@ -6215,7 +6215,7 @@ void FFScript::do_paldata_mixcset()
 		int32_t ref1 = SH::read_stack(ri->sp + 4);
 		int32_t ref2 = SH::read_stack(ri->sp + 3);
 		int32_t cset = SH::read_stack(ri->sp + 2) / 10000;
-		double percent = SH::read_stack(ri->sp + 1) / 10000.0;
+		double percent = zslong_to_double(SH::read_stack(ri->sp + 1));
 		int32_t color_space = SH::read_stack(ri->sp + 0) / 10000;
 		if (user_paldata* pd_start = checkPalData(ref1))
 		{

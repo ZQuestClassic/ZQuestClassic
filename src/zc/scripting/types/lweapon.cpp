@@ -372,7 +372,7 @@ void lweapon_set_register(int32_t reg, int32_t value)
 	switch (reg)
 	{
 		case LWPNANGLE:
-			s->angle=(double)(value/10000.0);
+			s->angle = zslong_to_double(value);
 			s->doAutoRotate();
 			break;
 		case LWPNANGULAR:
@@ -419,7 +419,7 @@ void lweapon_set_register(int32_t reg, int32_t value)
 			break;
 		case LWPNDEGANGLE:
 		{
-			double rangle = (value / 10000.0) * (PI / 180.0);
+			double rangle = zslong_degrees_to_radians(value);
 			s->angle=(double)(rangle);
 			s->doAutoRotate();
 			break;
@@ -648,7 +648,7 @@ void lweapon_set_register(int32_t reg, int32_t value)
 		case LWPNVX:
 		{
 			double vy;
-			double vx = (value / 10000.0);
+			double vx = zslong_to_double(value);
 			if (s->angular)
 				vy = zc::math::Sin(s->angle)*s->step;
 			else
@@ -673,14 +673,14 @@ void lweapon_set_register(int32_t reg, int32_t value)
 			}
 			s->angular = true;
 			s->angle=zc::math::ArcTan2(vy, vx);
-			s->step=FFCore.Distance(0, 0, vx, vy)/10000.0;
+			s->step=zslong_to_double(FFCore.Distance(0, 0, vx, vy));
 			s->doAutoRotate();
 			break;
 		}
 		case LWPNVY:
 		{
 			double vx;
-			double vy = (value / 10000.0);
+			double vy = zslong_to_double(value);
 			if (s->angular)
 				vx = zc::math::Cos(s->angle)*s->step;
 			else
@@ -705,7 +705,7 @@ void lweapon_set_register(int32_t reg, int32_t value)
 			}
 			s->angular = true;
 			s->angle=zc::math::ArcTan2(vy, vx);
-			s->step=FFCore.Distance(0, 0, vx, vy)/10000.0;
+			s->step=zslong_to_double(FFCore.Distance(0, 0, vx, vy));
 			s->doAutoRotate();
 			break;
 		}

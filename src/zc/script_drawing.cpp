@@ -1,6 +1,7 @@
 #include <optional>
 #include <utility>
 
+#include "base/zc_math.h"
 #include "core/qrs.h"
 #include "core/dmap.h"
 #include "core/zdefs.h"
@@ -784,8 +785,9 @@ void do_liner(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
     {
         int32_t w=x2-x1+1;
         int32_t h=y2-y1+1;
-        int32_t w2=int32_t(w*((double)sdci[7]/10000.0));
-        int32_t h2=int32_t(h*((double)sdci[7]/10000.0));
+        // In this order, which is the one an optimized build picks: see zslong_to_double.
+        int32_t w2=int32_t((w*0.0001)*sdci[7]);
+        int32_t h2=int32_t((h*0.0001)*sdci[7]);
         x1=x1-((w2-w)/2);
         x2=x2+((w2-w)/2);
         y1=y1-((h2-h)/2);
@@ -1906,19 +1908,19 @@ void do_drawintr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 			break;					//reducing the value by -1, so 8.000 printed as '7'. -Z
 			
 		    case 1:
-			snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])/10000.0f)); //Would this be slower? 
+			snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])*(1.0f/10000.0f))); //Would this be slower? 
 			break;
 			
 		    case 2:
-			snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])/10000.0f));
+			snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 			break;
 			
 		    case 3:
-			snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])/10000.0f));
+			snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 			break;
 			
 		    case 4:
-			snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])/10000.0f));
+			snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 			break;
 		}
 	    
@@ -2016,19 +2018,19 @@ void do_drawintr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 		break;					//reducing the value by -1, so 8.000 printed as '7'. -Z
 		
 	    case 1:
-		snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])/10000.0f)); //Would this be slower? 
+		snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])*(1.0f/10000.0f))); //Would this be slower? 
 		break;
 		
 	    case 2:
-		snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])/10000.0f));
+		snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 		break;
 		
 	    case 3:
-		snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])/10000.0f));
+		snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 		break;
 		
 	    case 4:
-		snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])/10000.0f));
+		snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 		break;
 	    }
 	    
@@ -4457,8 +4459,9 @@ void bmp_do_liner(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
     {
         int32_t w=x2-x1+1;
         int32_t h=y2-y1+1;
-        int32_t w2=int32_t(w*((double)sdci[7]/10000.0));
-        int32_t h2=int32_t(h*((double)sdci[7]/10000.0));
+        // In this order, which is the one an optimized build picks: see zslong_to_double.
+        int32_t w2=int32_t((w*0.0001)*sdci[7]);
+        int32_t h2=int32_t((h*0.0001)*sdci[7]);
         x1=x1-((w2-w)/2);
         x2=x2+((w2-w)/2);
         y1=y1-((h2-h)/2);
@@ -5518,19 +5521,19 @@ void bmp_do_drawintr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 			break;					//reducing the value by -1, so 8.000 printed as '7'. -Z
 			
 		    case 1:
-			snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])/10000.0f)); //Would this be slower? 
+			snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])*(1.0f/10000.0f))); //Would this be slower? 
 			break;
 			
 		    case 2:
-			snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])/10000.0f));
+			snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 			break;
 			
 		    case 3:
-			snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])/10000.0f));
+			snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 			break;
 			
 		    case 4:
-			snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])/10000.0f));
+			snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 			break;
 		}
 	    
@@ -5628,19 +5631,19 @@ void bmp_do_drawintr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 		break;					//reducing the value by -1, so 8.000 printed as '7'. -Z
 		
 	    case 1:
-		snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])/10000.0f)); //Would this be slower? 
+		snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])*(1.0f/10000.0f))); //Would this be slower? 
 		break;
 		
 	    case 2:
-		snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])/10000.0f));
+		snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 		break;
 		
 	    case 3:
-		snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])/10000.0f));
+		snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 		break;
 		
 	    case 4:
-		snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])/10000.0f));
+		snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
 		break;
 	    }
 	    
@@ -6401,16 +6404,16 @@ void bmp_do_mode7r(BITMAP *bmp, int32_t *sdci, [[maybe_unused]] int32_t xoffset,
 	}
 	
 	//rendering mode 7 args
-	double srcX = sdci[3]/10000.0;
-	double srcY = sdci[4]/10000.0;
-	double destY = sdci[6]/10000.0;
+	double srcX = zslong_to_double(sdci[3]);
+	double srcY = zslong_to_double(sdci[4]);
+	double destY = zslong_to_double(sdci[6]);
 	
-	double destW = sdci[7]/10000.0;
-	double destH = sdci[8]/10000.0;
-	double space_z = sdci[9]/10000.0;
-	double horizon = sdci[10]/10000.0;
-	double scale_x = sdci[11]/10000.0;
-	double scale_y = sdci[12]/10000.0;
+	double destW = zslong_to_double(sdci[7]);
+	double destH = zslong_to_double(sdci[8]);
+	double space_z = zslong_to_double(sdci[9]);
+	double horizon = zslong_to_double(sdci[10]);
+	double scale_x = zslong_to_double(sdci[11]);
+	double scale_y = zslong_to_double(sdci[12]);
 	byte masked = ( sdci[13] ) ? 1 : 0;
 	
 	
