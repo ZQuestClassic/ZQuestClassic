@@ -472,6 +472,11 @@ class TestReplayUploads(unittest.TestCase):
                 {A: 50_000, B: 1000, C: 0},
             )
 
+        table = replay_uploads_coverage.budget_table(frames, coverage, {}).split('\n')
+        self.assertEqual(len(table), 2 + 7)
+        self.assertEqual(table[2], '| 10M | 0.2M | 3 | 7 (100.00%) |')
+        self.assertIn('| **60M** |', table[6])
+
         covered, everything = replay_uploads_coverage.coverage_of(
             frames, {A: 1000, B: 100_000}, coverage
         )

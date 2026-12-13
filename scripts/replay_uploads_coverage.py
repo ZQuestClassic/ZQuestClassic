@@ -189,6 +189,35 @@ def select(
     return assert_frames
 
 
+# What other budgets would give, as a markdown table: for a pull request that updates
+# the list, to show what the budget in use costs and buys. The row of that budget is
+# in bold.
+def budget_table(
+    frames: dict[str, int],
+    coverage: dict[str, list[tuple[int, int]]],
+    previous: dict[str, int],
+) -> str:
+    millions = [10, 20, 30, 40, 60, 80, 100]
+    budgets = sorted({frame_budget, *(m * 1_000_000 for m in millions)})
+    lines = [
+        '| Frame budget | Frames run | Replays run | Code regions covered |',
+        '|---|---|---|---|',
+    ]
+    for budget in budgets:
+        assert_frames = select(frames, coverage, previous, budget)
+        covered, everything = coverage_of(frames, assert_frames, coverage)
+        cells = [
+            f'{budget / 1_000_000:g}M',
+            f'{sum(assert_frames.values()) / 1_000_000:.1f}M',
+            str(sum(1 for f in assert_frames.values() if f)),
+            f'{covered:,} ({covered / max(everything, 1):.2%})',
+        ]
+        if budget == frame_budget:
+            cells = [f'**{cell}**' for cell in cells]
+        lines.append(f'| {" | ".join(cells)} |')
+    return '\n'.join(lines)
+
+
 # What a selection covers, as (regions it covers, regions the replays cover when run
 # in full), for reporting.
 def coverage_of(

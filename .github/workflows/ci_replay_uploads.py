@@ -888,14 +888,10 @@ def apply_replay_uploads_update(ctx: CiContext, args):
     # anything) keeps what it had.
     frames = {k: pin['frames'] for k, pin in known_good.items()}
     coverage = {k: snapshots for k, snapshots in coverage.items() if k in known_good}
-    assert_frames = replay_uploads_coverage.select(
-        frames,
-        coverage,
-        {
-            k: pin.get('assert_frames', pin['frames'])
-            for k, pin in base_known_good.items()
-        },
-    )
+    previous_assert_frames = {
+        k: pin.get('assert_frames', pin['frames']) for k, pin in base_known_good.items()
+    }
+    assert_frames = replay_uploads_coverage.select(frames, coverage, previous_assert_frames)
     known_good = {
         k: _baseline_pin(pin)
         | ({'assert_frames': assert_frames[k]} if assert_frames[k] != pin['frames'] else {})
@@ -911,6 +907,12 @@ def apply_replay_uploads_update(ctx: CiContext, args):
         f'That covers {covered:,} of the {everything:,} code regions that the {len(coverage)} measured replays cover in full.'
     )
     logger.info(run_summary)
+    if coverage:
+        run_summary += (
+            '\n\nWhat other frame budgets would run and cover '
+            '(`frame_budget` in `scripts/replay_uploads_coverage.py`):\n\n'
+            + replay_uploads_coverage.budget_table(frames, coverage, previous_assert_frames)
+        )
 
     sections = _describe_replay_uploads_update(base_known_good, known_good)
     if not sections and known_good != base_known_good:

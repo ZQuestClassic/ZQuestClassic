@@ -77,6 +77,7 @@ CI does not run every known good replay in full: players upload more than fits i
 
 * A change that plays a replay differently only past its `assert_frames` is not seen by CI. The next update then either re-records the replay, or drops it if it no longer plays back.
 * `python scripts/replay_uploads.py --assert --only_known_good --full_length` runs the whole of every baseline.
+* The update's pull request says how many frames CI runs and how much of the code they cover, with a table of what other budgets would give.
 
 It is the only workflow that reads the uploads bucket, with the read-only key in the secrets `ZC_REPLAY_UPLOADS_READ_ACCESS_KEY_ID` / `ZC_REPLAY_UPLOADS_READ_SECRET_ACCESS_KEY`; only its shard jobs get that key, and the job that pushes has no bucket key at all. It also needs "Allow GitHub Actions to create and approve pull requests" on in the repository's Actions settings. Without it the branch is still pushed, and the failing job's log has the link to open the pull request by hand.
 
