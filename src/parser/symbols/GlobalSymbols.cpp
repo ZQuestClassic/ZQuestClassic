@@ -49,6 +49,7 @@ static AccessorTable GlobalTable[] =
 	{ "DestroyArray",            0,          ZTID_VOID,   -1,          0,  { ZTID_UNTYPED },{} },
 	{ "OwnObject",               0,          ZTID_VOID,   -1,          0,  { ZTID_UNTYPED },{} },
 	{ "GlobalObject",            0,          ZTID_VOID,   -1,          0,  { ZTID_UNTYPED },{} },
+	{ "IsValidObject",           0,          ZTID_BOOL,   -1,          0,  { ZTID_UNTYPED },{} },
 	{ "OverlayTile",             0,          ZTID_VOID,   -1,          0,  { ZTID_FLOAT, ZTID_FLOAT },{} },
 	{ "Floor",                   0,       ZTID_UNTYPED,   -1,          0,  { ZTID_UNTYPED },{} },
 	{ "Ceiling",                 0,       ZTID_UNTYPED,   -1,          0,  { ZTID_UNTYPED },{} },
@@ -960,6 +961,17 @@ void GlobalSymbols::generateCode()
 		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
 		LABELBACK(label);
 		addOpcode2 (code, new OGlobalObject(new VarArgument(EXP1)));
+		RETURN();
+		function->giveCode(code);
+	}
+	//bool IsValidObject(untyped ptr)
+	{
+		Function* function = getFunction("IsValidObject");
+		int32_t label = function->getLabel();
+		vector<shared_ptr<Opcode>> code;
+		addOpcode2 (code, new OPopRegister(new VarArgument(EXP1)));
+		LABELBACK(label);
+		addOpcode2 (code, new OIsValidObject(new VarArgument(EXP1)));
 		RETURN();
 		function->giveCode(code);
 	}

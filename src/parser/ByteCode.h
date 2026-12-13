@@ -2275,6 +2275,16 @@ namespace ZScript
 			return new OGlobalObject(a->clone());
 		}
 	};
+	class OIsValidObject : public UnaryOpcode
+	{
+	public:
+		OIsValidObject(Argument *A) : UnaryOpcode(A) {}
+		std::string toString() const;
+		Opcode* clone() const
+		{
+			return new OIsValidObject(a->clone());
+		}
+	};
 	class OObjOwnBitmap : public BinaryOpcode
 	{
 	public:

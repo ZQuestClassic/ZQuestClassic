@@ -3261,6 +3261,13 @@ void GlobalObject([Object] obj);
  * Transfers ownership of the object to the global scope.
  * Objects owned by the global scope are saved to the save file.
 
+bool IsValidObject([Object] obj);
+ * Takes an object (see 'Classes and Objects' above)
+ * Returns true if the object still exists: it has not been deleted, or
+ * freed when the script that owns it ended.
+ * The slot of a freed object is not used again until 1024 more objects are
+ * freed, so until then a handle to it stays invalid.
+
 void Trace(untyped)
  * The Trace() instruction now supports all datatypes.
 

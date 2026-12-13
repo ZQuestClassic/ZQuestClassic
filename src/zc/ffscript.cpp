@@ -38272,6 +38272,10 @@ j_command:
 			case ISVALIDARRAY:
 				do_isvalidarray();
 				break;
+
+			case ISVALIDOBJECT:
+				set_register(sarg1, checkObject(get_register(sarg1), true) ? 10000 : 0);
+				break;
 				
 			case ISVALIDITEM:
 				do_isvaliditem();
@@ -47078,6 +47082,7 @@ script_command ZASMcommands[NUMCOMMANDS+1]=
 
 	{ "GAME_CREATE_MESSAGE", 0, 0, 0, 0 },
 	{ "MESSAGEDATA_COPY_STYLE", 1, 0, 0, 0 },
+	{ "ISVALIDOBJECT", 1, 0, 0, 0 },
 
 	{ "", 0, 0, 0, 0 }
 };

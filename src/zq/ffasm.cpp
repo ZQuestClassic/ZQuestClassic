@@ -1286,6 +1286,7 @@ script_command command_list[NUMCOMMANDS+1]=
 
 	{ "GAME_CREATE_MESSAGE", 0, 0, 0, 0 },
 	{ "MESSAGEDATA_COPY_STYLE", 1, 0, 0, 0 },
+	{ "ISVALIDOBJECT", 1, 0, 0, 0 },
 
 	{ "", 0, 0, 0, 0 }
 };

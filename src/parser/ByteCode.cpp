@@ -2683,6 +2683,10 @@ string OGlobalObject::toString() const
 {
 	return "ZCLASS_GLOBALIZE " + getArgument()->toString();
 }
+string OIsValidObject::toString() const
+{
+	return "ISVALIDOBJECT " + getArgument()->toString();
+}
 string OObjOwnBitmap::toString() const
 {
 	return "OBJ_OWN_BITMAP " + getFirstArgument()->toString() + "," + getSecondArgument()->toString();
