@@ -81,3 +81,7 @@ TODO: there's a lot more to say about how it actually works. replay versions, zp
 - `open tests/.coverage/report/index.html`
 
 Coverage reports are hosted at https://zquestclassic.github.io/ZQuestClassic/coverage and are updated automatically.
+
+### Which code a replay runs
+
+A build configured with `-DWANT_REPLAY_COVERAGE=ON` (clang only, any config) can write which regions of the code a replay has run so far, at set frames and at its end: `zplayer -replay-coverage-dir <folder>` writes `<replay>.<frame>.bits` files, one bit per region. Unlike the Coverage config it keeps the build optimized, so a replay runs at about half speed. The bits are numbered as that one binary has them, so they compare only with others from the same build. This is what chooses how much of each uploaded replay CI runs - see `scripts/replay_uploads_coverage.py`.

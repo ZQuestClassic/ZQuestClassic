@@ -1895,10 +1895,83 @@ static void rng_trace_poll()
 	zc_rand_trace_hook = trace_calls ? rng_trace_call : nullptr;
 }
 
+// Code coverage of a replay, for picking which uploaded replays are worth running in CI
+// and for how long (see scripts/replay_uploads.py). A build with WANT_REPLAY_COVERAGE has
+// a counter for every region of the code. A snapshot is one bit per counter, set if that
+// region has run at all, in the order the counters have in this binary - so snapshots
+// compare only with others from the same build. The counters are the process's, so
+// this is for one replay per process (not -replay-batch).
+#ifdef ZC_REPLAY_COVERAGE
+static std::filesystem::path coverage_dir;
+
+extern "C"
+{
+	char* __llvm_profile_begin_counters(void);
+	char* __llvm_profile_end_counters(void);
+	// Defining this keeps the profile runtime from writing its own (large) profile file
+	// when the program exits.
+	int __llvm_profile_runtime;
+}
+
+// The frames to write a snapshot at, besides the end of the replay. Closer together
+// early on, where a replay runs the most new code per frame.
+static const int coverage_frames[] = {
+	1000, 2000, 5000, 10000, 20000, 35000, 50000, 75000, 100000, 150000, 200000,
+	300000, 400000, 500000, 600000, 700000, 800000, 900000,
+};
+
+static void replay_coverage_snapshot(bool at_end)
+{
+	static size_t next_index;
+	static bool wrote_end;
+
+	if (coverage_dir.empty() || wrote_end)
+		return;
+
+	if (at_end)
+		wrote_end = true;
+	else if (next_index < std::size(coverage_frames) && rs.frame_count >= coverage_frames[next_index])
+		next_index++;
+	else
+		return;
+
+	auto counters = (const uint64_t*)__llvm_profile_begin_counters();
+	size_t count = (const uint64_t*)__llvm_profile_end_counters() - counters;
+	std::string bits((count + 7) / 8, '\0');
+	for (size_t i = 0; i < count; i++)
+	{
+		if (counters[i])
+			bits[i / 8] |= 1 << (i % 8);
+	}
+
+	// Ex: <name>.20000.bits, and <name>.31234.end.bits for the last.
+	auto name = fmt::format("{}.{}{}.bits", rs.replay_path.stem().string(), rs.frame_count, at_end ? ".end" : "");
+	std::ofstream out(coverage_dir / name, std::ios::binary);
+	out.write(bits.data(), bits.size());
+}
+
+bool replay_set_coverage_dir(std::filesystem::path dir)
+{
+	coverage_dir = dir;
+	return true;
+}
+#else
+static void replay_coverage_snapshot(bool)
+{
+}
+
+bool replay_set_coverage_dir(std::filesystem::path)
+{
+	return false;
+}
+#endif
+
 void replay_poll()
 {
     if (rs.mode == ReplayMode::Off)
         return;
+
+	replay_coverage_snapshot(false);
 
     if (rs.did_attempt_input_during_replay && replay_is_replaying())
     {
@@ -2258,6 +2331,7 @@ void replay_stop(bool aborted)
         return;
 
 	rs.has_aborted = aborted;
+	replay_coverage_snapshot(true);
 
     if (replay_is_replaying())
     {

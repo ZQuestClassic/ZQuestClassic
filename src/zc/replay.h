@@ -96,6 +96,9 @@ bool replay_version_check(int min, int max = -1);
 int replay_get_frame();
 void replay_set_output_dir(std::filesystem::path dir);
 std::filesystem::path replay_get_replay_path();
+// Where to write which code regions the replay has run so far, at set frames and when it
+// ends. Only a build with WANT_REPLAY_COVERAGE counts them; returns false in any other.
+bool replay_set_coverage_dir(std::filesystem::path dir);
 std::string replay_get_buttons_string();
 bool replay_is_active();
 void replay_set_debug(bool enable_debug);

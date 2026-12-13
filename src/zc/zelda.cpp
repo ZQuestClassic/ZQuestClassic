@@ -4431,6 +4431,13 @@ reload_for_replay_file:
 	if (replay_output_dir_arg > 0)
 		replay_set_output_dir(argv[replay_output_dir_arg + 1]);
 
+	int replay_coverage_dir_arg = used_switch(argc, argv, "-replay-coverage-dir");
+	if (replay_coverage_dir_arg > 0 && !replay_set_coverage_dir(argv[replay_coverage_dir_arg + 1]))
+	{
+		fprintf(stderr, "-replay-coverage-dir needs a build with WANT_REPLAY_COVERAGE\n");
+		exit(1);
+	}
+
 	int state_hash_log_arg = used_switch(argc, argv, "-state-hash-log");
 	if (state_hash_log_arg > 0)
 		set_state_hash_log(argv[state_hash_log_arg + 1]);

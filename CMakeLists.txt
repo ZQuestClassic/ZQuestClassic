@@ -76,6 +76,7 @@ set(WANT_SENTRY FALSE CACHE BOOL "Include Sentry for crash dump handling")
 set(WANT_WEBSOCKETS TRUE CACHE BOOL "Support websockets in zscript")
 set(WANT_NFD TRUE CACHE BOOL "Include nativefiledialog")
 set(WANT_FUZZ FALSE CACHE BOOL "Build zplayer with libFuzzer targets (ZC_FUZZ=<target> zplayer). Needs clang; see docs/fuzzing.md")
+set(WANT_REPLAY_COVERAGE FALSE CACHE BOOL "Count which code regions run, for zplayer -replay-coverage-dir. Needs clang; see docs/replays.md")
 set(WANT_GIT_HOOKS TRUE CACHE BOOL "Install git hooks")
 set(WANT_ZC_TESTS TRUE CACHE BOOL "Build tests")
 set(WANT_VENDORED_ZLIB TRUE CACHE BOOL "Build the vendored library at third_party/zlib")
@@ -159,6 +160,20 @@ else()
 	set(CMAKE_CXX_FLAGS_ASAN "-O1 -g -fsanitize=address,bool -fno-sanitize-recover=bool -fno-omit-frame-pointer" CACHE STRING "" FORCE)
 	set(CMAKE_C_FLAGS_ASAN "-O1 -g -fsanitize=address,bool -fno-sanitize-recover=bool -fno-omit-frame-pointer" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_ASAN "${CMAKE_EXE_LINKER_FLAGS_DEBUG} -fsanitize=address,bool" CACHE STRING "" FORCE)
+endif()
+
+if(WANT_REPLAY_COVERAGE)
+	if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR MSVC)
+		message(FATAL_ERROR "WANT_REPLAY_COVERAGE needs clang")
+	endif()
+	# A counter for every region of our code (a function body, a branch, a loop body),
+	# which zplayer reads back itself (see replay_coverage_snapshot). Only the C++: the
+	# vendored C libraries are not what a replay is chosen for. Unlike the Coverage
+	# config this keeps the optimized flags of whichever config is built, so replays
+	# play at about half speed instead of a tenth.
+	add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-fprofile-instr-generate>")
+	add_link_options(-fprofile-instr-generate)
+	add_compile_definitions(ZC_REPLAY_COVERAGE)
 endif()
 
 if(WANT_FUZZ)
