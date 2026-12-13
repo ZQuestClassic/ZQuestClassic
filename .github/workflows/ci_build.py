@@ -151,13 +151,56 @@ def download_bison() -> Path:
     sys.exit(1)
 
 
+CCACHE_VERSION = "4.14.4"
+CCACHE_DARWIN_SHA256 = "de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72"
+
+
+def install_mac_ccache():
+    """Install ccache's own universal macOS binary and put it on PATH for
+    later workflow steps.
+
+    Homebrew no longer publishes x86_64 bottles, so on the Intel runners
+    `brew install ccache` builds ccache and its whole dependency tree
+    (LLVM, Python, Rust, ...) from source, which takes hours.
+    """
+    tarball = tmp_dir / f"ccache-{CCACHE_VERSION}-darwin.tar.gz"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    url = f"https://github.com/ccache/ccache/releases/download/v{CCACHE_VERSION}/{tarball.name}"
+    logger.info(f"Downloading {url}")
+    run_cmd(
+        ['curl', '-sSfL', '--retry', '3', '--connect-timeout', '20']
+        + ['--max-time', '300', '-o', str(tarball), url]
+    )
+
+    digest = hashlib.sha256(tarball.read_bytes()).hexdigest()
+    if digest != CCACHE_DARWIN_SHA256:
+        logger.error(f"ccache tarball sha256 mismatch: {digest}")
+        sys.exit(1)
+
+    install_dir = tmp_dir / "ccache"
+    install_dir.mkdir(parents=True, exist_ok=True)
+    run_cmd(
+        ['tar', '-xzf', str(tarball), '-C', str(install_dir)]
+        + ['--strip-components', '1', f'ccache-{CCACHE_VERSION}-darwin/ccache']
+    )
+    run_cmd([str(install_dir / 'ccache'), '--version'])
+
+    github_path = os.environ.get('GITHUB_PATH')
+    if github_path:
+        with open(github_path, 'a') as f:
+            f.write(f"{install_dir}\n")
+
+
 @command("install-deps", help="Install OS-level dependencies")
 def install_deps(ctx: CiContext, args):
     logger.info("Starting dependency installation...")
 
     if ctx.is_mac:
         logger.info("macOS detected. Installing via Homebrew.")
-        run_cmd("brew install ninja ccache")
+        # ninja is preinstalled on the Intel runner image, so there this is a
+        # no-op and builds nothing from source.
+        run_cmd("brew install ninja")
+        install_mac_ccache()
 
         if platform.machine() == 'arm64':
             # Homebrew's bison is new enough here, but it is keg-only, so
