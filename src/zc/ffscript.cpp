@@ -1920,6 +1920,17 @@ user_genscript user_scripts[NUMSCRIPTSGENERIC];
 int32_t genscript_timing = SCR_TIMING_START_FRAME;
 static word max_valid_genscript;
 static dword max_valid_object;
+// Freed object slots, oldest first. A slot is only reused once this many
+// others are waiting, so a handle to a freed object stays invalid (instead of
+// pointing at some new object) until that many more objects are freed.
+static constexpr size_t OBJECT_SLOT_REUSE_DELAY = 1024;
+static std::deque<dword> free_object_slots;
+
+void user_object_freed(user_object* obj)
+{
+	if (obj >= script_objects && obj < script_objects + MAX_USER_OBJECTS)
+		free_object_slots.push_back(obj - script_objects);
+}
 
 void user_genscript::clear()
 {
@@ -1975,6 +1986,12 @@ void countObjects()
 	{
 		if(script_objects[q].reserved)
 			max_valid_object = q+1;
+	}
+	free_object_slots.clear();
+	for(dword q = 0; q < max_valid_object; ++q)
+	{
+		if(!script_objects[q].reserved)
+			free_object_slots.push_back(q);
 	}
 }
 void timeExitAllGenscript(byte exState)
@@ -41207,6 +41224,7 @@ void FFScript::user_objects_init()
 		script_objects[q].clear_nodestruct();
 	}
 	max_valid_object = 0;
+	free_object_slots.clear();
 }
 
 void FFScript::user_stacks_init()
@@ -41251,14 +41269,26 @@ int32_t FFScript::get_free_file(bool skipError)
 
 int32_t FFScript::get_free_object(bool skipError)
 {
-	for(int32_t q = 0; q < MAX_USER_OBJECTS; ++q)
+	// Use a new slot until enough freed ones are waiting (see OBJECT_SLOT_REUSE_DELAY), so
+	// slots in use stay packed at the front for the loops bounded by max_valid_object.
+	while (free_object_slots.size() > OBJECT_SLOT_REUSE_DELAY ||
+		(max_valid_object >= MAX_USER_OBJECTS && !free_object_slots.empty()))
 	{
+		dword q = free_object_slots.front();
+		free_object_slots.pop_front();
 		if(!script_objects[q].reserved)
 		{
 			script_objects[q].reserved = true;
-			if(q >= max_valid_object)
-				max_valid_object = q+1;
 			return q+1; //1-indexed; 0 is null value
+		}
+	}
+	while(max_valid_object < MAX_USER_OBJECTS)
+	{
+		dword q = max_valid_object++;
+		if(!script_objects[q].reserved)
+		{
+			script_objects[q].reserved = true;
+			return q+1;
 		}
 	}
 	if(!skipError) Z_scripterrlog("get_free_object() could not find a valid free object pointer!\n");

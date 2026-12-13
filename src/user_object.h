@@ -108,6 +108,10 @@ struct saved_user_object
 	std::map<int32_t,ZScriptArray> held_arrays;
 };
 extern user_object script_objects[MAX_USER_OBJECTS];
+#ifdef IS_PLAYER
+// Called when an object in `script_objects` is freed.
+void user_object_freed(user_object* obj);
+#endif
 
 #endif //ZC_USER_OBJECT
 

@@ -232,6 +232,8 @@ void user_object::save_arrays(std::map<int32_t,ZScriptArray>& arrs)
 
 void user_object::clear_nodestruct()
 {
+	if (reserved)
+		user_object_freed(this);
 	disown();
 	if(data.size() > owned_vars) //owns arrays!
 	{
