@@ -60,8 +60,7 @@ jobs:
       arch: x64
       compiler: clang
       config: Coverage
-      # TODO yuurand.zplay rng desyncs on frame 449856, because Debug mode.
-      extra-args: --replay --frame=yuurand.zplay=449855
+      extra-args: --replay
       from-ci-workflow: true
       # The known good uploaded replays too, played back for as many frames as
       # CI asserts (their assert_frames: see scripts/replay_uploads.py).
