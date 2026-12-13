@@ -55,7 +55,7 @@ on:
         default: false
       # Play the uploaded replays back without asserting what they record, for
       # a run that passes --replay in extra-args to do the same with the test
-      # suite's (the weekly Asan run).
+      # suite's (the weekly Asan and Coverage runs).
       replay-uploads-playback:
         type: boolean
         default: false
@@ -360,10 +360,11 @@ jobs:
           package-name: ${{ needs.build.outputs.package-name }}
           config: ${{ inputs.config }}
 
-      # Every replay runs to its end, which is a million frames at most (see
-      # max_frames in the script).
-      # With replay-uploads-playback (the weekly Asan run) they are played back
-      # without asserting.
+      # Every replay runs for its assert_frames (see the script), which is a
+      # million frames at most.
+      # With replay-uploads-playback they are played back without asserting. The
+      # weekly Asan run does, and plays every one to its end: a memory error
+      # can be anywhere, and nothing else looks past a replay's assert_frames.
       - name: Run known good uploaded replays
         if: ${{ env.HAS_ZC_REPLAYS_KEY == 'true' }}
         env:
@@ -376,6 +377,7 @@ jobs:
           --shard ${{ matrix.shard_index }}/${{ matrix.num_shards }}
           --build_folder zc-extracted/bin
           ${{ inputs.replay-uploads-playback && '--replay' || '' }}
+          ${{ inputs.config == 'Asan' && '--full_length' || '' }}
 
       # Re-run the failing replays with the latest build of the base branch that
       # passed them, as the Replays job does. The results go out with the test

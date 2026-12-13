@@ -81,9 +81,9 @@
 # qst of each quest.
 #
 # Players upload more than can be run on every change, so a pin also says how much of
-# its baseline to run: `assert_frames`, the frame an --assert stops at, which is 0 for a
-# replay that is skipped. (--full_length runs every baseline to its end; so do --update
-# and --replay.) They are chosen by what code each replay covers, to fit a set number of
+# its baseline to run: `assert_frames`, the frame an --assert or a --replay stops at,
+# which is 0 for a replay that is skipped. (--full_length runs every baseline to its
+# end; so does --update.) They are chosen by what code each replay covers, to fit a set number of
 # frames in total: see scripts/replay_uploads_coverage.py. That needs a second build,
 # which counts the code that runs (cmake -DWANT_REPLAY_COVERAGE=ON, clang only). Give
 # it to the rebuild above as --coverage_build_folder, or choose again for the list as
@@ -188,7 +188,7 @@ parser.add_argument(
 parser.add_argument(
     '--full_length',
     action='store_true',
-    help='Assert every known good replay to the end of its baseline, whatever its assert_frames',
+    help='Run every known good replay to the end of its baseline, whatever its assert_frames',
 )
 parser.add_argument(
     '--only',
@@ -815,9 +815,9 @@ def run_replays():
         # originals, nor whole quest releases), which is what lets a refresh
         # run in CI.
         wanted_keys = args.only or list(known_good)
-        # An assert runs only as much of each replay as its pin says, and so
-        # none of some (unless asked for by name).
-        if mode == 'assert' and not args.full_length and not args.update_assert_frames:
+        # An assert or a playback runs only as much of each replay as its pin
+        # says, and so none of some (unless asked for by name).
+        if mode != 'update' and not args.full_length and not args.update_assert_frames:
             assert_frames = {key: replay_uploads_coverage.get_assert_frames(known_good[key]) for key in wanted_keys}
             if not args.only:
                 wanted_keys = [key for key in wanted_keys if assert_frames[key]]
