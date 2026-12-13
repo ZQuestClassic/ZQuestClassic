@@ -10,8 +10,8 @@ name: Update known good uploaded replays
 # This is the only workflow that reads the uploads themselves, which still
 # have their raw key events (whatever the player typed). So `update` has a
 # read-only key for the uploads bucket next to the write key for the baselines
-# bucket, and uploads no artifact but its part of the list; `apply`, the job
-# with the token that can push, has neither key.
+# bucket, and uploads no artifact but its part of the list and which code its
+# replays ran; `apply`, the job with the token that can push, has neither key.
 
 on:
   schedule:
@@ -42,13 +42,30 @@ jobs:
       config: RelWithDebInfo
       debug-info: true
 
+  # The same build, but counting the code that a replay runs. Each shard plays
+  # its known good replays with it once more, and from what they cover `apply`
+  # chooses how much of each one CI runs (see scripts/replay_uploads_coverage.py).
+  # The list itself is rebuilt with the build above, which is the one CI
+  # asserts with.
+  build-coverage:
+    if: >-
+      github.ref_name == github.event.repository.default_branch
+      && (github.event_name != 'schedule' || github.repository == 'ZQuestClassic/ZQuestClassic')
+    uses: ./.github/workflows/build.yml
+    with:
+      runs-on: ubuntu-22.04
+      arch: x64
+      compiler: clang
+      config: RelWithDebInfo
+      replay-coverage: true
+
   update:
-    needs: build
+    needs: [build, build-coverage]
     strategy:
       # Every shard is needed: the list is rebuilt from all of them.
       matrix:
-        shard_index: [1, 2, 3, 4, 5, 6]
-        num_shards: [6]
+        shard_index: [1, 2, 3, 4, 5, 6, 7, 8]
+        num_shards: [8]
     name: Replay uploads update ${{ matrix.shard_index }}/${{ matrix.num_shards }}
     runs-on: ubuntu-22.04
     timeout-minutes: 350
@@ -91,6 +108,21 @@ jobs:
           aws_secret_access_key = $BASELINES_SECRET
           EOF
 
+      - name: Download the coverage build
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build-coverage.outputs.artifact-name }}
+          path: ${{ needs.build-coverage.outputs.artifact-name }}
+
+      - name: Extract the coverage build
+        run: >
+          bash .github/workflows/run_python.sh .github/workflows/ci.py extract-package
+          --repo ${{ github.repository }}
+          --config RelWithDebInfo
+          --package "${{ needs.build-coverage.outputs.artifact-name }}/${{ needs.build-coverage.outputs.package-name }}"
+          --artifact-name "${{ needs.build-coverage.outputs.artifact-name }}"
+          --build-folder zc-coverage-extracted
+
       - name: Update known good replays
         env:
           BUILD_TYPE: RelWithDebInfo
@@ -99,13 +131,19 @@ jobs:
           --update --update_known_good
           --shard ${{ matrix.shard_index }}/${{ matrix.num_shards }}
           --build_folder zc-extracted/bin
+          --coverage_build_folder zc-coverage-extracted/bin
+          --coverage_file ${{ github.workspace }}/.tmp/replay_uploads_coverage.zip
 
-      # The script left this shard's part of the list in place of the list.
+      # The script left this shard's part of the list in place of the list, and
+      # what its replays cover next to it (which has nothing of what a player
+      # typed: only which code ran).
       - name: Upload this shard's known good replays
         uses: actions/upload-artifact@v7
         with:
           name: replay-uploads-update-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
-          path: ${{ github.workspace }}/scripts/replay_uploads_known_good_replays.json
+          path: |
+            ${{ github.workspace }}/scripts/replay_uploads_known_good_replays.json
+            ${{ github.workspace }}/.tmp/replay_uploads_coverage.zip
           if-no-files-found: error
 
   apply:

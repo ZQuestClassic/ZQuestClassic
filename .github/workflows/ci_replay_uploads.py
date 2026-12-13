@@ -21,6 +21,9 @@ from ci_common import (
     tmp_dir,
     upsert_pr_comment,
 )
+sys.path.append(str(root_dir / 'scripts'))
+import replay_uploads_coverage
+
 from ci_test import (
     BaselinePass,
     build_compare_report,
@@ -503,9 +506,11 @@ def _check_pins(pins: dict[str, dict]) -> dict[str, dict]:
         ok = (
             re.fullmatch(r'[0-9A-F]{32}/[0-9a-f-]{36}\.zplay', key)
             and isinstance(pin, dict)
-            and set(pin) == {'length', 'frames', 'baseline'}
+            and set(pin) - {'assert_frames'} == {'length', 'frames', 'baseline'}
             and type(pin['length']) is int
             and type(pin['frames']) is int
+            and type(pin.get('assert_frames', 0)) is int
+            and 0 <= pin.get('assert_frames', 0) < pin['frames']
             and isinstance(pin['baseline'], str)
             and re.fullmatch(r'[0-9a-f]{64}', pin['baseline'])
         )
@@ -763,11 +768,27 @@ def apply_replay_uploads_refresh(ctx: CiContext, args):
 REPLAY_UPLOADS_UPDATE_BRANCH = 'replay-uploads-known-good'
 
 
+# A pin without how much of its baseline CI runs, which is chosen anew for
+# the whole list with every update.
+def _baseline_pin(pin: dict | None) -> dict | None:
+    return pin and {k: v for k, v in pin.items() if k != 'assert_frames'}
+
+
+# How many frames of a list's replays CI runs (see assert_frames in
+# scripts/replay_uploads.py).
+def _frames_run(known_good: dict) -> int:
+    return sum(pin.get('assert_frames', pin['frames']) for pin in known_good.values())
+
+
 # How an update changes a known good list, for the pull request: what is added,
 # what now covers more (or less) of its replay, what was only re-recorded, and
 # what is dropped.
 def _describe_replay_uploads_update(before: dict, after: dict) -> dict[str, list]:
-    both = [k for k in after if k in before and after[k] != before[k]]
+    both = [
+        k
+        for k in after
+        if k in before and _baseline_pin(after[k]) != _baseline_pin(before[k])
+    ]
     sections = {
         'Added': [k for k in after if k not in before],
         'Different length': [
@@ -779,11 +800,13 @@ def _describe_replay_uploads_update(before: dict, after: dict) -> dict[str, list
     return {name: sorted(keys) for name, keys in sections.items() if keys}
 
 
-def _replay_uploads_update_body(sections: dict, run_url: str) -> str:
+def _replay_uploads_update_body(sections: dict, run_url: str, run_summary: str) -> str:
     lines = [
         f'The known good uploaded replays, rebuilt from every uploaded replay by [this run]({run_url}). '
         f'Their baselines are already in the bucket. '
         f'A removed replay stopped passing on the base branch, which is worth a look before merging.',
+        '',
+        run_summary,
         '',
         'This branch belongs to the workflow: the next update replaces it.',
     ]
@@ -831,6 +854,9 @@ def apply_replay_uploads_update(ctx: CiContext, args):
         logger.error("No branch to open a pull request against (pass --branch)")
         sys.exit(1)
 
+    coverage = replay_uploads_coverage.read_coverage(
+        sorted(Path(args.shards).rglob('*.zip'))
+    )
     after = {}
     for path in sorted(Path(args.shards).rglob('*.json')):
         pins = _check_pins(json.loads(path.read_text('utf-8')))
@@ -852,8 +878,45 @@ def apply_replay_uploads_update(ctx: CiContext, args):
     known_good = {
         k: pin for k, pin in base_known_good.items() if k in after or k not in before
     }
-    known_good.update({k: pin for k, pin in after.items() if pin != before.get(k)})
+    known_good.update(
+        {k: pin for k, pin in after.items() if pin != _baseline_pin(before.get(k))}
+    )
+
+    # How much of each replay CI runs is chosen for the list as a whole, from
+    # what the shards measured their replays to cover. A replay that was not
+    # measured (it is only in the base branch's list, or no shard measured
+    # anything) keeps what it had.
+    frames = {k: pin['frames'] for k, pin in known_good.items()}
+    coverage = {k: snapshots for k, snapshots in coverage.items() if k in known_good}
+    assert_frames = replay_uploads_coverage.select(
+        frames,
+        coverage,
+        {
+            k: pin.get('assert_frames', pin['frames'])
+            for k, pin in base_known_good.items()
+        },
+    )
+    known_good = {
+        k: _baseline_pin(pin)
+        | ({'assert_frames': assert_frames[k]} if assert_frames[k] != pin['frames'] else {})
+        for k, pin in known_good.items()
+    }
+    covered, everything = replay_uploads_coverage.coverage_of(
+        frames, assert_frames, coverage
+    )
+    run_summary = (
+        f'CI runs {_frames_run(known_good):,} of their {sum(pin["frames"] for pin in known_good.values()):,} frames '
+        f'(before: {_frames_run(base_known_good):,}), '
+        f'in {sum(1 for f in assert_frames.values() if f)} of {len(known_good)} replays. '
+        f'That covers {covered:,} of the {everything:,} code regions that the {len(coverage)} measured replays cover in full.'
+    )
+    logger.info(run_summary)
+
     sections = _describe_replay_uploads_update(base_known_good, known_good)
+    if not sections and known_good != base_known_good:
+        sections = {'Runs a different length in CI': sorted(
+            k for k in known_good if known_good[k] != base_known_good.get(k)
+        )}
     message = '\n'.join(
         [
             'test!: update the known good uploaded replays',
@@ -872,7 +935,7 @@ def apply_replay_uploads_update(ctx: CiContext, args):
         logger.info(f"{name}: {len(keys)}")
 
     run_url = f'https://github.com/{ctx.repo}/actions/runs/{int(args.run_id)}'
-    body = _replay_uploads_update_body(sections, run_url)
+    body = _replay_uploads_update_body(sections, run_url, run_summary)
     if pr:
         gh.request('PATCH', pr['url'], json={'body': body})
     else:

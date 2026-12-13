@@ -390,6 +390,11 @@ def report_ccache_worth_saving(env):
 @argument("--no-cache", dest="cache", action="store_false", help="Disable ccache")
 @argument("--official", action="store_true", help="Mark as an official build")
 @argument("--test-runner", action="store_true", help="Include base_test_runner target")
+@argument(
+    "--replay-coverage",
+    action="store_true",
+    help="Count the code that a replay runs (WANT_REPLAY_COVERAGE)",
+)
 def build(ctx: CiContext, args):
     logger.info(
         f"Starting build process (Config: {ctx.config}, Compiler: {ctx.compiler})..."
@@ -486,6 +491,8 @@ def build(ctx: CiContext, args):
             "-DWANT_SENTRY=true",
             f"-DWANT_ZC_TESTS={wants_tests}",
         ]
+        if args.replay_coverage:
+            cmake_config_cmd.append("-DWANT_REPLAY_COVERAGE=ON")
         cmake_config_cmd.extend(extra_config_args)
         if ctx.is_mac:
             cmake_config_cmd.append(

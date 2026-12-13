@@ -30,6 +30,13 @@ on:
         type: boolean
         default: false
         description: "Whether to include the test runner in the packaged artifact"
+      # For choosing which uploaded replays CI runs (see
+      # scripts/replay_uploads_coverage.py). The artifact is named apart from the
+      # same build without it.
+      replay-coverage:
+        type: boolean
+        default: false
+        description: "Whether zplayer counts the code that a replay runs (WANT_REPLAY_COVERAGE)"
       # The following is for releases only.
       official:
         type: boolean
@@ -46,7 +53,7 @@ on:
     outputs:
       artifact-name:
         description: "The name of the artifact that should be downloaded by the caller workflow"
-        value: build-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}
+        value: build-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}${{ inputs.replay-coverage && '-coverage' || '' }}
       package-name:
         description: "The name of the package inside the uploaded artifact"
         value: ${{ jobs.build.outputs.package-name }}
@@ -130,8 +137,8 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .ccache
-          key: ${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}-v3-ccache-${{ github.run_id }}
-          restore-keys: ${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}-v3-
+          key: ${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}${{ inputs.replay-coverage && '-coverage' || '' }}-v3-ccache-${{ github.run_id }}
+          restore-keys: ${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}${{ inputs.replay-coverage && '-coverage' || '' }}-v3-
 
       - name: Setup vcpkg
         if: ${{ contains(inputs.runs-on, 'windows') }}
@@ -166,6 +173,7 @@ jobs:
           --repo "${{ github.repository }}"
           ${{ inputs.official && '--official' || '' }}
           ${{ inputs.test-runner && '--test-runner' || '' }}
+          ${{ inputs.replay-coverage && '--replay-coverage' || '' }}
           ${{ !inputs.cache && '--no-cache' || '' }}
 
       # Every save is a new key, so saves from other branches would evict main's
@@ -200,7 +208,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: build-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}
+          name: build-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ inputs.config }}${{ inputs.replay-coverage && '-coverage' || '' }}
           path: packages/*.*
 
       - name: Setup Sentry CLI
