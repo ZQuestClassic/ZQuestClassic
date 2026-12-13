@@ -1849,6 +1849,7 @@ const char* scripting_get_zasm_command_context_string(ASM_DEFINE command)
 		case HEROISFLICKERFRAME: return "Hero->isFlickerFrame()";
 		case IPOWERR: return "InvPow()";
 		case ISVALIDARRAY: return "IsValidArray()";
+		case ISVALIDOBJECT: return "IsValidObject()";
 		case LPOWERR: return "LPow()";
 		case LOGE: return "Ln()";
 		case LOG10: return "Log10()";

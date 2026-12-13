@@ -302,6 +302,12 @@ std::optional<int32_t> user_object_run_command(word command)
 
 			break;
 		}
+		case ISVALIDOBJECT:
+		{
+			bool valid = user_objects.check(get_register(sarg1), true);
+			set_register(sarg1, valid ? 10000 : 0);
+			break;
+		}
 		case OBJ_OWN_CLASS:
 		{
 			int id = get_register(sarg1);

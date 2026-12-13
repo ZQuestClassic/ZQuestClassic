@@ -440,6 +440,19 @@ internal void OwnObject(untyped obj);
 //   ZCLASS_GLOBALIZE D2
 internal void GlobalObject(untyped obj);
 
+// Returns true if [obj] refers to a custom user object (an instance of a
+// [#zslang_classes|class]) that still exists.
+//
+// A variable whose type is a class keeps its object alive, so this is only
+// needed for objects kept in an `int` or `untyped` variable. In 2.55 it also
+// tells if an object was deleted, or freed when its owning script ended.
+//
+// @versionadded 2.55.20
+// @zasm
+//   POP D2
+//   ISVALIDOBJECT D2
+internal bool IsValidObject(untyped obj);
+
 // Overlays tile [src] over tile [dest].
 //
 // @zasm
