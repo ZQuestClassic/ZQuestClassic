@@ -2623,7 +2623,7 @@ enum QR
 	//
 	// If disabled, the Hero hops into and out of water as with the other movement rules.
 	//
-	// @versionadded 3.0
+	// @versionadded 2.55.20
 	qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS,
 
 	// 'Old (Buggy) ZScript Volume Access'
