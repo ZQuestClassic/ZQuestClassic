@@ -20765,7 +20765,9 @@ void set_register_slow(int32_t arg, int32_t value)
 			SET_NPC_VAR_INT(grumble, "npc->Hunger") break;
 		
 		case NPCWEAPSPRITE:
-			SET_NPC_VAR_INT(wpnsprite, "npc->WeaponSprite") break;
+			if(GuyH::loadNPC(ri->guyref, "npc->WeaponSprite") == SH::_NoError)
+				GuyH::getNPC()->wpnsprite = vbound(value / 10000, 0, MAXWPNS-1);
+			break;
 			
 		case NPCCSET:
 		{
@@ -26214,7 +26216,18 @@ void set_register_slow(int32_t arg, int32_t value)
 		case NPCDATAHITZ: SET_NPCDATA_VAR_INT(hzsz, "HitZHeight"); break;
 		case NPCDATATILEWIDTH: SET_NPCDATA_VAR_INT(txsz, "TileWidth"); break;
 		case NPCDATATILEHEIGHT: SET_NPCDATA_VAR_INT(tysz, "TileHeight"); break;
-		case NPCDATAWPNSPRITE: SET_NPCDATA_VAR_INT(wpnsprite, "WeaponSprite"); break;
+		case NPCDATAWPNSPRITE:
+		{
+			if( (unsigned) ri->npcdataref > (MAXNPCS-1) )
+			{
+				Z_scripterrlog("Invalid NPC ID passed to npcdata->%s: %d\n", "WeaponSprite", (ri->npcdataref*10000));
+			}
+			else
+			{
+				guysbuf[ri->npcdataref].wpnsprite = vbound((value / 10000), 0, MAXWPNS-1);
+			}
+			break;
+		}
 		case NPCDATAWEAPONSCRIPT: SET_NPCDATA_VAR_INT(weaponscript, "WeaponScript"); break;
 		case NPCDATADEFENSE: SET_NPCDATA_VAR_INDEX(defense, "Defense", edefLAST255); break;
 		case NPCDATAWEAPONINITD:
