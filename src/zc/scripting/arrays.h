@@ -464,6 +464,21 @@ protected:
 
 		return index;
 	}
+
+	// For a negative index into a 1-indexed array that skips the index check: wraps it from the
+	// end, -1 being the last element.
+	std::optional<size_t> wrapNegativeIndexOneIndexed(int index, size_t size) const
+	{
+		if (get_qr(qr_OLD_SCRIPTS_INTERNAL_ARRAYS_BOUND_INDEX))
+			return index;
+
+		int new_index = (int)size + index + 1;
+		if (new_index >= 1)
+			return new_index;
+
+		_scripting_log_error_with_context("Invalid array index {} for 1-indexed internal array of size {}", index, size);
+		return std::nullopt;
+	}
 };
 
 inline size_t IScriptingArray::getResolvedIndex(int size, int index) const
@@ -550,7 +565,7 @@ public:
 
 	template<typename T_GetFunc, typename T_SetFunc>
 	ScriptingArray_GlobalComputed(SizeFunc sf, T_GetFunc gf, T_SetFunc setf)
-		: m_sizeFunc(std::move(sf)), m_getFunc(std::move(gf)), m_setFunc(std::move(setf)), m_skipIndexCheck(false)
+		: m_sizeFunc(std::move(sf)), m_getFunc(std::move(gf)), m_setFunc(std::move(setf))
 	{
 		// Define the exact function pointer type we require.
 		using RequiredGetFun = T_Element(*)(int, int);
@@ -574,28 +589,22 @@ public:
 
 	int getElement(int ref, int index) const override
 	{
-		if (!m_skipIndexCheck)
-		{
-			size_t sz = getSize(ref);
-			if (auto resolved_index = resolveIndex(index, sz, m_boundGetterIndex))
-				index = *resolved_index;
-			else
-				return getDefaultValue();
-		}
+		size_t sz = getSize(ref);
+		if (auto resolved_index = resolveIndex(index, sz, m_boundGetterIndex))
+			index = *resolved_index;
+		else
+			return getDefaultValue();
 
 		return m_getFunc(ref, index) * (m_mul10000 ? 10000 : 1);
 	}
 
 	bool setElement(int ref, int index, int value) override
 	{
-		if (!m_skipIndexCheck)
-		{
-			size_t sz = getSize(ref);
-			if (auto resolved_index = resolveIndex(index, sz, m_boundSetterIndex))
-				index = *resolved_index;
-			else
-				return false;
-		}
+		size_t sz = getSize(ref);
+		if (auto resolved_index = resolveIndex(index, sz, m_boundSetterIndex))
+			index = *resolved_index;
+		else
+			return false;
 
 		if (auto val = transformValue<T_Element>(value))
 			return m_setFunc(ref, index, val.value());
@@ -603,13 +612,10 @@ public:
 		return false;
 	}
 
-	void skipIndexCheck() { m_skipIndexCheck = true; }
-
 private:
 	SizeFunc m_sizeFunc;
 	GetFunc m_getFunc;
 	SetFunc m_setFunc;
-	bool m_skipIndexCheck;
 };
 
 // Never use this for new ZASM.
@@ -822,7 +828,7 @@ public:
 
 	template<typename T_GetFunc, typename T_SetFunc>
 	ScriptingArray_ObjectComputed(SizeFunc sf, T_GetFunc gf, T_SetFunc setf)
-		: m_sizeFunc(std::move(sf)), m_getFunc(std::move(gf)), m_setFunc(std::move(setf)), m_skipIndexCheck(false)
+		: m_sizeFunc(std::move(sf)), m_getFunc(std::move(gf)), m_setFunc(std::move(setf))
 	{
 		// Define the exact function pointer type we require.
 		using RequiredGetFun = T_Element(*)(T_Object*, int);
@@ -880,14 +886,10 @@ public:
 		if (!obj)
 			return getDefaultValue();
 
-		if (!m_skipIndexCheck)
-		{
-			size_t sz = m_sizeFunc(obj);
-			if (auto resolved_index = resolveIndex(index, sz, m_boundGetterIndex))
-				index = *resolved_index;
-			else
-				return getDefaultValue();
-		}
+		if (auto resolved_index = resolveIndexForObject(obj, index, m_boundGetterIndex))
+			index = *resolved_index;
+		else
+			return getDefaultValue();
 
 		T_Element result = m_getFunc(obj, index);
 
@@ -903,14 +905,10 @@ public:
 		if (!obj)
 			return false;
 
-		if (!m_skipIndexCheck)
-		{
-			size_t sz = m_sizeFunc(obj);
-			if (auto resolved_index = resolveIndex(index, sz, m_boundSetterIndex))
-				index = *resolved_index;
-			else
-				return false;
-		}
+		if (auto resolved_index = resolveIndexForObject(obj, index, m_boundSetterIndex))
+			index = *resolved_index;
+		else
+			return false;
 
 		if (auto val = transformValue<T_Element>(value))
 		{
@@ -921,18 +919,29 @@ public:
 		return false;
 	}
 
-	void skipIndexCheck() { m_skipIndexCheck = true; }
-	// Like skipIndexCheck, for an array whose indices start at 1.
-	void skipIndexCheckOneIndexed() { m_skipIndexCheck = m_oneIndexed = true; }
+	std::optional<size_t> resolveIndexForObject(T_Object* obj, int index, bool compat_should_bound) const
+	{
+		if (!m_oneIndexedUnchecked)
+			return resolveIndex(index, m_sizeFunc(obj), compat_should_bound);
 
-	bool isOneIndexed() const override { return m_oneIndexed; }
+		// Only gets the size when it's needed: the mapdata FFC arrays' size is a cached FFC
+		// count, which writing a new FFC to a screen of another map doesn't mark stale.
+		if (index >= 0)
+			return index;
+		return wrapNegativeIndexOneIndexed(index, m_sizeFunc(obj));
+	}
+
+	// For an array whose indices start at 1, and whose functions check the index themselves
+	// (so may accept one past the end). Negative indices are still wrapped from the end.
+	void skipIndexCheckOneIndexed() { m_oneIndexedUnchecked = true; }
+
+	bool isOneIndexed() const override { return m_oneIndexedUnchecked; }
 
 private:
 	SizeFunc m_sizeFunc;
 	GetFunc m_getFunc;
 	SetFunc m_setFunc;
-	bool m_skipIndexCheck;
-	bool m_oneIndexed = false;
+	bool m_oneIndexedUnchecked = false;
 };
 
 template<typename T_Object, auto T_MemberPtr, size_t N>

@@ -49,6 +49,8 @@ struct mapdata
 	// For reading only; does not create the FFC if it doesn't exist yet.
 	ffc_handle_t resolve_ffc_handle_for_read(int index) const;
 	ffcdata* resolve_ffc(int index) const;
+	// Const, so a getter can't write to the scratch FFC that stands in for one not created yet.
+	const ffcdata* resolve_ffc_for_read(int index) const;
 };
 
 mapdata decode_mapdata_ref(int ref);
