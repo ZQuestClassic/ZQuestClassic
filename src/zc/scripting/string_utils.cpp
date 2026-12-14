@@ -201,6 +201,7 @@ std::string zs_sprintf(const char* format, int32_t num_args, std::function<int32
 	int32_t next_arg = 0;
 	bool is_old_args = get_qr(qr_OLD_PRINTF_ARGS);
 	std::ostringstream oss;
+	// Each pass copies the format string up to and including the next argument.
 	while(format[0] != '\0')
 	{
 		int32_t arg_val = 0;
@@ -213,145 +214,127 @@ std::string zs_sprintf(const char* format, int32_t num_args, std::function<int32
 			oss << format;
 			return oss.str();
 		}
-		// One more than the 256 characters filled below, so a full chunk stays terminated.
-		char buf[257] = {0};
-		for ( int32_t q = 0; q < 256; ++q )
+		bool used_arg = false;
+		while(!used_arg)
 		{
 			if(format[0] == '\0') //done
+				return oss.str();
+
+			if(format[0] != '%')
 			{
-				oss << buf;
+				oss << format[0];
+				++format;
+				continue;
+			}
+
+			++format;
+			if(format[0] == '\0') // A lone '%' ends the format string
+			{
+				if(!is_old_args)
+					Z_scripterrlog("Error: '%%' at the end of the format string is not a valid printf argument.\n");
 				return oss.str();
 			}
-			else if(format[0] == '%')
+			int32_t min_digits = 0;
+			dword formatter_flags = 0;
+			if(format[0] >= '0' && format[0] <= '9' && !is_old_args)
 			{
-				++format;
-				if(format[0] == '\0') // A lone '%' ends the format string
+				char argbuf[5] = {0}; // up to 4 digits, plus the null terminator
+				int32_t q = 0;
+				if(format[0] == '0') //Leading 0 means to 0-fill, and gets eaten
+					formatter_flags |= FORMATTER_FLAG_0FILL;
+				else --format; //else don't eat
+				while(q < 4)
 				{
-					if(!is_old_args)
-						Z_scripterrlog("Error: '%%' at the end of the format string is not a valid printf argument.\n");
-					oss << buf;
-					return oss.str();
-				}
-				int32_t min_digits = 0;
-				dword formatter_flags = 0;
-				if(format[0] >= '0' && format[0] <= '9' && !is_old_args)
-				{
-					char argbuf[5] = {0}; // up to 4 digits, plus the null terminator
-					int32_t q = 0;
-					if(format[0] == '0') //Leading 0 means to 0-fill, and gets eaten
-						formatter_flags |= FORMATTER_FLAG_0FILL;
-					else --format; //else don't eat
-					while(q < 4)
-					{
-						++format;
-						char c = format[0];
-						if(c == '\0')
-						{
-							Z_scripterrlog("Cannot use minimum digits flag with no argument\n");
-							oss << buf;
-							return oss.str();
-						}
-						if(c >= '0' && c <= '9')
-							argbuf[q++] = c;
-						else
-						{
-							--format;
-							break;
-						}
-					}
 					++format;
-					if(format[0] == '\0') // 4 digits, then the end of the format string
+					char c = format[0];
+					if(c == '\0')
 					{
 						Z_scripterrlog("Cannot use minimum digits flag with no argument\n");
-						oss << buf;
 						return oss.str();
 					}
-					min_digits = atoi(argbuf);
-					if(!min_digits)
+					if(c >= '0' && c <= '9')
+						argbuf[q++] = c;
+					else
 					{
-						Z_scripterrlog("Error formatting string: Invalid number '%s'\n", argbuf);
-					}
-				}
-				bool bin = (format[0] == 'b' || format[0] == 'B');
-				if(bin)
-				{
-					if(min_digits > 32)
-					{
-						Z_scripterrlog("Min digits argument cannot be larger than 32!"
-							" Value will be truncated to 32.");
-						min_digits = 32;
-					}
-				}
-				else if(min_digits > 10)
-				{
-					Z_scripterrlog("Min digits argument cannot be larger than 10!"
-						" Value will be truncated to 10.");
-					min_digits = 10;
-				}
-				
-				switch( format[0] )
-				{
-					case 'd':
-					case 'f':
-					case 'i': case 'p':
-					case 'l':
-					case 's':
-					case 'c':
-					case 'x': case 'X':
-					case 'b':  case 'B':
-					{
-						++next_arg;
-						oss << buf << zs_formatter(format,arg_val,min_digits,formatter_flags);
-						q = 300; //break main loop
-						break;
-					}
-					case 'a': //array print
-					{
-						++next_arg;
-						oss << buf << zs_formatter(format,arg_val,min_digits,formatter_flags);
-						while(format[0] == 'a')
-						{
-							if(is_valid_format(format[1]))
-								++format;
-							else break;
-						}
-						q = 300; //break main loop
-						break;
-					}
-					case '%':
-					{
-						if(min_digits)
-							Z_scripterrlog("Cannot use minimum digits flag for '%%%%'\n");
-						buf[q] = '%';
-						break;
-					}
-					default:
-					{
-						if(is_old_args)
-							buf[q] = format[0];
-						else
-						{
-							Z_scripterrlog("Error: '%%%c' is not a valid printf argument.\n",format[0]);
-							// Nothing was written to buf[q], so reuse it for the next
-							// character - otherwise the null left there would cut off
-							// the rest of this chunk.
-							--q;
-						}
+						--format;
 						break;
 					}
 				}
 				++format;
+				if(format[0] == '\0') // 4 digits, then the end of the format string
+				{
+					Z_scripterrlog("Cannot use minimum digits flag with no argument\n");
+					return oss.str();
+				}
+				min_digits = atoi(argbuf);
+				if(!min_digits)
+				{
+					Z_scripterrlog("Error formatting string: Invalid number '%s'\n", argbuf);
+				}
 			}
-			else
+			bool bin = (format[0] == 'b' || format[0] == 'B');
+			if(bin)
 			{
-				buf[q] = format[0];
-				++format;
+				if(min_digits > 32)
+				{
+					Z_scripterrlog("Min digits argument cannot be larger than 32!"
+						" Value will be truncated to 32.");
+					min_digits = 32;
+				}
 			}
-			if(q == 255)
+			else if(min_digits > 10)
 			{
-				oss << buf;
-				break;
+				Z_scripterrlog("Min digits argument cannot be larger than 10!"
+					" Value will be truncated to 10.");
+				min_digits = 10;
 			}
+
+			switch( format[0] )
+			{
+				case 'd':
+				case 'f':
+				case 'i': case 'p':
+				case 'l':
+				case 's':
+				case 'c':
+				case 'x': case 'X':
+				case 'b':  case 'B':
+				{
+					++next_arg;
+					oss << zs_formatter(format,arg_val,min_digits,formatter_flags);
+					used_arg = true;
+					break;
+				}
+				case 'a': //array print
+				{
+					++next_arg;
+					oss << zs_formatter(format,arg_val,min_digits,formatter_flags);
+					while(format[0] == 'a')
+					{
+						if(is_valid_format(format[1]))
+							++format;
+						else break;
+					}
+					used_arg = true;
+					break;
+				}
+				case '%':
+				{
+					if(min_digits)
+						Z_scripterrlog("Cannot use minimum digits flag for '%%%%'\n");
+					oss << '%';
+					break;
+				}
+				default:
+				{
+					if(is_old_args)
+						oss << format[0];
+					else
+						Z_scripterrlog("Error: '%%%c' is not a valid printf argument.\n",format[0]);
+					break;
+				}
+			}
+			++format;
 		}
 	}
 	return oss.str();
