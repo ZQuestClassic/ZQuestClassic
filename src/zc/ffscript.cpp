@@ -25415,7 +25415,7 @@ void set_register_slow(int32_t arg, int32_t value)
 		}
 		case COMBODFRAME:		SET_COMBO_VAR_BYTE(cur_frame, "Frame"); break;				//char
 		case COMBODACLK:		SET_COMBO_VAR_BYTE(aclk, "AClk"); break;				//char
-		case COMBODATASCRIPT:	SET_COMBO_VAR_DWORD(script, "Script"); break;						//word
+		case COMBODATASCRIPT:	SET_COMBO_VAR_BOUNDED(script, "Script", NUMSCRIPTSCOMBODATA-1); break;
 		case COMBODASPEED:	SET_COMBO_VAR_BYTE(speed, "ASpeed"); break;						//char
 		case COMBODFLIP:	SET_COMBO_VAR_BYTE(flip, "Flip"); break;						//char
 		case COMBODWALK:
