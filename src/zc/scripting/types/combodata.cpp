@@ -815,7 +815,7 @@ void combodata_set_register(int32_t reg, int32_t value)
 		case COMBODAKIMANIMY:	SET_COMBO_VAR_BYTE(skipanimy); break;					//C
 		case COMBODANIMFLAGS:	SET_COMBO_VAR_BYTE(animflags); break;					//C
 		case COMBODASPEED:	SET_COMBO_VAR_BYTE(speed); break;						//char
-		case COMBODATASCRIPT:	SET_COMBO_VAR_DWORD(scrconfig.script); break;						//word
+		case COMBODATASCRIPT:	SET_COMBO_VAR_BOUNDED(scrconfig.script, NUMSCRIPTSCOMBODATA-1); break;
 		case COMBODCSET:
 		{
 			if (!checkComboRef()) break;
