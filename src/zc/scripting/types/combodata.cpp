@@ -779,6 +779,16 @@ void combodata_set_register(int32_t reg, int32_t value)
 		} \
 	} \
 
+	#define	SET_COMBO_VAR_BOUNDED(member, max) \
+	{ \
+		if(checkComboRef()) \
+		{ \
+			screen_combo_modify_pre(GET_REF(combodataref)); \
+			combobuf[GET_REF(combodataref)].member = vbound((value / 10000),0,max); \
+			screen_combo_modify_post(GET_REF(combodataref)); \
+		} \
+	} \
+
 	#define	SET_COMBO_VAR_BYTE(member) \
 	{ \
 		if(checkComboRef()) \
@@ -1010,7 +1020,7 @@ void combodata_set_register(int32_t reg, int32_t value)
 		}
 		case COMBODATA_DELAY: SET_COMBO_VAR_WORD(delay); break;
 		case COMBODSKIPANIM:	SET_COMBO_VAR_BYTE(skipanim); break;					//C
-		case COMBODTILE:	SET_COMBO_VAR_INT(tile); break;						//word
+		case COMBODTILE:	SET_COMBO_VAR_BOUNDED(tile, NEWMAXTILES-1); break;
 		case COMBODTRIGBOSSPAL:
 		{
 			if (!checkComboRef()) break;

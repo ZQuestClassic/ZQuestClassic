@@ -97,7 +97,7 @@ void spritedata_set_register(int32_t reg, int32_t value)
 		case SPRITEDATAFRAMES: SET_SPRITEDATA_VAR(frames, 255); break;
 		case SPRITEDATAMISC: SET_SPRITEDATA_VAR(misc, 255); break;
 		case SPRITEDATASPEED: SET_SPRITEDATA_VAR(speed, 255); break;
-		case SPRITEDATATILE: SET_SPRITEDATA_VAR(tile, 214747); break;
+		case SPRITEDATATILE: SET_SPRITEDATA_VAR(tile, NEWMAXTILES-1); break;
 		case SPRITEDATATYPE: SET_SPRITEDATA_VAR(type, 255); break;
 
 		default:
