@@ -296,7 +296,7 @@ struct screendata : mapscr {};
 	\
 	X(flags10, fMAZE_CAN_GET_LOST, 0x01) \
 	X(flags10, fMAZE_LOOPY, 0x02) \
-	X(flags10, fSCREEN_GRAVITY, 0x03) \
+	X(flags10, fSCREEN_GRAVITY, 0x04) \
 	\
 	X(flags11, efZORA, 0x01) \
 	X(flags11, efTRAP4, 0x02) \

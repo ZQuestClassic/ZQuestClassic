@@ -1652,6 +1652,8 @@ int32_t readmapscreen(PACKFILE *f, zquestheader *Header, mapscr *temp_mapscr, wo
 	{
 		auto ret = readmapscreen_old(f,Header,temp_mapscr,version,scrind,keep_music);
 		if(ret) return ret;
+		// The gravity flag's bit didn't mean anything back then.
+		temp_mapscr->flags10 &= ~fSCREEN_GRAVITY;
 	}
 	else
 	{
@@ -2173,12 +2175,46 @@ int32_t readmapscreen(PACKFILE *f, zquestheader *Header, mapscr *temp_mapscr, wo
 			if(!p_getlstr(&temp_mapscr->usr_notes, f))
 				return qe_invalid;
 		
-		if (version >= 35 && (temp_mapscr->flags10 & fSCREEN_GRAVITY))
+		// Before version 42, the custom gravity flag was 0x03: the same bits as the "Can Get Lost
+		// In Maze" and "Loopy Maze" flags, so turning on any of them turned on all of them.
+		constexpr byte old_gravity_bits = fMAZE_CAN_GET_LOST | fMAZE_LOOPY;
+		byte old_bits = temp_mapscr->flags10 & old_gravity_bits;
+		if (version < 42)
+			temp_mapscr->flags10 &= ~fSCREEN_GRAVITY;
+
+		bool has_gravity_data = version >= 42 ? (temp_mapscr->flags10 & fSCREEN_GRAVITY) :
+			version >= 35 && old_bits;
+		if (has_gravity_data)
 		{
 			if (!p_igetzf(&temp_mapscr->screen_gravity, f))
 				return qe_invalid;
 			if (!p_igetzf(&temp_mapscr->screen_terminal_v, f))
 				return qe_invalid;
+		}
+
+		// Work out which of those the quest meant. The gravity checkbox set both bits, so on a
+		// maze, a lone bit is a maze flag, and both bits are gravity only if one of the values was
+		// changed from 0 (and then the maze flags stay too). The maze flags do nothing on a screen
+		// that isn't a maze, so there both bits are gravity, and so is a lone bit (left by
+		// unchecking a maze flag after the gravity checkbox) if a value was changed from 0.
+		if (version >= 35 && version < 42 && old_bits)
+		{
+			bool is_maze = temp_mapscr->flags & fMAZE;
+			bool has_values = temp_mapscr->screen_gravity || temp_mapscr->screen_terminal_v;
+			bool has_gravity = is_maze ?
+				old_bits == old_gravity_bits && has_values :
+				old_bits == old_gravity_bits || has_values;
+			if (has_gravity)
+			{
+				temp_mapscr->flags10 |= fSCREEN_GRAVITY;
+				if (!is_maze)
+					temp_mapscr->flags10 &= ~old_gravity_bits;
+			}
+			else
+			{
+				temp_mapscr->screen_gravity = 0;
+				temp_mapscr->screen_terminal_v = 0;
+			}
 		}
 	}
 

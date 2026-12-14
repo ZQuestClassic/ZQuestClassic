@@ -269,6 +269,24 @@ class TestZPlayer(unittest.TestCase):
         ffc = next(f for f in d['ffcs'] if f['script'])
         self.assertEqual(ffc['script_name'], 'CircularMotion')
 
+    def test_maze_flags_are_not_gravity(self):
+        # The custom gravity flag used to be the same bits as the two maze flags. Older quests
+        # with just maze flags should still load with no custom gravity.
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+        if platform.system() == 'Windows':
+            raise unittest.SkipTest('zplayer does not print to stdout on Windows')
+
+        def flag_names(map, screen):
+            qst = root_dir / 'tests/replays/z3/z3.qst'
+            p = run_target.check_run(
+                'zplayer', ['-headless', '-dump-screen', str(qst), str(map), str(screen)]
+            )
+            return json.loads(p.stdout)['flag_names']
+
+        self.assertEqual(flag_names(19, 58), ['fMAZE', 'fMAZE_CAN_GET_LOST'])
+        self.assertEqual(flag_names(19, 110), ['fMAZE', 'fMAZE_CAN_GET_LOST', 'fMAZE_LOOPY'])
+
     def test_dump_strings(self):
         if 'emscripten' in str(run_target.get_build_folder()):
             raise unittest.SkipTest('skipping test because emscripten')

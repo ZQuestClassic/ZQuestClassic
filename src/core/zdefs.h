@@ -141,7 +141,7 @@ enum {ENC_METHOD_192B104=0, ENC_METHOD_192B105, ENC_METHOD_192B185, ENC_METHOD_2
 #define V_TILES_ZTILESET_MIN 4 // .ztileset files before this used a different per-tile encoding
 #define V_COMBOS          73
 #define V_CSETS            6 //palette data
-#define V_MAPS            41
+#define V_MAPS            42
 #define V_DMAPS           28
 #define V_DOORS            1
 #define V_ITEMS           71
