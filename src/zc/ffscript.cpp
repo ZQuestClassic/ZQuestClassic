@@ -29368,6 +29368,7 @@ bool is_guarded_script_register(int reg)
 		case IDATASCRIPT:
 		case ITEMSPRITESCRIPT:
 		case LWPNSCRIPT:
+		case MAPDATASCRIPT:
 		case NPCSCRIPT:
 		case SCREENSCRIPT:
 			return true;
@@ -29399,6 +29400,9 @@ void do_set(int reg, int value)
 		
 		case ScriptType::Screen:
 			if(reg==SCREENSCRIPT) //Only 1 screen script running at a time, no UID check needed
+				allowed = false;
+			// Only the current screen's mapdata (layer 0) resets the running screen script.
+			else if (reg == MAPDATASCRIPT && ri->mapsref == MAPSCR_TEMP0)
 				allowed = false;
 			break;
 		
