@@ -8406,7 +8406,8 @@ void draw_screen_for_map_view(BITMAP* dest, const screen_handles_t& screen_handl
 		do_ffc_layer(dest, 2, screen_handles[0], x, y);
 	}
 
-	putscrdoors(scr, dest, x, y);
+	// Unlike the layers, this doesn't add playing_field_offset itself.
+	putscrdoors(scr, dest, x, y + playing_field_offset);
 	if (get_qr(qr_PUSHBLOCK_SPRITE_LAYER))
 	{
 		do_layer(dest, -2, screen_handles[0], x, y);
