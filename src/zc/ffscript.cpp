@@ -3269,6 +3269,7 @@ bool is_guarded_script_register(int reg)
 		case IDATASCRIPT:
 		case ITEMSPRITESCRIPT:
 		case LWPNSCRIPT:
+		case MAPDATASCRIPT:
 		case NPCSCRIPT:
 		case SCREENSCRIPT:
 			return true;
@@ -3316,6 +3317,14 @@ void do_set(int reg, int value)
 		case ScriptType::Screen:
 			if(reg==SCREENSCRIPT) //Only 1 screen script running at a time, no UID check needed
 				allowed = false;
+			else if (reg == MAPDATASCRIPT)
+			{
+				// whichUID is the running script's screen. Only a base screen (layer 0) runs a
+				// screen script, and only a current screen's mapdata restarts it.
+				auto result = decode_mapdata_ref(GET_REF(mapdataref));
+				if (result.scr && result.current() && result.layer == 0 && result.screen == whichUID)
+					allowed = false;
+			}
 			break;
 		
 		case ScriptType::Item:
