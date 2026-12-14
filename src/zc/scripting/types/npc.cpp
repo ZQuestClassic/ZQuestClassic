@@ -1677,7 +1677,9 @@ void npc_set_register(int32_t reg, int32_t value)
 			SET_NPC_VAR_INT(grumble) break;
 		
 		case NPCWEAPSPRITE:
-			SET_NPC_VAR_INT(wpnsprite) break;
+			if (npc)
+				npc->wpnsprite = vbound(value / 10000, 0, MAXSPRITES-1);
+			break;
 			
 		case NPCCSET:
 		{

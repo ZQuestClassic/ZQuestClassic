@@ -295,7 +295,7 @@ void npcdata_set_register(int32_t reg, int32_t value)
 			break;
 		}
 		case NPCDATAWIDTH: SET_NPCDATA_VAR_BYTE(width, "Width"); break;
-		case NPCDATAWPNSPRITE: SET_NPCDATA_VAR_INT(wpnsprite, "WeaponSprite"); break;
+		case NPCDATAWPNSPRITE: nd->wpnsprite = vbound(value / 10000, 0, MAXSPRITES-1); break;
 		case NPCDATAXOFS: SET_NPCDATA_VAR_SIGNED_INT(xofs); break;
 		case NPCDATAYOFS: SET_NPCDATA_VAR_SIGNED_INT(yofs); break;
 		case NPCDATAZOFS: SET_NPCDATA_VAR_SIGNED_INT(zofs); break;
