@@ -23135,7 +23135,18 @@ void set_register_slow(int32_t arg, int32_t value)
 		
 	///----------------------------------------------------------------------------------------------------//
 	//spritedata sp-> Variables
-		case SPRITEDATATILE: SET_SPRITEDATA_VAR_INT(tile, "Tile"); break;
+		case SPRITEDATATILE:
+		{
+			if(unsigned(ri->spritesref) > (MAXWPNS-1) )
+			{
+				Z_scripterrlog("Invalid Sprite ID passed to spritedata->%s: %d\n", "Tile", (ri->spritesref*10000));
+			}
+			else
+			{
+				wpnsbuf[ri->spritesref].tile = vbound((value / 10000), 0, NEWMAXTILES-1);
+			}
+			break;
+		}
 		case SPRITEDATAMISC: SET_SPRITEDATA_VAR_BYTE(misc, "Misc"); break;
 		case SPRITEDATACSETS:
 		{
@@ -25187,6 +25198,18 @@ void set_register_slow(int32_t arg, int32_t value)
 			} \
 		} \
 		
+		#define	SET_COMBO_VAR_BOUNDED(member, str, max) \
+		{ \
+			if(ri->combosref < 0 || ri->combosref > (MAXCOMBOS-1) ) \
+			{ \
+				Z_scripterrlog("Invalid Combo ID passed to combodata->%s: %d\n", str, ri->combosref); \
+			} \
+			else \
+			{ \
+				combobuf[ri->combosref].member = vbound((value / 10000),0,max); \
+			} \
+		} \
+		
 		#define	SET_COMBO_VAR_DWORD(member, str) \
 		{ \
 			if(ri->combosref < 0 || ri->combosref > (MAXCOMBOS-1) ) \
@@ -25368,7 +25391,7 @@ void set_register_slow(int32_t arg, int32_t value)
 		} \
 		
 		//NEWCOMBO STRUCT
-		case COMBODTILE:	SET_COMBO_VAR_INT(tile, "Tile"); break;						//word
+		case COMBODTILE:	SET_COMBO_VAR_BOUNDED(tile, "Tile", NEWMAXTILES-1); break;
 		case COMBODOTILE:
 		{
 			if(ri->combosref < 0 || ri->combosref > (MAXCOMBOS-1) )
