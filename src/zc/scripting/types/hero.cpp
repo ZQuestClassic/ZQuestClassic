@@ -1286,194 +1286,49 @@ void hero_set_register(int32_t reg, int32_t value)
 			int32_t slot = GET_D(rINDEX2)/10000;
 			int32_t force = value/10000;
 
-			//If we add more item buttons, slot should be an int32_t
-			//and force shuld be an int32_t
+			// force is ITM_REQUIRE_INVENTORY (1) and ITM_REQUIRE_A_SLOT_RULE (2), combined as
+			// flags. Any other force, or slot, does nothing.
+			if (force < 0 || force > 3 || slot < 0 || slot > 3)
+				break;
+			if ((force & 1) && !game->get_item(itm))
+				break;
+			if (slot == 1 && (force & 2) && !get_qr(qr_SELECTAWPN))
+				break;
 
-			/*
-				For zScript, 
-					const int32_t ITM_REQUIRE_NONE = 0
-					const int32_t ITM_REQUIRE_INVENTORY = 1
-					const int32_t ITM_REQUIRE_A_SLOT_RULE = 2
-					//Combine as flags
-			*/
-			if ( force == 0 )
+			if (itm > -1)
+				game->items_off.set(itm, false);
+			switch (slot)
 			{
-				switch(slot)
-				{
-					case 0: //b
-						Bwpn = {itm};
-						if (itm > -1)
-							game->items_off.set(itm, false);
-						game->bwpn = 255;
-						game->forced_bwpn = itm;
-						directItemB = itm;
-						break;
+				case 0: //b
+					Bwpn = {itm};
+					game->bwpn = 255;
+					game->forced_bwpn = itm;
+					directItemB = itm;
+					break;
 
-					case 1: //a
-						Awpn = {itm};
-						if (itm > -1)
-							game->items_off.set(itm, false);
-						game->awpn = 255;
-						game->forced_awpn = itm;
-						directItemA = itm;
-						break;
+				case 1: //a
+					Awpn = {itm};
+					game->awpn = 255;
+					game->forced_awpn = itm;
+					directItemA = itm;
+					break;
 
-					case 2: //x
-						Xwpn = {itm};
-						if (itm > -1)
-							game->items_off.set(itm, false);
-						game->xwpn = 255;
-						game->forced_xwpn = itm;
-						directItemX = itm;
-						break;
+				case 2: //x
+					Xwpn = {itm};
+					game->xwpn = 255;
+					game->forced_xwpn = itm;
+					directItemX = itm;
+					break;
 
-					case 3: //y
-						Ywpn = {itm};
-						if (itm > -1)
-							game->items_off.set(itm, false);
-						game->ywpn = 255;
-						game->forced_ywpn = itm;
-						directItemY = itm;
-						break;
-				}
+				case 3: //y
+					Ywpn = {itm};
+					game->ywpn = 255;
+					game->forced_ywpn = itm;
+					directItemY = itm;
+					break;
 			}
-			else if ( force == 1 )
-			{
-				if (game->get_item(itm))
-				{
-					switch(slot)
-					{
-						case 0: //b
-							Bwpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->bwpn = 255;
-							game->forced_bwpn = itm;
-							directItemB = itm;
-							break;
-
-						case 1: //a
-							Awpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->awpn = 255;
-							game->forced_awpn = itm;
-							directItemA = itm;
-							break;
-
-						case 2: //x
-							Xwpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->xwpn = 255;
-							game->forced_xwpn = itm;
-							directItemX = itm;
-							break;
-
-						case 3: //y
-							Ywpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->ywpn = 255;
-							game->forced_ywpn = itm;
-							directItemY = itm;
-							break;
-					}
-				}
-			}
-			else if ( force == 2 )
-			{
-				switch(slot)
-				{
-					case 0: //b
-						Bwpn = {itm};
-						if (itm > -1)
-							game->items_off.set(itm, false);
-						game->bwpn = 255;
-						game->forced_bwpn = itm;
-						directItemB = itm;
-						break;
-
-					case 1: //a
-						if (get_qr(qr_SELECTAWPN))
-						{
-							Awpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->awpn = 255;
-							game->forced_awpn = itm;
-							directItemA = itm;
-						}
-						break;
-
-					case 2:  //x
-						Xwpn = {itm};
-						if (itm > -1)
-							game->items_off.set(itm, false);
-						game->xwpn = 255;
-						game->forced_xwpn = itm;
-						directItemX = itm;
-						break;
-
-					case 3: //y
-						Ywpn = {itm};
-						if (itm > -1)
-							game->items_off.set(itm, false);
-						game->ywpn = 255;
-						game->forced_ywpn = itm;
-						directItemY = itm;
-						break;
-				}
-			}
-			else if ( force == 3 ) //Flag ITM_REQUIRE_INVENTORY + ITM_REQUIRE_SLOT_A_RULE
-			{
-				if ( game->get_item(itm) )
-				{
-					switch(slot)
-					{
-						case 0: //b
-							Bwpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->bwpn = 255;
-							game->forced_bwpn = itm;
-							directItemB = itm;
-							break;
-
-						case 1: //a
-							if (get_qr(qr_SELECTAWPN))
-							{
-								Awpn = {itm};
-								if (itm > -1)
-									game->items_off.set(itm, false);
-								game->awpn = 255;
-								game->forced_awpn = itm;
-								directItemA = itm;
-							}
-							break;
-
-						case 2: //x
-							Xwpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->xwpn = 255;
-							game->forced_xwpn = itm;
-							directItemX = itm;
-							break;
-
-						case 3: //y
-							Ywpn = {itm};
-							if (itm > -1)
-								game->items_off.set(itm, false);
-							game->ywpn = 255;
-							game->forced_ywpn = itm;
-							directItemY = itm;
-							break;
-					}
-				}
-			}
+			break;
 		}
-		break;
 
 		default:
 			ZASM_NOTREACHED();
