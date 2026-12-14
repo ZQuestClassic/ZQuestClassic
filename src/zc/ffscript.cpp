@@ -5390,7 +5390,7 @@ void FFScript::do_loadgenericdata(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
-	if ( ID < 1 || ID > NUMSCRIPTSGENERIC )
+	if ( ID < 1 || ID >= NUMSCRIPTSGENERIC )
 	{
 		scripting_log_error_with_context("Invalid GenericData ID: {}", ID);
 		ri->genericdataref() = 0;
