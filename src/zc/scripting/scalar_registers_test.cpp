@@ -1,4 +1,4 @@
-// Tests for scalar scripting registers that current ZScript can no longer reach
+// Tests for scripting registers that current ZScript can no longer reach
 // (they have no binding anymore, or are read-only now), but scripts compiled by
 // older versions still use.
 // The ones ZScript can reach are covered by auto script tests (tests/scripts/auto).
@@ -12,6 +12,7 @@
 #include "gamedata.h"
 #include "test_runner/test_runner.h"
 #include "zc/ffscript.h"
+#include "zc/scripting/arrays.h"
 #include "zc/scripting/types/game.h"
 #include "zc/scripting/types/screendata.h"
 #include "zc/scripting/types/itemsprite.h"
@@ -114,6 +115,27 @@ void test_item_shadow_offsets(Checker& c)
 	delete itm;
 }
 
+// Game->Misc[] has no binding anymore. It read and wrote the counters' max values
+// instead of the quest's misc values.
+void test_game_misc(Checker& c)
+{
+	gamedata test_game;
+	gamedata* old_game = game;
+	game = &test_game;
+	auto old_misc = QMisc.questmisc[2];
+	int old_max = game->get_maxcounter(2);
+
+	int scale = get_qr(qr_OLDQUESTMISC) ? 10000 : 1;
+	zasm_array_set(GAMEMISC, 0, 2, 7 * scale, script_object_type::none);
+	c.expect_eq(QMisc.questmisc[2], 7, "Game->Misc setter");
+	c.expect_eq<int>(game->get_maxcounter(2), old_max, "Game->Misc setter leaves the max counter alone");
+	QMisc.questmisc[2] = 9;
+	c.expect_eq(zasm_array_get(GAMEMISC, 0, 2), 9 * scale, "Game->Misc getter");
+
+	QMisc.questmisc[2] = old_misc;
+	game = old_game;
+}
+
 // These are read-only now, but older scripts could write them. That used to crash.
 void test_readonly_writes(Checker& c)
 {
@@ -139,6 +161,7 @@ TestResults test_scalar_registers([[maybe_unused]] bool verbose)
 	test_set_item_slot(c);
 	test_item_shadow_offsets(c);
 	test_readonly_writes(c);
+	test_game_misc(c);
 
 	ri = old_ri;
 
