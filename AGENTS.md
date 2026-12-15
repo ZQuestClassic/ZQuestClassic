@@ -98,6 +98,12 @@ You can run other replays too, but they take awhile. So it's best to run these s
 When running `zplayer` or `zeditor` directly (e.g. to run a single replay outside the
 test harness), always pass `-headless`, and give replay paths as absolute paths.
 
+## Changing gameplay
+
+Before changing gameplay in `zplayer`, read `docs/compatibility.md`. It explains when a
+change needs a compat rule, a replay version check, a section version change, or nothing,
+so that old quests and replays keep working.
+
 ## Inspecting quest data
 
 `zplayer` has commands that dump quest data, and one that draws a screen.
