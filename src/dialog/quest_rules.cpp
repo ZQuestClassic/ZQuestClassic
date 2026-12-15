@@ -388,7 +388,8 @@ static GUI::ListData comboRulesList
 		" unneccesary loss of control, but also because it has a frequent"
 		" habit of glitching you through walls without your control and"
 		" softlocking you. Note that LA_HOPPING is still enabled in certain"
-		" necessary cases, such as when entering or exiting solid water."},
+		" necessary cases, such as when entering or exiting solid water,"
+		" though then the Hero hops right away, at walking speed."},
 	{ "Can't Swim In Solid Water", qr_NO_SOLID_SWIM, 
 		"If enabled, prevents swimming in solid water. Normally,"
 		" when disabled, you can swim in walkable water (only if"
@@ -1062,6 +1063,12 @@ static GUI::ListData compatRulesList
 		" solid water, and unless 'Disable LA_HOPPING' is on, they keep swimming after leaving"
 		" walkable water."
 		"\nIf disabled, the Hero hops into and out of water as with the other movement rules." },
+	{ "'Disable LA_HOPPING' doesn't speed up solid water hops", qr_SLOW_SOLID_WATER_HOPS,
+		"If enabled, even with 'Disable LA_HOPPING' on, the Hero has to push against solid water for"
+		" a moment before hopping into it with Flippers, and hops in and out slower than they walk"
+		" (unless 4-way gridlock is on)."
+		"\nIf disabled, with 'Disable LA_HOPPING' on the Hero hops into solid water as soon as they"
+		" push against it, and hops in and out at walking speed, as with 4-way gridlock." },
 };
 
 static GUI::ListData enemiesRulesList

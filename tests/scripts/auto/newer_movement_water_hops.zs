@@ -16,11 +16,13 @@ generic script newer_movement_water_hops
 
 	// Not in ffrules.zh.
 	const int qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS = 493;
+	const int qr_SLOW_SOLID_WATER_HOPS = 494;
 
 	// How long the Hero pushes before a hop.
 	const int PUSH_ANY = 0;
 	const int PUSH_FULL = 1; // More than 22 frames.
 	const int PUSH_SHORT = 2; // Less than 22 frames.
+	const int PUSH_NONE = 3; // No push, and a hop at walking speed: less than 15 frames.
 
 	bool swimming()
 	{
@@ -72,6 +74,8 @@ generic script newer_movement_water_hops
 			Test::Assert(frames > 22, "the Hero pushes for 22 frames before hopping");
 		else if (push == PUSH_SHORT)
 			Test::Assert(frames < 22, "the Hero hops right away");
+		else if (push == PUSH_NONE)
+			Test::Assert(frames < 15, "the Hero hops right away, at walking speed");
 	}
 
 	// Stands the Hero on land, facing right.
@@ -184,6 +188,7 @@ generic script newer_movement_water_hops
 		Game->FFRules[qr_DROWN] = false;
 		// playground.qst has this on, and it shortens the hop out.
 		Game->FFRules[qr_NO_HOPPING] = false;
+		Game->FFRules[qr_SLOW_SOLID_WATER_HOPS] = false;
 		Hero->Item[I_FLIPPERS] = true;
 
 		setupCombo(CMB_LAND, CT_NONE);
@@ -246,9 +251,25 @@ generic script newer_movement_water_hops
 			Test::AssertEqual(Hero->X, 112, "the Hero lines up with the gap, instead of ending up in the wall");
 		}
 
-		Label("Disable LA_HOPPING: hop out sooner");
+		Label("Disable LA_HOPPING: quick hops");
 		Game->FFRules[qr_NO_HOPPING] = true;
+		hopInAndOut(80, 80, PUSH_NONE, PUSH_NONE);
+
+		Label("quick hops follow the walking speed");
+		int step = Hero->Step;
+		Hero->Step = step * 2;
+		for (int mode = 0; mode < 3; mode++)
+		{
+			useMovement(mode);
+			Test::Assert(hopIn() < 9, "the Hero hops in at twice the speed");
+			Test::Assert(getOut() < 9, "the Hero hops out at twice the speed");
+		}
+		Hero->Step = step;
+
+		Label("compat rule: slow hops");
+		Game->FFRules[qr_SLOW_SOLID_WATER_HOPS] = true;
 		hopInAndOut(80, 80, PUSH_FULL, PUSH_SHORT);
+		Game->FFRules[qr_SLOW_SOLID_WATER_HOPS] = false;
 		Game->FFRules[qr_NO_HOPPING] = false;
 
 		Label("drowning: hop out sooner");

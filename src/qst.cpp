@@ -3587,7 +3587,10 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 
 	// Older than 2.55.20?
 	if (tempheader.compareVer(2, 55, 20) < 0)
+	{
 		set_qr(qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS, 1);
+		set_qr(qr_SLOW_SOLID_WATER_HOPS, 1);
+	}
 
 	*Header = tempheader;
 	
