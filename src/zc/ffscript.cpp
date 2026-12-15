@@ -1844,6 +1844,9 @@ static void set_current_script_engine_data(ScriptEngineData& data, ScriptType ty
 	if (got_initialized)
 	{
 		ri->pc = curscript->pc;
+		// The script may have run before (ex: mapdata->FFCRunning[] was cleared). The wasm JIT
+		// resumes from state kept in the instance rather than from the pc, so start a new one.
+		data.j_instance = {};
 
 		if (!script_is_within_debugger_vm && curscript->valid())
 		{
