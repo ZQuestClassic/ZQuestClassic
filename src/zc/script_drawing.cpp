@@ -6075,7 +6075,7 @@ void bmp_do_drawquadr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffs
     int32_t flip=(sdci[13]/10000)&3;
     int32_t tile = sdci[14]/10000;
     int32_t polytype = sdci[15]/10000;
-    int32_t quad_render_source = sdci[16]-10;
+    int32_t quad_render_source = sdci[16];
     //Z_scripterrlog("bitmap->Quad() render source is: %d\n", quad_render_source);
     
     bool tex_is_bitmap = ( sdci[16] != 0 );
@@ -6237,7 +6237,7 @@ void bmp_do_drawtriangler(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t y
 	if ( refbmp == NULL ) return;
     
     
-    int32_t render_source = sdci[14]-10;
+    int32_t render_source = sdci[14];
     //Z_scripterrlog("bitmap->Triangle() render source is: %d\n", render_source);
     
     bool tex_is_bitmap = ( sdci[14] != 0 );
@@ -9423,7 +9423,7 @@ void bmp_do_drawquad3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, 
 	int32_t flip = (sdci[6]/10000)&3;
 	int32_t tile = sdci[7]/10000;
 	int32_t polytype = sdci[8]/10000;
-	int32_t quad_render_source = sdci[9]-10;
+	int32_t quad_render_source = sdci[9];
 	
 	polytype = vbound(polytype, 0, 14);
 	
@@ -9552,7 +9552,7 @@ void bmp_do_drawtriangle3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffs
 	int32_t flip = (sdci[6]/10000)&3;
 	int32_t tile = sdci[7]/10000;
 	int32_t polytype = sdci[8]/10000;
-	int32_t quad_render_source = sdci[9]-10;
+	int32_t quad_render_source = sdci[9];
 	polytype = vbound(polytype, 0, 14);
 	
 	if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
