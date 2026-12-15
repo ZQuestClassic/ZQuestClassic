@@ -975,6 +975,8 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 			set_qr(qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE, 1);
 		if (compatrule_version < 124)
 			set_qr(qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS, 1);
+		if (compatrule_version < 125)
+			set_qr(qr_SLOW_SOLID_WATER_HOPS, 1);
 	}
 	else
 	{
@@ -1058,7 +1060,10 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 
 		// Older than 2.55.20?
 		if (tempheader.compareVer(2, 55, 20) < 0)
+		{
 			set_qr(qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS, 1);
+			set_qr(qr_SLOW_SOLID_WATER_HOPS, 1);
+		}
 	}
 
 	*Header = tempheader;

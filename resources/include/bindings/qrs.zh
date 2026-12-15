@@ -1131,7 +1131,7 @@ enum QR
 	// Disables the transition state when entering/exiting walkable water where the Hero walks for a few frames without any Hero control. This
 	// transition state, also known as LA_HOPPING, is a major source of frustration among players not just for an unneccesary loss of control, but
 	// also because it has a frequent habit of glitching you through walls without your control and softlocking you. Note that LA_HOPPING is still
-	// enabled in certain necessary cases, such as when entering or exiting solid water.
+	// enabled in certain necessary cases, such as when entering or exiting solid water, though then the Hero hops right away, at walking speed.
 	qr_NO_HOPPING,
 
 	// 'Can't Swim In Solid Water'
@@ -2625,6 +2625,17 @@ enum QR
 	//
 	// @versionadded 2.55.20
 	qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS,
+
+	// ''Disable LA_HOPPING' doesn't speed up solid water hops'
+	//
+	// If enabled, even with 'Disable LA_HOPPING' on, the Hero has to push against solid water for a moment before hopping into it with Flippers,
+	// and hops in and out slower than they walk (unless 4-way gridlock is on).
+	//
+	// If disabled, with 'Disable LA_HOPPING' on the Hero hops into solid water as soon as they push against it, and hops in and out at walking
+	// speed, as with 4-way gridlock.
+	//
+	// @versionadded 2.55.20
+	qr_SLOW_SOLID_WATER_HOPS,
 
 	// 'Old (Buggy) ZScript Volume Access'
 	//

@@ -13354,6 +13354,238 @@ void HeroClass::tick_diving()
 		getIntBtnInput(intbtn, INPUT_PRESS | INPUT_DRUNK);
 }
 
+// One pixel of a hop into or out of the water, when the Hero isn't gridlocked.
+void HeroClass::free_hop_step(bool animate)
+{
+    if(hopclk==1) //hopping out
+		    //>= 1 possible fix for getting stuck on land edges. 
+		//No, this is not a clock. it's a type. 1 == out, 2 == in. 
+    {
+        if(hopdir!=-1) dir=hopdir;
+        
+        landswim=0;
+        
+        if(dir==up)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            int32_t sidestep=0;
+            
+            if(iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+8,y+(bigHitbox?0:8)-1), -1, x+8,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
+                sidestep=1;
+            else if(!iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+7,y+(bigHitbox?0:8)-1), -1, x+7,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) x++;
+            else if(sidestep==2) x--;
+            else y--;
+            
+            if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
+            {
+                hopclk=0;
+                set_dive(0);
+                action=none; FFCore.setHeroAction(none);
+                hopdir=-1;
+            }
+        }
+        
+        if(dir==down)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            int32_t sidestep=0;
+            
+            if(iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
+                sidestep=1;
+            else if(!iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) x++;
+            else if(sidestep==2) x--;
+            else y++;
+            
+            if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
+            {
+                hopclk=0;
+                set_dive(0);
+                action=none; FFCore.setHeroAction(none);
+                hopdir=-1;
+            }
+        }
+        
+        if(dir==left)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            int32_t sidestep=0;
+            
+            if(iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?8:12)), -1, x-1,y+(bigHitbox?8:12), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
+                sidestep=1;
+            else if(!iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?7:11)), -1, x-1,y+(bigHitbox?7:11), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) y++;
+            else if(sidestep==2) y--;
+            else x--;
+            
+            if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
+            {
+                hopclk=0;
+                set_dive(0);
+                action=none; FFCore.setHeroAction(none);
+                hopdir=-1;
+            }
+        }
+        
+        if(dir==right)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            int32_t sidestep=0;
+            
+            if(iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?8:12)), -1, x+16,y+(bigHitbox?8:12), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
+                sidestep=1;
+            else if(!iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?7:11)), -1, x+16,y+(bigHitbox?7:11), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) y++;
+            else if(sidestep==2) y--;
+            else x++;
+            
+            if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
+            {
+                hopclk=0;
+                set_dive(0);
+                action=none; FFCore.setHeroAction(none);
+                hopdir=-1;
+            }
+        }
+    }
+    
+    if(hopclk==2) //hopping in
+    {
+        landswim=0;
+        
+        if(dir==up)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            int32_t sidestep=0;
+            
+            if(!iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+8,y+(bigHitbox?0:8)-1), -1, x+8,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
+                sidestep=1;
+            else if(iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+7,y+(bigHitbox?0:8)-1), -1, x+7,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) x++;
+            else if(sidestep==2) x--;
+            else y--;
+            
+		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
+            {
+                hopclk=0xFF;
+                set_dive(0);
+                SetSwim();
+            }
+        }
+        
+        if(dir==down)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            int32_t sidestep=0;
+            
+            if(!iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
+                sidestep=1;
+            else if(iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) x++;
+            else if(sidestep==2) x--;
+            else y++;
+            
+		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
+            {
+                hopclk=0xFF;
+                set_dive(0);
+                SetSwim();
+                if (!IsSideSwim()) reset_swordcharge();
+            }
+        }
+        
+        if(dir==left)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            int32_t sidestep=0;
+            
+            if(!iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?8:12)), -1, x-1,y+(bigHitbox?8:12), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
+                sidestep=1;
+            else if(iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?7:11)), -1, x-1,y+(bigHitbox?7:11), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) y++;
+            else if(sidestep==2) y--;
+            else x--;
+            
+		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
+            {
+                hopclk=0xFF;
+                set_dive(0);
+                SetSwim();
+            }
+        }
+        
+        if(dir==right)
+        {
+            if (animate)
+            {
+                herostep();
+                herostep();
+            }
+            
+            int32_t sidestep=0;
+            
+            if(!iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?8:12)), -1, x+16,y+(bigHitbox?8:12), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
+                sidestep=1;
+            else if(iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?7:11)), -1, x+16,y+(bigHitbox?7:11), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
+                sidestep=2;
+                
+            if(sidestep==1) y++;
+            else if(sidestep==2) y--;
+            else x++;
+            
+		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
+            {
+                hopclk=0xFF;
+                set_dive(0);
+                SetSwim();
+            }
+        }
+    }
+}
+
 void HeroClass::do_hopping()
 {
     do_lens();
@@ -13404,209 +13636,17 @@ void HeroClass::do_hopping()
     {
         if((diagonalMovement||NO_GRIDLOCK))
         {
-            if(hopclk==1) //hopping out
-		    //>= 1 possible fix for getting stuck on land edges. 
-		//No, this is not a clock. it's a type. 1 == out, 2 == in. 
+            if (fast_solid_water_hops())
             {
-                if(hopdir!=-1) dir=hopdir;
-                
-                landswim=0;
-                
-                if(dir==up)
-                {
-                    herostep();
-                    herostep();
-                    int32_t sidestep=0;
-                    
-                    if(iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+8,y+(bigHitbox?0:8)-1), -1, x+8,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
-                        sidestep=1;
-                    else if(!iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+7,y+(bigHitbox?0:8)-1), -1, x+7,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) x++;
-                    else if(sidestep==2) x--;
-                    else y--;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
-                    {
-                        hopclk=0;
-                        set_dive(0);
-                        action=none; FFCore.setHeroAction(none);
-                        hopdir=-1;
-                    }
-                }
-                
-                if(dir==down)
-                {
-                    herostep();
-                    herostep();
-                    int32_t sidestep=0;
-                    
-                    if(iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
-                        sidestep=1;
-                    else if(!iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) x++;
-                    else if(sidestep==2) x--;
-                    else y++;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
-                    {
-                        hopclk=0;
-                        set_dive(0);
-                        action=none; FFCore.setHeroAction(none);
-                        hopdir=-1;
-                    }
-                }
-                
-                if(dir==left)
-                {
-                    herostep();
-                    herostep();
-                    int32_t sidestep=0;
-                    
-                    if(iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?8:12)), -1, x-1,y+(bigHitbox?8:12), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
-                        sidestep=1;
-                    else if(!iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?7:11)), -1, x-1,y+(bigHitbox?7:11), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) y++;
-                    else if(sidestep==2) y--;
-                    else x--;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
-                    {
-                        hopclk=0;
-                        set_dive(0);
-                        action=none; FFCore.setHeroAction(none);
-                        hopdir=-1;
-                    }
-                }
-                
-                if(dir==right)
-                {
-                    herostep();
-                    herostep();
-                    int32_t sidestep=0;
-                    
-                    if(iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?8:12)), -1, x+16,y+(bigHitbox?8:12), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
-                        sidestep=1;
-                    else if(!iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?7:11)), -1, x+16,y+(bigHitbox?7:11), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) y++;
-                    else if(sidestep==2) y--;
-                    else x++;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&!iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
-                    {
-                        hopclk=0;
-                        set_dive(0);
-                        action=none; FFCore.setHeroAction(none);
-                        hopdir=-1;
-                    }
-                }
+                // With 'Disable LA_HOPPING', the hop moves at the Hero's walking speed: over every
+                // 100 frames, it moves the step rate's number of pixels.
+                int32_t rate = steprate + tmp_step_boost;
+                int32_t f = global_frame % 100;
+                int32_t steps = ((f + 1) * rate) / 100 - (f * rate) / 100;
+                for (int32_t i = 0; i < steps && (hopclk == 1 || hopclk == 2); i++)
+                    free_hop_step(i == 0);
             }
-            
-            if(hopclk==2) //hopping in
-            {
-                landswim=0;
-                
-                if(dir==up)
-                {
-                    herostep();
-                    herostep();
-                    int32_t sidestep=0;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+8,y+(bigHitbox?0:8)-1), -1, x+8,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
-                        sidestep=1;
-                    else if(iswaterex_z3(MAPCOMBO(x,y+(bigHitbox?0:8)-1), -1, x,y+(bigHitbox?0:8)-1, true, false) && iswaterex_z3(MAPCOMBO(x+7,y+(bigHitbox?0:8)-1), -1, x+7,y+(bigHitbox?0:8)-1, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+(bigHitbox?0:8)-1), -1, x+15,y+(bigHitbox?0:8)-1, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) x++;
-                    else if(sidestep==2) x--;
-                    else y--;
-                    
-		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
-                    {
-                        hopclk=0xFF;
-                        set_dive(0);
-                        SetSwim();
-                    }
-                }
-                
-                if(dir==down)
-                {
-                    herostep();
-                    herostep();
-                    int32_t sidestep=0;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
-                        sidestep=1;
-                    else if(iswaterex_z3(MAPCOMBO(x,y+16), -1, x,y+16, true, false) && iswaterex_z3(MAPCOMBO(x+8,y+16), -1, x+8,y+16, true, false) && !iswaterex_z3(MAPCOMBO(x+15,y+16), -1, x+15,y+16, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) x++;
-                    else if(sidestep==2) x--;
-                    else y++;
-                    
-		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+15), -1, x.getInt(),y.getInt()+15, true, false))
-                    {
-                        hopclk=0xFF;
-                        set_dive(0);
-                        SetSwim();
-                        if (!IsSideSwim()) reset_swordcharge();
-                    }
-                }
-                
-                if(dir==left)
-                {
-                    herostep();
-                    herostep();
-                    int32_t sidestep=0;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?8:12)), -1, x-1,y+(bigHitbox?8:12), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
-                        sidestep=1;
-                    else if(iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?0:8)), -1, x-1,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x-1,y+(bigHitbox?7:11)), -1, x-1,y+(bigHitbox?7:11), true, false) && !iswaterex_z3(MAPCOMBO(x-1,y+15), -1, x-1,y+15, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) y++;
-                    else if(sidestep==2) y--;
-                    else x--;
-                    
-		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
-                    {
-                        hopclk=0xFF;
-                        set_dive(0);
-                        SetSwim();
-                    }
-                }
-                
-                if(dir==right)
-                {
-                    herostep();
-                    herostep();
-                    
-                    int32_t sidestep=0;
-                    
-                    if(!iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?8:12)), -1, x+16,y+(bigHitbox?8:12), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
-                        sidestep=1;
-                    else if(iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?0:8)), -1, x+16,y+(bigHitbox?0:8), true, false) && iswaterex_z3(MAPCOMBO(x+16,y+(bigHitbox?7:11)), -1, x+16,y+(bigHitbox?7:11), true, false) && !iswaterex_z3(MAPCOMBO(x+16,y+15), -1, x+16,y+15, true, false))
-                        sidestep=2;
-                        
-                    if(sidestep==1) y++;
-                    else if(sidestep==2) y--;
-                    else x++;
-                    
-		    if(iswaterex_z3(MAPCOMBO(x.getInt(),y.getInt()+(bigHitbox?0:8)), -1, x.getInt(),y.getInt()+(bigHitbox?0:8), true, false)&&iswaterex_z3(MAPCOMBO(x.getInt()+15,y.getInt()+8), -1, x.getInt()+15,y.getInt()+8, true, false))
-                    {
-                        hopclk=0xFF;
-                        set_dive(0);
-                        SetSwim();
-                    }
-                }
-            }
+            else free_hop_step(true);
             
         }
         else
@@ -19319,6 +19359,19 @@ int HeroClass::hop_out_delay()
 	return ((get_qr(qr_DROWN) && isSwimming()) || !diagonalMovement || get_qr(qr_NO_HOPPING)) ? 1 : 22;
 }
 
+// With 'Disable LA_HOPPING', the Hero hops into solid water as soon as they push against it, and
+// hops in and out at walking speed.
+bool HeroClass::fast_solid_water_hops()
+{
+	return get_qr(qr_NO_HOPPING) && !get_qr(qr_SLOW_SOLID_WATER_HOPS);
+}
+
+// How many frames the Hero has to push against solid water before they hop into it.
+int HeroClass::hop_in_delay()
+{
+	return fast_solid_water_hops() ? 1 : 22;
+}
+
 // The 'Newer Hero Movement' version of what walkflag() does to hop into and out of water:
 // pushing against solid water with Flippers for a while hops the Hero in, and pushing against
 // land while swimming hops them out. Returns true if this handled the Hero's movement for the
@@ -19427,7 +19480,7 @@ bool HeroClass::newer_move_water_hop(zfix dx, zfix dy)
 		if (!all_water || !any_solid)
 			continue;
 		
-		if (landswim >= 22)
+		if (landswim >= hop_in_delay())
 		{
 			hopclk = 2;
 			return true;
@@ -20654,7 +20707,7 @@ HeroClass::WalkflagInfo HeroClass::walkflag(int32_t wx,int32_t wy,int32_t cnt,by
 		    unwalkablex = unwalkablex && (!wtrx);
 		    unwalkablex8 = unwalkablex8 && (!wtrx8);
 		    
-		    if(landswim >= 22)
+		    if(landswim >= (wf ? hop_in_delay() : 22))
 		    {
 			ret.setHopClk(2);
 			ret.setUnwalkable(false);
