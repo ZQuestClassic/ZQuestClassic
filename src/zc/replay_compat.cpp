@@ -121,6 +121,15 @@ bool replay_compat_unequip_a_button_on_load_bug()
 	return check_2_55(11);
 }
 
+// With 'Broken Enemy Sideview Platform Hitbox', enemies checked one point under their feet,
+// instead of the two that 2.50 checked. Quests older than that get '2.50 Enemy Sideview Platform
+// Hitbox', but replays recorded before the fix keep the one point.
+// https://github.com/ZQuestClassic/ZQuestClassic/issues/1454
+bool replay_compat_enemy_sideview_one_point_bug()
+{
+	return check_2_55(20);
+}
+
 // Trig, inverse trig, and log/pow switched from libm (and the replay-only Q15
 // trig) to the deterministic tables in zc_math.cpp in replay version 59 /
 // ZC 2.55.15. This owns the entire mode policy so zc_math.cpp needs no

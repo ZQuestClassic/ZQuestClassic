@@ -6,6 +6,7 @@
 #include "base/zc_alleg.h"
 #include "zc/guys.h"
 #include "zc/replay.h"
+#include "zc/replay_compat.h"
 #include "zc/combos.h"
 #include "zc/zc_ffc.h"
 #include "zc/zc_subscr.h"
@@ -1637,11 +1638,14 @@ bool enemy::isOnSideviewPlatform()
 	if(check_slope(x, y+1, usewid, usehei)) return true;
 	if (get_qr(qr_BROKEN_ENEMY_SIDEVIEW_PLATFORM_HITBOX))
 	{
+		// Through 2.55-alpha-111, this checked 8 pixels to the right of nx too.
+		bool two_points = get_qr(qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX) && !replay_compat_enemy_sideview_one_point_bug();
 		for(int32_t nx = x + 4; nx <= x + usewid - 4; nx+=16)
 		{
-			if(_walkflag(nx,y+usehei,1)) return true;
+			if(_walkflag(nx,y+usehei,two_points ? 0 : 1)) return true;
 			if(IGNORE_SIDEVIEW_PLATFORMS || ((int32_t(y)+usehei)%16)!=0) continue;
 			if(checkSVLadderPlatform(nx,y+usehei)) return true;
+			if(two_points && checkSVLadderPlatform(nx+8,y+usehei)) return true;
 		}
 	}
 	else
