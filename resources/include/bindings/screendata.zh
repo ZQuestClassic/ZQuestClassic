@@ -1120,10 +1120,12 @@ class screendata {
 	// @zasm_var SCREENDATAHASITEM
 	internal int HasItem;
 
-	// Each entry is a separate 8-bit flag.
+	// The screen's flags as the engine stores them: 11 bytes of bitflags, each
+	// 0 to 255. Bit `b` of `ScreenFlags[i]` is `Flag[i * 8 + b]`, so the bits
+	// are numbered by [enum ScreenFlag].
 	//
 	// @deprecated Use [var Flag] instead.
-	// @length 10
+	// @length 11
 	// @zasm_var SCREENDATAFLAGS
 	internal int ScreenFlags[];
 

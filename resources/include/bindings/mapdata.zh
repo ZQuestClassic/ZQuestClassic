@@ -706,11 +706,17 @@ class mapdata {
 	// @zasm_var MAPDATA_FLAG
 	internal bool Flag[];
 
-	// Multiple bitflags, split into groups.
+	// The screen's flags as the engine stores them: 11 bytes of bitflags, each
+	// 0 to 255. Bit `b` of `Flags[i]` is `Flag[i * 8 + b]`, so the bits are
+	// numbered by [enum ScreenFlag].
+	//
+	// These are not split into groups by [ScreenFlagGroup] like
+	// [mapdata::SFlags] and [screendata::Flags] are. [screendata::ScreenFlags]
+	// is the same as this, for a screendata.
 	//
 	// @deprecated Use [var Flag] instead!
-	// @index [enum ScreenFlagGroup]
-	// @value Varies based on [ScreenFlagGroup]
+	// @length 11
+	// @value 0 to 255.
 	// @zasm_var MAPDATAFLAGS
 	internal int Flags[];
 
@@ -902,7 +908,11 @@ class mapdata {
 	// @zasm_var MAPDATAHASITEM
 	internal int HasItem;
 
+	// Multiple bitflags, split into groups.
+	//
 	// @deprecated Use [var Flag] instead!
+	// @index [enum ScreenFlagGroup]
+	// @value Varies based on [ScreenFlagGroup]
 	// @zasm_var MAPDATASCREENFLAGSD
 	internal const int SFlags[];
 
