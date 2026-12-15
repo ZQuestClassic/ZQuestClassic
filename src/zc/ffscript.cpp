@@ -36146,6 +36146,8 @@ void do_settilepixel()
 		val &= 0xF;
 	unpackbuf[y * 16 + x] = val;
 	pack_tile(newtilebuf, unpackbuf, tile);
+	// Drawing skips tiles marked blank, so the tile must be checked again.
+	register_blank_tile(tile);
 }
 
 void do_gettilepixel()
@@ -36185,6 +36187,7 @@ void do_cleartile(const bool v)
 		return;
 		
 	reset_tile(newtilebuf, tile, newtilebuf[tile].format);
+	register_blank_tile(tile);
 }
 
 void do_combotile(const bool v)
