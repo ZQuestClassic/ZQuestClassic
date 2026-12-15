@@ -36,11 +36,14 @@ def output_qr_enum_file():
         '-q',
         '-headless',
     ], build_folder)
-    subprocess.check_call([
+    # Exit code 2 is only warnings, about main and 2.55 being out of step.
+    returncode = subprocess.call([
         sys.executable,
         script_dir / 'lint_zscript_versions.py',
         '--fix'
     ])
+    if returncode not in (0, 2):
+        raise Exception(f'lint_zscript_versions.py --fix failed with exit code {returncode}')
 
 if __name__ == '__main__':
     output_qr_enum_file()

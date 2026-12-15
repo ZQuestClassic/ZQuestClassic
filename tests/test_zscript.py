@@ -220,15 +220,31 @@ class TestZScript(ZCTestCase):
                     )
                     self.expect_snapshot(expected_path, output, args.update)
 
+    # The lint compares against the tip of releases/2.55, and some of what it finds is only
+    # the two branches being out of step (say, a quest rule picked to 2.55 but not pushed
+    # there yet). It reports those as warnings (exit code 2), which only warn here.
     def test_zscript_version_docs(self):
+        # The same on every platform, and runs once so a warning shows up once.
+        skip_unless_ci_platform('Linux-x64-clang')
+
         p = subprocess.run(
             [sys.executable, root_dir / 'scripts/lint_zscript_versions.py'],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             encoding='utf-8',
         )
-        if p.returncode != 0:
+        if p.returncode == 0:
+            return
+        if p.returncode != 2:
             self.fail(f'lint_zscript_versions.py failed:\n{p.stdout}')
+
+        message = f'lint_zscript_versions.py has warnings:\n{p.stdout}'
+        print(f'\nWARNING: {message}', file=sys.stderr)
+        if 'GITHUB_ACTIONS' in os.environ:
+            # A workflow command, which the Actions UI shows in the run's summary. It is one
+            # line, so the newlines are escaped.
+            escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+            print(f'::warning title=ZScript version docs::{escaped}', flush=True)
 
 
 if __name__ == '__main__':

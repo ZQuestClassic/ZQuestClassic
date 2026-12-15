@@ -37,8 +37,9 @@ How it works:
         was added: nothing for a rule that was in 2.55.0, `@versionadded 2.55.x` for one added
         in a later 2.55 release, and `@versionadded 3.0` for the rest.
     -   Which 2.55 release added each rule is hardcoded below (`QRS_IN_2_55_0` and
-        `QRS_ADDED_IN_2_55_X`). A rule on the 2.55 branch that neither lists fails the lint, so
-        a quest rule cherry-picked to 2.55 needs an entry there.
+        `QRS_ADDED_IN_2_55_X`). A rule on the 2.55 branch that neither lists is reported, so
+        a quest rule cherry-picked to 2.55 needs an entry there. It is only a warning,
+        since it is normal for a pick to reach one branch before the other.
 6.  **Auto-Fix Mode (`--fix`):**
     -   Automatically adds missing `@versionadded` tags.
     -   Correctly formats comments: moves same-line comments to a block above and ensures proper spacing.
@@ -46,7 +47,8 @@ How it works:
 
 Usage:
 ------
-    # Check for versioning issues
+    # Check for versioning issues. Exits 1 if a tag is missing, and 2 if there are only
+    # warnings (problems that can come from main and 2.55 being out of step).
     python3 scripts/lint_zscript_versions.py
 
     # Automatically fix missing tags
@@ -263,7 +265,9 @@ QRS_ADDED_IN_2_55_X = {
 def get_qr_versions(provider):
     """
     Returns a dict of quest rule name -> the version the rule was added in: None if it was
-    in 2.55.0, '2.55.x' if it was added by a later 2.55 release, and '3.0' otherwise.
+    in 2.55.0, '2.55.x' if it was added by a later 2.55 release, and '3.0' otherwise. Also
+    returns a list of problems with the lists below, which leave out only the rules they
+    are about.
 
     The 2.55 ZScript header that lists the rules is hand-written and is missing many of
     them, so this instead reads the engine's enum on the 2.55 branch. Rules are matched by
@@ -279,29 +283,39 @@ def get_qr_versions(provider):
     }
 
     current = parse_qr_enum((root_dir / 'src/core/qrs.h').read_text())
-    current_values = {name: value for value, name in current.items()}
-    for name in QRS_ADDED_IN_2_55_X:
-        if current_values.get(name) not in values_255:
-            raise Exception(
-                f'{name} is in QRS_ADDED_IN_2_55_X, but is not a quest rule on the 2.55 branch'
-            )
+    problems = []
+
+    # Listed here, but not on the 2.55 branch yet (the pick isn't pushed). Its tag is checked
+    # against the list.
+    not_in_255 = [
+        name
+        for value, name in current.items()
+        if name in QRS_ADDED_IN_2_55_X and value not in values_255
+    ]
+    not_in_255 += [name for name in QRS_ADDED_IN_2_55_X if name not in current.values()]
+    if not_in_255:
+        problems.append(
+            f'in QRS_ADDED_IN_2_55_X, but not a quest rule on the 2.55 branch: {", ".join(not_in_255)}'
+        )
 
     versions = {}
     unknown = []
     for value, name in current.items():
-        if value not in values_255:
+        if name in QRS_ADDED_IN_2_55_X:
+            versions[name] = QRS_ADDED_IN_2_55_X[name]
+        elif value not in values_255:
             versions[name] = '3.0'
         elif any(lo <= value <= hi for lo, hi in QRS_IN_2_55_0):
             versions[name] = None
-        elif name in QRS_ADDED_IN_2_55_X:
-            versions[name] = QRS_ADDED_IN_2_55_X[name]
         else:
+            # On the 2.55 branch, but which release added it isn't known, so its tag can't
+            # be checked.
             unknown.append(name)
     if unknown:
-        raise Exception(
+        problems.append(
             f'add the 2.55 release that added these quest rules to QRS_ADDED_IN_2_55_X in {Path(__file__).name}: {", ".join(unknown)}'
         )
-    return versions
+    return versions, problems
 
 
 def parse_255_builtins(provider):
@@ -1083,35 +1097,46 @@ def apply_fixes(missing_tags, fix_versions):
     print("Done fixing.")
 
 
-def print_report(missing_tags, incorrect_tags):
+def print_symbols(symbols):
+    symbols.sort(key=lambda x: (x[2].file, x[2].line, x[0] or "", x[1]))
+    current_file = None
+    for cls, name, loc in symbols:
+        if current_file and loc.file != current_file:
+            print()
+        current_file = loc.file
+        prefix = f"{cls}->" if cls else ""
+        print(f"{prefix}{name} at {loc.file}:{loc.line}")
+
+
+def print_report(missing_tags, incorrect_tags, qr_list_problems):
+    """
+    Prints the problems found and exits: 1 if there are errors, 2 if there are only
+    warnings.
+
+    A missing tag is an error. The rest are warnings, since they can come from the two
+    branches being out of step for a while: a symbol picked to 2.55 is pushed there before
+    main drops its `@versionadded 3.0`, or a quest rule is listed in QRS_ADDED_IN_2_55_X
+    before its pick is pushed to 2.55.
+    """
     if missing_tags:
-        print(f"\nFound {len(missing_tags)} symbols missing @versionadded tags:\n")
-        missing_tags.sort(key=lambda x: (x[2].file, x[2].line, x[0] or "", x[1]))
-        current_file = None
-        for cls, name, loc in missing_tags:
-            if current_file and loc.file != current_file:
-                print()
-            current_file = loc.file
-            prefix = f"{cls}->" if cls else ""
-            print(f"{prefix}{name} at {loc.file}:{loc.line}")
+        print(f"\nerror: found {len(missing_tags)} symbols missing @versionadded tags (--fix adds them):\n")
+        print_symbols(missing_tags)
 
     if incorrect_tags:
         print(
-            f"\nFound {len(incorrect_tags)} symbols with an incorrect @versionadded (existed in 2.55, unless noted):\n"
+            f"\nwarning: found {len(incorrect_tags)} symbols with an incorrect @versionadded (existed in 2.55, unless noted):\n"
         )
-        incorrect_tags.sort(key=lambda x: (x[2].file, x[2].line, x[0] or "", x[1]))
-        current_file = None
-        for cls, name, loc in incorrect_tags:
-            if current_file and loc.file != current_file:
-                print()
-            current_file = loc.file
-            prefix = f"{cls}->" if cls else ""
-            print(f"{prefix}{name} at {loc.file}:{loc.line}")
+        print_symbols(incorrect_tags)
 
-    if not missing_tags and not incorrect_tags:
-        print("\nAll symbols have correct version tags!")
-    else:
+    for problem in qr_list_problems:
+        print(f"\nwarning: {problem}")
+
+    if missing_tags:
         sys.exit(1)
+    elif incorrect_tags or qr_list_problems:
+        sys.exit(2)
+    else:
+        print("\nAll symbols have correct version tags!")
 
 
 def main():
@@ -1126,7 +1151,7 @@ def main():
     builtins_255 = parse_255_builtins(provider)
     headers_255 = parse_255_headers(provider)
     all_global_names_255_lower = build_255_globals_map(headers_255, builtins_255)
-    qr_versions = get_qr_versions(provider)
+    qr_versions, qr_list_problems = get_qr_versions(provider)
 
     print("Fetching current 3.0 symbols...")
     tmp_file = root_dir / '.tmp/lint_tmp.zs'
@@ -1148,7 +1173,7 @@ def main():
         apply_fixes(missing_tags, fix_versions)
         return
 
-    print_report(missing_tags, incorrect_tags)
+    print_report(missing_tags, incorrect_tags, qr_list_problems)
 
 
 if __name__ == '__main__':

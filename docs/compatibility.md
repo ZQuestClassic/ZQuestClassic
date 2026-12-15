@@ -327,6 +327,6 @@ If the fix also goes to 2.55:
 
 - Use the `version_major >= 3` / `compareVer` layout in step 3, and `has_bug_fixed_in` for the
   replay check.
-- Add the rule to `QRS_ADDED_IN_2_55_X` in `scripts/lint_zscript_versions.py`. The lint fails on
-  main until the 2.55 pick is pushed.
+- Add the rule to `QRS_ADDED_IN_2_55_X` in `scripts/lint_zscript_versions.py`. The lint warns (in
+  CI, on the run's summary) until the 2.55 pick is pushed.
 - On 2.55, follow "The 2.55 branch" above.
