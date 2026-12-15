@@ -1,0 +1,402 @@
+stderr:
+
+Compiling 'bug_set_tile_pixel_blank_tile.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+bug_set_tile_pixel_blank_tile.zs Line 22 @ Columns 18-36 - Warning S094: Function 'Game::CreateBitmap(int, int)' is deprecated, and should not be used.
+
+20            Test::AssertEqual(Graphics->GetTilePixel(TILE, 3, 4, 0), 5);
+21    
+22            bitmap whole = Game->CreateBitmap(16, 16);
+                             ^~~~~~~~~~~~~~~~~~
+
+
+INFO: Use `new bitmap(width, height)` instead!
+bug_set_tile_pixel_blank_tile.zs Line 26 @ Columns 20-38 - Warning S094: Function 'Game::CreateBitmap(int, int)' is deprecated, and should not be used.
+
+24    whole->FastTile(0, 0, 0, TILE, 0, OP_OPAQUE);
+25    // The bottom-right quarter, which holds the second pixel.
+26    bitmap quarter = Game->CreateBitmap(16, 16);
+                       ^~~~~~~~~~~~~~~~~~
+
+
+INFO: Use `new bitmap(width, height)` instead!
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 21,
+          "character": 17
+        },
+        "end": {
+          "line": 21,
+          "character": 35
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::CreateBitmap(int, int)' is deprecated, and should not be used.\nUse `new bitmap(width, height)` instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 25,
+          "character": 19
+        },
+        "end": {
+          "line": 25,
+          "character": 37
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::CreateBitmap(int, int)' is deprecated, and should not be used.\nUse `new bitmap(width, height)` instead!"
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 5,
+    "symbols": 23,
+    "identifiers": 78,
+    "elided": true
+  }
+}
+
+zasm:
+
+MARK_TYPE_REG GD1 0.0009; void run() Body Start
+SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
+QUIT; void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 100 0
+STORE_OBJECT D2 0.0002
+LOAD D2 0.0002; InlineFunc[void Game::GetSaveName(char32[])] Params
+GETSAVENAME D2; InlineFunc[void Game::GetSaveName(char32[])] Body
+ALLOCATEMEMV D2 19 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] Running %s\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0.0002; InlineFunc[int Game::GetGenericScript(char32[])] Params
+GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 -1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 34 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+LOAD D2 0.0001; InlineFunc[genericdata Game::LoadGenericData(int)] Params
+LOADGENERICDATA D2; InlineFunc[genericdata Game::LoadGenericData(int)] Body Start
+SETR D2 REFGENERICDATA; InlineFunc[genericdata Game::LoadGenericData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFGENERICDATA
+SETR GENDATARUNNING D2
+LOAD D2 0; while() Test
+PUSHR D2
+POP REFGENERICDATA
+SETR D2 GENDATARUNNING
+COMPAREV D2 0
+GOTOCMP 60 ==; Test 'while'
+PUSHR D4; while() Body Start
+CALLFUNC 0.0294; UsrFunc[void DrawLabel()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
+GOTO 49; while() End
+CALLFUNC 0.0265; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 0; UsrFunc[void Init(int)] Params
+CALLFUNC 0.0243; UsrFunc[void Init(int)] Call
+PEEK D4
+PUSHV 200000; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHV 3
+PUSHV 4
+PUSHV 0; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Params End
+GETTILEPIXEL; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Body Start
+POPARGS D5 0.0004; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Body End
+PUSHR D2
+PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+PUSHV 200000; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Params Start
+PUSHV 3
+PUSHV 4
+PUSHV 5; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Params End
+SETTILEPIXEL; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Body Start
+POPARGS D5 0.0004; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Body End
+PUSHV 200000; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Params Start
+PUSHARGSV 12 0.0002
+PUSHV 6; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Params End
+SETTILEPIXEL; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Body Start
+POPARGS D5 0.0004; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Body End
+PUSHR D4
+PUSHV 200000; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHV 3
+PUSHV 4
+PUSHV 0; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Params End
+GETTILEPIXEL; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Body Start
+POPARGS D5 0.0004; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Body End
+PUSHR D2
+PUSHV 5; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+PUSHV 16; InlineFunc[bitmap Game::CreateBitmap(int, int)] Params Start
+SETV D1 16; InlineFunc[bitmap Game::CreateBitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap Game::CreateBitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap Game::CreateBitmap(int, int)] Body End
+STORE_OBJECT D2 0.0001
+LOAD D2 0.0001; InlineFunc[void bitmap::Clear(int)] Params Start
+PUSHR D2
+PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
+CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
+POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
+LOAD D2 0.0001; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Params Start
+PUSHR D2
+PUSHARGSV 0 0.0003
+PUSHV 200000
+PUSHV 0
+PUSHV 128; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Params End
+BMPFASTTILER; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Body Start
+POPARGS D5 0.0007; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Body End
+PUSHV 16; InlineFunc[bitmap Game::CreateBitmap(int, int)] Params Start
+SETV D1 16; InlineFunc[bitmap Game::CreateBitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap Game::CreateBitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap Game::CreateBitmap(int, int)] Body End
+STORE_OBJECT D2 0
+LOAD D2 0; InlineFunc[void bitmap::Clear(int)] Params Start
+PUSHR D2
+PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
+CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
+POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
+LOAD D2 0; InlineFunc[void bitmap::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Params Start
+PUSHR D2
+PUSHARGSV 0 0.0003
+PUSHV 200000
+PUSHV 3
+PUSHV 0
+PUSHV 128; InlineFunc[void bitmap::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Params End
+BMPDRAWMINITILE; InlineFunc[void bitmap::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Body Start
+POPARGS D5 0.0008; InlineFunc[void bitmap::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+LOAD D2 0.0001; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+PUSHV 3
+SETV D0 4; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+PUSHR D2
+PUSHV 5; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0.0001; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+PUSHV 12
+SETV D0 12; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+PUSHR D2
+PUSHV 6; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0.0001; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+PUSHV 0
+SETV D0 0; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+PUSHR D2
+PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+PUSHV 4
+SETV D0 4; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+PUSHR D2
+PUSHV 6; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+SETV D3 200000; InlineFunc[void ClearTile(int)] Params
+CLEARTILER D3; InlineFunc[void ClearTile(int)] Body
+PUSHR D4
+PUSHV 200000; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHV 3
+PUSHV 4
+PUSHV 0; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Params End
+GETTILEPIXEL; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Body Start
+POPARGS D5 0.0004; InlineFunc[int Graphics::GetTilePixel(int, int, int, int)] Body End
+PUSHR D2
+PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+PUSHV 200000; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Params Start
+PUSHARGSV 1 0.0002
+PUSHV 7; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Params End
+SETTILEPIXEL; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Body Start
+POPARGS D5 0.0004; InlineFunc[void Graphics::SetTilePixel(int, int, int, int)] Body End
+LOAD D2 0.0001; InlineFunc[void bitmap::Clear(int)] Params Start
+PUSHR D2
+PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
+CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
+POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
+LOAD D2 0.0001; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Params Start
+PUSHR D2
+PUSHARGSV 0 0.0003
+PUSHV 200000
+PUSHV 0
+PUSHV 128; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Params End
+BMPFASTTILER; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Body Start
+POPARGS D5 0.0007; InlineFunc[void bitmap::FastTile(int, int, int, int, int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+LOAD D2 0.0001; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+PUSHV 1
+SETV D0 1; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+PUSHR D2
+PUSHV 7; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+PEEK D4
+LOAD D2 0.0001; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int)] Params Start
+PUSHR D2
+PUSHV 3
+SETV D0 4; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+PUSHR D2
+PUSHV 0; UsrFunc[void AssertEqual(int, int)] Params End
+CALLFUNC 0.0272; UsrFunc[void AssertEqual(int, int)] Call
+POP D4
+SETV D3 200000; InlineFunc[void ClearTile(int)] Params
+CLEARTILER D3; InlineFunc[void ClearTile(int)] Body
+CALLFUNC 0.0265; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0
+REF_REMOVE 0.0001; [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; Func[void Init(int)] Body Start
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
+PUSHR D2
+PUSHVARGV 5
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 262 ==; Test 'if'
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
+LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End
+NOP
+POP D5
+RETURNFUNC; Func[void Init(int)] Body End
+SETR D4 SP2; Func[void End()] Body Start
+ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] done\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void End()] Body End
+SETR D4 SP2; Func[void AssertEqual(int, int)] Body Start
+LOAD D2 0; if() Test
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 291 ==; Test 'if'
+ALLOCATEMEMV D2 49 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d\n"
+PUSHR D2
+LOAD D2 0
+PUSHVARGR D2
+LOAD D2 0.0001
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+POPARGS D5 0.0002
+RETURNFUNC; Func[void AssertEqual(int, int)] Body End
+SETR D4 SP2; Func[void DrawLabel()] Body Start
+SETR D2 GD1; unless() Test
+COMPAREV D2 0
+GOTOCMP 327 ==; Test 'unless' AND return (Void) AND unless() Body
+NOP
+SETV D2 0.0001
+PUSHR D2
+POP D2
+SETR SCREEN_DRAW_ORIGIN D2
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+PUSHARGSV 2 0.0003
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD1
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 326 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
+RETURNFUNC; Func[void DrawLabel()] Body End

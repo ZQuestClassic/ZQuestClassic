@@ -22,6 +22,8 @@ extern const char *tileformat_string[tfMax];
 extern comboclass   *combo_class_buf;
 extern bool zq_allow_tile_draw_cache;
 
+// Updates the blank tables for one tile, after its pixels change.
+void register_blank_tile(int32_t tile);
 void register_blank_tiles();
 void register_blank_tiles(int32_t max);
 int32_t count_tiles(tiledata *buf);
