@@ -66,6 +66,17 @@ void test_set_item_slot(Checker& c)
 	c.expect_eq<int>(directItemY, itm, "SetItemSlot sets the Y button");
 	c.expect_eq<int>(directItemX, -1, "SetItemSlot for Y leaves X alone");
 
+	// Clearing a slot (item -1) took the last item out of the inventory.
+	game->item[MAXITEMS-1] = true;
+	ri->d[rINDEX] = -1 * 10000;
+	for (int slot = 0; slot < 4; slot++)
+	{
+		ri->d[rINDEX2] = slot * 10000;
+		set_register(SETITEMSLOT, 0);
+	}
+	c.expect_eq<bool>(game->item[MAXITEMS-1], true, "SetItemSlot with item -1 leaves the inventory alone");
+	c.expect_eq<int>(game->forced_bwpn, -1, "SetItemSlot with item -1 clears the slot");
+
 	Bwpn = old_bwpn; Awpn = old_awpn; Xwpn = old_xwpn; Ywpn = old_ywpn;
 	directItemB = old_direct_b; directItemA = old_direct_a; directItemX = old_direct_x; directItemY = old_direct_y;
 	game = old_game;
