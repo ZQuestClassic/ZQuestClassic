@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 18:37:25</td>
+      <td>2026-12-15 01:41:26</td>
     </tr>
   </table>
 </div>
@@ -41,21 +41,21 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>2</td>
+      <td>10</td>
       <td>12</td>
-      <td class="coverage-low">16.7%</td>
+      <td class="coverage-medium">83.3%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>1</td>
+      <td>3</td>
       <td>4</td>
-      <td class="coverage-low">25.0%</td>
+      <td class="coverage-medium">75.0%</td>
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>0</td>
+      <td>1</td>
       <td>2</td>
-      <td class="coverage-none">0.0%</td>
+      <td class="coverage-low">50.0%</td>
     </tr>
   </table>
 </div>
@@ -73,9 +73,9 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l77">dither_staticcheck(int, int, double) (line 77)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l59">dither_staticcheck(int, int, double, bool) (line 59)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l12">int degrees_to_fixed&lt;float&gt;(float) (line 12)</a></td><td>called 299009 times, returned 299009 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l77">dither_staticcheck(int, int, double) (line 77)</a></td><td>called 35954688 times, returned 35954688 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l59">dither_staticcheck(int, int, double, bool) (line 59)</a></td><td>called 36151296 times, returned 36151296 times</td><td>75.0%</td></tr>
+    <tr><td><a href="#l12">int degrees_to_fixed&lt;float&gt;(float) (line 12)</a></td><td>called 1708066 times, returned 1708066 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l12">int degrees_to_fixed&lt;int&gt;(int) (line 12)</a></td><td>not called</td><td>0.0%</td></tr>
   </table>
 </details>
@@ -172,7 +172,7 @@
       <td class="lineno"><a id="l12" href="#l12">12</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">299009</td>
+      <td class="linecount coveredLine">1708066</td>
       <td class="src coveredLine"><span class="n">fixed</span><span class="w"> </span><span class="n">degrees_to_fixed</span><span class="p">(</span><span class="n">T</span><span class="w"> </span><span class="n">d</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -186,7 +186,7 @@
       <td class="lineno"><a id="l14" href="#l14">14</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">299009</td>
+      <td class="linecount coveredLine">1708066</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ftofix</span><span class="p">(</span><span class="n">DegtoFix</span><span class="p">(</span><span class="n">d</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -501,8 +501,8 @@
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="n">ZC_FORCE_INLINE</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">dither_staticcheck</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">filt</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">replay</span><span class="p">)</span></td>
+      <td class="linecount coveredLine">36151296</td>
+      <td class="src coveredLine"><span class="n">ZC_FORCE_INLINE</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">dither_staticcheck</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">filt</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">replay</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
@@ -521,9 +521,16 @@
     <tr class="source-line">
       <td class="lineno"><a id="l62" href="#l62">62</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+        <summary class="linebranchSummary">1/2</summary>
+        <div class="linebranchContents">
+          <div class="takenBranch">&check; Branch 0 taken 36151296 times.</div>
+          <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+        </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">replay</span><span class="p">)</span></td>
+      <td class="linecount partialCoveredLine">36151296</td>
+      <td class="src partialCoveredLine"><span class="w">	</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">replay</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
@@ -536,22 +543,22 @@
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">		</span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zc</span><span class="o">::</span><span class="n">math</span><span class="o">::</span><span class="n">Sin</span><span class="p">((</span><span class="kt">double</span><span class="p">)((</span><span class="n">x</span><span class="o">*</span><span class="kt">double</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="o">+</span><span class="p">(</span><span class="n">y</span><span class="o">*</span><span class="kt">double</span><span class="p">(</span><span class="n">y</span><span class="p">))));</span></td>
+      <td class="linecount coveredLine">36151296</td>
+      <td class="src coveredLine"><span class="w">		</span><span class="n">s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zc</span><span class="o">::</span><span class="n">math</span><span class="o">::</span><span class="n">Sin</span><span class="p">((</span><span class="kt">double</span><span class="p">)((</span><span class="n">x</span><span class="o">*</span><span class="kt">double</span><span class="p">(</span><span class="n">x</span><span class="p">))</span><span class="o">+</span><span class="p">(</span><span class="n">y</span><span class="o">*</span><span class="kt">double</span><span class="p">(</span><span class="n">y</span><span class="p">))));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">		</span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zc</span><span class="o">::</span><span class="n">math</span><span class="o">::</span><span class="n">Cos</span><span class="p">((</span><span class="kt">double</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">*</span><span class="n">y</span><span class="p">));</span></td>
+      <td class="linecount coveredLine">36151296</td>
+      <td class="src coveredLine"><span class="w">		</span><span class="n">c</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">zc</span><span class="o">::</span><span class="n">math</span><span class="o">::</span><span class="n">Cos</span><span class="p">((</span><span class="kt">double</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">*</span><span class="n">y</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">	</span><span class="p">}</span></td>
+      <td class="linecount coveredLine">36151296</td>
+      <td class="src coveredLine"><span class="w">	</span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l67" href="#l67">67</a></td>
@@ -592,8 +599,8 @@
       <td class="lineno"><a id="l72" href="#l72">72</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">abs</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">filt</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">36151296</td>
+      <td class="src coveredLine"><span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">abs</span><span class="p">(</span><span class="n">s</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">c</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">filt</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l73" href="#l73">73</a></td>
@@ -627,8 +634,8 @@
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="n">ZC_FORCE_INLINE</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">dither_staticcheck</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">percentage</span><span class="p">)</span></td>
+      <td class="linecount coveredLine">35954688</td>
+      <td class="src coveredLine"><span class="n">ZC_FORCE_INLINE</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">dither_staticcheck</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">percentage</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l78" href="#l78">78</a></td>
@@ -641,8 +648,8 @@
       <td class="lineno"><a id="l79" href="#l79">79</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">dither_staticcheck</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">percentage</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="n">replay_is_active</span><span class="p">());</span></td>
+      <td class="linecount coveredLine">35954688</td>
+      <td class="src coveredLine"><span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">dither_staticcheck</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">percentage</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="n">replay_is_active</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l80" href="#l80">80</a></td>

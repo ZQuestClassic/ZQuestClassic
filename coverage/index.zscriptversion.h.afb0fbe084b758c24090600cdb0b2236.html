@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 18:37:25</td>
+      <td>2026-12-15 01:41:26</td>
     </tr>
   </table>
 </div>
@@ -73,13 +73,13 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l43">ZScriptVersion::RunScript(ScriptType, unsigned short, int) (line 43)</a></td><td>called 80134143 times, returned 80134143 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l48">ZScriptVersion::RunScrollingScript(int, int, int, int, bool, bool) (line 48)</a></td><td>called 4434422 times, returned 4434422 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l26">ZScriptVersion::ffcRefIsSpriteId() (line 26)</a></td><td>called 708129734 times, returned 708129734 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l21">ZScriptVersion::gc() (line 21)</a></td><td>called 333979433 times, returned 333979433 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l38">ZScriptVersion::gc_arrays() (line 38)</a></td><td>called 2536365413 times, returned 2536365413 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l16">ZScriptVersion::setVersion(int) (line 16)</a></td><td>called 1213 times, returned 1213 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l31">ZScriptVersion::singleZasmChunk() (line 31)</a></td><td>called 17030 times, returned 17030 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l43">ZScriptVersion::RunScript(ScriptType, unsigned short, int) (line 43)</a></td><td>called 197088014 times, returned 197088014 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l48">ZScriptVersion::RunScrollingScript(int, int, int, int, bool, bool) (line 48)</a></td><td>called 11871493 times, returned 11871493 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l26">ZScriptVersion::ffcRefIsSpriteId() (line 26)</a></td><td>called 3072051060 times, returned 3072051060 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l21">ZScriptVersion::gc() (line 21)</a></td><td>called 882588826 times, returned 882588826 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l38">ZScriptVersion::gc_arrays() (line 38)</a></td><td>called 7652347170 times, returned 7652347170 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l16">ZScriptVersion::setVersion(int) (line 16)</a></td><td>called 1826 times, returned 1826 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l31">ZScriptVersion::singleZasmChunk() (line 31)</a></td><td>called 54811 times, returned 54811 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -203,7 +203,7 @@
       <td class="lineno"><a id="l16" href="#l16">16</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1213</td>
+      <td class="linecount coveredLine">1826</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">setVersion</span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">newVersion</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -217,14 +217,14 @@
       <td class="lineno"><a id="l18" href="#l18">18</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1213</td>
+      <td class="linecount coveredLine">1826</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">CurrentVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newVersion</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1213</td>
+      <td class="linecount coveredLine">1826</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -238,7 +238,7 @@
       <td class="lineno"><a id="l21" href="#l21">21</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">333979433</td>
+      <td class="linecount coveredLine">882588826</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">gc</span><span class="p">()</span></td>
     </tr>
     <tr class="source-line">
@@ -252,7 +252,7 @@
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">333979433</td>
+      <td class="linecount coveredLine">882588826</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">CurrentVersion</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">25</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -273,7 +273,7 @@
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">708129734</td>
+      <td class="linecount coveredLine">3072051060</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">ffcRefIsSpriteId</span><span class="p">()</span></td>
     </tr>
     <tr class="source-line">
@@ -287,7 +287,7 @@
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">708129734</td>
+      <td class="linecount coveredLine">3072051060</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">CurrentVersion</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">26</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -308,7 +308,7 @@
       <td class="lineno"><a id="l31" href="#l31">31</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">17030</td>
+      <td class="linecount coveredLine">54811</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">singleZasmChunk</span><span class="p">()</span></td>
     </tr>
     <tr class="source-line">
@@ -322,7 +322,7 @@
       <td class="lineno"><a id="l33" href="#l33">33</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">17030</td>
+      <td class="linecount coveredLine">54811</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">CurrentVersion</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">27</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -357,7 +357,7 @@
       <td class="lineno"><a id="l38" href="#l38">38</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2536365413</td>
+      <td class="linecount coveredLine">7652347170</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">gc_arrays</span><span class="p">()</span></td>
     </tr>
     <tr class="source-line">
@@ -371,7 +371,7 @@
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2536365413</td>
+      <td class="linecount coveredLine">7652347170</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">CurrentVersion</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">28</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -392,7 +392,7 @@
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80134143</td>
+      <td class="linecount coveredLine">197088014</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">RunScript</span><span class="p">(</span><span class="n">ScriptType</span><span class="w"> </span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">word</span><span class="w"> </span><span class="n">script</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -406,7 +406,7 @@
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80134143</td>
+      <td class="linecount coveredLine">197088014</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">run_script</span><span class="p">(</span><span class="n">type</span><span class="p">,</span><span class="w"> </span><span class="n">script</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -427,7 +427,7 @@
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4434422</td>
+      <td class="linecount coveredLine">11871493</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="kr">inline</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">RunScrollingScript</span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">scrolldir</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">cx</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">sx</span><span class="p">,</span><span class="w"> </span><span class="kt">int32_t</span><span class="w"> </span><span class="n">sy</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">end_frames</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">waitdraw</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -444,25 +444,25 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 4434422 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 11871493 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">4434422</td>
+      <td class="linecount partialCoveredLine">11871493</td>
       <td class="src partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">CurrentVersion</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">6</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4434422</td>
+      <td class="linecount coveredLine">11871493</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">ScrollingScript</span><span class="p">(</span><span class="n">scrolldir</span><span class="p">,</span><span class="w"> </span><span class="n">cx</span><span class="p">,</span><span class="w"> </span><span class="n">sx</span><span class="p">,</span><span class="w"> </span><span class="n">sy</span><span class="p">,</span><span class="w"> </span><span class="n">end_frames</span><span class="p">,</span><span class="n">waitdraw</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4434422</td>
+      <td class="linecount coveredLine">11871493</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

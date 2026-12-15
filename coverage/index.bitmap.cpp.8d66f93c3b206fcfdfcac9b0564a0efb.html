@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 18:37:25</td>
+      <td>2026-12-15 01:41:26</td>
     </tr>
   </table>
 </div>
@@ -73,10 +73,10 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l62">bitmap_get_register(int) (line 62)</a></td><td>called 14097012 times, returned 14097012 times</td><td>78.0%</td></tr>
+    <tr><td><a href="#l62">bitmap_get_register(int) (line 62)</a></td><td>called 14253826 times, returned 14253826 times</td><td>78.0%</td></tr>
     <tr><td><a href="#l105">bitmap_set_register(int, int) (line 105)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l21">checkBitmap(int) (line 21)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l26">checkBitmap(int, bool, bool) (line 26)</a></td><td>called 149027968 times, returned 149027968 times</td><td>42.0%</td></tr>
+    <tr><td><a href="#l26">checkBitmap(int, bool, bool) (line 26)</a></td><td>called 158129526 times, returned 158129526 times</td><td>42.0%</td></tr>
   </table>
 </details>
 
@@ -270,7 +270,7 @@
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">149027968</td>
+      <td class="linecount coveredLine">158129526</td>
       <td class="src coveredLine"><span class="n">user_bitmap</span><span class="o">*</span><span class="w"> </span><span class="nf">checkBitmap</span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">ref</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">req_valid</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">skipError</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -287,11 +287,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 149027968 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 158129526 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">149027968</td>
+      <td class="linecount partialCoveredLine">158129526</td>
       <td class="src partialCoveredLine"><span class="w">	</span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">ref</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -431,7 +431,7 @@
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">149027968</td>
+      <td class="linecount coveredLine">158129526</td>
       <td class="src coveredLine"><span class="w">			</span><span class="n">user_bitmap</span><span class="o">*</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user_bitmaps</span><span class="p">.</span><span class="n">check</span><span class="p">(</span><span class="n">ref</span><span class="p">,</span><span class="w"> </span><span class="n">skipError</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -440,16 +440,16 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">5/6</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 148994264 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 33704 times.</div>
-          <div class="takenBranch">&check; Branch 2 taken 148988924 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 158031264 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 98262 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 158025924 times.</div>
           <div class="takenBranch">&check; Branch 3 taken 5340 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 148988924 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 158025924 times.</div>
           <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">149027968</td>
+      <td class="linecount partialCoveredLine">158129526</td>
       <td class="src partialCoveredLine"><span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">req_valid</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">b</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">!</span><span class="n">b</span><span class="o">-&gt;</span><span class="n">u_bmp</span><span class="p">))</span></td>
     </tr>
     <tr class="source-line">
@@ -512,7 +512,7 @@
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">149022628</td>
+      <td class="linecount coveredLine">158124186</td>
       <td class="src coveredLine"><span class="w">			</span><span class="k">return</span><span class="w"> </span><span class="n">b</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -533,7 +533,7 @@
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">149027968</td>
+      <td class="linecount coveredLine">158129526</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -547,7 +547,7 @@
       <td class="lineno"><a id="l62" href="#l62">62</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14097012</td>
+      <td class="linecount coveredLine">14253826</td>
       <td class="src coveredLine"><span class="kt">int32_t</span><span class="w"> </span><span class="nf">bitmap_get_register</span><span class="p">(</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">reg</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -561,7 +561,7 @@
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14097012</td>
+      <td class="linecount coveredLine">14253826</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -578,13 +578,13 @@
         <summary class="linebranchSummary">3/4</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 3 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 14 times.</div>
           <div class="takenBranch">&check; Branch 2 taken 3550 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 14093459 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 14250262 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">14097012</td>
+      <td class="linecount partialCoveredLine">14253826</td>
       <td class="src partialCoveredLine"><span class="w">	</span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">reg</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -614,14 +614,14 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/4</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 3 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 14 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
-          <div class="takenBranch">&check; Branch 3 taken 3 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 14 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">3</td>
+      <td class="linecount partialCoveredLine">14</td>
       <td class="src partialCoveredLine"><span class="w">			</span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">auto</span><span class="w"> </span><span class="n">bmp</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">user_bitmaps</span><span class="p">.</span><span class="n">check</span><span class="p">(</span><span class="n">GET_REF</span><span class="p">(</span><span class="n">bitmapref</span><span class="p">));</span><span class="w"> </span><span class="n">bmp</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">bmp</span><span class="o">-&gt;</span><span class="n">u_bmp</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -635,14 +635,14 @@
       <td class="lineno"><a id="l72" href="#l72">72</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">				</span><span class="n">ret</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bmp</span><span class="o">-&gt;</span><span class="n">height</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">10000</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l73" href="#l73">73</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">			</span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -677,7 +677,7 @@
       <td class="lineno"><a id="l78" href="#l78">78</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">			</span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -798,14 +798,14 @@
       <td class="lineno"><a id="l94" href="#l94">94</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14093459</td>
+      <td class="linecount coveredLine">14250262</td>
       <td class="src coveredLine"><span class="w">			</span><span class="n">ret</span><span class="o">=</span><span class="n">FFCore</span><span class="p">.</span><span class="n">do_create_bitmap</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l95" href="#l95">95</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14093459</td>
+      <td class="linecount coveredLine">14250262</td>
       <td class="src coveredLine"><span class="w">			</span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -854,7 +854,7 @@
       <td class="lineno"><a id="l102" href="#l102">102</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14097012</td>
+      <td class="linecount coveredLine">14253826</td>
       <td class="src coveredLine"><span class="w">	</span><span class="k">return</span><span class="w"> </span><span class="n">ret</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">

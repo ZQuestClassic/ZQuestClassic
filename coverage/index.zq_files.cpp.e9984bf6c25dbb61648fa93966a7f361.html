@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 18:37:25</td>
+      <td>2026-12-15 01:41:26</td>
     </tr>
   </table>
 </div>
@@ -54,7 +54,7 @@
     <tr>
       <th scope="row">Branches:</th>
       <td>20</td>
-      <td>1007</td>
+      <td>1009</td>
       <td class="coverage-low">2.0%</td>
     </tr>
   </table>
@@ -3287,7 +3287,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">	</span><span class="k">if</span><span class="p">(</span><span class="n">exists</span><span class="p">(</span><span class="n">temppath</span><span class="p">))</span></td>
+      <td class="src uncoveredLine"><span class="w">	</span><span class="k">if</span><span class="p">(</span><span class="n">util</span><span class="o">::</span><span class="n">file_exists</span><span class="p">(</span><span class="n">temppath</span><span class="p">))</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l451" href="#l451">451</a></td>
@@ -3483,7 +3483,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">		</span><span class="n">snprintf</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">),</span><span class="w"> </span><span class="s">"ZC Editor - [%s]"</span><span class="p">,</span><span class="w"> </span><span class="n">get_filename</span><span class="p">(</span><span class="n">filepath</span><span class="p">));</span></td>
+      <td class="src uncoveredLine"><span class="w">		</span><span class="n">snprintf</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">buf</span><span class="p">),</span><span class="w"> </span><span class="s">"ZC Editor - [%s]"</span><span class="p">,</span><span class="w"> </span><span class="n">util</span><span class="o">::</span><span class="n">find_filename</span><span class="p">(</span><span class="n">filepath</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l479" href="#l479">479</a></td>
@@ -4721,56 +4721,56 @@
       <td class="lineno"><a id="l653" href="#l653">653</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">jwin_win_proc</span><span class="p">,</span><span class="w"> </span><span class="mi">80</span><span class="p">,</span><span class="w">   </span><span class="mi">80-8</span><span class="p">,</span><span class="w">   </span><span class="mi">160</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">  </span><span class="mi">64</span><span class="o">+</span><span class="mi">20</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">   </span><span class="n">vc</span><span class="p">(</span><span class="mi">14</span><span class="p">),</span><span class="w">  </span><span class="n">vc</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="n">D_EXIT</span><span class="p">,</span><span class="w">          </span><span class="mi">0</span><span class="p">,</span><span class="w">             </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s">"Select Import Bias"</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="p">},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l654" href="#l654">654</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">d_timer_proc</span><span class="p">,</span><span class="w">         </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="mi">0</span><span class="p">,</span><span class="w">     </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">          </span><span class="mi">0</span><span class="p">,</span><span class="w">          </span><span class="mi">0</span><span class="p">,</span><span class="w">         </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="p">},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l655" href="#l655">655</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">jwin_button_proc</span><span class="p">,</span><span class="w">     </span><span class="mi">90</span><span class="p">,</span><span class="w">   </span><span class="mi">120</span><span class="o">+</span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">61</span><span class="p">,</span><span class="w">   </span><span class="mi">21</span><span class="p">,</span><span class="w">   </span><span class="n">vc</span><span class="p">(</span><span class="mi">14</span><span class="p">),</span><span class="w">  </span><span class="n">vc</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w">  </span><span class="mi">13</span><span class="p">,</span><span class="w">      </span><span class="n">D_EXIT</span><span class="p">,</span><span class="w">     </span><span class="mi">0</span><span class="p">,</span><span class="w">             </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s">"OK"</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="p">},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l656" href="#l656">656</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">jwin_button_proc</span><span class="p">,</span><span class="w">     </span><span class="mi">170</span><span class="p">,</span><span class="w">  </span><span class="mi">120</span><span class="o">+</span><span class="mi">10</span><span class="p">,</span><span class="w">  </span><span class="mi">61</span><span class="p">,</span><span class="w">   </span><span class="mi">21</span><span class="p">,</span><span class="w">   </span><span class="n">vc</span><span class="p">(</span><span class="mi">14</span><span class="p">),</span><span class="w">  </span><span class="n">vc</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w">  </span><span class="mi">27</span><span class="p">,</span><span class="w">      </span><span class="n">D_EXIT</span><span class="p">,</span><span class="w">     </span><span class="mi">0</span><span class="p">,</span><span class="w">             </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s">"Cancel"</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="p">},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l657" href="#l657">657</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">jwin_radio_proc</span><span class="p">,</span><span class="w">      </span><span class="mi">130</span><span class="p">,</span><span class="w"> </span><span class="mi">104-8</span><span class="p">,</span><span class="w">   </span><span class="mi">96</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">    </span><span class="mi">8</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">   </span><span class="n">jwin_pal</span><span class="p">[</span><span class="n">jcBOXFG</span><span class="p">],</span><span class="w">  </span><span class="n">jwin_pal</span><span class="p">[</span><span class="n">jcBOX</span><span class="p">],</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">          </span><span class="mi">0</span><span class="p">,</span><span class="w">             </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s">"Total Copy"</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="p">},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l658" href="#l658">658</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">jwin_radio_proc</span><span class="p">,</span><span class="w">      </span><span class="mi">130</span><span class="p">,</span><span class="w"> </span><span class="mi">114-8</span><span class="p">,</span><span class="w">  </span><span class="mi">120</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">    </span><span class="mi">8</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">   </span><span class="n">jwin_pal</span><span class="p">[</span><span class="n">jcBOXFG</span><span class="p">],</span><span class="w">  </span><span class="n">jwin_pal</span><span class="p">[</span><span class="n">jcBOX</span><span class="p">],</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">          </span><span class="mi">0</span><span class="p">,</span><span class="w">             </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s">"Prefer Original"</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="p">},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l659" href="#l659">659</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="n">jwin_radio_proc</span><span class="p">,</span><span class="w">      </span><span class="mi">130</span><span class="p">,</span><span class="w"> </span><span class="mi">124-8</span><span class="p">,</span><span class="w">  </span><span class="mi">104</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">    </span><span class="mi">8</span><span class="o">+</span><span class="mi">1</span><span class="p">,</span><span class="w">   </span><span class="n">jwin_pal</span><span class="p">[</span><span class="n">jcBOXFG</span><span class="p">],</span><span class="w">  </span><span class="n">jwin_pal</span><span class="p">[</span><span class="n">jcBOX</span><span class="p">],</span><span class="w">  </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">          </span><span class="mi">0</span><span class="p">,</span><span class="w">             </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="s">"Prefer Import"</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w"> </span><span class="nb">NULL</span><span class="w"> </span><span class="p">},</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l660" href="#l660">660</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">31</td>
+      <td class="linecount coveredLine">43</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nb">NULL</span><span class="p">,</span><span class="w">                 </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="mi">0</span><span class="p">,</span><span class="w">    </span><span class="mi">0</span><span class="p">,</span><span class="w">   </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="mi">0</span><span class="p">,</span><span class="w">          </span><span class="mi">0</span><span class="p">,</span><span class="w">             </span><span class="mi">0</span><span class="p">,</span><span class="w">       </span><span class="nb">NULL</span><span class="p">,</span><span class="w">                           </span><span class="nb">NULL</span><span class="p">,</span><span class="w">  </span><span class="nb">NULL</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 18:37:25</td>
+      <td>2026-12-15 01:41:26</td>
     </tr>
   </table>
 </div>
@@ -53,8 +53,8 @@
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>7</td>
-      <td>14</td>
+      <td>5</td>
+      <td>10</td>
       <td class="coverage-low">50.0%</td>
     </tr>
   </table>
@@ -73,11 +73,11 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l66">ffcdata::ffcdata() (line 66)</a></td><td>called 12611669 times, returned 12611669 times</td><td>55.0%</td></tr>
-    <tr><td><a href="#l47">ffcdata::ffcdata(ffcdata const&amp;) (line 47)</a></td><td>called 255387 times, returned 255387 times</td><td>55.0%</td></tr>
-    <tr><td><a href="#l47">ffcdata::operator=(ffcdata const&amp;) (line 47)</a></td><td>called 4694 times, returned 4694 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l66">ffcdata::ffcdata() (line 66)</a></td><td>called 59574762 times, returned 59574762 times</td><td>55.0%</td></tr>
+    <tr><td><a href="#l47">ffcdata::ffcdata(ffcdata const&amp;) (line 47)</a></td><td>called 2334252 times, returned 2334252 times</td><td>42.0%</td></tr>
+    <tr><td><a href="#l47">ffcdata::operator=(ffcdata const&amp;) (line 47)</a></td><td>called 154207 times, returned 154207 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l47">ffcdata::operator=(ffcdata&amp;&amp;) (line 47)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l47">ffcdata::~ffcdata() (line 47)</a></td><td>called 12850849 times, returned 12850849 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l47">ffcdata::~ffcdata() (line 47)</a></td><td>called 61880257 times, returned 61880257 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -418,18 +418,14 @@
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-        <summary class="linebranchSummary">3/6</summary>
+        <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 255387 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 2334252 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-          <div class="takenBranch">&check; Branch 2 taken 255387 times.</div>
-          <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
-          <div class="takenBranch">&check; Branch 4 taken 255387 times.</div>
-          <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">255387</td>
+      <td class="linecount partialCoveredLine">2334252</td>
       <td class="src partialCoveredLine"><span class="n">class</span><span class="w"> </span><span class="n">ffcdata</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">public</span><span class="w"> </span><span class="n">sprite</span></td>
     </tr>
     <tr class="source-line">
@@ -520,14 +516,14 @@
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12611669</td>
+      <td class="linecount coveredLine">59574762</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">changer_x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1000</span><span class="p">,</span><span class="w"> </span><span class="n">changer_y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1000</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12611669</td>
+      <td class="linecount coveredLine">59574762</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">int32_t</span><span class="w"> </span><span class="n">prev_changer_x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-10000000</span><span class="p">,</span><span class="w"> </span><span class="n">prev_changer_y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-10000000</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -548,7 +544,7 @@
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12611669</td>
+      <td class="linecount coveredLine">59574762</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">int8_t</span><span class="w"> </span><span class="n">layer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -564,18 +560,18 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">4/8</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 12611669 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 59574762 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-          <div class="takenBranch">&check; Branch 2 taken 12611669 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 59574762 times.</div>
           <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
-          <div class="takenBranch">&check; Branch 4 taken 12611669 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 59574762 times.</div>
           <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
-          <div class="takenBranch">&check; Branch 6 taken 12611669 times.</div>
+          <div class="takenBranch">&check; Branch 6 taken 59574762 times.</div>
           <div class="notTakenBranch">&cross; Branch 7 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">12611669</td>
+      <td class="linecount partialCoveredLine">59574762</td>
       <td class="src partialCoveredLine"><span class="w">	</span><span class="n">ffcdata</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">

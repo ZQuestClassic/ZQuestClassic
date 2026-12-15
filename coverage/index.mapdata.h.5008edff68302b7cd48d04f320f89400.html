@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 18:37:25</td>
+      <td>2026-12-15 01:41:26</td>
     </tr>
   </table>
 </div>
@@ -73,10 +73,10 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l31">mapdata::canonical() const (line 31)</a></td><td>called 662118 times, returned 662118 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l36">mapdata::current() const (line 36)</a></td><td>called 6573970 times, returned 6573970 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l41">mapdata::scrolling() const (line 41)</a></td><td>called 275394433 times, returned 275394433 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l26">mapdata::temporary() const (line 26)</a></td><td>called 672 times, returned 672 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l31">mapdata::canonical() const (line 31)</a></td><td>called 662123 times, returned 662123 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l36">mapdata::current() const (line 36)</a></td><td>called 45097374 times, returned 45097374 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l41">mapdata::scrolling() const (line 41)</a></td><td>called 349171391 times, returned 349171391 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l26">mapdata::temporary() const (line 26)</a></td><td>called 504 times, returned 504 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -270,7 +270,7 @@
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">672</td>
+      <td class="linecount coveredLine">504</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">bool</span><span class="w"> </span><span class="nf">temporary</span><span class="p">()</span><span class="w"> </span><span class="k">const</span></td>
     </tr>
     <tr class="source-line">
@@ -287,11 +287,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 672 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 504 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">672</td>
+      <td class="linecount partialCoveredLine">504</td>
       <td class="src partialCoveredLine"><span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">mapdata_type</span><span class="o">::</span><span class="n">None</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">mapdata_type</span><span class="o">::</span><span class="n">CanonicalScreen</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -312,7 +312,7 @@
       <td class="lineno"><a id="l31" href="#l31">31</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">662118</td>
+      <td class="linecount coveredLine">662123</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">bool</span><span class="w"> </span><span class="nf">canonical</span><span class="p">()</span><span class="w"> </span><span class="k">const</span></td>
     </tr>
     <tr class="source-line">
@@ -326,7 +326,7 @@
       <td class="lineno"><a id="l33" href="#l33">33</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">662118</td>
+      <td class="linecount coveredLine">662123</td>
       <td class="src coveredLine"><span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">mapdata_type</span><span class="o">::</span><span class="n">CanonicalScreen</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -347,7 +347,7 @@
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">6573970</td>
+      <td class="linecount coveredLine">45097374</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">bool</span><span class="w"> </span><span class="nf">current</span><span class="p">()</span><span class="w"> </span><span class="k">const</span></td>
     </tr>
     <tr class="source-line">
@@ -363,12 +363,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">2/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 1366770 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 5207200 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 1092334 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 44005040 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount coveredLine">6573970</td>
+      <td class="linecount coveredLine">45097374</td>
       <td class="src coveredLine"><span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">mapdata_type</span><span class="o">::</span><span class="n">TemporaryCurrentRegion</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">mapdata_type</span><span class="o">::</span><span class="n">TemporaryCurrentScreen</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -389,7 +389,7 @@
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">275394433</td>
+      <td class="linecount coveredLine">349171391</td>
       <td class="src coveredLine"><span class="w">	</span><span class="kt">bool</span><span class="w"> </span><span class="nf">scrolling</span><span class="p">()</span><span class="w"> </span><span class="k">const</span></td>
     </tr>
     <tr class="source-line">
@@ -406,11 +406,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 275394433 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 349171391 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">275394433</td>
+      <td class="linecount partialCoveredLine">349171391</td>
       <td class="src partialCoveredLine"><span class="w">		</span><span class="k">return</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">mapdata_type</span><span class="o">::</span><span class="n">TemporaryScrollingRegion</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">mapdata_type</span><span class="o">::</span><span class="n">TemporaryScrollingScreen</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">

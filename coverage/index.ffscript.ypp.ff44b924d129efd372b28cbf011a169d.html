@@ -27,7 +27,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 18:37:25</td>
+      <td>2026-12-15 01:41:26</td>
     </tr>
   </table>
 </div>
@@ -73,11 +73,11 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l2334">ZScript::parseFile(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (line 2334)</a></td><td>called 75020 times, returned 75020 times</td><td>65.0%</td></tr>
-    <tr><td><a href="#l61">compound_assign(ZScript::ASTExpr*, ZScript::ASTExpr*, ZScript::LocationData const&amp;) (line 61)</a></td><td>called 145351 times, returned 145351 times</td><td>50.0%</td></tr>
-    <tr><td><a href="#l46">handle_statement_expr(ZScript::ASTExpr*) (line 46)</a></td><td>called 1755907 times, returned 1755907 times</td><td>83.0%</td></tr>
+    <tr><td><a href="#l2334">ZScript::parseFile(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;) (line 2334)</a></td><td>called 75774 times, returned 75774 times</td><td>65.0%</td></tr>
+    <tr><td><a href="#l61">compound_assign(ZScript::ASTExpr*, ZScript::ASTExpr*, ZScript::LocationData const&amp;) (line 61)</a></td><td>called 146141 times, returned 146141 times</td><td>50.0%</td></tr>
+    <tr><td><a href="#l46">handle_statement_expr(ZScript::ASTExpr*) (line 46)</a></td><td>called 1768687 times, returned 1768687 times</td><td>83.0%</td></tr>
     <tr><td><a href="#l2322">yydb(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, int, char const*) (line 2322)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l2317">yyerrmsg(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, int, char const*) (line 2317)</a></td><td>called 71 times, returned 71 times</td><td>44.0%</td></tr>
+    <tr><td><a href="#l2317">yyerrmsg(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, int, char const*) (line 2317)</a></td><td>called 71 times, returned 71 times</td><td>57.0%</td></tr>
     <tr><td><a href="#l2327">yyerror(std::shared_ptr&lt;ZScript::ASTFile&gt;&amp;, char const*) (line 2327)</a></td><td>called 68 times, returned 68 times</td><td>42.0%</td></tr>
     <tr><td><a href="#l2296">yyerrstr(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, int, char const*) (line 2296)</a></td><td>called 72 times, returned 72 times</td><td>89.0%</td></tr>
     <tr><td><a href="#l2308">yymsg(std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;, int, int, char const*) (line 2308)</a></td><td>not called</td><td>0.0%</td></tr>
@@ -388,7 +388,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src ">std::string curfilename;</td>
+      <td class="src ">ZScript::FileName curfilename;</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
@@ -415,7 +415,7 @@
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1755907</td>
+      <td class="linecount coveredLine">1768687</td>
       <td class="src coveredLine">static ASTExpr* handle_statement_expr(ASTExpr* expr)</td>
     </tr>
     <tr class="source-line">
@@ -431,14 +431,14 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/4</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 1755907 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 1768687 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-          <div class="takenBranch">&check; Branch 2 taken 143158 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 1612749 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 144390 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 1624297 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">1755907</td>
+      <td class="linecount partialCoveredLine">1768687</td>
       <td class="src partialCoveredLine">	if(ASTExprIncrement* increm = dynamic_cast&lt;ASTExprIncrement*&gt;(expr))</td>
     </tr>
     <tr class="source-line">
@@ -452,14 +452,14 @@
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">143158</td>
+      <td class="linecount coveredLine">144390</td>
       <td class="src coveredLine">		increm-&gt;is_pre = true;</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">143158</td>
+      <td class="linecount coveredLine">144390</td>
       <td class="src coveredLine">	}</td>
     </tr>
     <tr class="source-line">
@@ -468,14 +468,14 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/4</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 1612749 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 1624297 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-          <div class="takenBranch">&check; Branch 2 taken 1543999 times.</div>
-          <div class="takenBranch">&check; Branch 3 taken 68750 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 1554951 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 69346 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">1612749</td>
+      <td class="linecount partialCoveredLine">1624297</td>
       <td class="src partialCoveredLine">	else if(ASTExprDecrement* decrem = dynamic_cast&lt;ASTExprDecrement*&gt;(expr))</td>
     </tr>
     <tr class="source-line">
@@ -489,21 +489,21 @@
       <td class="lineno"><a id="l54" href="#l54">54</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">68750</td>
+      <td class="linecount coveredLine">69346</td>
       <td class="src coveredLine">		decrem-&gt;is_pre = true;</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">68750</td>
+      <td class="linecount coveredLine">69346</td>
       <td class="src coveredLine">	}</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l56" href="#l56">56</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1755907</td>
+      <td class="linecount coveredLine">1768687</td>
       <td class="src coveredLine">	return expr;</td>
     </tr>
     <tr class="source-line">
@@ -538,7 +538,7 @@
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">145351</td>
+      <td class="linecount coveredLine">146141</td>
       <td class="src coveredLine">static ASTExprAssign* compound_assign(ASTExpr* left, ASTExpr* rval, LocationData const&amp; location)</td>
     </tr>
     <tr class="source-line">
@@ -554,26 +554,26 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 145351 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 146141 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">145351</td>
+      <td class="linecount partialCoveredLine">146141</td>
       <td class="src partialCoveredLine">	ASTExprAssign* assign = new ASTExprAssign(left, rval, location);</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">145351</td>
+      <td class="linecount coveredLine">146141</td>
       <td class="src coveredLine">	assign-&gt;is_compound = true;</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">145351</td>
+      <td class="linecount coveredLine">146141</td>
       <td class="src coveredLine">	return assign;</td>
     </tr>
     <tr class="source-line">
@@ -16565,7 +16565,7 @@
       <td class="lineno"><a id="l2334" href="#l2334">2334</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">75020</td>
+      <td class="linecount coveredLine">75774</td>
       <td class="src coveredLine">	std::shared_ptr&lt;ASTFile&gt; parseFile(std::string const&amp; filename)</td>
     </tr>
     <tr class="source-line">
@@ -16579,7 +16579,7 @@
       <td class="lineno"><a id="l2336" href="#l2336">2336</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">75020</td>
+      <td class="linecount coveredLine">75774</td>
       <td class="src coveredLine">		std::shared_ptr&lt;ASTFile&gt; result;</td>
     </tr>
     <tr class="source-line">
@@ -16600,7 +16600,7 @@
       <td class="lineno"><a id="l2339" href="#l2339">2339</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">75020</td>
+      <td class="linecount coveredLine">75774</td>
       <td class="src coveredLine">		yyin = NULL;</td>
     </tr>
     <tr class="source-line">
@@ -16609,12 +16609,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 75020 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 75774 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		resetLexer();</td>
     </tr>
     <tr class="source-line">
@@ -16672,16 +16672,16 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">4/6</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 1078 times.</div>
-          <div class="takenBranch">&check; Branch 1 taken 73942 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 1090 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 74684 times.</div>
           <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
-          <div class="takenBranch">&check; Branch 3 taken 1078 times.</div>
-          <div class="takenBranch">&check; Branch 4 taken 1078 times.</div>
+          <div class="takenBranch">&check; Branch 3 taken 1090 times.</div>
+          <div class="takenBranch">&check; Branch 4 taken 1090 times.</div>
           <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		static FILE* discard = fopen(&#34;/dev/null&#34;, &#34;w&#34;);</td>
     </tr>
     <tr class="source-line">
@@ -16698,11 +16698,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 75020 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 75774 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		if (!discard)</td>
     </tr>
     <tr class="source-line">
@@ -16732,19 +16732,19 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 75020 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 75774 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		yyin = fopen(filename.c_str(), &#34;r&#34;);</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l2355" href="#l2355">2355</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">75020</td>
+      <td class="linecount coveredLine">75774</td>
       <td class="src coveredLine">		yyout = discard;</td>
     </tr>
     <tr class="source-line">
@@ -16754,11 +16754,11 @@
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
           <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-          <div class="takenBranch">&check; Branch 1 taken 75020 times.</div>
+          <div class="takenBranch">&check; Branch 1 taken 75774 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		if (!yyin)</td>
     </tr>
     <tr class="source-line">
@@ -16795,12 +16795,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 75020 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 75774 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		curfilename = filename;</td>
     </tr>
     <tr class="source-line">
@@ -16823,14 +16823,14 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">3/4</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 75020 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 75774 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-          <div class="takenBranch">&check; Branch 2 taken 74952 times.</div>
+          <div class="takenBranch">&check; Branch 2 taken 75706 times.</div>
           <div class="takenBranch">&check; Branch 3 taken 68 times.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		if (yyparse(result))</td>
     </tr>
     <tr class="source-line">
@@ -16860,12 +16860,12 @@
         <details class="linebranchDetails">
         <summary class="linebranchSummary">1/2</summary>
         <div class="linebranchContents">
-          <div class="takenBranch">&check; Branch 0 taken 75020 times.</div>
+          <div class="takenBranch">&check; Branch 0 taken 75774 times.</div>
           <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
         </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">75020</td>
+      <td class="linecount partialCoveredLine">75774</td>
       <td class="src partialCoveredLine">		fclose(yyin);</td>
     </tr>
     <tr class="source-line">
@@ -16879,14 +16879,14 @@
       <td class="lineno"><a id="l2370" href="#l2370">2370</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">75020</td>
+      <td class="linecount coveredLine">75774</td>
       <td class="src coveredLine">		return result;</td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l2371" href="#l2371">2371</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">75020</td>
+      <td class="linecount coveredLine">75774</td>
       <td class="src coveredLine">	}</td>
     </tr>
     <tr class="source-line">
