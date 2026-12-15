@@ -50,7 +50,7 @@ class TestZPlayer(unittest.TestCase):
 
         cases = [
             # 2.50.1 (build 28)
-            ('new2013/new2013.qst', ['qr_TURN_WHILE_CHARGING_HAMMER 1']),
+            ('new2013/new2013.qst', ['qr_TURN_WHILE_CHARGING_HAMMER 1', 'qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX 1']),
             # 2.10
             ('hero_of_dreams/hero_of_dreams.qst', ['qr_OLD_210_HAMMER_POUND_REACH 1']),
         ]

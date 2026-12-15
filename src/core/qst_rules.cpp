@@ -725,6 +725,7 @@ int32_t readrules(PACKFILE *f, zquestheader *Header)
 		set_qr(qr_NO_LIFT_SPRITE,1);
 	if(compatrule_version < 34)
 	{
+		set_qr(qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX,1);
 		set_qr(qr_OLD_SIDEVIEW_LANDING_CODE,1);
 		set_qr(qr_OLD_FFC_SPEED_CAP,1);
 		set_qr(qr_OLD_FFC_FUNCTIONALITY,1);

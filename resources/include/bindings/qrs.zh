@@ -2637,6 +2637,21 @@ enum QR
 	// @versionadded 2.55.20
 	qr_SLOW_SOLID_WATER_HOPS,
 
+	// '2.50 Enemy Sideview Platform Hitbox'
+	//
+	// Only does anything if 'Broken Enemy Sideview Platform Hitbox' is enabled.
+	//
+	// If enabled, an enemy in sideview stands on the ground until both the left and right halves of its hitbox are off it, as in 2.50.
+	//
+	// If disabled, it falls as soon as the left half is off the ground: when it walks left off a ledge, it falls while it is still mostly over the
+	// ledge.
+	//
+	// Related QRs:
+	// - [qr_BROKEN_ENEMY_SIDEVIEW_PLATFORM_HITBOX|Broken Enemy Sideview Platform Hitbox]
+	//
+	// @versionadded 2.55.20
+	qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX,
+
 	// 'Old (Buggy) ZScript Volume Access'
 	//
 	// If enabled, Audio->AdjustMusicVolume() and Audio->AdjustSFXVolume() will use their old behavior, which was bugged and wrote directly to the

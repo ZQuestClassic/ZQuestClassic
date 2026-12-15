@@ -1177,6 +1177,13 @@ static GUI::ListData compatRulesList
 		" (unless 4-way gridlock is on)."
 		"\nIf disabled, with 'Disable LA_HOPPING' on the Hero hops into solid water as soon as they"
 		" push against it, and hops in and out at walking speed, as with 4-way gridlock." },
+	{ "2.50 Enemy Sideview Platform Hitbox", qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX,
+		"Only does anything if 'Broken Enemy Sideview Platform Hitbox' is enabled."
+		"\nIf enabled, an enemy in sideview stands on the ground until both the left and right"
+		" halves of its hitbox are off it, as in 2.50."
+		"\nIf disabled, it falls as soon as the left half is off the ground: when it walks left"
+		" off a ledge, it falls while it is still mostly over the ledge."
+		+ QRHINT({qr_BROKEN_ENEMY_SIDEVIEW_PLATFORM_HITBOX}) },
 };
 
 static GUI::ListData enemiesRulesList

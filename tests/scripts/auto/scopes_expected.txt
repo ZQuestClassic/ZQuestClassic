@@ -11512,6 +11512,7 @@ debug data:
       - const QR qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE @ Constant[4920000]
       - const QR qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS @ Constant[4930000]
       - const QR qr_SLOW_SOLID_WATER_HOPS @ Constant[4940000]
+      - const QR qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX @ Constant[4950000]
       - const QR qr_OLD_SCRIPT_VOLUME @ Constant[5600000]
       - const QR qr_OLD_DMAP_INTRO_STRINGS @ Constant[5610000]
       - const QR qr_SCRIPTDRAWSFROZENMSG @ Constant[5620000]
