@@ -1538,7 +1538,8 @@ class Game {
 	// [NumSavedPortals], OR [saved_portal_id] == -1 to access the Magic
 	// Mirror's portal.
 	//
-	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
+	// @versionchanged 2.55.20 Did not work before this version, including -1 for the Magic Mirror's
+	// portal. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   LOADSAVPORTAL D2

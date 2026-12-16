@@ -13065,6 +13065,8 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			case LOADSAVPORTAL:
 			{
 				auto val = get_register(sarg1)/10000;
+				if(val == -1)
+					val = game->saved_mirror_portal.getUID();
 				savedportal* prt = checkSavedPortal(val);
 				ri->savportalref() = SET_D(rEXP1, prt ? val : 0);
 				break;

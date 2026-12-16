@@ -2169,199 +2169,199 @@ RETURNFUNC; Func[bitmap Game::AllocateBitmap()] Body End                        
 GAMESETCUSTOMCURSOR; Func[void Game::SetCustomCursor(bitmap, int, int, bool, bool)] Body Start | 2140 resources/include/bindings/game.zh:1533
 POPARGS D5 0.0005                                                               | 2141 resources/include/bindings/game.zh:1533
 RETURNFUNC; Func[void Game::SetCustomCursor(bitmap, int, int, bool, bool)] Body End | 2142 resources/include/bindings/game.zh:1533
-POP D2; Func[savedportal Game::LoadSavedPortal(int)] Body Start                 | 2143 resources/include/bindings/game.zh:1545
-LOADSAVPORTAL D2                                                                | 2144 resources/include/bindings/game.zh:1545
-RETURNFUNC; Func[savedportal Game::LoadSavedPortal(int)] Body End               | 2145 resources/include/bindings/game.zh:1545
-CREATESAVPORTAL; Func[savedportal Game::CreateSavedPortal()] Body Start         | 2146 resources/include/bindings/game.zh:1549
-RETURNFUNC; Func[savedportal Game::CreateSavedPortal()] Body End                | 2147 resources/include/bindings/game.zh:1549
-CURRENTITEMID; Func[int Game::CurrentItemID(int, int)] Body Start               | 2148 resources/include/bindings/game.zh:1564
-POPARGS D5 0.0002                                                               | 2149 resources/include/bindings/game.zh:1564
-RETURNFUNC; Func[int Game::CurrentItemID(int, int)] Body End                    | 2150 resources/include/bindings/game.zh:1564
-POP D2; Func[subscreendata Game::LoadASubData(int)] Body Start                  | 2151 resources/include/bindings/game.zh:1574
-LOADSUBDATARV D2 0                                                              | 2152 resources/include/bindings/game.zh:1574
-RETURNFUNC; Func[subscreendata Game::LoadASubData(int)] Body End                | 2153 resources/include/bindings/game.zh:1574
-POP D2; Func[subscreendata Game::LoadPSubData(int)] Body Start                  | 2154 resources/include/bindings/game.zh:1584
-LOADSUBDATARV D2 1                                                              | 2155 resources/include/bindings/game.zh:1584
-RETURNFUNC; Func[subscreendata Game::LoadPSubData(int)] Body End                | 2156 resources/include/bindings/game.zh:1584
-POP D2; Func[subscreendata Game::LoadOSubData(int)] Body Start                  | 2157 resources/include/bindings/game.zh:1594
-LOADSUBDATARV D2 2                                                              | 2158 resources/include/bindings/game.zh:1594
-RETURNFUNC; Func[subscreendata Game::LoadOSubData(int)] Body End                | 2159 resources/include/bindings/game.zh:1594
-POP D2; Func[subscreendata Game::LoadMSubData(int)] Body Start                  | 2160 resources/include/bindings/game.zh:1605
-LOADSUBDATARV D2 3                                                              | 2161 resources/include/bindings/game.zh:1605
-RETURNFUNC; Func[subscreendata Game::LoadMSubData(int)] Body End                | 2162 resources/include/bindings/game.zh:1605
-SWAPSUBSCREENV 0; Func[int Game::SwapActiveSubscreens(int, int)] Body Start     | 2163 resources/include/bindings/game.zh:1613
-POPARGS D5 0.0002                                                               | 2164 resources/include/bindings/game.zh:1613
-RETURNFUNC; Func[int Game::SwapActiveSubscreens(int, int)] Body End             | 2165 resources/include/bindings/game.zh:1613
-SWAPSUBSCREENV 1; Func[int Game::SwapPassiveSubscreens(int, int)] Body Start    | 2166 resources/include/bindings/game.zh:1621
-POPARGS D5 0.0002                                                               | 2167 resources/include/bindings/game.zh:1621
-RETURNFUNC; Func[int Game::SwapPassiveSubscreens(int, int)] Body End            | 2168 resources/include/bindings/game.zh:1621
-SWAPSUBSCREENV 2; Func[int Game::SwapOverlaySubscreens(int, int)] Body Start    | 2169 resources/include/bindings/game.zh:1629
-POPARGS D5 0.0002                                                               | 2170 resources/include/bindings/game.zh:1629
-RETURNFUNC; Func[int Game::SwapOverlaySubscreens(int, int)] Body End            | 2171 resources/include/bindings/game.zh:1629
-POP D2; Func[void Game::GetMessage(int, char32[])] Body Start                   | 2172 resources/include/bindings/game.zh:1639
-POP D3                                                                          | 2173 resources/include/bindings/game.zh:1639
-GETMESSAGE D3 D2                                                                | 2174 resources/include/bindings/game.zh:1639
-RETURNFUNC; Func[void Game::GetMessage(int, char32[])] Body End                 | 2175 resources/include/bindings/game.zh:1639
-POP D2; Func[void Game::SetMessage(int, char32[])] Body Start                   | 2176 resources/include/bindings/game.zh:1647
-POP D3                                                                          | 2177 resources/include/bindings/game.zh:1647
-SETMESSAGE D3 D2                                                                | 2178 resources/include/bindings/game.zh:1647
-RETURNFUNC; Func[void Game::SetMessage(int, char32[])] Body End                 | 2179 resources/include/bindings/game.zh:1647
-POP D3; Func[int Game::ComboTile(int)] Body Start                               | 2180 resources/include/bindings/game.zh:1652
-COMBOTILE D2 D3                                                                 | 2181 resources/include/bindings/game.zh:1652
-RETURNFUNC; Func[int Game::ComboTile(int)] Body End                             | 2182 resources/include/bindings/game.zh:1652
-POP D2; Func[void Game::PlaySound(int)] Body Start                              | 2183 resources/include/bindings/game.zh:1658
-PLAYSOUNDR D2                                                                   | 2184 resources/include/bindings/game.zh:1658
-RETURNFUNC; Func[void Game::PlaySound(int)] Body End                            | 2185 resources/include/bindings/game.zh:1658
-POP D2; Func[void Game::PlayMIDI(int)] Body Start                               | 2186 resources/include/bindings/game.zh:1664
-PLAYMIDIR D2                                                                    | 2187 resources/include/bindings/game.zh:1664
-RETURNFUNC; Func[void Game::PlayMIDI(int)] Body End                             | 2188 resources/include/bindings/game.zh:1664
-POP D2; Func[bool Game::PlayEnhancedMusic(char32[], int)] Body Start            | 2189 resources/include/bindings/game.zh:1671
-POP D3                                                                          | 2190 resources/include/bindings/game.zh:1671
-PLAYENHMUSIC D3 D2                                                              | 2191 resources/include/bindings/game.zh:1671
-RETURNFUNC; Func[bool Game::PlayEnhancedMusic(char32[], int)] Body End          | 2192 resources/include/bindings/game.zh:1671
-POP D2; Func[bool Game::PlayOgg(char32[], int)] Body Start                      | 2193 resources/include/bindings/game.zh:1678
-POP D3                                                                          | 2194 resources/include/bindings/game.zh:1678
-PLAYENHMUSICEX D3 D2                                                            | 2195 resources/include/bindings/game.zh:1678
-RETURNFUNC; Func[bool Game::PlayOgg(char32[], int)] Body End                    | 2196 resources/include/bindings/game.zh:1678
-GETENHMUSICPOS D2; Func[int Game::GetOggPos()] Body Start                       | 2197 resources/include/bindings/game.zh:1683
-RETURNFUNC; Func[int Game::GetOggPos()] Body End                                | 2198 resources/include/bindings/game.zh:1683
-POP D2; Func[void Game::SetOggPos(int)] Body Start                              | 2199 resources/include/bindings/game.zh:1689
-SETENHMUSICPOS D2                                                               | 2200 resources/include/bindings/game.zh:1689
-RETURNFUNC; Func[void Game::SetOggPos(int)] Body End                            | 2201 resources/include/bindings/game.zh:1689
-POP D2; Func[void Game::SetOggSpeed(int)] Body Start                            | 2202 resources/include/bindings/game.zh:1695
-SETENHMUSICSPEED D2                                                             | 2203 resources/include/bindings/game.zh:1695
-RETURNFUNC; Func[void Game::SetOggSpeed(int)] Body End                          | 2204 resources/include/bindings/game.zh:1695
-POP D0; Func[int Game::GetScreenFlags(int, int, int)] Body Start                | 2205 resources/include/bindings/game.zh:1703
-POP D1                                                                          | 2206 resources/include/bindings/game.zh:1703
-POP D2                                                                          | 2207 resources/include/bindings/game.zh:1703
-GETSCREENFLAGS D2                                                               | 2208 resources/include/bindings/game.zh:1703
-RETURNFUNC; Func[int Game::GetScreenFlags(int, int, int)] Body End              | 2209 resources/include/bindings/game.zh:1703
-POP D1; Func[bool Game::GetScreenState(int, int, int)] Body Start               | 2210 resources/include/bindings/game.zh:1716
-POP D0                                                                          | 2211 resources/include/bindings/game.zh:1716
-POP D2                                                                          | 2212 resources/include/bindings/game.zh:1716
-SUBV D2 1                                                                       | 2213 resources/include/bindings/game.zh:1716
-MULTV D2 136                                                                    | 2214 resources/include/bindings/game.zh:1716
-ADDR D0 D2                                                                      | 2215 resources/include/bindings/game.zh:1716
-SETR D2 SCREENSTATEDD                                                           | 2216 resources/include/bindings/game.zh:1716
-COMPAREV D2 0                                                                   | 2217 resources/include/bindings/game.zh:1716
-SETCMP D2 !=                                                                    | 2218 resources/include/bindings/game.zh:1716
-RETURNFUNC; Func[bool Game::GetScreenState(int, int, int)] Body End             | 2219 resources/include/bindings/game.zh:1716
-POP D6; Func[void Game::SetScreenState(int, int, int, bool)] Body Start         | 2220 resources/include/bindings/game.zh:1729
-POP D1                                                                          | 2221 resources/include/bindings/game.zh:1729
-POP D0                                                                          | 2222 resources/include/bindings/game.zh:1729
-POP D2                                                                          | 2223 resources/include/bindings/game.zh:1729
-SUBV D2 1                                                                       | 2224 resources/include/bindings/game.zh:1729
-MULTV D2 136                                                                    | 2225 resources/include/bindings/game.zh:1729
-ADDR D0 D2                                                                      | 2226 resources/include/bindings/game.zh:1729
-COMPAREV D6 0                                                                   | 2227 resources/include/bindings/game.zh:1729
-SETCMP SCREENSTATEDD !=                                                         | 2228 resources/include/bindings/game.zh:1729
-RETURNFUNC; Func[void Game::SetScreenState(int, int, int, bool)] Body End       | 2229 resources/include/bindings/game.zh:1729
-POP D0; Func[int Game::GetComboData(int, int, int)] Body Start                  | 2230 resources/include/bindings/game.zh:1742
-POP D2                                                                          | 2231 resources/include/bindings/game.zh:1742
-POP D1                                                                          | 2232 resources/include/bindings/game.zh:1742
-SETR D2 COMBODDM                                                                | 2233 resources/include/bindings/game.zh:1742
-RETURNFUNC; Func[int Game::GetComboData(int, int, int)] Body End                | 2234 resources/include/bindings/game.zh:1742
-POP D3; Func[void Game::SetComboData(int, int, int, int)] Body Start            | 2235 resources/include/bindings/game.zh:1756
-POP D0                                                                          | 2236 resources/include/bindings/game.zh:1756
-POP D2                                                                          | 2237 resources/include/bindings/game.zh:1756
-POP D1                                                                          | 2238 resources/include/bindings/game.zh:1756
-SETR COMBODDM D3                                                                | 2239 resources/include/bindings/game.zh:1756
-RETURNFUNC; Func[void Game::SetComboData(int, int, int, int)] Body End          | 2240 resources/include/bindings/game.zh:1756
-POP D0; Func[int Game::GetComboCSet(int, int, int)] Body Start                  | 2241 resources/include/bindings/game.zh:1769
-POP D2                                                                          | 2242 resources/include/bindings/game.zh:1769
-POP D1                                                                          | 2243 resources/include/bindings/game.zh:1769
-SETR D2 COMBOCDM                                                                | 2244 resources/include/bindings/game.zh:1769
-RETURNFUNC; Func[int Game::GetComboCSet(int, int, int)] Body End                | 2245 resources/include/bindings/game.zh:1769
-POP D3; Func[void Game::SetComboCSet(int, int, int, int)] Body Start            | 2246 resources/include/bindings/game.zh:1783
-POP D0                                                                          | 2247 resources/include/bindings/game.zh:1783
-POP D2                                                                          | 2248 resources/include/bindings/game.zh:1783
-POP D1                                                                          | 2249 resources/include/bindings/game.zh:1783
-SETR COMBOCDM D3                                                                | 2250 resources/include/bindings/game.zh:1783
-RETURNFUNC; Func[void Game::SetComboCSet(int, int, int, int)] Body End          | 2251 resources/include/bindings/game.zh:1783
-POP D0; Func[int Game::GetComboFlag(int, int, int)] Body Start                  | 2252 resources/include/bindings/game.zh:1796
-POP D2                                                                          | 2253 resources/include/bindings/game.zh:1796
-POP D1                                                                          | 2254 resources/include/bindings/game.zh:1796
-SETR D2 COMBOFDM                                                                | 2255 resources/include/bindings/game.zh:1796
-RETURNFUNC; Func[int Game::GetComboFlag(int, int, int)] Body End                | 2256 resources/include/bindings/game.zh:1796
-POP D3; Func[void Game::SetComboFlag(int, int, int, int)] Body Start            | 2257 resources/include/bindings/game.zh:1810
-POP D0                                                                          | 2258 resources/include/bindings/game.zh:1810
-POP D2                                                                          | 2259 resources/include/bindings/game.zh:1810
-POP D1                                                                          | 2260 resources/include/bindings/game.zh:1810
-SETR COMBOFDM D3                                                                | 2261 resources/include/bindings/game.zh:1810
-RETURNFUNC; Func[void Game::SetComboFlag(int, int, int, int)] Body End          | 2262 resources/include/bindings/game.zh:1810
-POP D0; Func[int Game::GetComboType(int, int, int)] Body Start                  | 2263 resources/include/bindings/game.zh:1823
-POP D2                                                                          | 2264 resources/include/bindings/game.zh:1823
-POP D1                                                                          | 2265 resources/include/bindings/game.zh:1823
-SETR D2 COMBOTDM                                                                | 2266 resources/include/bindings/game.zh:1823
-RETURNFUNC; Func[int Game::GetComboType(int, int, int)] Body End                | 2267 resources/include/bindings/game.zh:1823
-POP D3; Func[void Game::SetComboType(int, int, int, int)] Body Start            | 2268 resources/include/bindings/game.zh:1837
-POP D0                                                                          | 2269 resources/include/bindings/game.zh:1837
-POP D2                                                                          | 2270 resources/include/bindings/game.zh:1837
-POP D1                                                                          | 2271 resources/include/bindings/game.zh:1837
-SETR COMBOTDM D3                                                                | 2272 resources/include/bindings/game.zh:1837
-RETURNFUNC; Func[void Game::SetComboType(int, int, int, int)] Body End          | 2273 resources/include/bindings/game.zh:1837
-POP D0; Func[int Game::GetComboInherentFlag(int, int, int)] Body Start          | 2274 resources/include/bindings/game.zh:1850
-POP D2                                                                          | 2275 resources/include/bindings/game.zh:1850
-POP D1                                                                          | 2276 resources/include/bindings/game.zh:1850
-SETR D2 COMBOIDM                                                                | 2277 resources/include/bindings/game.zh:1850
-RETURNFUNC; Func[int Game::GetComboInherentFlag(int, int, int)] Body End        | 2278 resources/include/bindings/game.zh:1850
-POP D3; Func[void Game::SetComboInherentFlag(int, int, int, int)] Body Start    | 2279 resources/include/bindings/game.zh:1861
-POP D0                                                                          | 2280 resources/include/bindings/game.zh:1861
-POP D2                                                                          | 2281 resources/include/bindings/game.zh:1861
-POP D1                                                                          | 2282 resources/include/bindings/game.zh:1861
-SETR COMBOIDM D3                                                                | 2283 resources/include/bindings/game.zh:1861
-RETURNFUNC; Func[void Game::SetComboInherentFlag(int, int, int, int)] Body End  | 2284 resources/include/bindings/game.zh:1861
-POP D0; Func[int Game::GetComboSolid(int, int, int)] Body Start                 | 2285 resources/include/bindings/game.zh:1874
-POP D2                                                                          | 2286 resources/include/bindings/game.zh:1874
-POP D1                                                                          | 2287 resources/include/bindings/game.zh:1874
-SETR D2 COMBOSDM                                                                | 2288 resources/include/bindings/game.zh:1874
-RETURNFUNC; Func[int Game::GetComboSolid(int, int, int)] Body End               | 2289 resources/include/bindings/game.zh:1874
-POP D3; Func[void Game::SetComboSolid(int, int, int, int)] Body Start           | 2290 resources/include/bindings/game.zh:1885
-POP D0                                                                          | 2291 resources/include/bindings/game.zh:1885
-POP D2                                                                          | 2292 resources/include/bindings/game.zh:1885
-POP D1                                                                          | 2293 resources/include/bindings/game.zh:1885
-SETR COMBOSDM D3                                                                | 2294 resources/include/bindings/game.zh:1885
-RETURNFUNC; Func[void Game::SetComboSolid(int, int, int, int)] Body End         | 2295 resources/include/bindings/game.zh:1885
-POP D2; Func[int Game::GetUntypedScript(char32[])] Body Start                   | 2296 resources/include/bindings/game.zh:1891
-GETUNTYPEDSCRIPT D2                                                             | 2297 resources/include/bindings/game.zh:1891
-RETURNFUNC; Func[int Game::GetUntypedScript(char32[])] Body End                 | 2298 resources/include/bindings/game.zh:1891
-POP D2; Func[int Game::GetSubscreenScript(char32[])] Body Start                 | 2299 resources/include/bindings/game.zh:1897
-GETSUBSCREENSCRIPT D2                                                           | 2300 resources/include/bindings/game.zh:1897
-RETURNFUNC; Func[int Game::GetSubscreenScript(char32[])] Body End               | 2301 resources/include/bindings/game.zh:1897
-POP D2; Func[void Game::GetDMapMusicFilename(int, char32[])] Body Start         | 2302 resources/include/bindings/game.zh:1905
-POP D3                                                                          | 2303 resources/include/bindings/game.zh:1905
-GETMUSICFILE D3 D2                                                              | 2304 resources/include/bindings/game.zh:1905
-RETURNFUNC; Func[void Game::GetDMapMusicFilename(int, char32[])] Body End       | 2305 resources/include/bindings/game.zh:1905
-POP D2; Func[int Game::GetDMapMusicTrack(int)] Body Start                       | 2306 resources/include/bindings/game.zh:1911
-GETMUSICTRACK D2                                                                | 2307 resources/include/bindings/game.zh:1911
-RETURNFUNC; Func[int Game::GetDMapMusicTrack(int)] Body End                     | 2308 resources/include/bindings/game.zh:1911
-SETDMAPENHMUSIC; Func[void Game::SetDMapEnhancedMusic(int, char32[], int)] Body Start | 2309 resources/include/bindings/game.zh:1917
-POPARGS D5 0.0003                                                               | 2310 resources/include/bindings/game.zh:1917
-RETURNFUNC; Func[void Game::SetDMapEnhancedMusic(int, char32[], int)] Body End  | 2311 resources/include/bindings/game.zh:1917
-POP D2; Func[void Game::GetDMapName(int, char32[])] Body Start                  | 2312 resources/include/bindings/game.zh:1925
-POP D3                                                                          | 2313 resources/include/bindings/game.zh:1925
-GETDMAPNAME D3 D2                                                               | 2314 resources/include/bindings/game.zh:1925
-RETURNFUNC; Func[void Game::GetDMapName(int, char32[])] Body End                | 2315 resources/include/bindings/game.zh:1925
-POP D2; Func[void Game::SetDMapName(int, char32[])] Body Start                  | 2316 resources/include/bindings/game.zh:1932
-POP D3                                                                          | 2317 resources/include/bindings/game.zh:1932
-SETDMAPNAME D3 D2                                                               | 2318 resources/include/bindings/game.zh:1932
-RETURNFUNC; Func[void Game::SetDMapName(int, char32[])] Body End                | 2319 resources/include/bindings/game.zh:1932
-POP D2; Func[void Game::GetDMapTitle(int, char32[])] Body Start                 | 2320 resources/include/bindings/game.zh:1940
-POP D3                                                                          | 2321 resources/include/bindings/game.zh:1940
-GETDMAPTITLE D3 D2                                                              | 2322 resources/include/bindings/game.zh:1940
-RETURNFUNC; Func[void Game::GetDMapTitle(int, char32[])] Body End               | 2323 resources/include/bindings/game.zh:1940
-POP D2; Func[void Game::SetDMapTitle(int, char32[])] Body Start                 | 2324 resources/include/bindings/game.zh:1947
-POP D3                                                                          | 2325 resources/include/bindings/game.zh:1947
-SETDMAPTITLE D3 D2                                                              | 2326 resources/include/bindings/game.zh:1947
-RETURNFUNC; Func[void Game::SetDMapTitle(int, char32[])] Body End               | 2327 resources/include/bindings/game.zh:1947
-POP D2; Func[void Game::GetDMapIntro(int, char32[])] Body Start                 | 2328 resources/include/bindings/game.zh:1955
-POP D3                                                                          | 2329 resources/include/bindings/game.zh:1955
-GETDMAPINTRO D3 D2                                                              | 2330 resources/include/bindings/game.zh:1955
-RETURNFUNC; Func[void Game::GetDMapIntro(int, char32[])] Body End               | 2331 resources/include/bindings/game.zh:1955
-POP D2; Func[void Game::SetDMapIntro(int, char32[])] Body Start                 | 2332 resources/include/bindings/game.zh:1962
-POP D3                                                                          | 2333 resources/include/bindings/game.zh:1962
-SETDMAPINTRO D3 D2                                                              | 2334 resources/include/bindings/game.zh:1962
-RETURNFUNC; Func[void Game::SetDMapIntro(int, char32[])] Body End               | 2335 resources/include/bindings/game.zh:1962
+POP D2; Func[savedportal Game::LoadSavedPortal(int)] Body Start                 | 2143 resources/include/bindings/game.zh:1546
+LOADSAVPORTAL D2                                                                | 2144 resources/include/bindings/game.zh:1546
+RETURNFUNC; Func[savedportal Game::LoadSavedPortal(int)] Body End               | 2145 resources/include/bindings/game.zh:1546
+CREATESAVPORTAL; Func[savedportal Game::CreateSavedPortal()] Body Start         | 2146 resources/include/bindings/game.zh:1550
+RETURNFUNC; Func[savedportal Game::CreateSavedPortal()] Body End                | 2147 resources/include/bindings/game.zh:1550
+CURRENTITEMID; Func[int Game::CurrentItemID(int, int)] Body Start               | 2148 resources/include/bindings/game.zh:1565
+POPARGS D5 0.0002                                                               | 2149 resources/include/bindings/game.zh:1565
+RETURNFUNC; Func[int Game::CurrentItemID(int, int)] Body End                    | 2150 resources/include/bindings/game.zh:1565
+POP D2; Func[subscreendata Game::LoadASubData(int)] Body Start                  | 2151 resources/include/bindings/game.zh:1575
+LOADSUBDATARV D2 0                                                              | 2152 resources/include/bindings/game.zh:1575
+RETURNFUNC; Func[subscreendata Game::LoadASubData(int)] Body End                | 2153 resources/include/bindings/game.zh:1575
+POP D2; Func[subscreendata Game::LoadPSubData(int)] Body Start                  | 2154 resources/include/bindings/game.zh:1585
+LOADSUBDATARV D2 1                                                              | 2155 resources/include/bindings/game.zh:1585
+RETURNFUNC; Func[subscreendata Game::LoadPSubData(int)] Body End                | 2156 resources/include/bindings/game.zh:1585
+POP D2; Func[subscreendata Game::LoadOSubData(int)] Body Start                  | 2157 resources/include/bindings/game.zh:1595
+LOADSUBDATARV D2 2                                                              | 2158 resources/include/bindings/game.zh:1595
+RETURNFUNC; Func[subscreendata Game::LoadOSubData(int)] Body End                | 2159 resources/include/bindings/game.zh:1595
+POP D2; Func[subscreendata Game::LoadMSubData(int)] Body Start                  | 2160 resources/include/bindings/game.zh:1606
+LOADSUBDATARV D2 3                                                              | 2161 resources/include/bindings/game.zh:1606
+RETURNFUNC; Func[subscreendata Game::LoadMSubData(int)] Body End                | 2162 resources/include/bindings/game.zh:1606
+SWAPSUBSCREENV 0; Func[int Game::SwapActiveSubscreens(int, int)] Body Start     | 2163 resources/include/bindings/game.zh:1614
+POPARGS D5 0.0002                                                               | 2164 resources/include/bindings/game.zh:1614
+RETURNFUNC; Func[int Game::SwapActiveSubscreens(int, int)] Body End             | 2165 resources/include/bindings/game.zh:1614
+SWAPSUBSCREENV 1; Func[int Game::SwapPassiveSubscreens(int, int)] Body Start    | 2166 resources/include/bindings/game.zh:1622
+POPARGS D5 0.0002                                                               | 2167 resources/include/bindings/game.zh:1622
+RETURNFUNC; Func[int Game::SwapPassiveSubscreens(int, int)] Body End            | 2168 resources/include/bindings/game.zh:1622
+SWAPSUBSCREENV 2; Func[int Game::SwapOverlaySubscreens(int, int)] Body Start    | 2169 resources/include/bindings/game.zh:1630
+POPARGS D5 0.0002                                                               | 2170 resources/include/bindings/game.zh:1630
+RETURNFUNC; Func[int Game::SwapOverlaySubscreens(int, int)] Body End            | 2171 resources/include/bindings/game.zh:1630
+POP D2; Func[void Game::GetMessage(int, char32[])] Body Start                   | 2172 resources/include/bindings/game.zh:1640
+POP D3                                                                          | 2173 resources/include/bindings/game.zh:1640
+GETMESSAGE D3 D2                                                                | 2174 resources/include/bindings/game.zh:1640
+RETURNFUNC; Func[void Game::GetMessage(int, char32[])] Body End                 | 2175 resources/include/bindings/game.zh:1640
+POP D2; Func[void Game::SetMessage(int, char32[])] Body Start                   | 2176 resources/include/bindings/game.zh:1648
+POP D3                                                                          | 2177 resources/include/bindings/game.zh:1648
+SETMESSAGE D3 D2                                                                | 2178 resources/include/bindings/game.zh:1648
+RETURNFUNC; Func[void Game::SetMessage(int, char32[])] Body End                 | 2179 resources/include/bindings/game.zh:1648
+POP D3; Func[int Game::ComboTile(int)] Body Start                               | 2180 resources/include/bindings/game.zh:1653
+COMBOTILE D2 D3                                                                 | 2181 resources/include/bindings/game.zh:1653
+RETURNFUNC; Func[int Game::ComboTile(int)] Body End                             | 2182 resources/include/bindings/game.zh:1653
+POP D2; Func[void Game::PlaySound(int)] Body Start                              | 2183 resources/include/bindings/game.zh:1659
+PLAYSOUNDR D2                                                                   | 2184 resources/include/bindings/game.zh:1659
+RETURNFUNC; Func[void Game::PlaySound(int)] Body End                            | 2185 resources/include/bindings/game.zh:1659
+POP D2; Func[void Game::PlayMIDI(int)] Body Start                               | 2186 resources/include/bindings/game.zh:1665
+PLAYMIDIR D2                                                                    | 2187 resources/include/bindings/game.zh:1665
+RETURNFUNC; Func[void Game::PlayMIDI(int)] Body End                             | 2188 resources/include/bindings/game.zh:1665
+POP D2; Func[bool Game::PlayEnhancedMusic(char32[], int)] Body Start            | 2189 resources/include/bindings/game.zh:1672
+POP D3                                                                          | 2190 resources/include/bindings/game.zh:1672
+PLAYENHMUSIC D3 D2                                                              | 2191 resources/include/bindings/game.zh:1672
+RETURNFUNC; Func[bool Game::PlayEnhancedMusic(char32[], int)] Body End          | 2192 resources/include/bindings/game.zh:1672
+POP D2; Func[bool Game::PlayOgg(char32[], int)] Body Start                      | 2193 resources/include/bindings/game.zh:1679
+POP D3                                                                          | 2194 resources/include/bindings/game.zh:1679
+PLAYENHMUSICEX D3 D2                                                            | 2195 resources/include/bindings/game.zh:1679
+RETURNFUNC; Func[bool Game::PlayOgg(char32[], int)] Body End                    | 2196 resources/include/bindings/game.zh:1679
+GETENHMUSICPOS D2; Func[int Game::GetOggPos()] Body Start                       | 2197 resources/include/bindings/game.zh:1684
+RETURNFUNC; Func[int Game::GetOggPos()] Body End                                | 2198 resources/include/bindings/game.zh:1684
+POP D2; Func[void Game::SetOggPos(int)] Body Start                              | 2199 resources/include/bindings/game.zh:1690
+SETENHMUSICPOS D2                                                               | 2200 resources/include/bindings/game.zh:1690
+RETURNFUNC; Func[void Game::SetOggPos(int)] Body End                            | 2201 resources/include/bindings/game.zh:1690
+POP D2; Func[void Game::SetOggSpeed(int)] Body Start                            | 2202 resources/include/bindings/game.zh:1696
+SETENHMUSICSPEED D2                                                             | 2203 resources/include/bindings/game.zh:1696
+RETURNFUNC; Func[void Game::SetOggSpeed(int)] Body End                          | 2204 resources/include/bindings/game.zh:1696
+POP D0; Func[int Game::GetScreenFlags(int, int, int)] Body Start                | 2205 resources/include/bindings/game.zh:1704
+POP D1                                                                          | 2206 resources/include/bindings/game.zh:1704
+POP D2                                                                          | 2207 resources/include/bindings/game.zh:1704
+GETSCREENFLAGS D2                                                               | 2208 resources/include/bindings/game.zh:1704
+RETURNFUNC; Func[int Game::GetScreenFlags(int, int, int)] Body End              | 2209 resources/include/bindings/game.zh:1704
+POP D1; Func[bool Game::GetScreenState(int, int, int)] Body Start               | 2210 resources/include/bindings/game.zh:1717
+POP D0                                                                          | 2211 resources/include/bindings/game.zh:1717
+POP D2                                                                          | 2212 resources/include/bindings/game.zh:1717
+SUBV D2 1                                                                       | 2213 resources/include/bindings/game.zh:1717
+MULTV D2 136                                                                    | 2214 resources/include/bindings/game.zh:1717
+ADDR D0 D2                                                                      | 2215 resources/include/bindings/game.zh:1717
+SETR D2 SCREENSTATEDD                                                           | 2216 resources/include/bindings/game.zh:1717
+COMPAREV D2 0                                                                   | 2217 resources/include/bindings/game.zh:1717
+SETCMP D2 !=                                                                    | 2218 resources/include/bindings/game.zh:1717
+RETURNFUNC; Func[bool Game::GetScreenState(int, int, int)] Body End             | 2219 resources/include/bindings/game.zh:1717
+POP D6; Func[void Game::SetScreenState(int, int, int, bool)] Body Start         | 2220 resources/include/bindings/game.zh:1730
+POP D1                                                                          | 2221 resources/include/bindings/game.zh:1730
+POP D0                                                                          | 2222 resources/include/bindings/game.zh:1730
+POP D2                                                                          | 2223 resources/include/bindings/game.zh:1730
+SUBV D2 1                                                                       | 2224 resources/include/bindings/game.zh:1730
+MULTV D2 136                                                                    | 2225 resources/include/bindings/game.zh:1730
+ADDR D0 D2                                                                      | 2226 resources/include/bindings/game.zh:1730
+COMPAREV D6 0                                                                   | 2227 resources/include/bindings/game.zh:1730
+SETCMP SCREENSTATEDD !=                                                         | 2228 resources/include/bindings/game.zh:1730
+RETURNFUNC; Func[void Game::SetScreenState(int, int, int, bool)] Body End       | 2229 resources/include/bindings/game.zh:1730
+POP D0; Func[int Game::GetComboData(int, int, int)] Body Start                  | 2230 resources/include/bindings/game.zh:1743
+POP D2                                                                          | 2231 resources/include/bindings/game.zh:1743
+POP D1                                                                          | 2232 resources/include/bindings/game.zh:1743
+SETR D2 COMBODDM                                                                | 2233 resources/include/bindings/game.zh:1743
+RETURNFUNC; Func[int Game::GetComboData(int, int, int)] Body End                | 2234 resources/include/bindings/game.zh:1743
+POP D3; Func[void Game::SetComboData(int, int, int, int)] Body Start            | 2235 resources/include/bindings/game.zh:1757
+POP D0                                                                          | 2236 resources/include/bindings/game.zh:1757
+POP D2                                                                          | 2237 resources/include/bindings/game.zh:1757
+POP D1                                                                          | 2238 resources/include/bindings/game.zh:1757
+SETR COMBODDM D3                                                                | 2239 resources/include/bindings/game.zh:1757
+RETURNFUNC; Func[void Game::SetComboData(int, int, int, int)] Body End          | 2240 resources/include/bindings/game.zh:1757
+POP D0; Func[int Game::GetComboCSet(int, int, int)] Body Start                  | 2241 resources/include/bindings/game.zh:1770
+POP D2                                                                          | 2242 resources/include/bindings/game.zh:1770
+POP D1                                                                          | 2243 resources/include/bindings/game.zh:1770
+SETR D2 COMBOCDM                                                                | 2244 resources/include/bindings/game.zh:1770
+RETURNFUNC; Func[int Game::GetComboCSet(int, int, int)] Body End                | 2245 resources/include/bindings/game.zh:1770
+POP D3; Func[void Game::SetComboCSet(int, int, int, int)] Body Start            | 2246 resources/include/bindings/game.zh:1784
+POP D0                                                                          | 2247 resources/include/bindings/game.zh:1784
+POP D2                                                                          | 2248 resources/include/bindings/game.zh:1784
+POP D1                                                                          | 2249 resources/include/bindings/game.zh:1784
+SETR COMBOCDM D3                                                                | 2250 resources/include/bindings/game.zh:1784
+RETURNFUNC; Func[void Game::SetComboCSet(int, int, int, int)] Body End          | 2251 resources/include/bindings/game.zh:1784
+POP D0; Func[int Game::GetComboFlag(int, int, int)] Body Start                  | 2252 resources/include/bindings/game.zh:1797
+POP D2                                                                          | 2253 resources/include/bindings/game.zh:1797
+POP D1                                                                          | 2254 resources/include/bindings/game.zh:1797
+SETR D2 COMBOFDM                                                                | 2255 resources/include/bindings/game.zh:1797
+RETURNFUNC; Func[int Game::GetComboFlag(int, int, int)] Body End                | 2256 resources/include/bindings/game.zh:1797
+POP D3; Func[void Game::SetComboFlag(int, int, int, int)] Body Start            | 2257 resources/include/bindings/game.zh:1811
+POP D0                                                                          | 2258 resources/include/bindings/game.zh:1811
+POP D2                                                                          | 2259 resources/include/bindings/game.zh:1811
+POP D1                                                                          | 2260 resources/include/bindings/game.zh:1811
+SETR COMBOFDM D3                                                                | 2261 resources/include/bindings/game.zh:1811
+RETURNFUNC; Func[void Game::SetComboFlag(int, int, int, int)] Body End          | 2262 resources/include/bindings/game.zh:1811
+POP D0; Func[int Game::GetComboType(int, int, int)] Body Start                  | 2263 resources/include/bindings/game.zh:1824
+POP D2                                                                          | 2264 resources/include/bindings/game.zh:1824
+POP D1                                                                          | 2265 resources/include/bindings/game.zh:1824
+SETR D2 COMBOTDM                                                                | 2266 resources/include/bindings/game.zh:1824
+RETURNFUNC; Func[int Game::GetComboType(int, int, int)] Body End                | 2267 resources/include/bindings/game.zh:1824
+POP D3; Func[void Game::SetComboType(int, int, int, int)] Body Start            | 2268 resources/include/bindings/game.zh:1838
+POP D0                                                                          | 2269 resources/include/bindings/game.zh:1838
+POP D2                                                                          | 2270 resources/include/bindings/game.zh:1838
+POP D1                                                                          | 2271 resources/include/bindings/game.zh:1838
+SETR COMBOTDM D3                                                                | 2272 resources/include/bindings/game.zh:1838
+RETURNFUNC; Func[void Game::SetComboType(int, int, int, int)] Body End          | 2273 resources/include/bindings/game.zh:1838
+POP D0; Func[int Game::GetComboInherentFlag(int, int, int)] Body Start          | 2274 resources/include/bindings/game.zh:1851
+POP D2                                                                          | 2275 resources/include/bindings/game.zh:1851
+POP D1                                                                          | 2276 resources/include/bindings/game.zh:1851
+SETR D2 COMBOIDM                                                                | 2277 resources/include/bindings/game.zh:1851
+RETURNFUNC; Func[int Game::GetComboInherentFlag(int, int, int)] Body End        | 2278 resources/include/bindings/game.zh:1851
+POP D3; Func[void Game::SetComboInherentFlag(int, int, int, int)] Body Start    | 2279 resources/include/bindings/game.zh:1862
+POP D0                                                                          | 2280 resources/include/bindings/game.zh:1862
+POP D2                                                                          | 2281 resources/include/bindings/game.zh:1862
+POP D1                                                                          | 2282 resources/include/bindings/game.zh:1862
+SETR COMBOIDM D3                                                                | 2283 resources/include/bindings/game.zh:1862
+RETURNFUNC; Func[void Game::SetComboInherentFlag(int, int, int, int)] Body End  | 2284 resources/include/bindings/game.zh:1862
+POP D0; Func[int Game::GetComboSolid(int, int, int)] Body Start                 | 2285 resources/include/bindings/game.zh:1875
+POP D2                                                                          | 2286 resources/include/bindings/game.zh:1875
+POP D1                                                                          | 2287 resources/include/bindings/game.zh:1875
+SETR D2 COMBOSDM                                                                | 2288 resources/include/bindings/game.zh:1875
+RETURNFUNC; Func[int Game::GetComboSolid(int, int, int)] Body End               | 2289 resources/include/bindings/game.zh:1875
+POP D3; Func[void Game::SetComboSolid(int, int, int, int)] Body Start           | 2290 resources/include/bindings/game.zh:1886
+POP D0                                                                          | 2291 resources/include/bindings/game.zh:1886
+POP D2                                                                          | 2292 resources/include/bindings/game.zh:1886
+POP D1                                                                          | 2293 resources/include/bindings/game.zh:1886
+SETR COMBOSDM D3                                                                | 2294 resources/include/bindings/game.zh:1886
+RETURNFUNC; Func[void Game::SetComboSolid(int, int, int, int)] Body End         | 2295 resources/include/bindings/game.zh:1886
+POP D2; Func[int Game::GetUntypedScript(char32[])] Body Start                   | 2296 resources/include/bindings/game.zh:1892
+GETUNTYPEDSCRIPT D2                                                             | 2297 resources/include/bindings/game.zh:1892
+RETURNFUNC; Func[int Game::GetUntypedScript(char32[])] Body End                 | 2298 resources/include/bindings/game.zh:1892
+POP D2; Func[int Game::GetSubscreenScript(char32[])] Body Start                 | 2299 resources/include/bindings/game.zh:1898
+GETSUBSCREENSCRIPT D2                                                           | 2300 resources/include/bindings/game.zh:1898
+RETURNFUNC; Func[int Game::GetSubscreenScript(char32[])] Body End               | 2301 resources/include/bindings/game.zh:1898
+POP D2; Func[void Game::GetDMapMusicFilename(int, char32[])] Body Start         | 2302 resources/include/bindings/game.zh:1906
+POP D3                                                                          | 2303 resources/include/bindings/game.zh:1906
+GETMUSICFILE D3 D2                                                              | 2304 resources/include/bindings/game.zh:1906
+RETURNFUNC; Func[void Game::GetDMapMusicFilename(int, char32[])] Body End       | 2305 resources/include/bindings/game.zh:1906
+POP D2; Func[int Game::GetDMapMusicTrack(int)] Body Start                       | 2306 resources/include/bindings/game.zh:1912
+GETMUSICTRACK D2                                                                | 2307 resources/include/bindings/game.zh:1912
+RETURNFUNC; Func[int Game::GetDMapMusicTrack(int)] Body End                     | 2308 resources/include/bindings/game.zh:1912
+SETDMAPENHMUSIC; Func[void Game::SetDMapEnhancedMusic(int, char32[], int)] Body Start | 2309 resources/include/bindings/game.zh:1918
+POPARGS D5 0.0003                                                               | 2310 resources/include/bindings/game.zh:1918
+RETURNFUNC; Func[void Game::SetDMapEnhancedMusic(int, char32[], int)] Body End  | 2311 resources/include/bindings/game.zh:1918
+POP D2; Func[void Game::GetDMapName(int, char32[])] Body Start                  | 2312 resources/include/bindings/game.zh:1926
+POP D3                                                                          | 2313 resources/include/bindings/game.zh:1926
+GETDMAPNAME D3 D2                                                               | 2314 resources/include/bindings/game.zh:1926
+RETURNFUNC; Func[void Game::GetDMapName(int, char32[])] Body End                | 2315 resources/include/bindings/game.zh:1926
+POP D2; Func[void Game::SetDMapName(int, char32[])] Body Start                  | 2316 resources/include/bindings/game.zh:1933
+POP D3                                                                          | 2317 resources/include/bindings/game.zh:1933
+SETDMAPNAME D3 D2                                                               | 2318 resources/include/bindings/game.zh:1933
+RETURNFUNC; Func[void Game::SetDMapName(int, char32[])] Body End                | 2319 resources/include/bindings/game.zh:1933
+POP D2; Func[void Game::GetDMapTitle(int, char32[])] Body Start                 | 2320 resources/include/bindings/game.zh:1941
+POP D3                                                                          | 2321 resources/include/bindings/game.zh:1941
+GETDMAPTITLE D3 D2                                                              | 2322 resources/include/bindings/game.zh:1941
+RETURNFUNC; Func[void Game::GetDMapTitle(int, char32[])] Body End               | 2323 resources/include/bindings/game.zh:1941
+POP D2; Func[void Game::SetDMapTitle(int, char32[])] Body Start                 | 2324 resources/include/bindings/game.zh:1948
+POP D3                                                                          | 2325 resources/include/bindings/game.zh:1948
+SETDMAPTITLE D3 D2                                                              | 2326 resources/include/bindings/game.zh:1948
+RETURNFUNC; Func[void Game::SetDMapTitle(int, char32[])] Body End               | 2327 resources/include/bindings/game.zh:1948
+POP D2; Func[void Game::GetDMapIntro(int, char32[])] Body Start                 | 2328 resources/include/bindings/game.zh:1956
+POP D3                                                                          | 2329 resources/include/bindings/game.zh:1956
+GETDMAPINTRO D3 D2                                                              | 2330 resources/include/bindings/game.zh:1956
+RETURNFUNC; Func[void Game::GetDMapIntro(int, char32[])] Body End               | 2331 resources/include/bindings/game.zh:1956
+POP D2; Func[void Game::SetDMapIntro(int, char32[])] Body Start                 | 2332 resources/include/bindings/game.zh:1963
+POP D3                                                                          | 2333 resources/include/bindings/game.zh:1963
+SETDMAPINTRO D3 D2                                                              | 2334 resources/include/bindings/game.zh:1963
+RETURNFUNC; Func[void Game::SetDMapIntro(int, char32[])] Body End               | 2335 resources/include/bindings/game.zh:1963
 POP D3; Func[void Graphics::Wavy(bool)] Body Start                              | 2336 resources/include/bindings/graphics.zh:58
 FXWAVYR D3                                                                      | 2337 resources/include/bindings/graphics.zh:58
 RETURNFUNC; Func[void Graphics::Wavy(bool)] Body End                            | 2338 resources/include/bindings/graphics.zh:58
