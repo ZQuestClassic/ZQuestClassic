@@ -53,6 +53,28 @@ def strip_node_ids(zasm: str) -> str:
     return re.sub(r'\) #\d+', ')', zasm)
 
 
+# Scripts outside tests/scripts/errors that are meant to fail to compile, and
+# don't say so in their name.
+SCRIPTS_MEANT_TO_FAIL = [
+    'misc/namespace_options.zs',
+    'misc/namespace_options_import.zs',
+]
+
+
+def may_fail_to_compile(script_subpath: Path) -> bool:
+    """Whether a snapshot of this script may be of a compile error.
+
+    Any other script has to compile. Otherwise a mistake in a test script (a
+    missing include, say) gets recorded as its expected output, and the test
+    passes without checking any ZASM.
+    """
+    return (
+        'errors' in script_subpath.parts
+        or 'err' in script_subpath.stem
+        or script_subpath.as_posix() in SCRIPTS_MEANT_TO_FAIL
+    )
+
+
 class TestZScript(ZCTestCase):
     def setUp(self):
         self.maxDiff = None
@@ -172,7 +194,7 @@ class TestZScript(ZCTestCase):
             stdout = json.dumps(data, indent=2)
 
         if p.returncode:
-            return f'stderr:\n\n{stderr}\n\nstdout:\n\n{stdout}\n'
+            return f'stderr:\n\n{stderr}\n\nstdout:\n\n{stdout}\n', False
 
         zasm = zasm_path.read_text()
 
@@ -197,7 +219,7 @@ class TestZScript(ZCTestCase):
             debug_data = debug_data.replace('../', '')
             result += f'\ndebug data:\n\n{debug_data}\n'
 
-        return result
+        return result, True
 
     def test_zscript_compiler_expected_zasm(self):
         script_paths = list(test_scripts_dir.rglob('*.zs'))
@@ -213,8 +235,16 @@ class TestZScript(ZCTestCase):
         with executor:
             for script_path in script_paths:
                 with self.subTest(msg=f'compile {script_path.name}'):
-                    output = futures[script_path].result()
+                    output, compiled = futures[script_path].result()
                     script_subpath = script_path.relative_to(test_scripts_dir)
+                    # Checked before the snapshot, so that --update can't record
+                    # a compile error as the expected output.
+                    if not compiled and not may_fail_to_compile(script_subpath):
+                        self.fail(
+                            f'{script_subpath.as_posix()} failed to compile. If it is'
+                            ' meant to, put it in tests/scripts/errors, or put "err"'
+                            f' in its name.\n\n{output}'
+                        )
                     expected_path = expected_dir / script_subpath.with_name(
                         f'{script_subpath.stem}_expected.txt'
                     )
