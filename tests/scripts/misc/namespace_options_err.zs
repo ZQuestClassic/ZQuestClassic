@@ -3,7 +3,7 @@
 
 // Note: options defined within the root of imported files
 // never impact the importer.
-import "misc/namespace_options_import.zs"
+import "misc/namespace_options_import_err.zs"
 
 // Above option makes this non-returning non-void function warn rather than error.
 float fn(){}

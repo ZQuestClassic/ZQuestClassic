@@ -1,11 +1,11 @@
 stderr:
 
-Compiling 'namespace_options.zs'
+Compiling 'namespace_options_err.zs'
 Pass 1: Parsing
 Pass 2: Preprocessing
 Pass 3: Registration
 Pass 4: Analyzing Code
-namespace_options.zs Line 18 @ Columns 3-9 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
+namespace_options_err.zs Line 18 @ Columns 3-9 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
 
 16    {
 17        #option LEGACY_ARRAYS default
@@ -13,7 +13,7 @@ namespace_options.zs Line 18 @ Columns 3-9 - Warning S108: Arrays should be expl
           ^~~~~~
 
 
-namespace_options.zs Line 37 @ Columns 4-10 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
+namespace_options_err.zs Line 37 @ Columns 4-10 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
 
 35    {
 36        #option LEGACY_ARRAYS default
@@ -21,7 +21,7 @@ namespace_options.zs Line 37 @ Columns 4-10 - Warning S108: Arrays should be exp
           ^~~~~~
 
 
-namespace_options_import.zs Line 13 @ Columns 3-9 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
+namespace_options_import_err.zs Line 13 @ Columns 3-9 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
 
 11    void fn4(int arr) {
 12        // Should warn.
@@ -30,7 +30,7 @@ namespace_options_import.zs Line 13 @ Columns 3-9 - Warning S108: Arrays should 
 
 
 Pass 5: Checking code paths
-namespace_options.zs Line 9 @ Columns 7-9 - Warning S101: Function 'fn' is not void, and should return a value!
+namespace_options_err.zs Line 9 @ Columns 7-9 - Warning S101: Function 'fn' is not void, and should return a value!
 
  7    
  8    // Above option makes this non-returning non-void function warn rather than error.
@@ -38,7 +38,7 @@ namespace_options.zs Line 9 @ Columns 7-9 - Warning S101: Function 'fn' is not v
             ^~
 
 
-namespace_options_import.zs Line 9 @ Columns 8-10 - Error S102: Function 'fn' is not void, and must return a value!
+namespace_options_import_err.zs Line 9 @ Columns 8-10 - Error S102: Function 'fn' is not void, and must return a value!
 
  7    
  8        // Should error.
@@ -46,7 +46,7 @@ namespace_options_import.zs Line 9 @ Columns 8-10 - Error S102: Function 'fn' is
                 ^~
 
 
-namespace_options.zs Line 29 @ Columns 8-11 - Warning S101: Function 'fn2' is not void, and should return a value!
+namespace_options_err.zs Line 29 @ Columns 8-11 - Warning S101: Function 'fn2' is not void, and should return a value!
 
 27    // the current file scope; or that the same logical namespace's file scope
 28    // (from the import) is being used instead.
@@ -54,7 +54,7 @@ namespace_options.zs Line 29 @ Columns 8-11 - Warning S101: Function 'fn2' is no
             ^~~
 
 
-namespace_options.zs Line 52 @ Columns 8-11 - Error S102: Function 'fn6' is not void, and must return a value!
+namespace_options_err.zs Line 52 @ Columns 8-11 - Error S102: Function 'fn6' is not void, and must return a value!
 
 50    
 51        // Should error.    

@@ -53,14 +53,6 @@ def strip_node_ids(zasm: str) -> str:
     return re.sub(r'\) #\d+', ')', zasm)
 
 
-# Scripts outside tests/scripts/errors that are meant to fail to compile, and
-# don't say so in their name.
-SCRIPTS_MEANT_TO_FAIL = [
-    'misc/namespace_options.zs',
-    'misc/namespace_options_import.zs',
-]
-
-
 def may_fail_to_compile(script_subpath: Path) -> bool:
     """Whether a snapshot of this script may be of a compile error.
 
@@ -68,11 +60,7 @@ def may_fail_to_compile(script_subpath: Path) -> bool:
     missing include, say) gets recorded as its expected output, and the test
     passes without checking any ZASM.
     """
-    return (
-        'errors' in script_subpath.parts
-        or 'err' in script_subpath.stem
-        or script_subpath.as_posix() in SCRIPTS_MEANT_TO_FAIL
-    )
+    return 'errors' in script_subpath.parts or 'err' in script_subpath.stem
 
 
 class TestZScript(ZCTestCase):

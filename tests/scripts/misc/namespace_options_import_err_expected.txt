@@ -1,11 +1,11 @@
 stderr:
 
-Compiling 'namespace_options_import.zs'
+Compiling 'namespace_options_import_err.zs'
 Pass 1: Parsing
 Pass 2: Preprocessing
 Pass 3: Registration
 Pass 4: Analyzing Code
-namespace_options_import.zs Line 13 @ Columns 3-9 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
+namespace_options_import_err.zs Line 13 @ Columns 3-9 - Warning S108: Arrays should be explicitly typed - change `int` to `int[]`
 
 11    void fn4(int arr) {
 12        // Should warn.
@@ -14,7 +14,7 @@ namespace_options_import.zs Line 13 @ Columns 3-9 - Warning S108: Arrays should 
 
 
 Pass 5: Checking code paths
-namespace_options_import.zs Line 9 @ Columns 8-10 - Error S102: Function 'fn' is not void, and must return a value!
+namespace_options_import_err.zs Line 9 @ Columns 8-10 - Error S102: Function 'fn' is not void, and must return a value!
 
  7    
  8        // Should error.
