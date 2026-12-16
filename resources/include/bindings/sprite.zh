@@ -75,6 +75,11 @@ class sprite {
 	// @zasm_var SPRITE_Y
 	internal int Y;
 
+	// The position of the sprite on the Z axis.
+	//
+	// [ffc]: Not used.
+	// [npc]: Writing does nothing for enemy types that are never in the air.
+	//
 	// @zasm_var SPRITE_Z
 	internal int Z;
 
@@ -89,6 +94,9 @@ class sprite {
 	// worked in the original Zelda.
 	//
 	// This value is affected by [FakeJump] instead of [Jump].
+	//
+	// [ffc]: Not used.
+	// [npc]: Writing does nothing for enemy types that are never in the air.
 	//
 	// @zasm_var SPRITE_FAKE_Z
 	internal int FakeZ;
@@ -119,6 +127,7 @@ class sprite {
 	// Does nothing if the QR 'Old (Faster) Sprite Drawing' is enabled.
 	//
 	// [ffc]: currently not supported.
+	// [lweapon], [eweapon]: Set by the engine while `AutoRotate` is enabled.
 	//
 	// @zasm_var SPRITE_ROTATION
 	internal int Rotation;
@@ -136,6 +145,9 @@ class sprite {
 	//
 	// [ffc]: Not used - set [ffc::Data] to the desired combo instead.
 	// [portal]: While [Animation] is enabled, set each frame to [portal::OriginalTile] plus [portal::AFrame].
+	// [Hero]: Set by the engine every frame - use [ScriptTile] instead.
+	// [itemsprite]: An item whose tile is 0 is not drawn, even if [ScriptTile] is set.
+	// [itemsprite], [npc]: Set by the engine while the sprite is falling, drowning or dying.
 	//
 	// @zasm_var SPRITE_TILE
 	internal int Tile;
@@ -145,6 +157,8 @@ class sprite {
 	// Defaults to -1.
 	//
 	// [ffc]: currently not supported.
+	// [Hero]: Defaults to 0, and only a value above 0 is used (so tile 0 cannot be displayed).
+	// [npc]: May not be used by enemies made of several segments.
 	//
 	// @zasm_var SPRITE_SCRIPT_TILE
 	internal int ScriptTile;
@@ -154,6 +168,10 @@ class sprite {
 	// "engine invisibility", and the engine might clear it at any time.
 	//
 	// [portal]: An invisible portal still warps the Hero.
+	// [ffc]: Not used.
+	// [npc]: Not used while the enemy is drawn cloaked.
+	// [lweapon]: Swords and hammers are also hidden while the [Hero] is invisible.
+	// [lweapon], [eweapon]: Not used for exploding bombs and sword beam shards.
 	//
 	// @versionadded 3.0
 	// @zasm_var SPRITE_INVIS_CLK
@@ -210,6 +228,8 @@ class sprite {
 
 	// The drawing style to use.
 	//
+	// [ffc]: Not used - set `FFCF_TRANS` in [ffc::Flags] instead.
+	//
 	// @value [enum DrawStyle]
 
 	// @zasm_var SPRITE_DRAW_STYLE
@@ -218,6 +238,9 @@ class sprite {
 	// Upward velocity, in pixels per frame. Affected by gravity each frame, if
 	// [Gravity] is true.
 	//
+	// [ffc], [portal]: Not used.
+	// [npc]: Writing does nothing for enemy types that cannot fall.
+	//
 	// @zasm_var SPRITE_JUMP
 	internal int Jump;
 
@@ -225,10 +248,15 @@ class sprite {
 	// every frame; and this value is decreased by the gravity value until it is
 	// lower than the terminal velocity value.
 	//
+	// [ffc], [portal]: Not used.
+	// [npc]: Writing does nothing for enemy types that cannot fall.
+	//
 	// @zasm_var SPRITE_FAKE_JUMP
 	internal int FakeJump;
 
 	// If gravity affects this sprite in sideview mode. True by default.
+	//
+	// [ffc], [portal]: Not used.
 	//
 	// @zasm_var SPRITE_GRAVITY
 	internal bool Gravity;
@@ -245,15 +273,22 @@ class sprite {
 	
 	// If non-zero, overrides the current [GravityStrength].
 	//
+	// [ffc], [portal]: Not used.
+	//
 	// @zasm_var SPRITE_CUSTOM_GRAVITY_STRENGTH
 	internal int CustomGravityStrength;
 	
 	// If non-zero, overrides the current [TerminalVelocity].
 	//
+	// [ffc], [portal]: Not used.
+	//
 	// @zasm_var SPRITE_CUSTOM_TERMINAL_VELOCITY
 	internal int CustomTerminalVelocity;
 
 	// How to flip (or rotate) the sprite.
+	//
+	// [ffc]: Not used.
+	// [Hero]: Set by the engine every frame - use [ScriptFlip] instead.
 	//
 	// @value [TransformationType|TransformationType (FLIP_ or ROT_)]
 	// @zasm_var SPRITE_FLIP
@@ -264,6 +299,8 @@ class sprite {
 	//
 	// Defaults to -1.
 	//
+	// [ffc]: Not used.
+	//
 	// @zasm_var SPRITE_SCRIPT_FLIP
 	internal int ScriptFlip;
 
@@ -271,36 +308,46 @@ class sprite {
 	// scripts must set [Tile] to update the sprite's graphics manually.
 	// Defaults to true.
 	//
-	// [ffc]: Not used.
+	// [ffc], [Hero]: Not used.
 	//
 	// @zasm_var SPRITE_ENGINE_ANIMATE
 	internal bool Animation;
 
 	// The width of the hitbox, in pixels.
 	//
+	// [ffc]: The same value as [ffc::EffectWidth].
 	// [portal]: The hitbox is not used to decide when the Hero is warped.
+	// [lweapon], [eweapon]: Not used for exploding bombs, unless the QR 'Old Bomb Hitboxes' is enabled.
 	//
 	// @zasm_var SPRITE_HIT_WIDTH
 	internal int HitWidth;
 
 	// The height of the hitbox, in pixels.
 	//
+	// [ffc]: The same value as [ffc::EffectHeight].
 	// [portal]: The hitbox is not used to decide when the Hero is warped.
+	// [lweapon], [eweapon]: Not used for exploding bombs, unless the QR 'Old Bomb Hitboxes' is enabled.
 	//
 	// @zasm_var SPRITE_HIT_HEIGHT
 	internal int HitHeight;
 
 	// The height of the hitbox in the Z-axis, in pixels.
 	//
+	// [ffc]: Not used.
+	//
 	// @zasm_var SPRITE_HIT_ZHEIGHT
 	internal int HitZHeight;
 
 	// The hitbox offset, in pixels.
 	//
+	// [ffc]: Not used for collision.
+	//
 	// @zasm_var SPRITE_HIT_OFFSET_X
 	internal int HitXOffset;
 
 	// The hitbox offset, in pixels.
+	//
+	// [ffc]: Not used for collision.
 	//
 	// @zasm_var SPRITE_HIT_OFFSET_Y
 	internal int HitYOffset;
@@ -310,6 +357,8 @@ class sprite {
 	// of falling.
 	//
 	// [Hero]: Setting [Hero->Action] to [LA_FALLING] also sets this to 70.
+	//
+	// [ffc], [portal]: Not used.
 	//
 	// @zasm_var SPRITE_FALL_CLK
 	internal int Falling;
@@ -328,10 +377,14 @@ class sprite {
 	//
 	// Setting [Falling] will overwrite this value.
 	//
+	// [ffc], [portal]: Not used.
+	//
 	// @zasm_var SPRITE_FALL_CMB
 	internal int FallCombo;
 
 	// The sprite's movement flags.
+	//
+	// [ffc], [portal]: Not used.
 	//
 	// @index [enum MoveFlag]
 	// @zasm_var SPRITE_MOVE_FLAGS
@@ -339,11 +392,20 @@ class sprite {
 
 	// The size of the light emitted by this sprite, in pixels.
 	//
+	// A sprite that is invisible because of [InvisibleTimer] still emits light.
+	//
+	// [ffc]: Not used. FFCs do not emit light.
+	// [Hero]: No light is emitted while the Hero is invisible.
+	// [npc]: No light is emitted while the enemy is drawn cloaked.
+	// [lweapon], [eweapon]: No light is emitted by exploding bombs and sword beam shards.
+	//
 	// @zasm_var SPRITE_LIGHT_RADIUS
 	internal int LightRadius;
 
 	// The offset of the light emitted by this sprite, in pixels.
 	// Positive offset goes in the [Dir], while negative is opposite of [Dir].
+	//
+	// [ffc]: Not used.
 	//
 	// @zasm_var SPRITE_LIGHT_OFFSET
 	internal int LightOffset;
@@ -351,7 +413,7 @@ class sprite {
 	// The sprite has no collision for this many frames.
 	// If < 0, does not run out.
 	//
-	// [portal]: Not used.
+	// [ffc], [portal]: Not used.
 	//
 	// @versionadded 3.0
 	// @zasm_var SPRITE_NOCOLL_CLK
@@ -359,18 +421,22 @@ class sprite {
 
 	// The shape of light emitted by this sprite.
 	//
+	// [ffc]: Not used.
+	//
 	// @value [enum LightShape]
 	// @zasm_var SPRITE_LIGHT_SHAPE
 	internal int LightShape;
 
 	// If the sprite is currently being switch-hooked.
 	//
-	// Note: currently not supported for [ffc], [Hero], [portal].
+	// [portal]: Not supported.
 	//
 	// @zasm_var SPRITE_SWHOOKED
 	internal const bool SwitchHooked;
 
 	// The [spritedata] ID to use for the sprite's shadow.
+	//
+	// [ffc], [portal]: Not used. These never draw a shadow.
 	//
 	// @value [enum SpriteID]
 	// @zasm_var SPRITE_SHADOW_SPR
@@ -380,20 +446,28 @@ class sprite {
 	// sprite is not drowning. Max value of 64, which is the value at the start
 	// of drowning.
 	//
+	// [ffc], [portal]: Not used.
+	//
 	// @zasm_var SPRITE_DROWN_CLK
 	internal int Drowning;
 
 	// The liquid combo the sprite is drowning in, if it is drowning.
+	//
+	// [ffc], [portal]: Not used.
 	//
 	// @zasm_var SPRITE_DROWN_CMB
 	internal int DrownCombo;
 
 	// Offset for the sprite's shadow.
 	//
+	// [ffc], [portal]: Not used.
+	//
 	// @zasm_var SPRITE_SHADOW_XOFS
 	internal int ShadowXOffset;
 
 	// Offset for the sprite's shadow.
+	//
+	// [ffc], [portal]: Not used.
 	//
 	// @zasm_var SPRITE_SHADOW_YOFS
 	internal int ShadowYOffset;
