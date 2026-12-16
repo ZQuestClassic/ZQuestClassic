@@ -27,8 +27,6 @@ savedportal* checkSavedPortal(int32_t ref, bool skiperr)
 
 int32_t getPortalFromSaved(savedportal* p)
 {
-	extern portal mirror_portal;
-
 	if(p == &(game->saved_mirror_portal))
 		return mirror_portal.getUID();
 	portal* prtl = nullptr;
@@ -148,8 +146,6 @@ void savedportal_set_register(int32_t reg, int32_t value)
 		}
 		case SAVEDPORTALPORTAL:
 		{
-			extern portal mirror_portal;
-
 			if(savedportal* sp = checkSavedPortal(GET_REF(savportalref)))
 			{
 				// The mirror's portal and saved portal only go with each other.

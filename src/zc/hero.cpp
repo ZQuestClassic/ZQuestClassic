@@ -52,7 +52,6 @@
 extern refInfo playerScriptData;
 extern refInfo *ri; //= NULL;
 extern int32_t(*stack)[MAX_STACK_SIZE];
-extern portal mirror_portal;
 using std::set;
 
 extern int32_t skipcont;

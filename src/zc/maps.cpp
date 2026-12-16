@@ -1102,8 +1102,6 @@ mapscr* get_scr(int screen)
 // are updated.
 void remap_kept_sprites_to_new_region(int prev_origin_screen, const std::set<int32_t>* only_uids)
 {
-	extern portal mirror_portal;
-
 	for_every_sprite([&](sprite& spr) {
 		if (dynamic_cast<ffcdata*>(&spr) || &spr == &mirror_portal)
 			return;
@@ -1364,7 +1362,6 @@ FONT *get_zc_font(int index);
 
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;
 extern movingblock mblock2;                                 //mblock[4]?
-extern portal mirror_portal;
 
 void Z_message_d(const char *format,...)
 {

@@ -13035,8 +13035,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			case LOADPORTAL:
 			{
-				extern portal mirror_portal;
-
 				auto val = get_register(sarg1)/10000;
 				if(val == -1)
 					val = mirror_portal.getUID();
@@ -13092,8 +13090,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			}
 			case PORTALREMOVE:
 			{
-				extern portal mirror_portal;
-
 				if(portal* p = checkPortal(GET_REF(portalref), true))
 				{
 					if(p == &mirror_portal)

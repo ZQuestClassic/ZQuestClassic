@@ -18,7 +18,6 @@ using namespace util;
 
 gamedata *game=NULL;
 #ifndef IS_EDITOR
-extern portal mirror_portal;
 extern sprite_list portals;
 #endif
 extern int32_t dlevel;

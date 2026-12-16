@@ -15,8 +15,6 @@ extern int32_t sarg3;
 
 portal* checkPortal(int32_t ref, bool skiperr)
 {
-	extern portal mirror_portal;
-
 	// What the mirror portal's pointer used to be. Saved script variables may still hold it.
 	if(ref == -1)
 		return &mirror_portal;
@@ -185,8 +183,6 @@ void portal_set_register(int32_t reg, int32_t value)
 		}
 		case PORTALSAVED:
 		{
-			extern portal mirror_portal;
-
 			if(value < 0) break;
 			if(portal* p = checkPortal(GET_REF(portalref)))
 			{

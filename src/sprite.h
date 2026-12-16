@@ -357,6 +357,9 @@ private:
 	void release_owned_objects();
 };
 
+// The Magic Mirror's portal. Only the player has one.
+extern portal mirror_portal;
+
 class breakable : public sprite
 {
 public:
