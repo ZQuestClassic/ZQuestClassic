@@ -7457,6 +7457,9 @@ void weapon::draw(BITMAP *dest)
 	});
 	
 	if(weapon_dying_frame) return;
+	// Exploding bombs and beam shards are drawn here, and skip sprite::draw, which emits the light.
+	// Emitting it a second time draws the same pixels.
+	handle_sprlighting();
 	if(fallclk || drownclk)
 	{
 		sprite::draw(dest);
@@ -7480,6 +7483,8 @@ void weapon::draw(BITMAP *dest)
 		case wRefBeam:
 		{
 			if(dead == -1) break;
+			if (!show_sprites || invis_timer)
+				return;
 			if(!suspt)
 			{
 				// draw the beam shards
@@ -7505,6 +7510,8 @@ void weapon::draw(BITMAP *dest)
 		case ewSBomb:
 		{
 			if(misc <= 0 || clk<misc-2) break;
+			if (!show_sprites || invis_timer)
+				return;
 			int x0 = x - viewport.x;
 			int y0 = y - viewport.y;
 			overtile16(dest,tile,x0+((clk&1)?7:-7),y0+yofs-fakez-13-(z+zofs),cs,0);

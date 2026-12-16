@@ -2789,6 +2789,9 @@ void HeroClass::draw(BITMAP* dest)
 	});
 	
 	do_primitives(dest, SPLAYER_UNDER_PLAYER_DRAW);
+	// The Hero isn't drawn every frame (when invisible, or flickering from a hit), so emit the light
+	// here as well as in sprite::draw. Emitting it a second time draws the same pixels.
+	handle_sprlighting();
 	int32_t oxofs = xofs, oyofs = yofs;
 	bool invisible = invis_timer || (hero_scr->flags3&fINVISHERO);
 	{

@@ -4157,6 +4157,9 @@ void enemy::draw(BITMAP *dest)
 	});
 
 	didScriptThisFrame = false; //Since there's no better place to put it
+	// Several of the ways an enemy is drawn (or isn't) skip sprite::draw, which emits the light.
+	// Emitting it a second time draws the same pixels.
+	handle_sprlighting();
 	if(fading==fade_invisible || (((flags&guy_blinking)||(fading==fade_flicker)) && (clk&1))) 
 		return;
 	if(flags&guy_invisible)

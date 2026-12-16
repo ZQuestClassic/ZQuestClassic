@@ -164,9 +164,7 @@ class sprite {
 	// "engine invisibility", and the engine might clear it at any time.
 	//
 	// [portal]: An invisible portal still warps the Hero.
-	// [npc]: Not used while the enemy is drawn cloaked.
 	// [lweapon]: Swords and hammers are also hidden while the [Hero] is invisible.
-	// [lweapon], [eweapon]: Not used for exploding bombs and sword beam shards.
 	//
 	// @versionadded 3.0
 	// @zasm_var SPRITE_INVIS_CLK
@@ -387,11 +385,8 @@ class sprite {
 
 	// The size of the light emitted by this sprite, in pixels.
 	//
-	// A sprite that is invisible because of [InvisibleTimer] still emits light.
-	//
-	// [Hero]: No light is emitted while the Hero is invisible.
-	// [npc]: No light is emitted while the enemy is drawn cloaked.
-	// [lweapon], [eweapon]: No light is emitted by exploding bombs and sword beam shards.
+	// The [Hero], enemies, weapons and ffcs still emit light while not drawn (for example
+	// because of [InvisibleTimer]). Items, and enemies while phased out or submerged, do not.
 	//
 	// @zasm_var SPRITE_LIGHT_RADIUS
 	internal int LightRadius;

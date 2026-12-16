@@ -18,9 +18,20 @@ generic script api_sprite
 		Hero->X = 32;
 		Hero->Y = 32;
 
+		// One label for every case, so that phases of different cases can look identical.
+		Test::Label("sprite variables");
+
 		testFFC();
+		testLightAndInvisibility();
 
 		Test::End();
+	}
+
+	void setDark(bool dark)
+	{
+		Game->FFRules[qr_NEW_DARKROOM] = true;
+		if (Screen->Lit == dark)
+			Screen->Lit = !dark;
 	}
 
 	void phase(char32[] name)
@@ -42,7 +53,6 @@ generic script api_sprite
 
 	void testFFC()
 	{
-		Test::Label("ffc");
 		phase("ffc: none (a)");
 
 		ffc f = makeFFC();
@@ -102,8 +112,7 @@ generic script api_sprite
 		// Light, which needs a dark room. The screen is empty, so the Hero is what the light shows.
 		Hero->X = 120;
 		Hero->Y = 64;
-		Game->FFRules[qr_NEW_DARKROOM] = true;
-		Screen->Lit = !Screen->Lit;
+		setDark(true);
 		phase("ffc: dark (e)");
 		f->LightRadius = 40;
 		f->LightShape = LIGHT_CIRCLE;
@@ -125,10 +134,97 @@ generic script api_sprite
 		f->InvisibleTimer = 0;
 		f->LightRadius = 0;
 		phase("ffc: light off (e)");
-		Screen->Lit = !Screen->Lit;
+		setDark(false);
 
 		Hero->X = 32;
 		Hero->Y = 32;
 		f->Data = 0;
+	}
+
+	// A sprite emits its light, and can be made invisible, however its type draws it. In the dark,
+	// a ffc next to the sprite is what the light shows.
+	void testLightAndInvisibility()
+	{
+		ffc lit = makeFFC();
+		lit->X = 120;
+
+		// The Hero is not drawn while invisible.
+		Hero->X = 96;
+		Hero->Y = 64;
+		setDark(true);
+		phase("hero: dark (e)");
+		Hero->LightRadius = 40;
+		phase("hero: light (h)");
+		Hero->InvisibleTimer = -2;
+		phase("hero: light when invisible (i)");
+		Hero->InvisibleTimer = 0;
+		Hero->LightRadius = 0;
+		Hero->X = 32;
+		Hero->Y = 32;
+		setDark(false);
+		phase("ffc alone (j)");
+
+		// A bomb blast draws itself.
+		lweapon blast = makeBlast();
+		phase("blast: plain");
+		blast->Remove();
+		blast = makeBlast();
+		blast->InvisibleTimer = -2;
+		phase("blast: invisible (j)");
+		blast->Remove();
+		setDark(true);
+		blast = makeBlast();
+		blast->LightRadius = 40;
+		phase("blast: light");
+		blast->Remove();
+		blast = makeBlast();
+		blast->LightRadius = 40;
+		blast->InvisibleTimer = -2;
+		phase("blast: light when invisible (i)");
+		blast->Remove();
+		setDark(false);
+
+		// So does a cloaked enemy. Cloaked is a distortion of what is under it, so it needs
+		// something with detail there to show.
+		Test::setupCombo(101, CT_NONE)->Tile = 65; // fire
+		Screen->ComboD[Test::pos(6, 4)] = 101;
+		Screen->ComboC[Test::pos(6, 4)] = 8;
+		phase("combo under the enemy (k)");
+		npc enemy = Screen->CreateNPC(NPC_ARMOS);
+		enemy->X = 96;
+		enemy->Y = 64;
+		enemy->Step = 0;
+		enemy->BFlags[15] = true; // drawn cloaked
+		Waitframes(60);
+		phase("npc: cloaked");
+		enemy->InvisibleTimer = -2;
+		phase("npc: cloaked and invisible (k)");
+		setDark(true);
+		enemy->LightRadius = 40;
+		phase("npc: cloaked and invisible light (l)");
+		enemy->InvisibleTimer = 0;
+		phase("npc: cloaked light");
+		enemy->Remove();
+		enemy = Screen->CreateNPC(NPC_ARMOS);
+		enemy->X = 96;
+		enemy->Y = 64;
+		enemy->Step = 0;
+		enemy->LightRadius = 40;
+		enemy->BFlags[0] = true; // never drawn
+		Waitframes(60);
+		phase("npc: never drawn light (l)");
+		enemy->Remove();
+		setDark(false);
+		Screen->ComboD[Test::pos(6, 4)] = 0;
+
+		lit->Data = 0;
+	}
+
+	lweapon makeBlast()
+	{
+		lweapon blast = Screen->CreateLWeapon(LW_BOMBBLAST);
+		blast->X = 96;
+		blast->Y = 64;
+		return blast;
 	}
 }

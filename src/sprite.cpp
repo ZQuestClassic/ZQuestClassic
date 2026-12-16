@@ -1792,6 +1792,9 @@ void sprite::draw8(BITMAP* dest)
 
 void sprite::drawcloaked(BITMAP* dest)
 {
+	if (!show_sprites || invis_timer)
+		return;
+
     int32_t sx = real_x(x+xofs);
 	// Pain. https://discord.com/channels/876899628556091432/1193381178716196864
 	// syz was simply inlined on the declaration of sy, but somehow MSVC RelWithDebInfo win32 breaks this so badly that
