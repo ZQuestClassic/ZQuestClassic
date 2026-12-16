@@ -1283,7 +1283,7 @@ class screendata {
 	//
 	// The result is then rotated by `rot_degrees` around the point `(rx, ry)`.
 	//
-	// @versionchanged 3.0 Filled pie slices used to draw garbage (often filling
+	// @versionchanged 2.55.16 Filled pie slices used to draw garbage (often filling
 	// everything but the slice) for wrap-around angle spans, slices partially
 	// offscreen, or tiny radii. All angle spans now draw correctly. Opaque fills
 	// with color 0 used to draw nothing; they now write color 0.
@@ -1459,6 +1459,9 @@ class screendata {
 	internal void Quad3D(int layer, int[] pos, int[] uv, int[] csets, int[] size,
 						 int flip, int texture, int render_mode);
 
+	// Draws a textured triangle. Each of its three vertices in [pos] has an x, y and z.
+	//
+	// @versionchanged 2.55.20 No longer ignores the third vertex's z.
 	// @zasm
 	//   TRIANGLE3DR
 	//   POPARGS D5 0.0008
@@ -1784,6 +1787,7 @@ class screendata {
 	// Returns a pointer to the nth [portal] on the screen.
 	//
 	// @param n - Between 1 and [NumPortals] (inclusive).
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   LOADPORTAL D2

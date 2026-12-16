@@ -967,6 +967,9 @@ class hero {
 	//
 	// @param [ItemSlot] slot
 	// @param [ItemRequireBitflags] force
+	// @versionchanged 2.55.20 No longer ignores [force] when it is a constant, changes the X button
+	// when setting the Y button, or removes item 255 from the inventory when clearing a button with
+	// an [itm_id] of -1.
 	// @zasm
 	//   POP D2
 	//   POP D1

@@ -951,6 +951,8 @@ class mapdata {
 
 	// Returns true if the given x,y position on the screen is 'solid'.
 	//
+	// @versionchanged 2.55.18 For mapdata from [Game->LoadMapData], now checks the right map and
+	// layer screen.
 	// @zasm
 	//   POP D2
 	//   POP D1

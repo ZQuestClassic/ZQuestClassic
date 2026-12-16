@@ -556,6 +556,8 @@ internal long LongDistance(long x1, long y1, long x2, long y2, long scale);
 // Returns 1 if the first string is 'greater' than the second string.
 // Returns -1 if the first string is 'less' than the second string.
 //
+// @versionchanged 2.55.15 Now always returns -1, 0, or 1 (the exact nonzero value used to vary by
+// platform).
 // @zasm
 //   POP D1
 //   POP D0
@@ -566,6 +568,8 @@ internal int strcmp(char32[] str1, char32[] str2);
 // See [strcmp] for more details on comparison / return values.
 // Only the first 'num_chars' characters are compared.
 //
+// @versionchanged 2.55.20 No longer compares the strings in swapped order (1 instead of -1, and
+// vice versa), or ignores a constant [num_chars]. Recompile scripts to get the fix.
 // @zasm
 //   POP D2
 //   POP D3
@@ -577,6 +581,8 @@ internal int strncmp(char32[] str1, char32[] str2, int num_chars);
 // See [strcmp] for more details on comparison / return values.
 // All alphabetical characters are considered lower-case for comparison.
 //
+// @versionchanged 2.55.19 Non-ASCII characters (such as accented letters) now compare the same on
+// every platform.
 // @zasm
 //   POP D1
 //   POP D0
@@ -588,6 +594,8 @@ internal int stricmp(char32[] str1, char32[] str2);
 // Only the first 'num_chars' characters are compared.
 // All alphabetical characters are considered lower-case for comparison.
 //
+// @versionchanged 2.55.20 No longer compares the strings in swapped order (1 instead of -1, and
+// vice versa), or ignores a constant [num_chars]. Recompile scripts to get the fix.
 // @zasm
 //   POP D2
 //   POP D3
@@ -659,6 +667,8 @@ internal int ilen(char32[] string);
 
 // Lowercases the string (modifies).
 //
+// @versionchanged 2.55.20 Now always changes the given string (it sometimes changed a different
+// one, for example when given a global array). Recompile scripts to get the fix.
 // @zasm
 //   POP D2
 //   UPPERTOLOWER D2 D2
@@ -666,6 +676,8 @@ internal void utol(char32[] string);
 
 // Uppercases the string (modifies).
 //
+// @versionchanged 2.55.20 Now always changes the given string (it sometimes changed a different
+// one, for example when given a global array). Recompile scripts to get the fix.
 // @zasm
 //   POP D2
 //   LOWERTOUPPER D2 D2
@@ -673,6 +685,8 @@ internal void ltou(char32[] string);
 
 // Swaps casing (a->A, A->a) for the string passed (modifies).
 //
+// @versionchanged 2.55.20 Now always changes the given string (it sometimes changed a different
+// one, for example when given a global array). Recompile scripts to get the fix.
 // @zasm
 //   POP D2
 //   CONVERTCASE D2 D2
@@ -696,6 +710,8 @@ internal int itoa(char32[] dest, int val);
 // If [dest] is too small, it is resized to fit.
 //
 // @versionchanged 2.55.17 [dest] is now resized to fit if it is too small (it used to be truncated, with an error). Older quests still truncate, via [qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE].
+// Also, 0 is no longer written as an empty string, no extra null character follows the digits, and
+// the return value counts the '-' of a negative number.
 // @zasm
 //   POP D3
 //   POP D2
@@ -868,6 +884,7 @@ internal void printf(char32[] format, ...untyped[] values);
 //
 // Returns the number of characters used.
 //
+// @versionchanged 2.55.17 The returned count is no longer divided by 10000 (0.0002 instead of 2).
 // @zasm
 //   SPRINTFVARG
 //   POPARGS D5 0.0002
@@ -882,6 +899,7 @@ internal void printfa(char32[] format, untyped[] args);
 
 // Same as [sprintf], but with the format parameters as an array.
 //
+// @versionchanged 2.55.17 The returned count is no longer divided by 10000 (0.0002 instead of 2).
 // @zasm
 //   SPRINTFA
 //   POPARGS D5 0.0003

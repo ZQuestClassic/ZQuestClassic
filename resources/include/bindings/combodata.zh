@@ -169,6 +169,9 @@ class combodata {
 
 	// The CSet2 offset for this combo.
 	//
+	// @versionchanged 2.55.20 Writing this now sets the given offset (it used to set 7 for any
+	// positive value, and -8 with all four corners turned on for any negative one). Negative
+	// offsets now read back correctly (-1 used to read as -7).
 	// @zasm_var COMBODCSET
 	internal int CSet2;
 
@@ -182,6 +185,7 @@ class combodata {
 
 	// Bitwise access to the 4 corners of the cset2 square.
 	//
+	// @versionchanged 2.55.20 Writing this now sets the right corners.
 	// @zasm_var COMBODCSET2FLAGS
 	internal int CSet2Flags;
 
@@ -206,7 +210,6 @@ class combodata {
 	// The inherent flag of the combo.
 	//
 	// @value [enum ComboFlag]
-
 	// @zasm_var COMBODFLAG
 	internal int Flag;
 

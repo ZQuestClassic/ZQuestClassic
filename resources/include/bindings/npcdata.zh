@@ -222,6 +222,7 @@ class npcdata {
 
 	// The base tile used by the npc.
 	//
+	// @versionchanged 2.55.20 Values above 255 are no longer capped to 255.
 	// @zasm_var NPCDATATILE
 	internal int Tile;
 
@@ -241,6 +242,7 @@ class npcdata {
 
 	// The base 'special' tile used by the npc.
 	//
+	// @versionchanged 2.55.20 Values above 255 are no longer capped to 255.
 	// @zasm_var NPCDATASTILE
 	internal int STile;
 
@@ -368,6 +370,7 @@ class npcdata {
 	//
 	// Note: [SizeFlags] must be enabled for this to function.
 	//
+	// @versionchanged 2.55.20 Negative values are no longer capped to 0.
 	// @zasm_var NPCDATAXOFS
 	internal int DrawXOffset;
 
@@ -375,6 +378,7 @@ class npcdata {
 	//
 	// Note: [SizeFlags] must be enabled for this to function.
 	//
+	// @versionchanged 2.55.20 Negative values are no longer capped to 0.
 	// @zasm_var NPCDATAYOFS
 	internal int DrawYOffset;
 
@@ -382,6 +386,7 @@ class npcdata {
 	//
 	// Note: [SizeFlags] must be enabled for this to function.
 	//
+	// @versionchanged 2.55.20 Negative values are no longer capped to 0.
 	// @zasm_var NPCDATAZOFS
 	internal int DrawZOffset;
 
@@ -389,6 +394,7 @@ class npcdata {
 	//
 	// Note: [SizeFlags] must be enabled for this to function.
 	//
+	// @versionchanged 2.55.20 Negative values are no longer capped to 0.
 	// @zasm_var NPCDATAHXOFS
 	internal int HitXOffset;
 
@@ -396,6 +402,7 @@ class npcdata {
 	//
 	// Note: [SizeFlags] must be enabled for this to function.
 	//
+	// @versionchanged 2.55.20 Negative values are no longer capped to 0.
 	// @zasm_var NPCDATAHYOFS
 	internal int HitYOffset;
 
@@ -506,6 +513,8 @@ class npcdata {
 
 	// The eight InitD args used by the npc action script for this npc.
 	//
+	// @versionchanged 2.55.20 Written values are no longer capped to between 0 and 21.4747 (2.55.14
+	// to 2.55.19 did this). Before 2.55.14, values read back multiplied by 10000.
 	// @zasm_var NPCDATAINITD
 	internal int InitD[];
 
@@ -518,6 +527,8 @@ class npcdata {
 	// The eight InitD args assigned to the weapon script used by this npc.
 	//
 	// @deprecated use [WeaponData] / [weapondata::InitD] instead!
+	// @versionchanged 2.55.20 Written values are no longer capped to between 0 and 21.4747 (2.55.14
+	// to 2.55.19 did this). Before 2.55.14, values read back multiplied by 10000.
 	// @zasm_var NPCDATAWEAPONINITD
 	internal int WeaponInitD[];
 

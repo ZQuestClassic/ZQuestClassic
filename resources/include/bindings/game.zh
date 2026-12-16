@@ -1271,6 +1271,7 @@ class Game {
 	//
 	// To convert an `x, y` pixel coordinate to a combo pos with [ComboAt].
 	//
+	// @versionchanged 2.55.17 Did not work before this version.
 	// @zasm
 	//   POP D3
 	//   POP D2
@@ -1493,6 +1494,7 @@ class Game {
 	// [NumSavedPortals], OR [saved_portal_id] == -1 to access the Magic
 	// Mirror's portal.
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   LOADSAVPORTAL D2
@@ -1558,16 +1560,25 @@ class Game {
 	//   LOADSUBDATARV D2 3
 	internal subscreendata LoadMSubData(int id);
 
+	// Swaps two of the quest's active subscreens, so each takes the other's index.
+	//
+	// @versionchanged 2.55.20 Did not work before this version.
 	// @zasm
 	//   SWAPSUBSCREENV 0
 	//   POPARGS D5 0.0002
 	internal int SwapActiveSubscreens(int sub_id_1, int sub_id_2);
 
+	// Swaps two of the quest's passive subscreens, so each takes the other's index.
+	//
+	// @versionchanged 2.55.20 Did not work before this version.
 	// @zasm
 	//   SWAPSUBSCREENV 1
 	//   POPARGS D5 0.0002
 	internal int SwapPassiveSubscreens(int sub_id_1, int sub_id_2);
 
+	// Swaps two of the quest's overlay subscreens, so each takes the other's index.
+	//
+	// @versionchanged 2.55.20 Did not work before this version.
 	// @zasm
 	//   SWAPSUBSCREENV 2
 	//   POPARGS D5 0.0002

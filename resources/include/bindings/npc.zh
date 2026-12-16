@@ -522,6 +522,7 @@ class npc {
 	// The shield status of the npc.
 	//
 	// @index [enum NPCShieldIndex]
+	// @versionchanged 2.55.17 Writing this now has an effect. Before 2.55.13, only index 0 worked.
 	// @zasm_var NPCSHIELD
 	internal bool Shield[];
 
@@ -750,6 +751,7 @@ class npc {
 	//
 	// { int rate, int homing, int special }
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -764,6 +766,7 @@ class npc {
 	//
 	// {int rate, int homing, int special}
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -774,6 +777,7 @@ class npc {
 	//
 	// {int rate, int homing, int special}
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -784,6 +788,7 @@ class npc {
 	//
 	// {int rate, int homing, int special}
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -797,6 +802,7 @@ class npc {
 	// {int rate, int homing, int newclk, int special, int dx1, int dy1, int
 	// dx2, int dy2}
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -807,6 +813,7 @@ class npc {
 	//
 	// {int rate, int homing, int special, int hrate, int haltcnt}
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -818,6 +825,7 @@ class npc {
 	// {int newrate, int newhoming, int newclk, int special, int newhrate, int
 	// haltcnt}
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -826,6 +834,7 @@ class npc {
 
 	// Causes an npc to move, ignoring solidity on the screen.
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -834,6 +843,7 @@ class npc {
 
 	// Fires the breath weapon set to the npc.
 	//
+	// @versionchanged 2.55.20 [seeklink] is no longer ignored. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC
@@ -846,6 +856,7 @@ class npc {
 	//
 	// {int rate, int homing, int special, int dx1, int dy1, int dx2, int dy2}
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
 	//   POP REFNPC

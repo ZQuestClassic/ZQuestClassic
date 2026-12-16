@@ -427,6 +427,7 @@ class itemdata {
 	// The counter to increase when this item is picked up.
 	//
 	// @value [enum CounterIndex]
+	// @versionchanged 2.55.13 Values above 31 are no longer capped to 31.
 	// @zasm_var IDATACOUNTER
 	internal int Counter;
 
@@ -518,11 +519,13 @@ class itemdata {
 
 	// The counter for the `Use Cost`/`Use Cost 2` of the item.
 	//
+	// @versionchanged 2.55.13 Values above 32 are no longer capped to 32.
 	// @zasm_var IDATACOSTCOUNTER
 	internal int CostCounter;
 
 	// The counter for the `Use Cost`/`Use Cost 2` of the item.
 	//
+	// @versionchanged 2.55.13 Values above 32 are no longer capped to 32.
 	// @zasm_var IDATACOSTCOUNTER2
 	internal int CostCounter2;
 

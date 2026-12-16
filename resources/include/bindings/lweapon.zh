@@ -411,6 +411,8 @@ class lweapon {
 	// If the weapon is not Angular, makes it Angular, and sets its Angle based
 	// on its Dir.
 	//
+	// @versionchanged 2.55.20 Now changes the weapon it is called on (it used to change whichever
+	// weapon the script had used most recently). Recompile scripts to get the fix.
 	// @zasm
 	//   POP REFLWPN
 	//   LWPNMAKEANGULAR D2
@@ -419,6 +421,8 @@ class lweapon {
 	// If the weapon is Angular, makes it not Angular, and sets its Dir based
 	// on its Angle.
 	//
+	// @versionchanged 2.55.20 Now changes the weapon it is called on (it used to change whichever
+	// weapon the script had used most recently). Recompile scripts to get the fix.
 	// @zasm
 	//   POP REFLWPN
 	//   LWPNMAKEDIRECTIONAL D2

@@ -51,9 +51,18 @@ class portal {
 	// @zasm_var PORTALCLOSEDIS
 	internal bool CloseDisabled;
 
+	// The sound played when the portal warps the Hero.
+	//
+	// @versionchanged 2.55.20 Reading this now returns the value (it used to return 1 if the value
+	// was 0, and 0 for any other value).
 	// @zasm_var PORTALWARPSFX
 	internal int WarpSFX;
 
+	// The effect shown when the portal warps the Hero.
+	//
+	// @value [enum WarpEffect]
+	// @versionchanged 2.55.20 Reading this now returns the value (it used to return 1 if the value
+	// was 0, and 0 for any other value).
 	// @zasm_var PORTALWARPVFX
 	internal int WarpEffect;
 

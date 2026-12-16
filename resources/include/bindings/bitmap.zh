@@ -67,7 +67,7 @@ class bitmap {
 	// Opaque fills with color 0 write color 0 to the bitmap, so a filled `Arc`
 	// can be used to carve transparent pie-slice regions out of a bitmap.
 	//
-	// @versionchanged 3.0 Filled pie slices used to draw garbage (often filling
+	// @versionchanged 2.55.16 Filled pie slices used to draw garbage (often filling
 	// everything but the slice) for wrap-around angle spans, slices partially
 	// offscreen, or tiny radii. All angle spans now draw correctly. Opaque fills
 	// with color 0 used to draw nothing; they now write color 0.
@@ -192,6 +192,7 @@ class bitmap {
 	// If not rendering a bitmap as a texture, the 'h' and 'w' args must be a
 	// power of 2.
 	//
+	// @versionchanged 2.55.20 [render_source] works again (2.55.10 to 2.55.19 ignored it).
 	// @zasm
 	//   BMPQUADR
 	//   POPARGS D5 0.0017
@@ -200,6 +201,10 @@ class bitmap {
 					   int tile, int polygon_render_mode,
 					   bitmap render_source = < bitmap > 0);
 
+	// Identical to [Screen->Triangle], but it draws to a target bitmap, and you can
+	// specify a bitmap as your texture.
+	//
+	// @versionchanged 2.55.20 [render_source] works again (2.55.10 to 2.55.19 ignored it).
 	// @zasm
 	//   BMPTRIANGLER
 	//   POPARGS D5 0.0015
@@ -229,6 +234,7 @@ class bitmap {
 	// If the pointer supplied to [render_source] is invalid (contains no data),
 	// then this function will default to using a tile.
 	//
+	// @versionchanged 2.55.20 [render_source] works again (2.55.10 to 2.55.19 ignored it).
 	// @zasm
 	//   BMPQUAD3DR
 	//   POPARGS D5 0.0010
@@ -236,6 +242,11 @@ class bitmap {
 						 int flip, int texture, int polytype,
 						 bitmap render_source);
 
+	// Identical to [Screen->Triangle3D], but it draws to a target bitmap, and you can
+	// specify a bitmap as your texture.
+	//
+	// @versionchanged 2.55.20 No longer ignores the third vertex's z, or draws 56 pixels too low on
+	// bitmaps created by a script. [render_source] works again (2.55.10 to 2.55.19 ignored it).
 	// @zasm
 	//   BMPTRIANGLE3DR
 	//   POPARGS D5 0.0010
@@ -479,6 +490,7 @@ class bitmap {
 	// that was previously on the pointer.
 	//
 	// @reassign_ptr
+	// @versionchanged 2.55.18 The bitmap now starts out cleared (it used to hold random pixels).
 	// @zasm
 	//   REGENERATEBITMAP
 	//   POPARGS D5 0.0004

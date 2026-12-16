@@ -165,9 +165,15 @@ class ffc {
 	// @zasm_var FFINITDD
 	internal untyped InitD[];
 
+	// The X position of the changer FFC that last changed this FFC (-1000 if none).
+	//
+	// @versionchanged 2.55.14 Could not be read before this version.
 	// @zasm_var FFCLASTCHANGERX
 	internal int LastChangerX;
 
+	// The Y position of the changer FFC that last changed this FFC (-1000 if none).
+	//
+	// @versionchanged 2.55.14 Could not be read before this version.
 	// @zasm_var FFCLASTCHANGERY
 	internal int LastChangerY;
 	

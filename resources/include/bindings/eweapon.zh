@@ -125,6 +125,8 @@ class eweapon {
 
 	// the weapon's total visual Y-offset.
 	//
+	// @versionchanged 2.55.20 Now returns the right value (it used to return the Y offset divided
+	// by 10000, plus the switch hook offset).
 	// @zasm_var EWPNTOTALDYOFFS
 	internal const int TotalDYOffset;
 
@@ -223,6 +225,8 @@ class eweapon {
 	// Angular if it isn't already, and will adjust the weapon's Angle and Step
 	// speed.
 	//
+	// @versionchanged 2.55.20 Setting this no longer rounds the weapon's speed down to a whole
+	// number of pixels per frame.
 	// @zasm_var EWPNVX
 	internal int Vx;
 
@@ -230,6 +234,8 @@ class eweapon {
 	// Angular if it isn't already, and will adjust the weapon's Angle and Step
 	// speed.
 	//
+	// @versionchanged 2.55.20 Setting this no longer rounds the weapon's speed down to a whole
+	// number of pixels per frame.
 	// @zasm_var EWPNVY
 	internal int Vy;
 
@@ -342,6 +348,7 @@ class eweapon {
 
 	// Creates an explosion particle effect in mode 0, 1, or 2 of the sprite.
 	//
+	// @versionchanged 2.55.10 Did not work before this version.
 	// @zasm
 	//   POP D2
 	//   POP REFEWPN
@@ -368,6 +375,8 @@ class eweapon {
 	// If the weapon is not Angular, makes it Angular, and sets its Angle based
 	// on its Dir.
 	//
+	// @versionchanged 2.55.20 Now changes the weapon it is called on (it used to change whichever
+	// weapon the script had used most recently). Recompile scripts to get the fix.
 	// @zasm
 	//   POP REFEWPN
 	//   EWPNMAKEANGULAR D2
@@ -376,6 +385,7 @@ class eweapon {
 	// If the weapon is Angular, makes it not Angular, and set its Dir based
 	// on its Angle
 	//
+	// @versionchanged 2.55.20 Did not work before this version.
 	// @zasm
 	//   POP REFLWPN
 	//   EWPNMAKEDIRECTIONAL D2

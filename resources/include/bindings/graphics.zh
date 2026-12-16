@@ -156,6 +156,7 @@ class Graphics {
 
 	// Sets the color index an an x,y coordinate of a tile.
 	//
+	// @versionchanged 2.55.20 Pixels written to a tile that started out blank now show up.
 	// @zasm
 	//   SETTILEPIXEL
 	//   POPARGS D5 0.0004

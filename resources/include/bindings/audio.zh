@@ -172,6 +172,7 @@ class Audio {
 
 	// Resume [sfx] from where it was paused.
 	//
+	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D0
 	//   CONTINUESFX D0

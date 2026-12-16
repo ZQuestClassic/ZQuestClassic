@@ -9,6 +9,7 @@ class shopdata {
 	// - 1 is an item shop, from [Game->LoadShopData]
 	// - 2 is an info shop, from [Game->LoadInfoShopData]
 	//
+	// @versionchanged 2.55.20 No longer returns 1 (item shop) for the first info shop.
 	// @zasm_var SHOPDATATYPE
 	internal const int Type;
 
