@@ -139,6 +139,8 @@ int32_t sprite_get_register(int32_t reg)
 		}
 		case SPRITE_Y_OFFSET:
 		{
+			if (auto ffc = dynamic_cast<ffcdata*>(s))
+				return ffc->draw_yofs * 10000;
 			if (s)
 				return int(s->yofs - (get_qr(qr_OLD_DRAWOFFSET) ? playing_field_offset : original_playing_field_offset)) * 10000;
 			return 0;
@@ -590,7 +592,9 @@ void sprite_set_register(int32_t reg, int32_t value)
 		}
 		case SPRITE_Y_OFFSET:
 		{
-			if (s)
+			if (auto ffc = dynamic_cast<ffcdata*>(s))
+				ffc->draw_yofs = value/10000;
+			else if (s)
 				s->yofs = value/10000 + (get_qr(qr_OLD_DRAWOFFSET)?playing_field_offset:original_playing_field_offset);
 			break;
 		}

@@ -103,14 +103,10 @@ class sprite {
 
 	// The visual offset, in pixels. Defaults to 0.
 	//
-	// [ffc]: currently not supported.
-	//
 	// @zasm_var SPRITE_X_OFFSET
 	internal int DrawXOffset;
 
 	// The visual offset, in pixels. Defaults to 0.
-	//
-	// [ffc]: currently not supported.
 	//
 	// @zasm_var SPRITE_Y_OFFSET
 	internal int DrawYOffset;
@@ -168,7 +164,6 @@ class sprite {
 	// "engine invisibility", and the engine might clear it at any time.
 	//
 	// [portal]: An invisible portal still warps the Hero.
-	// [ffc]: Not used.
 	// [npc]: Not used while the enemy is drawn cloaked.
 	// [lweapon]: Swords and hammers are also hidden while the [Hero] is invisible.
 	// [lweapon], [eweapon]: Not used for exploding bombs and sword beam shards.
@@ -228,7 +223,7 @@ class sprite {
 
 	// The drawing style to use.
 	//
-	// [ffc]: Not used - set `FFCF_TRANS` in [ffc::Flags] instead.
+	// [ffc]: Only `DS_PHANTOM` is used, which draws it as the `FFCF_TRANS` flag in [ffc::Flags] does.
 	//
 	// @value [enum DrawStyle]
 
@@ -394,7 +389,6 @@ class sprite {
 	//
 	// A sprite that is invisible because of [InvisibleTimer] still emits light.
 	//
-	// [ffc]: Not used. FFCs do not emit light.
 	// [Hero]: No light is emitted while the Hero is invisible.
 	// [npc]: No light is emitted while the enemy is drawn cloaked.
 	// [lweapon], [eweapon]: No light is emitted by exploding bombs and sword beam shards.
@@ -405,23 +399,20 @@ class sprite {
 	// The offset of the light emitted by this sprite, in pixels.
 	// Positive offset goes in the [Dir], while negative is opposite of [Dir].
 	//
-	// [ffc]: Not used.
-	//
 	// @zasm_var SPRITE_LIGHT_OFFSET
 	internal int LightOffset;
 	
 	// The sprite has no collision for this many frames.
 	// If < 0, does not run out.
 	//
-	// [ffc], [portal]: Not used.
+	// [ffc]: Counts down, but has no effect.
+	// [portal]: Not used.
 	//
 	// @versionadded 3.0
 	// @zasm_var SPRITE_NOCOLL_CLK
 	internal int NoCollisionTimer;
 
 	// The shape of light emitted by this sprite.
-	//
-	// [ffc]: Not used.
 	//
 	// @value [enum LightShape]
 	// @zasm_var SPRITE_LIGHT_SHAPE

@@ -41,6 +41,10 @@ void ffcdata::draw_ffc(BITMAP* dest, int32_t xofs, int32_t yofs, bool overlay)
 
 	if (flags&ffc_changer) return;
 	#ifdef IS_PLAYER
+	// Like other sprites, an invisible ffc still emits light.
+	if (!screenscrolling)
+		handle_sprlighting();
+	if (invis_timer) return;
 	if(combobuf[data].animflags & AF_EDITOR_ONLY) return;
 	if ((flags&ffc_lensinvis) && lensclk) return; //If lens is active and ffc is invis to lens, don't draw
 	if ((flags&ffc_lensvis) && !lensclk) return; //If FFC does not require lens, or lens is active, draw
@@ -64,6 +68,10 @@ void ffcdata::draw_ffc(BITMAP* dest, int32_t xofs, int32_t yofs, bool overlay)
 	}
 	#endif
 	
+	// The parameters hide the sprite's own draw offset, which scripts set.
+	xofs += this->xofs.getInt();
+	yofs += draw_yofs;
+
 #ifdef IS_PLAYER
 	int32_t tx = x + xofs - viewport.x;
 	int32_t ty = y + yofs - viewport.y;
@@ -72,7 +80,7 @@ void ffcdata::draw_ffc(BITMAP* dest, int32_t xofs, int32_t yofs, bool overlay)
 	int32_t ty = y + yofs;
 #endif
 
-	if(flags&ffc_trans)
+	if ((flags&ffc_trans) || drawstyle == 1)
 	{
 		overcomboblocktranslucent(dest, tx, ty, data, cset, txsz, tysz,128);
 	}

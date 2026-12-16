@@ -63,6 +63,11 @@ public:
 	bool script_wait_draw;
 	int8_t layer = 1;
 	
+	// The vertical draw offset that scripts set. A sprite's `yofs` also holds the playing field
+	// offset of when the sprite was made, which is no longer right for a ffc once that offset
+	// changes (ffcs are made when the quest loads), so a ffc keeps its own.
+	int32_t draw_yofs = 0;
+
 	ffcdata() = default;
 	virtual void solid_update(bool push = true) override;
 	// Note: If you use this to clear a ffc during gameplay, you must also call zc_ffc_set(ffc, 0)

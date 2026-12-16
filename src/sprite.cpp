@@ -164,6 +164,10 @@ void sprite::post_animate()
 {
 	updateSolid();
 	solid_update();
+	tick_timers();
+}
+void sprite::tick_timers()
+{
 	if (invis_timer > 0)
 		--invis_timer;
 	if (script_no_colldet > 0)

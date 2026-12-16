@@ -168,6 +168,8 @@ public:
     virtual void drawcloaked2(BITMAP* dest);                // top layer for special needs
     virtual bool animate(int32_t index);
 	virtual void post_animate();
+	// Counts down InvisibleTimer and NoCollisionTimer.
+	void tick_timers();
 	virtual void on_freeze() {}
 	virtual void on_unfreeze() {}
 	//virtual void solid_push(solid_object* pusher);

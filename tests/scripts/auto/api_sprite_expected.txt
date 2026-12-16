@@ -1,0 +1,957 @@
+stderr:
+
+Compiling 'api_sprite.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 8,
+    "symbols": 47,
+    "identifiers": 200,
+    "elided": true
+  }
+}
+
+zasm:
+
+MARK_TYPE_REG GD1 0.0009; void run() Body Start
+SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
+QUIT; void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 100 0
+STORE_OBJECT D2 0.0002
+LOAD D2 0.0002; InlineFunc[void Game::GetSaveName(char32[])] Params
+GETSAVENAME D2; InlineFunc[void Game::GetSaveName(char32[])] Body
+ALLOCATEMEMV D2 19 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] Running %s\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0.0002; InlineFunc[int Game::GetGenericScript(char32[])] Params
+GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 -1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 34 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+LOAD D2 0.0001; InlineFunc[genericdata Game::LoadGenericData(int)] Params
+LOADGENERICDATA D2; InlineFunc[genericdata Game::LoadGenericData(int)] Body Start
+SETR D2 REFGENERICDATA; InlineFunc[genericdata Game::LoadGenericData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFGENERICDATA
+SETR GENDATARUNNING D2
+LOAD D2 0; while() Test
+PUSHR D2
+POP REFGENERICDATA
+SETR D2 GENDATARUNNING
+COMPAREV D2 0
+GOTOCMP 60 ==; Test 'while'
+PUSHR D4; while() Body Start
+CALLFUNC 0.0252; UsrFunc[void DrawLabel()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
+GOTO 49; while() End
+CALLFUNC 0.0111; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; void run() Body Start
+PUSHR D4
+PUSHV 0; UsrFunc[void Init(int)] Params
+CALLFUNC 0.0089; UsrFunc[void Init(int)] Call
+POP D4
+SETV D2 32
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 32
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+PUSHR D4
+CALLFUNC 0.0351; UsrFunc[void testFFC()] Call
+POP D4
+CALLFUNC 0.0111; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; Func[void Init(int)] Body Start
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
+PUSHR D2
+PUSHVARGV 5
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 108 ==; Test 'if'
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
+LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End
+NOP
+POP D5
+RETURNFUNC; Func[void Init(int)] Body End
+SETR D4 SP2; Func[void End()] Body Start
+ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] done\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void End()] Body End
+SETR D4 SP2; Func[void AssertEqual(int, int, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 142 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End
+PUSHARGSV 0 0.0002; Func[combodata setupCombo(int, int)] Body Start
+SETR D4 SP2
+LOAD D2 0.0003; InlineFunc[combodata Game::LoadComboData(int)] Params
+LOADCOMBODATAR D2; InlineFunc[combodata Game::LoadComboData(int)] Body Start
+SETR D2 REFCOMBODATA; InlineFunc[combodata Game::LoadComboData(int)] Body End
+STORE D2 0.0001
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODTYPE D2
+SETV D2 12; InlineFunc[combodata Game::LoadComboData(int)] Params
+LOADCOMBODATAR D2; InlineFunc[combodata Game::LoadComboData(int)] Body Start
+SETR D2 REFCOMBODATA; InlineFunc[combodata Game::LoadComboData(int)] Body End
+PUSHR D2
+POP REFCOMBODATA
+SETR D2 COMBODTILE
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODTILE D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODWALK D2
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 16
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 206 ==; for() TestFail?
+SETV D2 0; for() Body Start
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+LOAD D2 0
+PUSHR D2
+POP D0
+POP D2
+POP REFCOMBODATA
+SETR COMBODUSRFLAGARR D2; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 185; for() End
+NOP
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 24
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 229 ==; for() TestFail?
+SETV D2 0; for() Body Start
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+LOAD D2 0
+PUSHR D2
+POP D0
+POP D2
+POP REFCOMBODATA
+SETR COMBODATTRIBUTES D2; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 208; for() End
+NOP
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODNUMTRIGGERS D2
+LOAD D2 0.0001; return Start
+POPARGS D5 0.0004; return End
+RETURNFUNC; Func[combodata setupCombo(int, int)] Body End
+SETR D4 SP2; Func[void Label(char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0
+SET_OBJECT GD1 D2 0.0009
+SETV D2 0
+SET_OBJECT GD2 D2 0.0009
+REF_REMOVE 0
+POP D5
+RETURNFUNC; Func[void Label(char32[])] Body End
+SETR D4 SP2; Func[void DrawLabel()] Body Start
+SETR D2 GD1; unless() Test
+COMPAREV D2 0
+GOTOCMP 285 ==; Test 'unless' AND return (Void) AND unless() Body
+NOP
+SETV D2 0.0001
+PUSHR D2
+POP D2
+SETR SCREEN_DRAW_ORIGIN D2
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+PUSHARGSV 2 0.0003
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD1
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 284 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
+RETURNFUNC; Func[void DrawLabel()] Body End
+SETR D4 SP2; Func[void phase(char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+ALLOCATEMEMV D2 12 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[phase] %s\n"
+PUSHR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+SETV D2 3; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+REF_REMOVE 0
+POP D5
+RETURNFUNC; Func[void phase(char32[])] Body End
+PUSHV 0; Func[ffc makeFFC()] Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 100; UsrFunc[combodata setupCombo(int, int)] Params Start
+PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
+CALLFUNC 0.0146; UsrFunc[combodata setupCombo(int, int)] Call
+POP D4
+SETV D2 1; InlineFunc[ffc screendata::LoadFFC(int)] Params
+LOAD_FFC D2; InlineFunc[ffc screendata::LoadFFC(int)] Body
+STORE D2 0
+SETV D2 100
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFFFC
+SETR DATA D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_CSET D2
+SETV D2 96
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 64
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+LOAD D2 0; return Start
+POP D5; return End
+RETURNFUNC; Func[ffc makeFFC()] Body End
+PUSHARGSV 0 0.0002; Func[void testFFC()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 4 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "ffc"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.0242; UsrFunc[void Label(char32[])] Call
+PEEK D4
+ALLOCATEMEMV D2 14 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: none (a)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+PEEK D4
+CALLFUNC 0.0302; UsrFunc[ffc makeFFC()] Call
+POP D4
+STORE D2 0.0001
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X_OFFSET
+PUSHV 0
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "DrawXOffset default"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y_OFFSET
+PUSHV 0
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "DrawYOffset default"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV 0
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "InvisibleTimer default"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_DRAW_STYLE
+PUSHV 0
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "DrawStyle default"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+ALLOCATEMEMV D2 15 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: plain (b)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 16
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X_OFFSET D2
+SETV D2 -8
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y_OFFSET D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X_OFFSET
+PUSHV 16
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "DrawXOffset"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y_OFFSET
+PUSHV -8
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "DrawYOffset"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+ALLOCATEMEMV D2 21 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: draw offset (c)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 96
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "X kept"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 64
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Y kept"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X_OFFSET D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y_OFFSET D2
+SETV D2 112
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 56
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+PUSHR D4
+ALLOCATEMEMV D2 23 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: moved instead (c)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 96
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 64
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 3
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV 2
+ALLOCATEMEMV D2 27 0
+WRITEPODSTRING D2 "InvisibleTimer counts down"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 2; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV 0
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "InvisibleTimer runs out"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_NOCOLL_CLK D2
+SETV D2 2; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_NOCOLL_CLK
+PUSHV 0
+ALLOCATEMEMV D2 26 0
+WRITEPODSTRING D2 "NoCollisionTimer runs out"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -2
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+PUSHR D4
+ALLOCATEMEMV D2 19 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: invisible (a)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV -2
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "InvisibleTimer negative"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 4
+PUSHR D2
+POP D0
+POP D2
+POP REFFFC
+SETR FFFLAGSD D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+SETV D2 2; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV 0
+ALLOCATEMEMV D2 31 0
+WRITEPODSTRING D2 "InvisibleTimer when stationary"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 4
+PUSHR D2
+POP D0
+POP D2
+POP REFFFC
+SETR FFFLAGSD D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_DRAW_STYLE D2
+PUSHR D4
+ALLOCATEMEMV D2 32 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: draw style translucent (d)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_DRAW_STYLE D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+POP REFFFC
+SETR FFFLAGSD D2
+PUSHR D4
+ALLOCATEMEMV D2 26 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: flag translucent (d)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+POP REFFFC
+SETR FFFLAGSD D2
+SETV D2 120
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 64
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 1
+PUSHR D2
+SETV D2 237
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+SETR D2 LIT
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+POP D2
+CASTBOOLI D2
+SETR LIT D2
+PUSHR D4
+ALLOCATEMEMV D2 14 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: dark (e)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 40
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_LIGHT_RADIUS D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_LIGHT_SHAPE D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_LIGHT_RADIUS
+PUSHV 40
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "LightRadius"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0118; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+ALLOCATEMEMV D2 15 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: light (f)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 -2
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+PUSHR D4
+ALLOCATEMEMV D2 30 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: light when invisible (g)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 581
+PUSHR D2
+POP D0
+SETR D2 FFRULE
+STORE D2 0
+SETV D2 7
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFFFC
+SETR FFCLAYER D2
+SETV D2 0
+PUSHR D2
+SETV D2 581
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+PUSHR D4
+ALLOCATEMEMV D2 26 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: light on layer 7 (g)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETV D2 1
+PUSHR D2
+SETV D2 581
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+PUSHR D4
+ALLOCATEMEMV D2 43 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: light on layer 7, old layer order (g)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+LOAD D2 0
+PUSHR D2
+SETV D2 581
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFFFC
+SETR FFCLAYER D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_LIGHT_RADIUS D2
+PUSHR D4
+ALLOCATEMEMV D2 19 0; UsrFunc[void phase(char32[])] Params Start
+WRITEPODSTRING D2 "ffc: light off (e)"
+PUSHR D2; UsrFunc[void phase(char32[])] Params End
+CALLFUNC 0.0286; UsrFunc[void phase(char32[])] Call
+POP D4
+SETR D2 LIT
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+POP D2
+CASTBOOLI D2
+SETR LIT D2
+SETV D2 32
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 32
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFFFC
+SETR DATA D2
+POPARGS D5 0.0002
+RETURNFUNC; Func[void testFFC()] Body End

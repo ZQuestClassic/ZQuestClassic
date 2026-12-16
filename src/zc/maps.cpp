@@ -3862,15 +3862,18 @@ void update_freeform_combos()
 			if(thisffc.flags&ffc_changer)
 				return;
 				
-			// Stationary?
-			if(thisffc.flags&ffc_stationary)
-				return;
-				
 			// Frozen because Hero's holding up an item?
 			if(Hero.getHoldClk()>0 && (thisffc.flags&ffc_ignoreholdup)==0)
 				return;
 			
 			if (thisffc.is_beyond_viewport_suspend_range())
+				return;
+
+			// Other sprites do this in sprite::post_animate.
+			thisffc.tick_timers();
+
+			// Stationary?
+			if(thisffc.flags&ffc_stationary)
 				return;
 				
 			// Check for changers
@@ -4906,6 +4909,20 @@ void calc_darkroom_ffcs(mapscr* scr, int offx, int offy)
 	}
 }
 
+// A ffc emits its light when it is drawn (see ffcdata::draw_ffc), but those on layer 7 are drawn
+// after the darkness is, which is too late. So this emits theirs, for before the darkness is drawn.
+static void emit_layer_7_ffc_lights()
+{
+	if (!show_ffcs || screenscrolling)
+		return;
+
+	for_every_ffc([&](const ffc_handle_t& ffc_handle) {
+		ffcdata& ffc = *ffc_handle.ffc;
+		if (ffc.layer == 7 && ffc.data && !(ffc.flags & ffc_changer))
+			ffc.handle_sprlighting();
+	});
+}
+
 struct nearby_screen_t
 {
 	int screen;
@@ -5937,6 +5954,7 @@ void draw_screen(bool showhero, bool runGeneric, bool drawPassiveSubscreenSepara
 		});
 		if(showhero)
 			Hero.calc_darkroom_hero(0, -playing_field_offset);
+		emit_layer_7_ffc_lights();
 		for_every_nearby_screen(nearby_screens, [&](screen_handles_t screen_handles, int, int offx, int offy) {
 			mapscr* base_scr = screen_handles[0].base_scr;
 			if (!is_dark(base_scr))
