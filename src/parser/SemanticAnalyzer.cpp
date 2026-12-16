@@ -927,7 +927,13 @@ void SemanticAnalyzer::caseScript(ASTScript& host, void* param)
 
 void SemanticAnalyzer::caseClass(ASTClass& host, void* param)
 {
-	UserClass& user_class = host.user_class ? *host.user_class : *(host.user_class = program.addClass(host, *scope, nullptr, this));
+	if (!host.user_class)
+	{
+		UserClass* base_class = nullptr;
+		resolve_extends(host, base_class, true);
+		host.user_class = program.addClass(host, *scope, base_class, this);
+	}
+	UserClass& user_class = *host.user_class;
 	if (breakRecursion(host)) return;
 	string name = user_class.getName();
 	

@@ -221,19 +221,12 @@ void RegistrationVisitor::caseClass(ASTClass& host, void* param)
 {
 	auto& parsed_comment = host.getParsedComment();
 	UserClass* base_class = nullptr;
-	if (auto parent_class_name = parsed_comment.get_tag("extends"))
+	if (!host.user_class && !resolve_extends(host, base_class, false))
 	{
-		ASTExprIdentifier ident{};
-		ident.components.push_back(*parent_class_name);
-		if (auto type = lookupDataType(*scope, ident, nullptr))
-		{
-			if (auto custom_type = dynamic_cast<const DataTypeCustom*>(type); custom_type)
-				base_class = custom_type->getUsrClass();
-		}
-		else
-		{
-			handleError(CompileError::BadInternal(&host, fmt::format("Unknown class \"{}\" in @extends", *parent_class_name)));
-		}
+		// The parent class may be defined later on (for example, in a file that is
+		// included after this one), so try again on the next pass. If it never
+		// shows up, SemanticAnalyzer::caseClass reports the error.
+		return;
 	}
 
 	if (!host.user_class)

@@ -1,0 +1,45 @@
+stderr:
+
+Compiling 'errors_extends.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+errors_extends.zs Line 2 @ Columns 7-12 - Error S105: Unknown class "does_not_exist" in @extends
+
+1    // @extends does_not_exist
+2    class child
+           ^~~~~
+
+
+Failure!
+Compile finished with exit code '105' (compiled with errors)
+
+stdout:
+
+{
+  "success": false,
+  "code": 105,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 1,
+          "character": 6
+        },
+        "end": {
+          "line": 1,
+          "character": 11
+        }
+      },
+      "severity": 1,
+      "message": "S105: Unknown class \"does_not_exist\" in @extends"
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 2,
+    "symbols": 1,
+    "identifiers": 1,
+    "elided": true
+  }
+}

@@ -20,6 +20,11 @@ namespace ZScript
 		// Visitor Cases
 		void caseDataEnum(ASTDataEnum& host, void* param = NULL);
 		
+		// Finds the class named by a class's @extends tag. Returns false if the tag
+		// names a class that is not defined (yet), and also logs an error if
+		// `report_error` is set. `base_class` is null if there is no @extends tag.
+		bool resolve_extends(ASTClass& host, UserClass*& base_class, bool report_error);
+		
 		// Annotation Helpers
 		map<string, ASTAnnotation*> validate_annotation_keys(ASTAnnotationList& annot_list,
 			vector<string> const& expected, string const& object_type_name);

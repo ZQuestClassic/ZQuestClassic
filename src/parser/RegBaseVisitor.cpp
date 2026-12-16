@@ -15,6 +15,27 @@ RegBaseVisitor::RegBaseVisitor(Program& program)
 	: RecursiveVisitor(program)
 {}
 
+bool RegBaseVisitor::resolve_extends(ASTClass& host, UserClass*& base_class, bool report_error)
+{
+	base_class = nullptr;
+	auto parent_class_name = host.getParsedComment().get_tag("extends");
+	if (!parent_class_name)
+		return true;
+
+	ASTExprIdentifier ident{};
+	ident.components.push_back(*parent_class_name);
+	if (auto type = lookupDataType(*scope, ident, nullptr))
+	{
+		if (auto custom_type = dynamic_cast<const DataTypeCustom*>(type); custom_type)
+			base_class = custom_type->getUsrClass();
+		return true;
+	}
+
+	if (report_error)
+		handleError(CompileError::BadInternal(&host, fmt::format("Unknown class \"{}\" in @extends", *parent_class_name)));
+	return false;
+}
+
 static string var_custom_export_type_name(var_custom_export_type val)
 {
 	switch (val)

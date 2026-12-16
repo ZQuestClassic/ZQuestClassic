@@ -1,0 +1,79 @@
+stderr:
+
+Compiling 'extends_order.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 10,
+    "symbols": 12,
+    "identifiers": 22,
+    "elided": true
+  }
+}
+
+zasm:
+
+QUIT; void run() Body
+PUSHV 0; void run() Body Start
+SETR D4 SP2
+PUSHR CLASS_THISKEY
+PUSHR D4
+CALLFUNC 0.0031; ClassFunc[child child::child()] Constructor Call
+POP D4
+POP CLASS_THISKEY
+STORE_OBJECT D2 0
+ALLOCATEMEMV D2 7 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "%d %d\n"
+PUSHR D2
+PUSHVARGSTACK; ClassFunc[int parent::sum()] Vargs
+PUSHR CLASS_THISKEY
+PUSHR D4
+LOAD D2 0; ClassFunc[int parent::sum()] Params Start
+SETR CLASS_THISKEY D2; ClassFunc[int parent::sum()] Params End
+CALLFUNC 0.0046; ClassFunc[int parent::sum()] Call
+POP D4
+POP CLASS_THISKEY
+POPVARGSTACK
+PUSHVARGR D2
+LOAD D2 0
+ZCLASS_READ D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+REF_REMOVE 0
+POP D5
+RETURNFUNC; void run() Body End
+SETV D2 0; Func[child child::child()] Body Start
+SETR CLASS_THISKEY2 CLASS_THISKEY
+ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}
+REF_INC -0.0001
+SETR D4 SP2
+PUSHR CLASS_THISKEY2
+SETV D2 1
+ZCLASS_WRITE CLASS_THISKEY 0
+SETV D2 2
+ZCLASS_WRITE CLASS_THISKEY 0
+REF_AUTORELEASE CLASS_THISKEY
+REF_DEC -0.0001
+SETR D2 CLASS_THISKEY
+POP CLASS_THISKEY
+RETURNFUNC; Func[child child::child()] Body End
+REF_INC -0.0001; Func[int parent::sum()] Body Start
+SETR D4 SP2
+ZCLASS_READ CLASS_THISKEY 0; return Start
+ADDV D2 10
+REF_DEC -0.0001; return End
+RETURNFUNC; Func[int parent::sum()] Body End
