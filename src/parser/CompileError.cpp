@@ -292,6 +292,20 @@ bool CompileError::isForInputScript() const
 	return false;
 }
 
+bool CompileError::isReportedAsDiagnostic() const
+{
+	if (isForInputScript())
+		return true;
+
+	// These only repeat an error that is reported on its own: errors with no
+	// location (ex: "Can't parse the main buffer!"), and the error that an
+	// included file failed to parse.
+	if (!isStrict() || !pimpl_ || !pimpl_->getSource() || getId() == Id::idCantParseImport)
+		return false;
+
+	return true;
+}
+
 bool CompileError::isStrict() const
 {
 	if (!pimpl_) return true;
@@ -374,6 +388,7 @@ Diagnostic CompileError::toDiagnostic(std::string const* inf) const
 		{
 			diagnostic.range.start = {0, 0};
 			diagnostic.range.end = {0, 9999999};
+			diagnostic.message = fmt::format("Error in {}:\n{}", location.asString(), diagnostic.message);
 		}
 	}
 
@@ -414,7 +429,7 @@ CompileError::CompileError(CompileError::Impl* pimpl) : pimpl_(pimpl) {}
 void ZScript::log_error(CompileError const& error)
 {
 	zconsole_error("%s", error.toString().c_str());
-	if (current_diagnostics && error.isForInputScript())
+	if (current_diagnostics && error.isReportedAsDiagnostic())
 	{
 		auto diagnostic = error.toDiagnostic(nullptr);  
 		current_diagnostics->push_back(diagnostic);
@@ -446,6 +461,6 @@ void SimpleCompileErrorHandler::handleError(CompileError const& error, std::stri
 		else zconsole_warn("%s",error.toString().c_str());
 	}
 
-	if (error.isForInputScript())
+	if (error.isReportedAsDiagnostic())
 		result_->diagnostics.push_back(error.toDiagnostic(inf));
 }

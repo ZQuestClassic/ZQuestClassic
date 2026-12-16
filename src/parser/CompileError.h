@@ -107,6 +107,10 @@ namespace ZScript
 		// Get id if a valid instance.
 		std::optional<Id> getId() const;
 		bool isForInputScript() const;
+		// Errors in the input script, plus errors (not warnings) in any other file.
+		// The latter are placed at the start of the input script, since an editor
+		// can't point at them otherwise.
+		bool isReportedAsDiagnostic() const;
 		// Get if strict (an error), or not (a warning).
 		bool isStrict() const;
 		std::string toString() const;

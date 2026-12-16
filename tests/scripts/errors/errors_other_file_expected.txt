@@ -1,0 +1,46 @@
+stderr:
+
+Compiling 'errors_other_file.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+errors_other_file.zh Line 3 @ Columns 2-12 - Error S009: Variable undeclared has not been declared.
+
+1    void fn()
+2    {
+3        undeclared = 1;
+         ^~~~~~~~~~
+
+
+Failure!
+Compile finished with exit code '9' (compiled with errors)
+
+stdout:
+
+{
+  "success": false,
+  "code": 9,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 0
+        },
+        "end": {
+          "line": 0,
+          "character": 9999999
+        }
+      },
+      "severity": 1,
+      "message": "Error in errors_other_file.zh Line 3 @ Columns 2-12:\nS009: Variable undeclared has not been declared."
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 1,
+    "symbols": 3,
+    "identifiers": 3,
+    "elided": true
+  }
+}

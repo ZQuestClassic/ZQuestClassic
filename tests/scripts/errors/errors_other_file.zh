@@ -1,0 +1,4 @@
+void fn()
+{
+	undeclared = 1;
+}

@@ -1,0 +1,51 @@
+stderr:
+
+Compiling 'errors_other_file_syntax.zs'
+Pass 1: Parsing
+syntax error, unexpected SEMICOLON [errors/errors_other_file_syntax.zh Line 3 Column 11 ';']
+errors_other_file_syntax.zs Line 2 @ Columns 1-45 - Error P001: Included file 'errors/errors_other_file_syntax.zh' encountered an error.
+
+1    // A syntax error in an included file is reported at the start of this file.
+2    #include "errors/errors_other_file_syntax.zh"
+     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+Failure!
+Compile finished with exit code '-1' (compiled with warnings)
+
+stdout:
+
+{
+  "success": false,
+  "code": -1,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 0
+        },
+        "end": {
+          "line": 0,
+          "character": 9999999
+        }
+      },
+      "severity": 1,
+      "message": "Error in errors_other_file_syntax.zh Line 3 @ Columns 10-11:\nsyntax error, unexpected SEMICOLON"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 1,
+          "character": 0
+        },
+        "end": {
+          "line": 1,
+          "character": 44
+        }
+      },
+      "severity": 1,
+      "message": "P001: Included file 'errors/errors_other_file_syntax.zh' encountered an error."
+    }
+  ]
+}

@@ -79,7 +79,19 @@ void zparser_error_out(std::string message, ZScript::LocationData const& err_loc
 {
 	zscript_error_out = true;
 
-	if (!current_diagnostics || curfilename != input_script_filename) return;
+	if (!current_diagnostics) return;
+
+	// A syntax error in another file is placed at the start of the input script,
+	// since an editor can't point at it otherwise.
+	if (curfilename != input_script_filename)
+	{
+		auto& diag = current_diagnostics->emplace_back();
+		diag.severity = DiagnosticSeverity::Error;
+		diag.message = fmt::format("Error in {}:\n{}", err_loc.asString(), message);
+		diag.range.start = {0, 0};
+		diag.range.end = {0, 9999999};
+		return;
+	}
 
 	std::string context = getErrorContext(err_loc);
 	if (!context.empty())

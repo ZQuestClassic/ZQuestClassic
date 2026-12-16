@@ -116,6 +116,20 @@ stdout:
     {
       "range": {
         "start": {
+          "line": 0,
+          "character": 0
+        },
+        "end": {
+          "line": 0,
+          "character": 9999999
+        }
+      },
+      "severity": 1,
+      "message": "Error in namespace_options_import_err.zs Line 9 @ Columns 8-10:\nS102: Function 'fn' is not void, and must return a value!"
+    },
+    {
+      "range": {
+        "start": {
           "line": 28,
           "character": 7
         },

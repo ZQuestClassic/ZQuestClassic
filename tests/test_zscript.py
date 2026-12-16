@@ -43,6 +43,19 @@ sys.path.append(str((root_dir / 'scripts').absolute()))
 import run_target
 
 
+def strip_scripts_dir(text: str) -> str:
+    """Makes the paths of included test scripts relative, with forward slashes, since they
+    differ per machine.
+
+    The folder is matched as written natively, with forward slashes, and escaped as in JSON.
+    """
+    native = str(test_scripts_dir)
+    for folder in {native, test_scripts_dir.as_posix(), json.dumps(native)[1:-1]}:
+        pattern = re.escape(folder) + r'(?:\\\\|[\\/])([^\s\'"\]]+)'
+        text = re.sub(pattern, lambda m: re.sub(r'\\\\|\\', '/', m.group(1)), text)
+    return text
+
+
 def strip_node_ids(zasm: str) -> str:
     """Drops the node ids from ZASM comments: `if() #390 Test` becomes `if() Test`.
 
@@ -156,6 +169,8 @@ class TestZScript(ZCTestCase):
         )
         stderr = p.stderr.replace(str(script_path), script_path.name).strip()
         stdout = p.stdout.replace(str(script_path), script_path.name)
+        stderr = strip_scripts_dir(stderr)
+        stdout = strip_scripts_dir(stdout)
 
         def recursive_len(l):
             if not l:
