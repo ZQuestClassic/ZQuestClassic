@@ -104,6 +104,7 @@ class Audio {
 	// @zasm_var AUDIOPAN
 	internal int PanStyle;
 
+	// @versionadded 2.55.2
 	// @zasm_var GETMIDI
 	internal const int MIDI;
 	

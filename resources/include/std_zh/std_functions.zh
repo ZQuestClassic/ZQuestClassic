@@ -1201,6 +1201,8 @@ int GetLayerComboT(int layer, int pos)
 
 //A shorthand way to get a combo on the current layer.
 //Layer 0 is the screen itself.
+//
+// @versionadded 2.55.12
 int GetLayerComboE(int layer, int pos)
 {
 	if (layer < 0 || layer > 6)
@@ -3085,12 +3087,16 @@ bool GetNPCMiscFlag(npc e, int flag)
 }
 
 // Returns the total amount the player has in a counter after its respective Drain Counter is taken into account.
+//
+// @versionadded 2.55.12
 int DrainedCounter(int counter)
 {
 	return Clamp(Game->Counter[counter] + Game->DCounter[counter], 0, Game->MCounter[counter]);
 }
 
 //Takes player inputs and converts them to a direction
+//
+// @versionadded 2.55.12
 int InputToDir(bool diagonal = true)
 {
 	if(Input->Button[CB_UP]) //Up directions
@@ -3119,6 +3125,8 @@ int InputToDir(bool diagonal = true)
 }
 
 //Takes a direction and inputs it for the player.
+//
+// @versionadded 2.55.12
 void DirToInput(int dir, bool val = true)
 {
 	if(dir == DIR_UP || dir == DIR_UPLEFT || dir == DIR_UPRIGHT)
@@ -3132,6 +3140,8 @@ void DirToInput(int dir, bool val = true)
 }
 
 //Takes player inputs and converts them to a direction
+//
+// @versionadded 2.55.12
 int PressToDir(bool diagonal = true)
 {
 	if(Input->Press[CB_UP]) //Up directions
@@ -3160,6 +3170,8 @@ int PressToDir(bool diagonal = true)
 }
 
 //Takes a direction and inputs it for the player.
+//
+// @versionadded 2.55.12
 void DirToPress(int dir, bool val = true)
 {
 	if(dir == DIR_UP || dir == DIR_UPLEFT || dir == DIR_UPRIGHT)

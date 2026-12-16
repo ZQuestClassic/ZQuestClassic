@@ -31,31 +31,70 @@ enum ScrollingIndex
 	// The offset for the old screen, relative to the current viewport.
 	SCROLL_OX, SCROLL_OY,
 	// The offset for the new region's origin screen, relative to the current viewport. 
-	SCROLL_NRX, SCROLL_NRY,
+	//
+	// @versionadded 2.55.9
+	SCROLL_NRX,
+	SCROLL_NRY, // @versionadded 2.55.9
 	// The offset for the old region's origin screen, relative to the current viewport. 
-	SCROLL_ORX, SCROLL_ORY,
+	//
+	// @versionadded 2.55.9
+	SCROLL_ORX,
+	SCROLL_ORY, // @versionadded 2.55.9
 	// The delta between the new and old regions.
-	SCROLL_NEW_REGION_DELTA_X, SCROLL_NEW_REGION_DELTA_Y,
+	//
+	// @versionadded 2.55.9
+	SCROLL_NEW_REGION_DELTA_X,
+	SCROLL_NEW_REGION_DELTA_Y, // @versionadded 2.55.9
 	// The top-left coordinate of the destination screen, in the new region coordinate system.
-	SCROLL_NEW_SCREEN_X, SCROLL_NEW_SCREEN_Y,
+	//
+	// @versionadded 2.55.9
+	SCROLL_NEW_SCREEN_X,
+	SCROLL_NEW_SCREEN_Y, // @versionadded 2.55.9
 	// The top-left coordinate of the old screen, in the old region coordinate system.
-	SCROLL_OLD_SCREEN_X, SCROLL_OLD_SCREEN_Y,
+	//
+	// @versionadded 2.55.9
+	SCROLL_OLD_SCREEN_X,
+	SCROLL_OLD_SCREEN_Y, // @versionadded 2.55.9
 	// The final hero position, in the new region.
-	SCROLL_NEW_HERO_X, SCROLL_NEW_HERO_Y,
+	//
+	// @versionadded 2.55.9
+	SCROLL_NEW_HERO_X,
+	SCROLL_NEW_HERO_Y, // @versionadded 2.55.9
 	// The initial hero position at the start of scrolling, in the old region coordinate system.
-	SCROLL_OLD_HERO_X, SCROLL_OLD_HERO_Y,
+	//
+	// @versionadded 2.55.9
+	SCROLL_OLD_HERO_X,
+	SCROLL_OLD_HERO_Y, // @versionadded 2.55.9
 	// The number of screens in the new region (width and height).
-	SCROLL_NEW_REGION_SCREEN_WIDTH, SCROLL_NEW_REGION_SCREEN_HEIGHT,
+	//
+	// @versionadded 2.55.9
+	SCROLL_NEW_REGION_SCREEN_WIDTH,
+	SCROLL_NEW_REGION_SCREEN_HEIGHT, // @versionadded 2.55.9
 	// The number of screens in the old region (width and height).
-	SCROLL_OLD_REGION_SCREEN_WIDTH, SCROLL_OLD_REGION_SCREEN_HEIGHT,
+	//
+	// @versionadded 2.55.9
+	SCROLL_OLD_REGION_SCREEN_WIDTH,
+	SCROLL_OLD_REGION_SCREEN_HEIGHT, // @versionadded 2.55.9
 	// The final viewport size.
-	SCROLL_NEW_VIEWPORT_WIDTH, SCROLL_NEW_VIEWPORT_HEIGHT,
+	//
+	// @versionadded 2.55.9
+	SCROLL_NEW_VIEWPORT_WIDTH,
+	SCROLL_NEW_VIEWPORT_HEIGHT, // @versionadded 2.55.9
 	// The initial viewport size.
-	SCROLL_OLD_VIEWPORT_WIDTH, SCROLL_OLD_VIEWPORT_HEIGHT,
+	//
+	// @versionadded 2.55.9
+	SCROLL_OLD_VIEWPORT_WIDTH,
+	SCROLL_OLD_VIEWPORT_HEIGHT, // @versionadded 2.55.9
 	// The final viewport position, in the new region coorindate system.
-	SCROLL_NEW_VIEWPORT_X, SCROLL_NEW_VIEWPORT_Y,
+	//
+	// @versionadded 2.55.9
+	SCROLL_NEW_VIEWPORT_X,
+	SCROLL_NEW_VIEWPORT_Y, // @versionadded 2.55.9
 	// The initial viewport position, in the old region coorindate system.
-	SCROLL_OLD_VIEWPORT_X, SCROLL_OLD_VIEWPORT_Y
+	//
+	// @versionadded 2.55.9
+	SCROLL_OLD_VIEWPORT_X,
+	SCROLL_OLD_VIEWPORT_Y // @versionadded 2.55.9
 };
 
 // Used with [Game->MiscSprites].
@@ -571,12 +610,14 @@ class Game {
 	// `(Game->LevelStates[Game->CurLevel] & (1Lb << (5)))` will get the switch
 	// state indexed `5`.
 	//
+	// @versionadded 2.55.8
 	// @zasm_var GAMELSWITCH
 	internal long LevelStates[];
 
 	// The 256 global switch timers.
 	// -1 = on, 0 = off, > 0 = on for that many frames
 	//
+	// @versionadded 2.55.8
 	// @zasm_var GAMEGSWITCH
 	internal int GlobalStates[];
 
@@ -1261,6 +1302,7 @@ class Game {
 	// 
 	// If the given screen is not valid, then the return value of this function is falsy.
 	//
+	// @versionadded 2.55.8
 	// @zasm
 	//   POP D3
 	//   POP D2
@@ -1271,6 +1313,7 @@ class Game {
 	//
 	// To convert an `x, y` pixel coordinate to a combo pos with [ComboAt].
 	//
+	// @versionadded 2.55.8
 	// @versionchanged 2.55.17 Did not work before this version.
 	// @zasm
 	//   POP D3
@@ -1297,6 +1340,7 @@ class Game {
 	// If the given screen is not valid, or the player is not currently scrolling, then
 	// the return value of this function is falsy.
 	//
+	// @versionadded 2.55.8
 	// @zasm
 	//   POP D3
 	//   POP D2

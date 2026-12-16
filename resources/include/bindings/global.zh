@@ -175,6 +175,7 @@ internal void Trace(long val);
 // value.
 //
 // @deprecated_alias TraceB
+// @versionadded 2.55.16
 // @zasm
 //   POP D2
 //   TRACE2R D2
@@ -185,6 +186,7 @@ internal void Trace(bool val);
 //
 // To print a string without an extra newline, use [TraceS].
 //
+// @versionadded 2.55.11
 // @zasm
 //   POP D2
 //   TRACE6 D2
@@ -1017,6 +1019,7 @@ internal int ComboAt(int x, int y);
 //
 // Coordinates outside the bounds of the current [Region] are clamped.
 //
+// @versionadded 2.55.9
 // @zasm
 //   POP D0
 //   POP D1
@@ -1081,6 +1084,8 @@ internal void GC();
 // ```
 // bool v = ReadBitflags(cd->TrigSpawnItemPickup, IP_TRIGGERSECRETS);
 // ```
+//
+// @versionadded 2.55.10
 bool ReadBitflags<T>(T bitflags, T flag)
 {
 	return bitflags & flag;
@@ -1092,6 +1097,8 @@ bool ReadBitflags<T>(T bitflags, T flag)
 // ```
 // cd->TrigSpawnItemPickup = AdjustBitflags(cd->TrigSpawnItemPickup, IP_TRIGGERSECRETS, true);
 // ```
+//
+// @versionadded 2.55.10
 T AdjustBitflags<T>(T bitflags, T flag, bool value)
 {
 	if (value)

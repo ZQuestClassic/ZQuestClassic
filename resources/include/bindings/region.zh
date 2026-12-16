@@ -38,7 +38,7 @@ void SetRegion(int map, int origin_screen, int width, int height, int region_id)
 //
 // Access with `Region->`.
 //
-// @versionadded 2.55.9 Added for compatability. Variables never vary (besides [Region->OriginScreenIndex])
+// @versionadded 2.55.0 Added for compatability. Variables never vary (besides [Region->OriginScreenIndex])
 // @versionchanged 3.0 Fully implemented
 // @tutorial /tutorials/z3_user_guide
 class Region {
@@ -77,6 +77,7 @@ class Region {
 	// The index of the top-left screen in the current region.
 	// This is the same as [Game->CurScreen].
 	//
+	// @versionadded 2.55.3
 	// @zasm_var REGION_ORIGIN_SCREEN
 	internal const int OriginScreenIndex;
 

@@ -16,6 +16,8 @@ enum WipeEffect
 // Determines how to interpret coordinates given to [Screen] draw functions.
 //
 // Examples: https://docs.zquestclassic.com/zscript/lang/examples/draw_origin
+//
+// @versionadded 2.55.9
 enum DrawOrigin
 {
 	// When in a scrolling region (or scrolling to/from one), this is equal to [DRAW_ORIGIN_REGION].
@@ -85,6 +87,8 @@ enum SpriteList
 };
 
 // Screen flags, used with [Screen->Flag] and [mapdata::Flag].
+//
+// @versionadded 2.55.10
 enum ScreenFlag
 {
 	// Room type
@@ -1185,6 +1189,7 @@ class screendata {
 	//
 	// [screen] must be a valid screen within the current [Region].
 	//
+	// @versionadded 2.55.8
 	// @zasm
 	//   POP D3
 	//   POP D2
@@ -1686,6 +1691,7 @@ class screendata {
 	//
 	// Temporary only, for permanent use [Game->LoadTempScreen] and [mapdata::State].
 	//
+	// @versionadded 2.55.8
 	// @zasm
 	//   POP D2
 	//   REGION_TRIGGER_SECRETS D2

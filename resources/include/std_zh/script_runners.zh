@@ -241,8 +241,9 @@ eweapon RunEWeaponScriptAt(int ID, int scriptNum, int x, int y, untyped[] args =
 	return obj;
 }
 
-DEFINE MIN_ITEMDATASCRIPT = 1;
-DEFINE MAX_ITEMDATASCRIPT = 255;
+DEFINE MIN_ITEMDATASCRIPT = 1; // @versionadded 2.55.13
+DEFINE MAX_ITEMDATASCRIPT = 255; // @versionadded 2.55.13
+// @versionadded 2.55.13
 int CheckItemDataScript(char32[] scriptname)
 {
 	int id = Game->GetItemScript(scriptname);
