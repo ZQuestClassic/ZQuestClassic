@@ -4,7 +4,7 @@
 // A warp that keeps the sprites updates the screen of every kept sprite, so it refers to a screen
 // in the new region. The Magic Mirror's portal is not kept: the new screen loads it again, already
 // on the right screen. It was updated all the same once a script had a pointer to it, which put it
-// on the wrong screen.
+// on the wrong screen. So was the portal of any other saved portal.
 generic script bug_mirror_portal_kept_sprites_screen
 {
 	const int CMB_WARP = 3310;
@@ -37,6 +37,15 @@ generic script bug_mirror_portal_kept_sprites_screen
 		portal m = Screen->LoadPortal(-1);
 		Test::Assert(m, "mirror portal");
 
+		// So is the portal of a saved portal a script made.
+		savedportal other = Game->CreateSavedPortal();
+		other->SrcDMap = Test::TestingDmap;
+		other->SrcScreen = 3;
+		other->DestDMap = Test::TestingDmap;
+		other->DestScreen = 0;
+		other->X = 120;
+		other->Y = 120;
+
 		Screen->Flag[SFL_WARP_SPRITE_CARRYOVER] = true;
 		Screen->SideWarpType[0] = WT_IWARP;
 		Screen->SideWarpDMap[0] = Test::TestingDmap;
@@ -54,6 +63,10 @@ generic script bug_mirror_portal_kept_sprites_screen
 		Test::AssertEqual(m->X, 200, "portal loaded on the new screen");
 		Test::AssertEqual(m->Y, 120, "portal loaded on the new screen");
 		Test::AssertEqual(m->SpawnScreen, 3, "portal's screen after warping");
+
+		Test::AssertEqual(Screen->NumPortals, 1, "saved portal loaded on the new screen");
+		Test::AssertEqual(Screen->Portals[0]->SpawnScreen, 3, "saved portal's screen after warping");
+		other->Remove();
 
 		Test::End();
 	}

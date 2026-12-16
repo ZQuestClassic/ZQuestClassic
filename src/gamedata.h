@@ -409,9 +409,10 @@ public:
 	
 	void set_portal(int16_t destdmap, int16_t srcdmap, byte scr, int32_t x, int32_t y, word sfx, int32_t weffect, int16_t psprite);
 	void load_portal();
+	// Also loads the portals of the saved portals.
+	void load_portals();
 	void clear_portal(int32_t);
 	
-	void load_portals();
 	savedportal* getSavedPortal(int32_t uid);
 
 	bool should_show_time();

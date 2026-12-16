@@ -1128,15 +1128,9 @@ void gamedata::load_portal()
 void gamedata::load_portals()
 {
 #ifndef IS_EDITOR
-	mirror_portal.clear();
+	load_portal();
+
 	portals.clear(true);
-	
-	portal* tmp = loadportal(saved_mirror_portal);
-	if(tmp)
-	{
-		mirror_portal = *tmp;
-		delete tmp;
-	}
 	for(savedportal& saved : user_portals)
 	{
 		portal* p = loadportal(saved);
