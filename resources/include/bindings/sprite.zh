@@ -141,7 +141,8 @@ class sprite {
 	//
 	// [ffc]: Not used - set [ffc::Data] to the desired combo instead.
 	// [portal]: While [Animation] is enabled, set each frame to [portal::OriginalTile] plus [portal::AFrame].
-	// [Hero]: Set by the engine every frame - use [ScriptTile] instead.
+	// [Hero]: Set by the engine every frame unless [Animation] is false. The quest rule
+	// `qr_OLD_HERO_SCRIPT_GRAPHICS` changes this, see [ScriptTile].
 	// [itemsprite]: An item whose tile is 0 is not drawn, even if [ScriptTile] is set.
 	// [itemsprite], [npc]: Set by the engine while the sprite is falling, drowning or dying.
 	//
@@ -153,7 +154,10 @@ class sprite {
 	// Defaults to -1.
 	//
 	// [ffc]: currently not supported.
-	// [Hero]: Defaults to 0, and only a value above 0 is used (so tile 0 cannot be displayed).
+	// [Hero]: With the quest rule `qr_OLD_HERO_SCRIPT_GRAPHICS` (on for older quests):
+	// this defaults to 0 and only a value above 0 is used (so tile 0 cannot be displayed), the
+	// attack animation still moves on from the tile, the tile and [ScriptFlip] are written to
+	// [Tile] and [Flip], and [Animation] does nothing.
 	// [npc]: May not be used by enemies made of several segments.
 	//
 	// @zasm_var SPRITE_SCRIPT_TILE
@@ -173,7 +177,8 @@ class sprite {
 	// If the sprite should be extended (large). Set to 3 to extend, 0 otherwise.
 	//
 	// [ffc]: Not used.
-	// [Hero]: Reset every frame based on current action, unless [ScriptTile] is > 0.
+	// [Hero]: Reset every frame based on current action, unless [ScriptTile] is set or
+	// [Animation] is false.
 	//
 	// @zasm_var SPRITE_EXTEND
 	internal int Extend;
@@ -281,7 +286,7 @@ class sprite {
 	// How to flip (or rotate) the sprite.
 	//
 	// [ffc]: Not used.
-	// [Hero]: Set by the engine every frame - use [ScriptFlip] instead.
+	// [Hero]: Set by the engine every frame unless [Animation] is false.
 	//
 	// @value [TransformationType|TransformationType (FLIP_ or ROT_)]
 	// @zasm_var SPRITE_FLIP
@@ -301,7 +306,9 @@ class sprite {
 	// scripts must set [Tile] to update the sprite's graphics manually.
 	// Defaults to true.
 	//
-	// [ffc], [Hero]: Not used.
+	// [ffc]: Not used.
+	// [Hero]: While false, the engine also leaves [Flip] and [Extend] alone. Not used with the
+	// quest rule `qr_OLD_HERO_SCRIPT_GRAPHICS`, see [ScriptTile].
 	//
 	// @zasm_var SPRITE_ENGINE_ANIMATE
 	internal bool Animation;

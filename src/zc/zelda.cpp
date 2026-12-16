@@ -181,9 +181,7 @@ int32_t draw_screen_clip_rect_x2=255;
 int32_t draw_screen_clip_rect_y1=0;
 int32_t draw_screen_clip_rect_y2=231;
 
-extern int32_t script_hero_sprite;
 extern int32_t script_hero_cset;
-extern int32_t script_hero_flip;
 
 bool trip=false;
 extern byte midi_suspended;
@@ -1568,8 +1566,10 @@ void init_game_vars(bool is_cont_game = false)
 	switchhook_cost_item = -1;
 	wavy=quakeclk=0;
 	if (zscriptDrawingRenderTarget) zscriptDrawingRenderTarget->SetCurrentRenderTarget(-1);
-	script_hero_sprite = 0; 
-	script_hero_flip = -1; 
+	Hero.scripttile = -1;
+	Hero.scriptflip = -1;
+	Hero.old_script_tile = 0;
+	Hero.old_script_flip = -1;
 	script_hero_cset = -1;
 	region_is_lit=darkroom=naturaldark=false;
 	Bwpn = Awpn = Xwpn = Ywpn = {};
@@ -2513,9 +2513,9 @@ void do_magic_casting()
 	    w1->fakez = HeroFakeZ();
             w1->step=4;
             //          Hero.tile=(BSZ)?32:29;
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sidewaterhold2:ls_landhold2, Hero.getDir(), zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sidewaterhold2:ls_landhold2, Hero.getDir());
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }
@@ -2531,9 +2531,9 @@ void do_magic_casting()
 	    w1->fakez = HeroFakeZ();
             w1->step=4;
             //          Hero.tile=29;
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sidewaterhold2:ls_landhold2, Hero.getDir(), zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sidewaterhold2:ls_landhold2, Hero.getDir());
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }
@@ -2543,9 +2543,9 @@ void do_magic_casting()
         
         if(castnext)
         {
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sideswimcast:ls_cast, Hero.getDir(), zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sideswimcast:ls_cast, Hero.getDir());
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }
@@ -2585,6 +2585,7 @@ void do_magic_casting()
         if(magiccastclk==0)
         {
             herotile(&ltile, &lflip, Hero.IsSideSwim()?ls_sideswimstab:ls_stab, down, zinit.heroAnimationStyle);
+            Hero.apply_old_script_graphics(ltile, lflip);
             
             if(get_qr(qr_EXPANDEDLTM))
             {
@@ -2595,9 +2596,9 @@ void do_magic_casting()
             memcpy(herotilebuf, unpackbuf, 256);
             tempx=Hero.getX();
             tempy=Hero.getY();
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sideswimpound:ls_pound, down, zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sideswimpound:ls_pound, down);
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }
@@ -2613,9 +2614,9 @@ void do_magic_casting()
         {
             Hero.setX(tempx);
             Hero.setY(tempy);
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sideswimstab:ls_stab, down, zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sideswimstab:ls_stab, down);
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }
@@ -2706,9 +2707,9 @@ void do_magic_casting()
             w1 = (weapon*)(Lwpns.spr(Lwpns.Count()-1));
             w1->step=4;
             //          Hero.tile=(BSZ)?32:29;
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sideswimcast:ls_cast, Hero.getDir(), zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sideswimcast:ls_cast, Hero.getDir());
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }
@@ -2736,9 +2737,9 @@ void do_magic_casting()
 	    w1->fakez = HeroFakeZ();
             w1->step=4;
             //          Hero.tile=29;
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sideswimcast:ls_cast, Hero.getDir(), zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sideswimcast:ls_cast, Hero.getDir());
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }
@@ -2749,9 +2750,9 @@ void do_magic_casting()
         if(castnext)
         {
             //          Hero.tile=4;
-            herotile(&Hero.tile, &Hero.flip, &Hero.extend, Hero.IsSideSwim()?ls_sidewaterhold2:ls_landhold2, Hero.getDir(), zinit.heroAnimationStyle);
+            Hero.set_state_tile(Hero.IsSideSwim()?ls_sidewaterhold2:ls_landhold2, Hero.getDir());
             
-            if(get_qr(qr_EXPANDEDLTM))
+            if(get_qr(qr_EXPANDEDLTM) && Hero.engine_sets_tile())
             {
                 Hero.tile+=Hero.getTileModifier();
             }

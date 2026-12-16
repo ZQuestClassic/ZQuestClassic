@@ -2652,6 +2652,17 @@ enum QR
 	// @versionadded 2.55.20
 	qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX,
 
+	// 'Old Hero->ScriptTile, ScriptFlip and Animation'
+	//
+	// If checked, 'Hero->ScriptTile' is 0 by default and only a tile above 0 is used, the Hero's attack animation still moves on from that tile,
+	// and 'Hero->Animation' does nothing.
+	//
+	// If unchecked, they work as they do for other sprites: 'Hero->ScriptTile' is -1 by default, any tile from 0 up is drawn exactly, and while
+	// 'Hero->Animation' is false the engine leaves the Hero's tile, flip and extend to scripts.
+	//
+	// @versionadded 3.0
+	qr_OLD_HERO_SCRIPT_GRAPHICS,
+
 	// 'Old (Buggy) ZScript Volume Access'
 	//
 	// If enabled, Audio->AdjustMusicVolume() and Audio->AdjustSFXVolume() will use their old behavior, which was bugged and wrote directly to the

@@ -3495,38 +3495,38 @@ REF_COUNT D2                                                                    
 RETURNFUNC; Func[long RefCount(untyped)] Body End                               | 3466 resources/include/bindings/global.zh:1075
 GC; Func[void GC()] Body Start                                                  | 3467 resources/include/bindings/global.zh:1080
 RETURNFUNC; Func[void GC()] Body End                                            | 3468 resources/include/bindings/global.zh:1080
-POP D2; Func[void sprite::Own(bitmap)] Body Start                               | 3469 resources/include/bindings/sprite.zh:515
-POP REFSPRITE                                                                   | 3470 resources/include/bindings/sprite.zh:515
-OBJ_OWN_BITMAP D2 0                                                             | 3471 resources/include/bindings/sprite.zh:515
-RETURNFUNC; Func[void sprite::Own(bitmap)] Body End                             | 3472 resources/include/bindings/sprite.zh:515
-POP D2; Func[void sprite::Own(paldata)] Body Start                              | 3473 resources/include/bindings/sprite.zh:523
-POP REFSPRITE                                                                   | 3474 resources/include/bindings/sprite.zh:523
-OBJ_OWN_PALDATA D2 0                                                            | 3475 resources/include/bindings/sprite.zh:523
-RETURNFUNC; Func[void sprite::Own(paldata)] Body End                            | 3476 resources/include/bindings/sprite.zh:523
-POP D2; Func[void sprite::Own(file)] Body Start                                 | 3477 resources/include/bindings/sprite.zh:531
-POP REFSPRITE                                                                   | 3478 resources/include/bindings/sprite.zh:531
-OBJ_OWN_FILE D2 0                                                               | 3479 resources/include/bindings/sprite.zh:531
-RETURNFUNC; Func[void sprite::Own(file)] Body End                               | 3480 resources/include/bindings/sprite.zh:531
-POP D2; Func[void sprite::Own(directory)] Body Start                            | 3481 resources/include/bindings/sprite.zh:539
-POP REFSPRITE                                                                   | 3482 resources/include/bindings/sprite.zh:539
-OBJ_OWN_DIR D2 0                                                                | 3483 resources/include/bindings/sprite.zh:539
-RETURNFUNC; Func[void sprite::Own(directory)] Body End                          | 3484 resources/include/bindings/sprite.zh:539
-POP D2; Func[void sprite::Own(stack)] Body Start                                | 3485 resources/include/bindings/sprite.zh:547
-POP REFSPRITE                                                                   | 3486 resources/include/bindings/sprite.zh:547
-OBJ_OWN_STACK D2 0                                                              | 3487 resources/include/bindings/sprite.zh:547
-RETURNFUNC; Func[void sprite::Own(stack)] Body End                              | 3488 resources/include/bindings/sprite.zh:547
-POP D2; Func[void sprite::Own(randgen)] Body Start                              | 3489 resources/include/bindings/sprite.zh:555
-POP REFSPRITE                                                                   | 3490 resources/include/bindings/sprite.zh:555
-OBJ_OWN_RNG D2 0                                                                | 3491 resources/include/bindings/sprite.zh:555
-RETURNFUNC; Func[void sprite::Own(randgen)] Body End                            | 3492 resources/include/bindings/sprite.zh:555
-POP D2; Func[void sprite::OwnArray(untyped)] Body Start                         | 3493 resources/include/bindings/sprite.zh:563
-POP REFSPRITE                                                                   | 3494 resources/include/bindings/sprite.zh:563
-OBJ_OWN_ARRAY D2 0                                                              | 3495 resources/include/bindings/sprite.zh:563
-RETURNFUNC; Func[void sprite::OwnArray(untyped)] Body End                       | 3496 resources/include/bindings/sprite.zh:563
-POP D2; Func[void sprite::OwnObject(untyped)] Body Start                        | 3497 resources/include/bindings/sprite.zh:571
-POP REFSPRITE                                                                   | 3498 resources/include/bindings/sprite.zh:571
-OBJ_OWN_CLASS D2 0                                                              | 3499 resources/include/bindings/sprite.zh:571
-RETURNFUNC; Func[void sprite::OwnObject(untyped)] Body End                      | 3500 resources/include/bindings/sprite.zh:571
+POP D2; Func[void sprite::Own(bitmap)] Body Start                               | 3469 resources/include/bindings/sprite.zh:522
+POP REFSPRITE                                                                   | 3470 resources/include/bindings/sprite.zh:522
+OBJ_OWN_BITMAP D2 0                                                             | 3471 resources/include/bindings/sprite.zh:522
+RETURNFUNC; Func[void sprite::Own(bitmap)] Body End                             | 3472 resources/include/bindings/sprite.zh:522
+POP D2; Func[void sprite::Own(paldata)] Body Start                              | 3473 resources/include/bindings/sprite.zh:530
+POP REFSPRITE                                                                   | 3474 resources/include/bindings/sprite.zh:530
+OBJ_OWN_PALDATA D2 0                                                            | 3475 resources/include/bindings/sprite.zh:530
+RETURNFUNC; Func[void sprite::Own(paldata)] Body End                            | 3476 resources/include/bindings/sprite.zh:530
+POP D2; Func[void sprite::Own(file)] Body Start                                 | 3477 resources/include/bindings/sprite.zh:538
+POP REFSPRITE                                                                   | 3478 resources/include/bindings/sprite.zh:538
+OBJ_OWN_FILE D2 0                                                               | 3479 resources/include/bindings/sprite.zh:538
+RETURNFUNC; Func[void sprite::Own(file)] Body End                               | 3480 resources/include/bindings/sprite.zh:538
+POP D2; Func[void sprite::Own(directory)] Body Start                            | 3481 resources/include/bindings/sprite.zh:546
+POP REFSPRITE                                                                   | 3482 resources/include/bindings/sprite.zh:546
+OBJ_OWN_DIR D2 0                                                                | 3483 resources/include/bindings/sprite.zh:546
+RETURNFUNC; Func[void sprite::Own(directory)] Body End                          | 3484 resources/include/bindings/sprite.zh:546
+POP D2; Func[void sprite::Own(stack)] Body Start                                | 3485 resources/include/bindings/sprite.zh:554
+POP REFSPRITE                                                                   | 3486 resources/include/bindings/sprite.zh:554
+OBJ_OWN_STACK D2 0                                                              | 3487 resources/include/bindings/sprite.zh:554
+RETURNFUNC; Func[void sprite::Own(stack)] Body End                              | 3488 resources/include/bindings/sprite.zh:554
+POP D2; Func[void sprite::Own(randgen)] Body Start                              | 3489 resources/include/bindings/sprite.zh:562
+POP REFSPRITE                                                                   | 3490 resources/include/bindings/sprite.zh:562
+OBJ_OWN_RNG D2 0                                                                | 3491 resources/include/bindings/sprite.zh:562
+RETURNFUNC; Func[void sprite::Own(randgen)] Body End                            | 3492 resources/include/bindings/sprite.zh:562
+POP D2; Func[void sprite::OwnArray(untyped)] Body Start                         | 3493 resources/include/bindings/sprite.zh:570
+POP REFSPRITE                                                                   | 3494 resources/include/bindings/sprite.zh:570
+OBJ_OWN_ARRAY D2 0                                                              | 3495 resources/include/bindings/sprite.zh:570
+RETURNFUNC; Func[void sprite::OwnArray(untyped)] Body End                       | 3496 resources/include/bindings/sprite.zh:570
+POP D2; Func[void sprite::OwnObject(untyped)] Body Start                        | 3497 resources/include/bindings/sprite.zh:578
+POP REFSPRITE                                                                   | 3498 resources/include/bindings/sprite.zh:578
+OBJ_OWN_CLASS D2 0                                                              | 3499 resources/include/bindings/sprite.zh:578
+RETURNFUNC; Func[void sprite::OwnObject(untyped)] Body End                      | 3500 resources/include/bindings/sprite.zh:578
 POP D1; Func[bitmap bitmap::bitmap(int, int)] Body Start                        | 3501 resources/include/bindings/bitmap.zh:14
 POP D0                                                                          | 3502 resources/include/bindings/bitmap.zh:14
 SETR D2 CREATEBITMAP                                                            | 3503 resources/include/bindings/bitmap.zh:14
@@ -11511,6 +11511,7 @@ debug data:
       - const QR qr_BROKEN_NEWER_MOVEMENT_WATER_HOPS @ Constant[4930000]
       - const QR qr_SLOW_SOLID_WATER_HOPS @ Constant[4940000]
       - const QR qr_OLD_250_ENEMY_SIDEVIEW_PLATFORM_HITBOX @ Constant[4950000]
+      - const QR qr_OLD_HERO_SCRIPT_GRAPHICS @ Constant[4960000]
       - const QR qr_OLD_SCRIPT_VOLUME @ Constant[5600000]
       - const QR qr_OLD_DMAP_INTRO_STRINGS @ Constant[5610000]
       - const QR qr_SCRIPTDRAWSFROZENMSG @ Constant[5620000]

@@ -17,9 +17,7 @@ enum {spr_landhold, spr_waterhold};
 enum {spr_hold1, spr_hold2, spr_holdsword, spr_holdmax};
 enum { las_original, las_bszelda, las_zelda3, las_zelda3slow, las_max };
 
-extern int32_t script_hero_sprite;
 extern int32_t script_hero_cset;
-extern int32_t script_hero_flip;
 
 extern int32_t hero_animation_speed;
 extern int32_t liftspeed;

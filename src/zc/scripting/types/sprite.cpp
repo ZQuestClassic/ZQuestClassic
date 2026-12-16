@@ -181,9 +181,8 @@ int32_t sprite_get_register(int32_t reg)
 		}
 		case SPRITE_SCRIPT_TILE:
 		{
-			// TODO: use sprite::scriptile
 			if (is_player(GET_REF(spriteref)))
-				return script_hero_sprite * 10000;
+				return Hero.get_script_tile() * 10000;
 
 			if (s)
 				return s->scripttile * 10000;
@@ -301,9 +300,8 @@ int32_t sprite_get_register(int32_t reg)
 		}
 		case SPRITE_SCRIPT_FLIP:
 		{
-			// TODO: use sprite::scriptflip
 			if (is_player(GET_REF(spriteref)))
-				return script_hero_flip * 10000;
+				return Hero.get_script_flip() * 10000;
 			if (s)
 				return s->scriptflip * 10000;
 			return 0;
@@ -654,10 +652,9 @@ void sprite_set_register(int32_t reg, int32_t value)
 			if (BC::checkBounds(tile, -1, NEWMAXTILES-1) != SH::_NoError)
 				break;
 
-			// TODO: use sprite::scriptile
 			if (is_player(GET_REF(spriteref)))
 			{
-				script_hero_sprite = tile;
+				Hero.set_script_tile(tile);
 				break;
 			}
 			if (s)
@@ -817,10 +814,9 @@ void sprite_set_register(int32_t reg, int32_t value)
 		case SPRITE_SCRIPT_FLIP:
 		{
 			// TODO: don't vbound, check bounds.
-			// TODO: use sprite::scriptflip
 			if (is_player(GET_REF(spriteref)))
 			{
-				script_hero_flip = vbound(value / 10000, -1, 256);
+				Hero.set_script_flip(value / 10000);
 				break;
 			}
 

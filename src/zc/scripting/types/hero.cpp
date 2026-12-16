@@ -487,10 +487,10 @@ int32_t hero_get_register(int32_t reg)
 			ret=(int32_t)Hero.StunClock()*10000;
 			break;
 		case LINKSCRIPTTILE:
-			ret=script_hero_sprite*10000;
+			ret=Hero.get_script_tile()*10000;
 			break;
 		case LINKSCRIPFLIP:
-			ret=script_hero_flip*10000;
+			ret=Hero.get_script_flip()*10000;
 			break;
 		case LINKITEMB:
 			ret = Bwpn.id * 10000;
@@ -1199,10 +1199,10 @@ void hero_set_register(int32_t reg, int32_t value)
 			break;
 		}
 		case LINKSCRIPFLIP:
-			script_hero_flip=vbound((value/10000),-1,256);
+			Hero.set_script_flip(value/10000);
 			break;
 		case LINKSCRIPTTILE:
-			script_hero_sprite=vbound((value/10000), -1, NEWMAXTILES-1);
+			Hero.set_script_tile(vbound((value/10000), -1, NEWMAXTILES-1));
 			break;
 		case LINKSTUN:
 			Hero.setStunClock(value/10000);

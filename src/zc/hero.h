@@ -541,6 +541,27 @@ public:
 	void init();
 	virtual void drawshadow(BITMAP* dest, bool translucent);
 	virtual void draw(BITMAP* dest);
+	// What scripts set Hero->ScriptTile and Hero->ScriptFlip to while the rule
+	// qr_OLD_HERO_SCRIPT_GRAPHICS is on, instead of `scripttile` and `scriptflip`. Under that rule
+	// they are written over `tile` and `flip` rather than used in place of them.
+	int32_t old_script_tile = 0;
+	int32_t old_script_flip = -1;
+	// Hero->ScriptTile and Hero->ScriptFlip, in whichever fields the quest rule says.
+	int32_t get_script_tile() const;
+	void set_script_tile(int32_t value);
+	int32_t get_script_flip() const;
+	// Clamps the value to the range the quest rule allows.
+	void set_script_flip(int32_t value);
+	// Under qr_OLD_HERO_SCRIPT_GRAPHICS, writes a script's tile and flip over the engine's.
+	void apply_old_script_graphics(int32_t& t, int32_t& f) const;
+	// If `tile`, `flip` and `extend` are the engine's to set. With the engine animation off they
+	// are a script's, and the engine must leave them alone.
+	bool engine_sets_tile() const;
+	// Sets `tile`, `flip` and `extend` to those of a state (ls_walk, ...), where they aren't a
+	// script's to set.
+	void set_state_tile(int32_t state, int32_t dir);
+	// If the engine may step `tile` through an animation.
+	bool engine_animates_tile() const;
 	virtual bool animate(int32_t index);
 	virtual void post_animate();
 	void maybeOpenActiveSubscreen();

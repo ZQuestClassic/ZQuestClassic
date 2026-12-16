@@ -2780,6 +2780,68 @@ void HeroClass::position_hammer_for_triggers()
 		w->hyofs=4;
 	}
 }
+int32_t HeroClass::get_script_tile() const
+{
+	return get_qr(qr_OLD_HERO_SCRIPT_GRAPHICS) ? old_script_tile : scripttile;
+}
+
+void HeroClass::set_script_tile(int32_t value)
+{
+	if (get_qr(qr_OLD_HERO_SCRIPT_GRAPHICS))
+		old_script_tile = value;
+	else
+		scripttile = value;
+}
+
+int32_t HeroClass::get_script_flip() const
+{
+	return get_qr(qr_OLD_HERO_SCRIPT_GRAPHICS) ? old_script_flip : scriptflip;
+}
+
+void HeroClass::set_script_flip(int32_t value)
+{
+	if (get_qr(qr_OLD_HERO_SCRIPT_GRAPHICS))
+		old_script_flip = vbound(value, -1, 256);
+	else
+		scriptflip = vbound(value, -1, 127);
+}
+
+void HeroClass::apply_old_script_graphics(int32_t& t, int32_t& f) const
+{
+	if (!get_qr(qr_OLD_HERO_SCRIPT_GRAPHICS))
+		return;
+	if (old_script_tile > 0)
+		t = old_script_tile;
+	if (old_script_flip > -1)
+		f = old_script_flip;
+}
+
+bool HeroClass::engine_sets_tile() const
+{
+	return do_animation || get_qr(qr_OLD_HERO_SCRIPT_GRAPHICS);
+}
+
+void HeroClass::set_state_tile(int32_t state, int32_t dir)
+{
+	if (!engine_sets_tile())
+		return;
+
+	// With a script tile, `extend` is the script's.
+	if (engine_animates_tile())
+		herotile(&tile, &flip, &extend, state, dir, zinit.heroAnimationStyle);
+	else
+		herotile(&tile, &flip, state, dir, zinit.heroAnimationStyle);
+	// Otherwise `scripttile` and `scriptflip` are used in place of these when the Hero is drawn.
+	apply_old_script_graphics(tile, flip);
+}
+
+bool HeroClass::engine_animates_tile() const
+{
+	if (get_qr(qr_OLD_HERO_SCRIPT_GRAPHICS))
+		return old_script_tile <= 0;
+	return do_animation && scripttile < 0;
+}
+
 void HeroClass::draw(BITMAP* dest)
 {
 	do_primitives(dest, SPLAYER_SPRITE_TARGET_UNDER, getUID());
@@ -2914,8 +2976,10 @@ void HeroClass::draw(BITMAP* dest)
 			{
 				if(!invisible)
 				{
-					herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimstab:ls_stab, dir, zinit.heroAnimationStyle);
-					if (FIXED_Z3_ANIMATION)
+					// With the engine animation off, `tile` is the script's, so don't step it.
+					bool step_attack_tile = FIXED_Z3_ANIMATION && engine_sets_tile();
+					set_state_tile((IsSideSwim())?ls_sideswimstab:ls_stab, dir);
+					if (step_attack_tile)
 					{
 						if (attackclk >= 2) tile += (extend==2?2:1);
 						if (attackclk >= 13) tile += (extend==2?2:1);
@@ -2923,8 +2987,8 @@ void HeroClass::draw(BITMAP* dest)
 					
 					if(((game->get_canslash() && (attack==wSword || attack==wWand || attack==wFire || attack==wCByrna)) && itm.flags&item_flag4 && (attackclk<7||(FIXED_Z3_ANIMATION&&(attackclk < 16)))))
 					{
-						herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimslash:ls_slash, dir, zinit.heroAnimationStyle);
-						if (FIXED_Z3_ANIMATION)
+						set_state_tile((IsSideSwim())?ls_sideswimslash:ls_slash, dir);
+						if (step_attack_tile)
 						{
 							if (attackclk >= 7) tile += (extend==2?2:1);
 							if (attackclk >= 11) tile += (extend==2?2:1);
@@ -2935,20 +2999,20 @@ void HeroClass::draw(BITMAP* dest)
 					{
 						if ((dir == right && (itm.flags&item_flag2)) || (dir != right && !(itm.flags&item_flag2)))
 						{
-							if (attackclk < 9) herotile(&tile, &flip, &extend, ls_revslash, dir, zinit.heroAnimationStyle);
-							if (attackclk > 15) herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimslash:ls_slash, dir, zinit.heroAnimationStyle);
+							if (attackclk < 9) set_state_tile(ls_revslash, dir);
+							if (attackclk > 15) set_state_tile((IsSideSwim())?ls_sideswimslash:ls_slash, dir);
 						}
 						else
 						{
-							if (attackclk < 9) herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimslash:ls_slash, dir, zinit.heroAnimationStyle);
-							if (attackclk > 15) herotile(&tile, &flip, &extend, ls_revslash, dir, zinit.heroAnimationStyle);
+							if (attackclk < 9) set_state_tile((IsSideSwim())?ls_sideswimslash:ls_slash, dir);
+							if (attackclk > 15) set_state_tile(ls_revslash, dir);
 						}
 					}
 					
 					if((attack==wHammer) && (attackclk<13))
 					{
-						herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimpound:ls_pound, dir, zinit.heroAnimationStyle);
-						if (FIXED_Z3_ANIMATION)
+						set_state_tile((IsSideSwim())?ls_sideswimpound:ls_pound, dir);
+						if (step_attack_tile)
 						{
 							if (attackclk >= 14) tile += (extend==2?2:1);
 							if (attackclk >= 16) tile += (extend==2?2:1);
@@ -2957,7 +3021,7 @@ void HeroClass::draw(BITMAP* dest)
 					
 					if(useltm)
 					{
-						if ( script_hero_sprite <= 0 ) tile+=getTileModifier();
+						if ( engine_animates_tile() ) tile+=getTileModifier();
 					}
 				
 					// Stone of Agony
@@ -3089,7 +3153,7 @@ void HeroClass::draw(BITMAP* dest)
 			}
 			
 			bool noliftspr = get_qr(qr_NO_LIFT_SPRITE);
-			bool advancetile = script_hero_sprite <= 0;
+			bool advancetile = engine_animates_tile();
 			switch(zinit.heroAnimationStyle)
 			{
 			case las_original:                                               //normal
@@ -3097,7 +3161,7 @@ void HeroClass::draw(BITMAP* dest)
 				{
 					if(inwater)
 					{
-						herotile(&tile, &flip, &extend, (drownclk > 60) ? ls_float : ls_drown, dir, zinit.heroAnimationStyle);
+						set_state_tile((drownclk > 60) ? ls_float : ls_drown, dir);
 						if(advancetile) tile+=((global_frame>>3) & 1)*(extend==2?2:1);
 					}
 					else
@@ -3107,17 +3171,17 @@ void HeroClass::draw(BITMAP* dest)
 				}
 				else if(action==lavadrowning)
 				{
-					herotile(&tile, &flip, &extend, (drownclk > 60) ? ls_float : ls_lavadrown, dir, zinit.heroAnimationStyle);
+					set_state_tile((drownclk > 60) ? ls_float : ls_lavadrown, dir);
 					if(advancetile) tile+=((global_frame>>3) & 1)*(extend==2?2:1);
 				}
 				else if(action==sidedrowning)
 				{
-					herotile(&tile, &flip, &extend, ls_sidedrown, up, zinit.heroAnimationStyle);
+					set_state_tile(ls_sidedrown, up);
 					if(advancetile) tile+=((global_frame>>3) & 1)*(extend==2?2:1);
 				}
 				else if (action == sideswimming || action == sideswimhit)
 				{
-					herotile(&tile, &flip, &extend, ls_sideswim, dir, zinit.heroAnimationStyle);
+					set_state_tile(ls_sideswim, dir);
 					
 					if(lstep>=6)
 					{
@@ -3133,7 +3197,7 @@ void HeroClass::draw(BITMAP* dest)
 				}
 				else if(action==swimming || action==swimhit || hopclk==0xFF)
 				{
-					herotile(&tile, &flip, &extend, is_moving()?ls_swim:ls_float, dir, zinit.heroAnimationStyle);
+					set_state_tile(is_moving()?ls_swim:ls_float, dir);
 					
 					if(lstep>=6)
 					{
@@ -3149,13 +3213,13 @@ void HeroClass::draw(BITMAP* dest)
 					
 					if(isDiving())
 					{
-						herotile(&tile, &flip, &extend, ls_dive, dir, zinit.heroAnimationStyle);
+						set_state_tile(ls_dive, dir);
 						if(advancetile) tile+=((global_frame>>3) & 1)*(extend==2?2:1);
 					}
 				}
 				else if(charging > 0 && attack != wHammer)
 				{
-					herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimcharge:ls_charge, dir, zinit.heroAnimationStyle);
+					set_state_tile((IsSideSwim())?ls_sideswimcharge:ls_charge, dir);
 					
 					if(lstep>=6)
 					{
@@ -3171,18 +3235,18 @@ void HeroClass::draw(BITMAP* dest)
 				}
 				else if ((z > 0 || fakez > 0 || isSideViewHero()) && jumping_frame && game->get_life() > 0 && action != rafting)
 				{
-					herotile(&tile, &flip, &extend, ls_jump, dir, zinit.heroAnimationStyle);
+					set_state_tile(ls_jump, dir);
 					if (advancetile) tile += (*jumping_frame) * (extend == 2 ? 2 : 1);
 				}
 				else if(fallclk>0)
 				{
-					herotile(&tile, &flip, &extend, ls_falling, dir, zinit.heroAnimationStyle);
+					set_state_tile(ls_falling, dir);
 					if(advancetile) tile+=((PITFALL_FALL_FRAMES-fallclk)/10)*(extend==2?2:1);
 				}
 				else if(!noliftspr&&action==lifting&&isLifting())
 				{
-					herotile(&tile, &flip, &extend, ls_lifting, dir, zinit.heroAnimationStyle);
-					if(script_hero_sprite <= 0)
+					set_state_tile(ls_lifting, dir);
+					if(engine_animates_tile())
 					{
 						auto frames = vbound(liftingspr[dir][spr_frames],1,255);
 						auto speed = tliftclk/frames;
@@ -3196,12 +3260,12 @@ void HeroClass::draw(BITMAP* dest)
 				else
 				{
 					if(IsSideSwim())
-						herotile(&tile, &flip, &extend, ls_sideswim, dir, zinit.heroAnimationStyle);
+						set_state_tile(ls_sideswim, dir);
 					else
 					{
 						if(!noliftspr&&isLifting())
-							herotile(&tile, &flip, &extend, ls_liftwalk, dir, zinit.heroAnimationStyle);
-						else herotile(&tile, &flip, &extend, ls_walk, dir, zinit.heroAnimationStyle);
+							set_state_tile(ls_liftwalk, dir);
+						else set_state_tile(ls_walk, dir);
 					}
 					
 					if(dir>up)
@@ -3229,7 +3293,7 @@ void HeroClass::draw(BITMAP* dest)
 				{
 					if(inwater)
 					{
-						herotile(&tile, &flip, &extend, (drownclk > 60) ? ls_float : ls_drown, dir, zinit.heroAnimationStyle);
+						set_state_tile((drownclk > 60) ? ls_float : ls_drown, dir);
 						if(advancetile) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 					}
 					else
@@ -3239,17 +3303,17 @@ void HeroClass::draw(BITMAP* dest)
 				}
 				else if (action == sidedrowning)
 				{
-					herotile(&tile, &flip, &extend, ls_sidedrown, up, zinit.heroAnimationStyle);
+					set_state_tile(ls_sidedrown, up);
 					if(advancetile) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 				}
 				else if(action==lavadrowning)
 				{
-					herotile(&tile, &flip, &extend, (drownclk > 60) ? ls_float : ls_lavadrown, dir, zinit.heroAnimationStyle);
+					set_state_tile((drownclk > 60) ? ls_float : ls_lavadrown, dir);
 					if(advancetile) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 				}
 				else if (action == sideswimming || action == sideswimhit)
 				{
-					herotile(&tile, &flip, &extend, ls_sideswim, dir, zinit.heroAnimationStyle);
+					set_state_tile(ls_sideswim, dir);
 					
 					if(advancetile) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 				}
@@ -3257,11 +3321,11 @@ void HeroClass::draw(BITMAP* dest)
 				{
 					if (get_qr(qr_COPIED_SWIM_SPRITES)) 
 					{
-						herotile(&tile, &flip, &extend, ls_walk, dir, zinit.heroAnimationStyle);
+						set_state_tile(ls_walk, dir);
 					}
 					else
 					{
-						herotile(&tile, &flip, &extend, is_moving()?ls_swim:ls_float, dir, zinit.heroAnimationStyle);
+						set_state_tile(is_moving()?ls_swim:ls_float, dir);
 					}
 					if(advancetile) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 					
@@ -3269,34 +3333,34 @@ void HeroClass::draw(BITMAP* dest)
 					{
 						if (get_qr(qr_COPIED_SWIM_SPRITES)) 
 						{
-							herotile(&tile, &flip, &extend, ls_walk, dir, zinit.heroAnimationStyle);
+							set_state_tile(ls_walk, dir);
 						}
 						else
 						{
-							herotile(&tile, &flip, &extend, ls_dive, dir, zinit.heroAnimationStyle);
+							set_state_tile(ls_dive, dir);
 						}
 						if(advancetile) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 					}
 				}
 				else if(charging > 0 && attack != wHammer)
 				{
-					herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimcharge:ls_charge, dir, zinit.heroAnimationStyle);
+					set_state_tile((IsSideSwim())?ls_sideswimcharge:ls_charge, dir);
 					if(advancetile) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 				}
 				else if ((z > 0 || fakez > 0 || isSideViewHero()) && jumping_frame && game->get_life() > 0)
 				{
-					herotile(&tile, &flip, &extend, ls_jump, dir, zinit.heroAnimationStyle);
+					set_state_tile(ls_jump, dir);
 					if (advancetile) tile += (*jumping_frame) * (extend == 2 ? 2 : 1);
 				}
 				else if(fallclk>0)
 				{
-					herotile(&tile, &flip, &extend, ls_falling, dir, zinit.heroAnimationStyle);
+					set_state_tile(ls_falling, dir);
 					if(advancetile) tile += ((PITFALL_FALL_FRAMES-fallclk)/10)*(extend==2?2:1);
 				}
 				else if(!noliftspr&&action==lifting&&isLifting())
 				{
-					herotile(&tile, &flip, &extend, ls_lifting, dir, zinit.heroAnimationStyle);
-					if(script_hero_sprite <= 0)
+					set_state_tile(ls_lifting, dir);
+					if(engine_animates_tile())
 					{
 						auto frames = vbound(liftingspr[dir][spr_frames],1,255);
 						auto speed = tliftclk/frames;
@@ -3310,12 +3374,12 @@ void HeroClass::draw(BITMAP* dest)
 				else
 				{
 					if(IsSideSwim())
-						herotile(&tile, &flip, &extend, ls_sideswim, dir, zinit.heroAnimationStyle);
+						set_state_tile(ls_sideswim, dir);
 					else
 					{
 						if(!noliftspr&&isLifting())
-							herotile(&tile, &flip, &extend, ls_liftwalk, dir, zinit.heroAnimationStyle);
-						else herotile(&tile, &flip, &extend, ls_walk, dir, zinit.heroAnimationStyle);
+							set_state_tile(ls_liftwalk, dir);
+						else set_state_tile(ls_walk, dir);
 					}
 					
 					if(dir > up)
@@ -3333,8 +3397,8 @@ void HeroClass::draw(BITMAP* dest)
 				{
 					if(inwater)
 					{
-						herotile(&tile, &flip, &extend, (drownclk > 60) ? ls_float : ls_drown, dir, zinit.heroAnimationStyle);
-						if (script_hero_sprite <= 0 ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
+						set_state_tile((drownclk > 60) ? ls_float : ls_drown, dir);
+						if (engine_animates_tile() ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 					}
 					else
 					{
@@ -3343,56 +3407,56 @@ void HeroClass::draw(BITMAP* dest)
 				}
 				else if(action == lavadrowning)
 				{
-						herotile(&tile, &flip, &extend, (drownclk > 60) ? ls_float : ls_lavadrown, dir, zinit.heroAnimationStyle);
-						if (script_hero_sprite <= 0 ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
+						set_state_tile((drownclk > 60) ? ls_float : ls_lavadrown, dir);
+						if (engine_animates_tile() ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 				
 				}
 				else if(action == sidedrowning)
 				{
-						herotile(&tile, &flip, &extend, ls_sidedrown, up, zinit.heroAnimationStyle);
-						if (script_hero_sprite <= 0 ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
+						set_state_tile(ls_sidedrown, up);
+						if (engine_animates_tile() ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 				}
 				else if (action == sideswimming || action == sideswimhit)
 				{
-					herotile(&tile, &flip, &extend, ls_sideswim, dir, zinit.heroAnimationStyle);
+					set_state_tile(ls_sideswim, dir);
 					
-					if (script_hero_sprite <= 0 ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
+					if (engine_animates_tile() ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 				}
 				else if(action == swimming || action==swimhit || hopclk==0xFF)
 				{
-					herotile(&tile, &flip, &extend, is_moving()?ls_swim:ls_float, dir, zinit.heroAnimationStyle);
-					if (script_hero_sprite <= 0 ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
+					set_state_tile(is_moving()?ls_swim:ls_float, dir);
+					if (engine_animates_tile() ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 					
 					if(isDiving())
 					{
-						herotile(&tile, &flip, &extend, ls_dive, dir, zinit.heroAnimationStyle);
-						if (script_hero_sprite <= 0 ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
+						set_state_tile(ls_dive, dir);
+						if (engine_animates_tile() ) tile += anim_3_4(lstep,7)*(extend==2?2:1);
 					}
 				}
 				else if(charging > 0 && attack != wHammer)
 				{
-					herotile(&tile, &flip, &extend, (IsSideSwim())?ls_sideswimcharge:ls_charge, dir, zinit.heroAnimationStyle);
-					if (script_hero_sprite <= 0 ) tile+=(extend==2?2:1);
+					set_state_tile((IsSideSwim())?ls_sideswimcharge:ls_charge, dir);
+					if (engine_animates_tile() ) tile+=(extend==2?2:1);
 					//int32_t l=hero_count/hero_animation_speed;
 					int32_t l=(hero_count/hero_animation_speed)&15;
 					//int32_t l=((p[lt_clock]/hero_animation_speed)&15);
 					l-=((l>3)?1:0)+((l>12)?1:0);
-					if (script_hero_sprite <= 0 ) tile+=(l/2)*(extend==2?2:1);
+					if (engine_animates_tile() ) tile+=(l/2)*(extend==2?2:1);
 				}
 				else if ((z > 0 || fakez > 0 || isSideViewHero()) && jumping_frame && game->get_life() > 0)
 				{
-					herotile(&tile, &flip, &extend, ls_jump, dir, zinit.heroAnimationStyle);
-					if (script_hero_sprite <= 0) tile += (*jumping_frame) * (extend == 2 ? 2 : 1);
+					set_state_tile(ls_jump, dir);
+					if (engine_animates_tile()) tile += (*jumping_frame) * (extend == 2 ? 2 : 1);
 				}
 				else if(fallclk>0)
 				{
-					herotile(&tile, &flip, &extend, ls_falling, dir, zinit.heroAnimationStyle);
-					if (script_hero_sprite <= 0 ) tile += ((PITFALL_FALL_FRAMES-fallclk)/10)*(extend==2?2:1);
+					set_state_tile(ls_falling, dir);
+					if (engine_animates_tile() ) tile += ((PITFALL_FALL_FRAMES-fallclk)/10)*(extend==2?2:1);
 				}
 				else if(!noliftspr&&action==lifting&&isLifting())
 				{
-					herotile(&tile, &flip, &extend, ls_lifting, dir, zinit.heroAnimationStyle);
-					if(script_hero_sprite <= 0)
+					set_state_tile(ls_lifting, dir);
+					if(engine_animates_tile())
 					{
 						auto frames = vbound(liftingspr[dir][spr_frames],1,255);
 						auto speed = tliftclk/frames;
@@ -3406,12 +3470,12 @@ void HeroClass::draw(BITMAP* dest)
 				else
 				{
 					if(IsSideSwim())
-						herotile(&tile, &flip, &extend, ls_sideswim, dir, zinit.heroAnimationStyle);
+						set_state_tile(ls_sideswim, dir);
 					else
 					{
 						if(!noliftspr&&isLifting())
-							herotile(&tile, &flip, &extend, ls_liftwalk, dir, zinit.heroAnimationStyle);
-						else herotile(&tile, &flip, &extend, ls_walk, dir, zinit.heroAnimationStyle);
+							set_state_tile(ls_liftwalk, dir);
+						else set_state_tile(ls_walk, dir);
 					}
 					
 					if(advancetile && (action == walking || action == climbcoverbottom || action == climbcovertop))
@@ -3452,24 +3516,24 @@ void HeroClass::draw(BITMAP* dest)
 		{
 			useltm=(get_qr(qr_EXPANDEDLTM) != 0);
 			yofs = oyofs-((!BSZ && isdungeon() && cur_screen<128 && !get_qr(qr_HERODUNGEONPOSFIX)) ? 2 : 0);
-			herotile(&tile, &flip, &extend, (action==landhold1)?ls_landhold1:ls_landhold2, dir, zinit.heroAnimationStyle);
+			set_state_tile((action==landhold1)?ls_landhold1:ls_landhold2, dir);
 		}
 		else if(action==waterhold1 || action==waterhold2)
 		{
 			useltm=(get_qr(qr_EXPANDEDLTM) != 0);
-			herotile(&tile, &flip, &extend, (action==waterhold1)?ls_waterhold1:ls_waterhold2, dir, zinit.heroAnimationStyle);
+			set_state_tile((action==waterhold1)?ls_waterhold1:ls_waterhold2, dir);
 		}
 		else if(action==sidewaterhold1 || action==sidewaterhold2)
 		{
 			useltm=(get_qr(qr_EXPANDEDLTM) != 0);
-			herotile(&tile, &flip, &extend, (action==sidewaterhold1)?ls_sidewaterhold1:ls_sidewaterhold2, dir, zinit.heroAnimationStyle);
+			set_state_tile((action==sidewaterhold1)?ls_sidewaterhold1:ls_sidewaterhold2, dir);
 		}
 		
 		if(action!=casting && action!=sideswimcasting)
 		{
 			if(useltm)
 			{
-				if (script_hero_sprite <= 0 ) tile+=getTileModifier();
+				if (engine_animates_tile() ) tile+=getTileModifier();
 			}
 		}
 		

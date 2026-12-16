@@ -23,6 +23,8 @@ generic script api_sprite
 
 		testFFC();
 		testLightAndInvisibility();
+		testHeroGraphics();
+		testHeroCastTile();
 
 		Test::End();
 	}
@@ -218,6 +220,125 @@ generic script api_sprite
 		Screen->ComboD[Test::pos(6, 4)] = 0;
 
 		lit->Data = 0;
+	}
+
+	// ScriptTile, ScriptFlip and Animation work for the Hero as for other sprites, unless the
+	// quest rule for the old behavior is on.
+	void testHeroGraphics()
+	{
+		Game->FFRules[qr_OLD_HERO_SCRIPT_GRAPHICS] = false;
+		Hero->X = 96;
+		Hero->Y = 64;
+		Hero->Dir = DIR_DOWN;
+		Waitframe();
+		int engine_tile = Hero->Tile;
+		Test::AssertEqual(Hero->ScriptTile, -1);
+		Test::AssertEqual(Hero->ScriptFlip, -1);
+		Test::Assert(Hero->Animation, "Hero->Animation defaults to true");
+		phase("hero: plain (m)");
+
+		// A script tile is drawn in place of the engine's tile, which is left alone.
+		Hero->ScriptTile = 65;
+		Hero->ScriptFlip = FLIP_VERTICAL;
+		phase("hero: script tile and flip (n)");
+		Test::AssertEqual(Hero->ScriptTile, 65);
+		Test::Assert(Hero->Tile != 65, "the script tile is not written to Hero->Tile");
+		Test::AssertEqual(Hero->Flip, 0);
+
+		// Tile 0 can be drawn.
+		Hero->ScriptTile = 0;
+		Hero->ScriptFlip = -1;
+		phase("hero: script tile 0 (o)");
+		Hero->ScriptTile = -1;
+		phase("hero: plain again (m)");
+
+		// With the engine animation off, the tile and flip are the script's.
+		Hero->Animation = false;
+		Hero->Tile = 65;
+		Hero->Flip = FLIP_VERTICAL;
+		phase("hero: own tile and flip (n)");
+		Test::AssertEqual(Hero->Tile, 65);
+		Test::AssertEqual(Hero->Flip, FLIP_VERTICAL);
+		Hero->Tile = 0;
+		Hero->Flip = 0;
+		phase("hero: own tile 0 (o)");
+		Test::AssertEqual(Hero->Tile, 0);
+
+		// A script tile still wins.
+		Hero->ScriptTile = 65;
+		Hero->ScriptFlip = FLIP_VERTICAL;
+		phase("hero: script tile over own tile (n)");
+		Hero->ScriptTile = -1;
+		Hero->ScriptFlip = -1;
+
+		Hero->Animation = true;
+		phase("hero: animation back on (m)");
+		Test::AssertEqual(Hero->Tile, engine_tile);
+
+		// The old behavior: 0 is "no tile", the tile and flip are written over the engine's,
+		// and the engine animation can't be turned off.
+		Game->FFRules[qr_OLD_HERO_SCRIPT_GRAPHICS] = true;
+		Test::AssertEqual(Hero->ScriptTile, 0);
+		Test::AssertEqual(Hero->ScriptFlip, -1);
+		phase("hero: old, plain (m)");
+		Hero->ScriptTile = 65;
+		Hero->ScriptFlip = FLIP_VERTICAL;
+		phase("hero: old, script tile and flip (n)");
+		Test::AssertEqual(Hero->Tile, 65);
+		Test::AssertEqual(Hero->Flip, FLIP_VERTICAL);
+		Hero->ScriptTile = 0;
+		Hero->ScriptFlip = -1;
+		phase("hero: old, script tile 0 (m)");
+		Test::AssertEqual(Hero->Tile, engine_tile);
+		Hero->Animation = false;
+		Hero->Tile = 65;
+		phase("hero: old, animation off (m)");
+		Test::AssertEqual(Hero->Tile, engine_tile);
+		Hero->Animation = true;
+		Game->FFRules[qr_OLD_HERO_SCRIPT_GRAPHICS] = false;
+	}
+
+	// With the engine animation off, casting a spell leaves the Hero's tile to the script. It once
+	// added the tile modifier of the Hero's items to it, each time the spell changed the tile.
+	void testHeroCastTile()
+	{
+		Game->FFRules[qr_OLD_HERO_SCRIPT_GRAPHICS] = false;
+		bool expanded_ltm = Game->FFRules[qr_EXPANDEDLTM];
+		Game->FFRules[qr_EXPANDEDLTM] = true;
+		itemdata shield = Game->LoadItemData(I_SHIELD1);
+		int tile_mod = shield->TileMod;
+		shield->TileMod = 7;
+		Hero->Item[I_SHIELD1] = true;
+		Hero->Item[I_DINSFIRE] = true;
+		Hero->ItemB = I_DINSFIRE;
+		Hero->MaxMP = 256;
+		Hero->MP = 256;
+		Waitframe();
+		Hero->Animation = false;
+		Hero->Tile = 65;
+
+		for (int i = 0; i < 4; i++)
+		{
+			// Input is polled right before this timing, so this write is what the player sees.
+			WaitTo(SCR_TIMING_POST_POLL_INPUT);
+			Input->Button[CB_B] = true;
+			Input->Press[CB_B] = i == 0;
+			Waitframe();
+		}
+		Test::AssertEqual(Hero->Action, LA_CASTING, "casting the spell");
+		for (int i = 0; i < 400 && Hero->Action == LA_CASTING; i++)
+		{
+			Test::AssertEqual(Hero->Tile, 65, "Hero->Tile while casting");
+			Waitframe();
+		}
+		Test::Assert(Hero->Action != LA_CASTING, "the spell ends");
+		Test::AssertEqual(Hero->Tile, 65, "Hero->Tile after casting");
+
+		Hero->Animation = true;
+		Hero->Item[I_DINSFIRE] = false;
+		Hero->Item[I_SHIELD1] = false;
+		shield->TileMod = tile_mod;
+		Game->FFRules[qr_EXPANDEDLTM] = expanded_ltm;
 	}
 
 	lweapon makeBlast()

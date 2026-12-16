@@ -1936,7 +1936,13 @@ GUI::ListData instructionRulesList
 		"If checked, internal functions that write into a script array (such as 'npc->GetName()',"
 		" 'itemdata->GetName()', 'strcpy()' and 'strcat()') only write as much as fits in the array,"
 		" and log an error."
-		"\nIf unchecked, the array grows to fit what is written." }
+		"\nIf unchecked, the array grows to fit what is written." },
+	{ "Old Hero->ScriptTile, ScriptFlip and Animation", qr_OLD_HERO_SCRIPT_GRAPHICS,
+		"If checked, 'Hero->ScriptTile' is 0 by default and only a tile above 0 is used, the Hero's"
+		" attack animation still moves on from that tile, and 'Hero->Animation' does nothing."
+		"\nIf unchecked, they work as they do for other sprites: 'Hero->ScriptTile' is -1 by default,"
+		" any tile from 0 up is drawn exactly, and while 'Hero->Animation' is false the engine leaves"
+		" the Hero's tile, flip and extend to scripts." }
 	
 };
 
@@ -2068,7 +2074,7 @@ static void applyRuleTemplate(int32_t ruleTemplate, byte* qrptr, bool confirmati
 				qr_SCRIPTS_6_BIT_COLOR, qr_OLD_SCRIPT_LEVEL_GLOBAL_STATES, qr_OLD_SCRIPTS_INTERNAL_ARRAYS_BOUND_INDEX,
 				qr_OLD_SCRIPTS_ARRAYS_NON_ZERO_DEFAULT_VALUE, qr_OLD_SCRIPTS_MESSAGE_DATA_BINARY_ENCODING,
 				qr_DRAWCOMBO_IGNORES_FRAME, qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY,
-				qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE,
+				qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE, qr_OLD_HERO_SCRIPT_GRAPHICS,
 			};
 			for(int qr : zsOnRules)
 				set_qr(qr, 1, qrptr);

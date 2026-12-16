@@ -5,8 +5,6 @@
 int32_t hero_animation_speed = 1;
 int32_t liftspeed = 4;
 
-int32_t script_hero_sprite = 0;
-int32_t script_hero_flip = -1;
 int32_t script_hero_cset = -1;
 
 byte hero_defenses[wMax];
@@ -61,12 +59,6 @@ int32_t medallionsprs[3][3];                             //medallion,           
 
 void herotile(int32_t *tile, int32_t *flip, int32_t *extend, int32_t state, int32_t dir, int32_t style)
 {
-	if (script_hero_sprite > 0)
-	{
-		herotile(tile, flip, state, dir, style);
-		return;
-	}
-
 	switch(state)
 	{
 		case ls_float:
@@ -379,8 +371,6 @@ void setherotile(int32_t tile, int32_t flip, int32_t extend, int32_t state, int3
 
 void herotile(int32_t *tile, int32_t *flip, int32_t state, int32_t dir, int32_t)
 {
-	if ( script_hero_sprite > 0 ) *tile = script_hero_sprite;
-	else
 	{
 		switch(state)
 		{
@@ -505,8 +495,6 @@ void herotile(int32_t *tile, int32_t *flip, int32_t state, int32_t dir, int32_t)
 				break;
 		}
 	}
-	if ( script_hero_flip > -1 ) *flip = script_hero_flip;
-	else
 	{
 		switch(state)
 		{
