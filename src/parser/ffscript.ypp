@@ -33,6 +33,7 @@ extern int32_t yyleng;
 extern int32_t yylex(void);
 extern FILE *yyin, *yyout;
 extern ZScript::AST* first_identifier_for_line;
+extern std::vector<ZScript::AST*> other_declarations_for_line;
 extern void resetLexer();
 void yyerror(std::shared_ptr<ASTFile>& root, const char* s);
 void yymsg(string const& message, int32_t row = yyrow, int32_t col = yycol, char const* txt = yytext);
@@ -618,7 +619,10 @@ Data_Element_Array_List :
 			if (!ParserHelper::isValidIdentifier(name->getValue()))
 				yyerrmsg("ERROR: invalid identifier",name->location.first_line,name->location.first_column,name->getValue().c_str());
 			element->doc_comment = std::move(name->doc_comment);
-			if (!first_identifier_for_line) first_identifier_for_line = element;
+			if (!first_identifier_for_line)
+				first_identifier_for_line = element;
+			else if (dynamic_cast<ASTDataDecl*>(first_identifier_for_line))
+				other_declarations_for_line.push_back(element);
 			$$ = element;
 		}
 	;
@@ -1802,7 +1806,6 @@ Ambigious_Iden_List:
 		ASTString* name = (ASTString*)$1;
 		ASTExprIdentifier* identifier = new ASTExprIdentifier(std::shared_ptr<ASTString>(name), @$);
 		identifier->doc_comment = std::move(name->doc_comment);
-		if (!first_identifier_for_line) first_identifier_for_line = identifier;
 		$$ = identifier;}
 	;
 

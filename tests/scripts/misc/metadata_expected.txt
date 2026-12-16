@@ -423,6 +423,207 @@ stdout:
         ]
       },
       {
+        "name": "TRAILING_TYPEDEF",
+        "kind": 13,
+        "range": {
+          "start": {
+            "line": 136,
+            "character": 10
+          },
+          "end": {
+            "line": 136,
+            "character": 30
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 136,
+            "character": 10
+          },
+          "end": {
+            "line": 136,
+            "character": 26
+          }
+        },
+        "children": []
+      },
+      {
+        "name": "trailing_a",
+        "kind": 13,
+        "range": {
+          "start": {
+            "line": 137,
+            "character": 4
+          },
+          "end": {
+            "line": 137,
+            "character": 14
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 137,
+            "character": 4
+          },
+          "end": {
+            "line": 137,
+            "character": 14
+          }
+        },
+        "children": []
+      },
+      {
+        "name": "trailing_b",
+        "kind": 13,
+        "range": {
+          "start": {
+            "line": 137,
+            "character": 16
+          },
+          "end": {
+            "line": 137,
+            "character": 26
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 137,
+            "character": 16
+          },
+          "end": {
+            "line": 137,
+            "character": 26
+          }
+        },
+        "children": []
+      },
+      {
+        "name": "int",
+        "kind": 10,
+        "range": {
+          "start": {
+            "line": 141,
+            "character": 4
+          },
+          "end": {
+            "line": 141,
+            "character": 14
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 141,
+            "character": 4
+          },
+          "end": {
+            "line": 141,
+            "character": 14
+          }
+        },
+        "children": [
+          {
+            "name": "TRAILING_1",
+            "kind": 22,
+            "range": {
+              "start": {
+                "line": 141,
+                "character": 4
+              },
+              "end": {
+                "line": 141,
+                "character": 14
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 141,
+                "character": 4
+              },
+              "end": {
+                "line": 141,
+                "character": 14
+              }
+            },
+            "children": []
+          },
+          {
+            "name": "TRAILING_2",
+            "kind": 22,
+            "range": {
+              "start": {
+                "line": 141,
+                "character": 16
+              },
+              "end": {
+                "line": 141,
+                "character": 26
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 141,
+                "character": 16
+              },
+              "end": {
+                "line": 141,
+                "character": 26
+              }
+            },
+            "children": []
+          },
+          {
+            "name": "TRAILING_3",
+            "kind": 22,
+            "range": {
+              "start": {
+                "line": 142,
+                "character": 4
+              },
+              "end": {
+                "line": 142,
+                "character": 14
+              }
+            },
+            "selectionRange": {
+              "start": {
+                "line": 142,
+                "character": 4
+              },
+              "end": {
+                "line": 142,
+                "character": 14
+              }
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "name": "after_typedef",
+        "kind": 13,
+        "range": {
+          "start": {
+            "line": 146,
+            "character": 4
+          },
+          "end": {
+            "line": 146,
+            "character": 17
+          }
+        },
+        "selectionRange": {
+          "start": {
+            "line": 146,
+            "character": 4
+          },
+          "end": {
+            "line": 146,
+            "character": 17
+          }
+        },
+        "children": []
+      },
+      {
         "name": "do_filter",
         "kind": 12,
         "range": {
@@ -1402,6 +1603,125 @@ stdout:
           "uri": "URI"
         }
       },
+      "5450": {
+        "loc": {
+          "range": {
+            "start": {
+              "line": 136,
+              "character": 10
+            },
+            "end": {
+              "line": 136,
+              "character": 26
+            }
+          },
+          "uri": "URI"
+        },
+        "doc": "THIS COMMENT USED #3 (the type is a typedef)",
+        "name": "TRAILING_TYPEDEF",
+        "type": "const int"
+      },
+      "5451": {
+        "loc": {
+          "range": {
+            "start": {
+              "line": 137,
+              "character": 4
+            },
+            "end": {
+              "line": 137,
+              "character": 14
+            }
+          },
+          "uri": "URI"
+        },
+        "doc": "THIS COMMENT USED #4 (by both variables)",
+        "name": "trailing_a",
+        "type": "int"
+      },
+      "5452": {
+        "loc": {
+          "range": {
+            "start": {
+              "line": 137,
+              "character": 16
+            },
+            "end": {
+              "line": 137,
+              "character": 26
+            }
+          },
+          "uri": "URI"
+        },
+        "doc": "THIS COMMENT USED #4 (by both variables)",
+        "name": "trailing_b",
+        "type": "int"
+      },
+      "5453": {
+        "loc": {
+          "range": {
+            "start": {
+              "line": 141,
+              "character": 4
+            },
+            "end": {
+              "line": 141,
+              "character": 14
+            }
+          },
+          "uri": "URI"
+        },
+        "doc": "THIS COMMENT USED #5 (by both).\n\n**@versionadded** 2.55.0"
+      },
+      "5454": {
+        "loc": {
+          "range": {
+            "start": {
+              "line": 141,
+              "character": 16
+            },
+            "end": {
+              "line": 141,
+              "character": 26
+            }
+          },
+          "uri": "URI"
+        },
+        "doc": "THIS COMMENT USED #5 (by both).\n\n**@versionadded** 2.55.0"
+      },
+      "5455": {
+        "loc": {
+          "range": {
+            "start": {
+              "line": 142,
+              "character": 4
+            },
+            "end": {
+              "line": 142,
+              "character": 14
+            }
+          },
+          "uri": "URI"
+        },
+        "doc": "THIS COMMENT USED #6. Not a tag: @notatag a@versionadded"
+      },
+      "5456": {
+        "loc": {
+          "range": {
+            "start": {
+              "line": 146,
+              "character": 0
+            },
+            "end": {
+              "line": 146,
+              "character": 17
+            }
+          },
+          "uri": "URI"
+        },
+        "name": "after_typedef",
+        "type": "int"
+      },
       "fn.2101": {
         "loc": {
           "range": {
@@ -1434,7 +1754,7 @@ stdout:
         },
         "doc": "Prints the passed value to the output console. Includes a newline character\nafter the value.\n\n\n**@deprecated_alias** TraceLWeapon\n\n**@deprecated_alias** TraceEWeapon\n\n**@deprecated_alias** TraceNPC\n\n**@deprecated_alias** TraceFFC\n\n**@deprecated_alias** TraceItem\n\n**@deprecated_alias** TraceItemData"
       },
-      "5607": {
+      "5614": {
         "loc": {
           "range": {
             "start": {
@@ -1482,7 +1802,7 @@ stdout:
         "name": "c2",
         "type": "Car"
       },
-      "5614": {
+      "5621": {
         "loc": {
           "range": {
             "start": {
@@ -1529,7 +1849,7 @@ stdout:
           "uri": "URI"
         }
       },
-      "5587": {
+      "5594": {
         "loc": {
           "range": {
             "start": {
@@ -1546,7 +1866,7 @@ stdout:
         "name": "b",
         "type": "bool"
       },
-      "5450": {
+      "5457": {
         "loc": {
           "range": {
             "start": {
@@ -1627,7 +1947,7 @@ stdout:
         },
         "doc": "Prints the specified format_string to the output console, using the given\nargs to fill in parts of the string that are specially marked. Does not\ninclude a newline character after the string.\n\nEach `%` in the format string, followed by a letter, is replaced by the next\nargument, formatted according to that letter:\n\n\n- `%d`: A number. Decimal places are only printed if the value has any.\n- `%f`: A number, always printed with decimal places (trailing zeros trimmed).\n- `%i`: A number, printed as an integer (the decimal portion is dropped).\n- `%l`: A `long`. Prints the raw 32-bit value, so `1` prints as `10000`.\n- `%s`: A string. Prints `<NULL>` for a null pointer.\n- `%c`: A single character.\n- `%p`: A pointer. Identical to `%i`.\n- `%x` / `%X`: The integer portion in hexadecimal, lowercase / uppercase.\n  Always prefixed with `0x`.\n- `%b`: The integer portion in binary.\n- `%B`: The raw 32-bit (`long`) value in binary.\n- `%a` followed by any of the above letters: An array, printed as\n  `{ a, b, c }`, with each element formatted per the second letter.\n  Ex. `%ad` prints an array of numbers, `%as` an array of strings.\n- `%%`: A literal `%` character.\n\nA minimum number of digits may be given between the `%` and the letter, for\nthe numeric formats (`d f i l p x X b B`, and `%a` of these): `%5d` pads the\ninteger portion with spaces to at least 5 digits, and `%05d` pads it with\nzeros instead. The maximum is 10 digits (32 for `%b` / `%B`).\n\nAny other letter after a `%` is an error. If the format string uses more\narguments than were passed, the missing arguments are read as `0` (or, if\nthe QR `qr_PRINTF_NO_0FILL` is on, the rest of the format string is printed\nas-is).\n\n```\nprintf(\"%d %f %i %x %02d %s %ad\\n\", 5, 5, 2.5, 255, 7, \"hi\", {1, 2});\n// prints: 5 5.0 2 0xff 07 hi { 1, 2 }\n```"
       },
-      "5659": {
+      "5666": {
         "loc": {
           "range": {
             "start": {
@@ -1677,7 +1997,7 @@ stdout:
         },
         "doc": "How fast it goes. See [`the vroom method`](command:zscript.openLink?%7B%22file%22%3A%22metadata.zs%22%2C%22position%22%3A%7B%22start%22%3A%7B%22line%22%3A32%2C%22character%22%3A9%7D%2C%22end%22%3A%7B%22line%22%3A32%2C%22character%22%3A14%7D%7D%7D) or [`speed`](command:zscript.openLink?%7B%22file%22%3A%22metadata.zs%22%2C%22position%22%3A%7B%22start%22%3A%7B%22line%22%3A24%2C%22character%22%3A8%7D%2C%22end%22%3A%7B%22line%22%3A24%2C%22character%22%3A13%7D%7D%7D) or [`x`](command:zscript.openLink?%7B%22file%22%3A%22metadata.zs%22%2C%22position%22%3A%7B%22start%22%3A%7B%22line%22%3A17%2C%22character%22%3A4%7D%2C%22end%22%3A%7B%22line%22%3A17%2C%22character%22%3A5%7D%7D%7D) or [`Waitframe()`](command:zscript.openLink?%7B%22file%22%3A%22global.zh%22%2C%22position%22%3A%7B%22start%22%3A%7B%22line%22%3A103%2C%22character%22%3A14%7D%2C%22end%22%3A%7B%22line%22%3A103%2C%22character%22%3A23%7D%7D%7D) or [`bitmap`](command:zscript.openLink?%7B%22file%22%3A%22bitmap.zh%22%2C%22position%22%3A%7B%22start%22%3A%7B%22line%22%3A7%2C%22character%22%3A6%7D%2C%22end%22%3A%7B%22line%22%3A7%2C%22character%22%3A12%7D%7D%7D) or [`bitmap::Width`](command:zscript.openLink?%7B%22file%22%3A%22bitmap.zh%22%2C%22position%22%3A%7B%22start%22%3A%7B%22line%22%3A18%2C%22character%22%3A20%7D%2C%22end%22%3A%7B%22line%22%3A18%2C%22character%22%3A25%7D%7D%7D)"
       },
-      "5654": {
+      "5661": {
         "loc": {
           "range": {
             "start": {
@@ -1709,7 +2029,7 @@ stdout:
         "name": "d",
         "type": "IhaveAdefCtor"
       },
-      "5660": {
+      "5667": {
         "loc": {
           "range": {
             "start": {
@@ -1741,7 +2061,7 @@ stdout:
           "uri": "URI"
         }
       },
-      "5661": {
+      "5668": {
         "loc": {
           "range": {
             "start": {
@@ -1758,7 +2078,7 @@ stdout:
         "name": "c2",
         "type": "Car"
       },
-      "5662": {
+      "5669": {
         "loc": {
           "range": {
             "start": {
@@ -1792,7 +2112,7 @@ stdout:
         },
         "doc": "Returns the [`degrees`](command:zscript.openLink?%7B%22file%22%3A%22global.zh%22%2C%22position%22%3A%7B%22start%22%3A%7B%22line%22%3A836%2C%22character%22%3A39%7D%2C%22end%22%3A%7B%22line%22%3A836%2C%22character%22%3A46%7D%7D%7D) value, wrapped between [-180,180)\n\n\n**@alias** WrapDeg"
       },
-      "5663": {
+      "5670": {
         "loc": {
           "range": {
             "start": {
@@ -1810,7 +2130,7 @@ stdout:
         "name": "arr",
         "type": "int[]"
       },
-      "5666": {
+      "5673": {
         "loc": {
           "range": {
             "start": {
@@ -1827,7 +2147,7 @@ stdout:
         "name": "v",
         "type": "int"
       },
-      "5664": {
+      "5671": {
         "loc": {
           "range": {
             "start": {
@@ -1844,7 +2164,7 @@ stdout:
         "name": "__LOOP_ITER",
         "type": "int"
       },
-      "5665": {
+      "5672": {
         "loc": {
           "range": {
             "start": {
@@ -1861,7 +2181,7 @@ stdout:
         "name": "__LOOP_ARR",
         "type": "int[]"
       },
-      "5667": {
+      "5674": {
         "loc": {
           "range": {
             "start": {
@@ -1878,7 +2198,7 @@ stdout:
         "name": "ahhh",
         "type": "int"
       },
-      "5668": {
+      "5675": {
         "loc": {
           "range": {
             "start": {
@@ -1895,7 +2215,7 @@ stdout:
         "name": "b",
         "type": "Brand"
       },
-      "5669": {
+      "5676": {
         "loc": {
           "range": {
             "start": {
@@ -1913,7 +2233,7 @@ stdout:
         "name": "s",
         "type": "char32[]"
       },
-      "5451": {
+      "5458": {
         "loc": {
           "range": {
             "start": {
@@ -1962,7 +2282,7 @@ stdout:
           "uri": "URI"
         }
       },
-      "7720": {
+      "7727": {
         "loc": {
           "range": {
             "start": {
@@ -2109,6 +2429,62 @@ stdout:
       },
       {
         "loc": {
+          "line": 136,
+          "character": 10,
+          "length": 16
+        },
+        "symbol": "5450"
+      },
+      {
+        "loc": {
+          "line": 137,
+          "character": 4,
+          "length": 10
+        },
+        "symbol": "5451"
+      },
+      {
+        "loc": {
+          "line": 137,
+          "character": 16,
+          "length": 10
+        },
+        "symbol": "5452"
+      },
+      {
+        "loc": {
+          "line": 141,
+          "character": 4,
+          "length": 10
+        },
+        "symbol": "5453"
+      },
+      {
+        "loc": {
+          "line": 141,
+          "character": 16,
+          "length": 10
+        },
+        "symbol": "5454"
+      },
+      {
+        "loc": {
+          "line": 142,
+          "character": 4,
+          "length": 10
+        },
+        "symbol": "5455"
+      },
+      {
+        "loc": {
+          "line": 146,
+          "character": 4,
+          "length": 13
+        },
+        "symbol": "5456"
+      },
+      {
+        "loc": {
           "line": 64,
           "character": 15,
           "length": 9
@@ -2137,7 +2513,7 @@ stdout:
           "character": 10,
           "length": 1
         },
-        "symbol": "5607"
+        "symbol": "5614"
       },
       {
         "loc": {
@@ -2145,7 +2521,7 @@ stdout:
           "character": 11,
           "length": 1
         },
-        "symbol": "5607"
+        "symbol": "5614"
       },
       {
         "loc": {
@@ -2177,7 +2553,7 @@ stdout:
           "character": 8,
           "length": 1
         },
-        "symbol": "5614"
+        "symbol": "5621"
       },
       {
         "loc": {
@@ -2185,7 +2561,7 @@ stdout:
           "character": 11,
           "length": 1
         },
-        "symbol": "5614"
+        "symbol": "5621"
       },
       {
         "loc": {
@@ -2209,7 +2585,7 @@ stdout:
           "character": 6,
           "length": 1
         },
-        "symbol": "5587"
+        "symbol": "5594"
       },
       {
         "loc": {
@@ -2225,7 +2601,7 @@ stdout:
           "character": 8,
           "length": 1
         },
-        "symbol": "5587"
+        "symbol": "5594"
       },
       {
         "loc": {
@@ -2233,7 +2609,7 @@ stdout:
           "character": 8,
           "length": 3
         },
-        "symbol": "5450"
+        "symbol": "5457"
       },
       {
         "loc": {
@@ -2337,7 +2713,7 @@ stdout:
           "character": 13,
           "length": 1
         },
-        "symbol": "5659"
+        "symbol": "5666"
       },
       {
         "loc": {
@@ -2369,7 +2745,7 @@ stdout:
           "character": 29,
           "length": 1
         },
-        "symbol": "5659"
+        "symbol": "5666"
       },
       {
         "loc": {
@@ -2377,7 +2753,7 @@ stdout:
           "character": 39,
           "length": 6
         },
-        "symbol": "5654"
+        "symbol": "5661"
       },
       {
         "loc": {
@@ -2385,7 +2761,7 @@ stdout:
           "character": 54,
           "length": 3
         },
-        "symbol": "5450"
+        "symbol": "5457"
       },
       {
         "loc": {
@@ -2441,7 +2817,7 @@ stdout:
           "character": 13,
           "length": 1
         },
-        "symbol": "5660"
+        "symbol": "5667"
       },
       {
         "loc": {
@@ -2465,7 +2841,7 @@ stdout:
           "character": 12,
           "length": 2
         },
-        "symbol": "5661"
+        "symbol": "5668"
       },
       {
         "loc": {
@@ -2481,7 +2857,7 @@ stdout:
           "character": 12,
           "length": 1
         },
-        "symbol": "5662"
+        "symbol": "5669"
       },
       {
         "loc": {
@@ -2497,7 +2873,7 @@ stdout:
           "character": 16,
           "length": 1
         },
-        "symbol": "5659"
+        "symbol": "5666"
       },
       {
         "loc": {
@@ -2513,7 +2889,7 @@ stdout:
           "character": 16,
           "length": 1
         },
-        "symbol": "5662"
+        "symbol": "5669"
       },
       {
         "loc": {
@@ -2521,7 +2897,7 @@ stdout:
           "character": 12,
           "length": 3
         },
-        "symbol": "5663"
+        "symbol": "5670"
       },
       {
         "loc": {
@@ -2529,7 +2905,7 @@ stdout:
           "character": 17,
           "length": 3
         },
-        "symbol": "5663"
+        "symbol": "5670"
       },
       {
         "loc": {
@@ -2545,7 +2921,7 @@ stdout:
           "character": 18,
           "length": 1
         },
-        "symbol": "5666"
+        "symbol": "5673"
       },
       {
         "loc": {
@@ -2553,7 +2929,7 @@ stdout:
           "character": 13,
           "length": 1
         },
-        "symbol": "5664"
+        "symbol": "5671"
       },
       {
         "loc": {
@@ -2561,7 +2937,7 @@ stdout:
           "character": 13,
           "length": 1
         },
-        "symbol": "5665"
+        "symbol": "5672"
       },
       {
         "loc": {
@@ -2569,7 +2945,7 @@ stdout:
           "character": 17,
           "length": 3
         },
-        "symbol": "5663"
+        "symbol": "5670"
       },
       {
         "loc": {
@@ -2577,7 +2953,7 @@ stdout:
           "character": 13,
           "length": 1
         },
-        "symbol": "5666"
+        "symbol": "5673"
       },
       {
         "loc": {
@@ -2585,7 +2961,7 @@ stdout:
           "character": 16,
           "length": 4
         },
-        "symbol": "5667"
+        "symbol": "5674"
       },
       {
         "loc": {
@@ -2593,7 +2969,7 @@ stdout:
           "character": 16,
           "length": 4
         },
-        "symbol": "5667"
+        "symbol": "5674"
       },
       {
         "loc": {
@@ -2609,7 +2985,7 @@ stdout:
           "character": 18,
           "length": 4
         },
-        "symbol": "5667"
+        "symbol": "5674"
       },
       {
         "loc": {
@@ -2625,7 +3001,7 @@ stdout:
           "character": 14,
           "length": 1
         },
-        "symbol": "5668"
+        "symbol": "5675"
       },
       {
         "loc": {
@@ -2649,7 +3025,7 @@ stdout:
           "character": 14,
           "length": 1
         },
-        "symbol": "5668"
+        "symbol": "5675"
       },
       {
         "loc": {
@@ -2657,7 +3033,7 @@ stdout:
           "character": 17,
           "length": 1
         },
-        "symbol": "5669"
+        "symbol": "5676"
       },
       {
         "loc": {
@@ -2673,7 +3049,7 @@ stdout:
           "character": 8,
           "length": 5
         },
-        "symbol": "5451"
+        "symbol": "5458"
       },
       {
         "loc": {
@@ -2689,7 +3065,7 @@ stdout:
           "character": 8,
           "length": 5
         },
-        "symbol": "5451"
+        "symbol": "5458"
       },
       {
         "loc": {
@@ -2737,7 +3113,7 @@ stdout:
           "character": 22,
           "length": 5
         },
-        "symbol": "7720"
+        "symbol": "7727"
       },
       {
         "loc": {
@@ -2769,162 +3145,165 @@ stdout:
 
 zasm:
 
-SETV GD1 1; void run() Body Start                                               | 0 tests/scripts/misc/metadata.zs:3
-SETV GD2 1                                                                      | 1 tests/scripts/misc/metadata.zs:4
-SETV GD3 1                                                                      | 2 tests/scripts/misc/metadata.zs:18
-SETV GD4 0                                                                      | 3 tests/scripts/misc/metadata.zs:20
-SETV GD5 2                                                                      | 4 tests/scripts/misc/metadata.zs:20
-SETV GD6 0                                                                      | 5 tests/scripts/misc/metadata.zs:123
+SETV GD8 0; void run() Body Start                                               | 0 tests/scripts/misc/metadata.zs:147
+SETV GD1 1                                                                      | 1 tests/scripts/misc/metadata.zs:3
+SETV GD2 1                                                                      | 2 tests/scripts/misc/metadata.zs:4
+SETV GD6 0                                                                      | 3 tests/scripts/misc/metadata.zs:138
+SETV GD7 0                                                                      | 4 tests/scripts/misc/metadata.zs:138
+SETV GD3 1                                                                      | 5 tests/scripts/misc/metadata.zs:18
+SETV GD4 0                                                                      | 6 tests/scripts/misc/metadata.zs:20
+SETV GD5 2                                                                      | 7 tests/scripts/misc/metadata.zs:20
+SETV GD9 0                                                                      | 8 tests/scripts/misc/metadata.zs:123
 QUIT; void run() Body End
-PUSHR D0; void run(int, int, int, int, int) Params                              | 7 tests/scripts/misc/metadata.zs:81
-PUSHR D1                                                                        | 8 tests/scripts/misc/metadata.zs:81
-PUSHR D2                                                                        | 9 tests/scripts/misc/metadata.zs:81
-PUSHR D3                                                                        | 10 tests/scripts/misc/metadata.zs:81
-PUSHR D4                                                                        | 11 tests/scripts/misc/metadata.zs:81
-PUSHARGSV 0 0.0008; void run(int, int, int, int, int) Body Start                | 12 tests/scripts/misc/metadata.zs:81
-SETR D4 SP2                                                                     | 13 tests/scripts/misc/metadata.zs:81
-ALLOCATEMEMV D2 7 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start | 14 tests/scripts/misc/metadata.zs:82
-WRITEPODSTRING D2 "%d %d\n"                                                     | 15 tests/scripts/misc/metadata.zs:82
-PUSHR D2                                                                        | 16 tests/scripts/misc/metadata.zs:82
-SETR D2 GD1                                                                     | 17 tests/scripts/misc/metadata.zs:82
-PUSHR D2                                                                        | 18 tests/scripts/misc/metadata.zs:82
-SETR D2 GD2                                                                     | 19 tests/scripts/misc/metadata.zs:82
-POP D3                                                                          | 20 tests/scripts/misc/metadata.zs:82
-ADDR D2 D3                                                                      | 21 tests/scripts/misc/metadata.zs:82
-PUSHVARGR D2                                                                    | 22 tests/scripts/misc/metadata.zs:82
-SETR D2 GD3                                                                     | 23 tests/scripts/misc/metadata.zs:82
-ADDV D2 1                                                                       | 24 tests/scripts/misc/metadata.zs:82
-ADDV D2 2                                                                       | 25 tests/scripts/misc/metadata.zs:82
-PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End        | 26 tests/scripts/misc/metadata.zs:82
-PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          | 27 tests/scripts/misc/metadata.zs:82
-POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 28 tests/scripts/misc/metadata.zs:82
-PUSHR D4                                                                        | 29 tests/scripts/misc/metadata.zs:83
-PUSHR GD1; UsrFunc[void fn(int)] Params                                         | 30 tests/scripts/misc/metadata.zs:83
-CALLFUNC 0.0156; UsrFunc[void fn(int)] Call                                     | 31 tests/scripts/misc/metadata.zs:83
+PUSHR D0; void run(int, int, int, int, int) Params                              | 10 tests/scripts/misc/metadata.zs:81
+PUSHR D1                                                                        | 11 tests/scripts/misc/metadata.zs:81
+PUSHR D2                                                                        | 12 tests/scripts/misc/metadata.zs:81
+PUSHR D3                                                                        | 13 tests/scripts/misc/metadata.zs:81
+PUSHR D4                                                                        | 14 tests/scripts/misc/metadata.zs:81
+PUSHARGSV 0 0.0008; void run(int, int, int, int, int) Body Start                | 15 tests/scripts/misc/metadata.zs:81
+SETR D4 SP2                                                                     | 16 tests/scripts/misc/metadata.zs:81
+ALLOCATEMEMV D2 7 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start | 17 tests/scripts/misc/metadata.zs:82
+WRITEPODSTRING D2 "%d %d\n"                                                     | 18 tests/scripts/misc/metadata.zs:82
+PUSHR D2                                                                        | 19 tests/scripts/misc/metadata.zs:82
+SETR D2 GD1                                                                     | 20 tests/scripts/misc/metadata.zs:82
+PUSHR D2                                                                        | 21 tests/scripts/misc/metadata.zs:82
+SETR D2 GD2                                                                     | 22 tests/scripts/misc/metadata.zs:82
+POP D3                                                                          | 23 tests/scripts/misc/metadata.zs:82
+ADDR D2 D3                                                                      | 24 tests/scripts/misc/metadata.zs:82
+PUSHVARGR D2                                                                    | 25 tests/scripts/misc/metadata.zs:82
+SETR D2 GD3                                                                     | 26 tests/scripts/misc/metadata.zs:82
+ADDV D2 1                                                                       | 27 tests/scripts/misc/metadata.zs:82
+ADDV D2 2                                                                       | 28 tests/scripts/misc/metadata.zs:82
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End        | 29 tests/scripts/misc/metadata.zs:82
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          | 30 tests/scripts/misc/metadata.zs:82
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 31 tests/scripts/misc/metadata.zs:82
+PUSHR D4                                                                        | 32 tests/scripts/misc/metadata.zs:83
+PUSHR GD1; UsrFunc[void fn(int)] Params                                         | 33 tests/scripts/misc/metadata.zs:83
+CALLFUNC 0.0159; UsrFunc[void fn(int)] Call                                     | 34 tests/scripts/misc/metadata.zs:83
 PEEK D4
-PUSHV 1; UsrFunc[FilterBitflags do_filter(FilterBitflags)] Params               | 33 tests/scripts/misc/metadata.zs:84
-CALLFUNC 0.0150; UsrFunc[FilterBitflags do_filter(FilterBitflags)] Call         | 34 tests/scripts/misc/metadata.zs:84
-POP D4                                                                          | 35 tests/scripts/misc/metadata.zs:84
-PUSHR CLASS_THISKEY                                                             | 36 tests/scripts/misc/metadata.zs:87
-PUSHR D4                                                                        | 37 tests/scripts/misc/metadata.zs:87
-PUSHV 2; ClassFunc[Car Car::Car(int)] Params                                    | 38 tests/scripts/misc/metadata.zs:87
-CALLFUNC 0.0120; ClassFunc[Car Car::Car(int)] Constructor Call                  | 39 tests/scripts/misc/metadata.zs:87
-POP D4                                                                          | 40 tests/scripts/misc/metadata.zs:87
-POP CLASS_THISKEY                                                               | 41 tests/scripts/misc/metadata.zs:87
-STORE_OBJECT D2 0.0007                                                          | 42 tests/scripts/misc/metadata.zs:87
-ALLOCATEMEMV D2 10 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start | 43 tests/scripts/misc/metadata.zs:88
-WRITEPODSTRING D2 "%d %d %d\n"                                                  | 44 tests/scripts/misc/metadata.zs:88
-PUSHR D2                                                                        | 45 tests/scripts/misc/metadata.zs:88
-LOAD D2 0.0007                                                                  | 46 tests/scripts/misc/metadata.zs:88
-ZCLASS_READ D2 0                                                                | 47 tests/scripts/misc/metadata.zs:88
-PUSHVARGR D2                                                                    | 48 tests/scripts/misc/metadata.zs:88
-LOAD D2 0.0012                                                                  | 49 tests/scripts/misc/metadata.zs:88
-PUSHVARGR D2                                                                    | 50 tests/scripts/misc/metadata.zs:88
-SETR D2 GD6                                                                     | 51 tests/scripts/misc/metadata.zs:88
-PUSHR D2                                                                        | 52 tests/scripts/misc/metadata.zs:88
-SETR D2 GD4                                                                     | 53 tests/scripts/misc/metadata.zs:88
-POP D3                                                                          | 54 tests/scripts/misc/metadata.zs:88
-ADDR D2 D3                                                                      | 55 tests/scripts/misc/metadata.zs:88
-PUSHR D2                                                                        | 56 tests/scripts/misc/metadata.zs:88
-SETR D2 GD5                                                                     | 57 tests/scripts/misc/metadata.zs:88
-POP D3                                                                          | 58 tests/scripts/misc/metadata.zs:88
-ADDR D2 D3                                                                      | 59 tests/scripts/misc/metadata.zs:88
-ADDV D2 1                                                                       | 60 tests/scripts/misc/metadata.zs:88
-ADDV D2 2                                                                       | 61 tests/scripts/misc/metadata.zs:88
-PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End        | 62 tests/scripts/misc/metadata.zs:88
-PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          | 63 tests/scripts/misc/metadata.zs:88
-POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 64 tests/scripts/misc/metadata.zs:88
-PUSHR CLASS_THISKEY                                                             | 65 tests/scripts/misc/metadata.zs:89
-PUSHR D4                                                                        | 66 tests/scripts/misc/metadata.zs:89
-CALLFUNC 0.0138; ClassFunc[IhaveAdefCtor IhaveAdefCtor::IhaveAdefCtor()] Constructor Call | 67 tests/scripts/misc/metadata.zs:89
-POP D4                                                                          | 68 tests/scripts/misc/metadata.zs:89
-POP CLASS_THISKEY                                                               | 69 tests/scripts/misc/metadata.zs:89
-STORE_OBJECT D2 0.0006                                                          | 70 tests/scripts/misc/metadata.zs:89
-PUSHR CLASS_THISKEY                                                             | 71 tests/scripts/misc/metadata.zs:90
-PUSHR D4                                                                        | 72 tests/scripts/misc/metadata.zs:90
-PUSHV 2; ClassFunc[Car Car::Car(int)] Params                                    | 73 tests/scripts/misc/metadata.zs:90
-CALLFUNC 0.0120; ClassFunc[Car Car::Car(int)] Constructor Call                  | 74 tests/scripts/misc/metadata.zs:90
-POP D4                                                                          | 75 tests/scripts/misc/metadata.zs:90
-POP CLASS_THISKEY                                                               | 76 tests/scripts/misc/metadata.zs:90
-STORE_OBJECT D2 0.0005                                                          | 77 tests/scripts/misc/metadata.zs:90
-LOAD D2 0.0007                                                                  | 78 tests/scripts/misc/metadata.zs:92
-ZCLASS_READ D2 0                                                                | 79 tests/scripts/misc/metadata.zs:92
-STORE D2 0.0004                                                                 | 80 tests/scripts/misc/metadata.zs:92
-LOAD D2 0.0004; InlineFunc[int WrapDeg(int)] Params                             | 81 tests/scripts/misc/metadata.zs:93
-WRAPDEGREES D2; InlineFunc[int WrapDeg(int)] Body                               | 82 tests/scripts/misc/metadata.zs:93
-ALLOCATEMEMV D2 3 0                                                             | 83 tests/scripts/misc/metadata.zs:95
-PUSHR D2                                                                        | 84 tests/scripts/misc/metadata.zs:95
-WRITEPODARRAY D2 {1,2,3}                                                        | 85 tests/scripts/misc/metadata.zs:95
-POP D2                                                                          | 86 tests/scripts/misc/metadata.zs:95
-STORE_OBJECT D2 0.0003                                                          | 87 tests/scripts/misc/metadata.zs:95
-LOAD D2 0.0003; for(each) ArrDecl                                            | 88 tests/scripts/misc/metadata.zs:96
-STORE_OBJECT D2 0.0001                                                          | 89 tests/scripts/misc/metadata.zs:96
-STOREV 0 0.0002; for(each) IndxDecl                                          | 90 tests/scripts/misc/metadata.zs:96
-STOREV 0 0; for(each) ValDecl                                                | 91 tests/scripts/misc/metadata.zs:96
-LOAD D0 0.0001; for(each) EndArrayCheck                                      | 92 tests/scripts/misc/metadata.zs:96
-ARRAYSIZE D0                                                                    | 93 tests/scripts/misc/metadata.zs:96
-LOAD D3 0.0002                                                                  | 94 tests/scripts/misc/metadata.zs:96
-COMPARER D3 D2                                                                  | 95 tests/scripts/misc/metadata.zs:96
-GOTOCMP 105 >=; for(each) to Else                                            | 96 tests/scripts/misc/metadata.zs:96
-READPODARRAYR D2 D3; for(each) Next Index                                    | 97 tests/scripts/misc/metadata.zs:96
-STORE D2 0                                                                      | 98 tests/scripts/misc/metadata.zs:96
-ADDV D3 1                                                                       | 99 tests/scripts/misc/metadata.zs:96
-STORE D3 0.0002                                                                 | 100 tests/scripts/misc/metadata.zs:96
-LOAD D2 0; InlineFunc[void Trace(untyped)] Params AND for(each) Body Start   | 101 tests/scripts/misc/metadata.zs:97
-TRACER D2; InlineFunc[void Trace(untyped)] Body AND for(each) Body End       | 102 tests/scripts/misc/metadata.zs:97
-GOTO 93; for(each) End                                                       | 103 tests/scripts/misc/metadata.zs:96
-REF_REMOVE 0.0001                                                               | 104 tests/scripts/misc/metadata.zs:96
-STOREV 1 0.0002; if(ahhh=true) [Opt:AlwaysOn]                                | 105 tests/scripts/misc/metadata.zs:99
-LOAD D2 0.0002; InlineFunc[void Trace(untyped)] Params                          | 106 tests/scripts/misc/metadata.zs:101
-TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 107 tests/scripts/misc/metadata.zs:101
-STOREV 0 0.0002                                                                 | 108 tests/scripts/misc/metadata.zs:103
-LOAD D2 0.0002; InlineFunc[void Trace(untyped)] Params                          | 109 tests/scripts/misc/metadata.zs:104
-TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 110 tests/scripts/misc/metadata.zs:104
-STOREV 0 0.0001                                                                 | 111 tests/scripts/misc/metadata.zs:112
-REF_REMOVE 0.0003                                                               | 112 tests/scripts/misc/metadata.zs:81
-REF_REMOVE 0.0007                                                               | 113 tests/scripts/misc/metadata.zs:81
-REF_REMOVE 0.0005                                                               | 114 tests/scripts/misc/metadata.zs:81
-REF_REMOVE 0.0006                                                               | 115 tests/scripts/misc/metadata.zs:81
-REF_REMOVE 0.0001                                                               | 116 tests/scripts/misc/metadata.zs:81
-POPARGS D5 0.0013                                                               | 117 tests/scripts/misc/metadata.zs:112
-RETURNFUNC; void run(int, int, int, int, int) Body End                          | 118 tests/scripts/misc/metadata.zs:112
-SETV D2 0; Func[Car Car::Car(int)] Body Start                                   | 119 tests/scripts/misc/metadata.zs:28
-SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 120 tests/scripts/misc/metadata.zs:28
-ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}                                         | 121 tests/scripts/misc/metadata.zs:28
-REF_INC -0.0001                                                                 | 122 tests/scripts/misc/metadata.zs:28
-SETR D4 SP2                                                                     | 123 tests/scripts/misc/metadata.zs:28
-PUSHR CLASS_THISKEY2                                                            | 124 tests/scripts/misc/metadata.zs:28
-LOAD D2 0                                                                       | 125 tests/scripts/misc/metadata.zs:29
-PUSHR D2                                                                        | 126 tests/scripts/misc/metadata.zs:29
-SETR D2 CLASS_THISKEY                                                           | 127 tests/scripts/misc/metadata.zs:29
-SETR D3 D2                                                                      | 128 tests/scripts/misc/metadata.zs:29
-POP D2                                                                          | 129 tests/scripts/misc/metadata.zs:29
-ZCLASS_WRITE D3 0                                                               | 130 tests/scripts/misc/metadata.zs:29
-POP D5                                                                          | 131 tests/scripts/misc/metadata.zs:29
-REF_AUTORELEASE CLASS_THISKEY                                                   | 132 tests/scripts/misc/metadata.zs:29
-REF_DEC -0.0001                                                                 | 133 tests/scripts/misc/metadata.zs:29
-SETR D2 CLASS_THISKEY                                                           | 134 tests/scripts/misc/metadata.zs:29
-POP CLASS_THISKEY                                                               | 135 tests/scripts/misc/metadata.zs:29
-RETURNFUNC; Func[Car Car::Car(int)] Body End                                    | 136 tests/scripts/misc/metadata.zs:29
-SETV D2 0; Func[IhaveAdefCtor IhaveAdefCtor::IhaveAdefCtor()] Body Start        | 137 tests/scripts/misc/metadata.zs:42
-SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 138 tests/scripts/misc/metadata.zs:42
-ZCLASS_CONSTRUCT CLASS_THISKEY {0}                                              | 139 tests/scripts/misc/metadata.zs:42
-REF_INC -0.0001                                                                 | 140 tests/scripts/misc/metadata.zs:42
-SETR D4 SP2                                                                     | 141 tests/scripts/misc/metadata.zs:42
-PUSHR CLASS_THISKEY2                                                            | 142 tests/scripts/misc/metadata.zs:42
+PUSHV 1; UsrFunc[FilterBitflags do_filter(FilterBitflags)] Params               | 36 tests/scripts/misc/metadata.zs:84
+CALLFUNC 0.0153; UsrFunc[FilterBitflags do_filter(FilterBitflags)] Call         | 37 tests/scripts/misc/metadata.zs:84
+POP D4                                                                          | 38 tests/scripts/misc/metadata.zs:84
+PUSHR CLASS_THISKEY                                                             | 39 tests/scripts/misc/metadata.zs:87
+PUSHR D4                                                                        | 40 tests/scripts/misc/metadata.zs:87
+PUSHV 2; ClassFunc[Car Car::Car(int)] Params                                    | 41 tests/scripts/misc/metadata.zs:87
+CALLFUNC 0.0123; ClassFunc[Car Car::Car(int)] Constructor Call                  | 42 tests/scripts/misc/metadata.zs:87
+POP D4                                                                          | 43 tests/scripts/misc/metadata.zs:87
+POP CLASS_THISKEY                                                               | 44 tests/scripts/misc/metadata.zs:87
+STORE_OBJECT D2 0.0007                                                          | 45 tests/scripts/misc/metadata.zs:87
+ALLOCATEMEMV D2 10 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start | 46 tests/scripts/misc/metadata.zs:88
+WRITEPODSTRING D2 "%d %d %d\n"                                                  | 47 tests/scripts/misc/metadata.zs:88
+PUSHR D2                                                                        | 48 tests/scripts/misc/metadata.zs:88
+LOAD D2 0.0007                                                                  | 49 tests/scripts/misc/metadata.zs:88
+ZCLASS_READ D2 0                                                                | 50 tests/scripts/misc/metadata.zs:88
+PUSHVARGR D2                                                                    | 51 tests/scripts/misc/metadata.zs:88
+LOAD D2 0.0012                                                                  | 52 tests/scripts/misc/metadata.zs:88
+PUSHVARGR D2                                                                    | 53 tests/scripts/misc/metadata.zs:88
+SETR D2 GD9                                                                     | 54 tests/scripts/misc/metadata.zs:88
+PUSHR D2                                                                        | 55 tests/scripts/misc/metadata.zs:88
+SETR D2 GD4                                                                     | 56 tests/scripts/misc/metadata.zs:88
+POP D3                                                                          | 57 tests/scripts/misc/metadata.zs:88
+ADDR D2 D3                                                                      | 58 tests/scripts/misc/metadata.zs:88
+PUSHR D2                                                                        | 59 tests/scripts/misc/metadata.zs:88
+SETR D2 GD5                                                                     | 60 tests/scripts/misc/metadata.zs:88
+POP D3                                                                          | 61 tests/scripts/misc/metadata.zs:88
+ADDR D2 D3                                                                      | 62 tests/scripts/misc/metadata.zs:88
+ADDV D2 1                                                                       | 63 tests/scripts/misc/metadata.zs:88
+ADDV D2 2                                                                       | 64 tests/scripts/misc/metadata.zs:88
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End        | 65 tests/scripts/misc/metadata.zs:88
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          | 66 tests/scripts/misc/metadata.zs:88
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 67 tests/scripts/misc/metadata.zs:88
+PUSHR CLASS_THISKEY                                                             | 68 tests/scripts/misc/metadata.zs:89
+PUSHR D4                                                                        | 69 tests/scripts/misc/metadata.zs:89
+CALLFUNC 0.0141; ClassFunc[IhaveAdefCtor IhaveAdefCtor::IhaveAdefCtor()] Constructor Call | 70 tests/scripts/misc/metadata.zs:89
+POP D4                                                                          | 71 tests/scripts/misc/metadata.zs:89
+POP CLASS_THISKEY                                                               | 72 tests/scripts/misc/metadata.zs:89
+STORE_OBJECT D2 0.0006                                                          | 73 tests/scripts/misc/metadata.zs:89
+PUSHR CLASS_THISKEY                                                             | 74 tests/scripts/misc/metadata.zs:90
+PUSHR D4                                                                        | 75 tests/scripts/misc/metadata.zs:90
+PUSHV 2; ClassFunc[Car Car::Car(int)] Params                                    | 76 tests/scripts/misc/metadata.zs:90
+CALLFUNC 0.0123; ClassFunc[Car Car::Car(int)] Constructor Call                  | 77 tests/scripts/misc/metadata.zs:90
+POP D4                                                                          | 78 tests/scripts/misc/metadata.zs:90
+POP CLASS_THISKEY                                                               | 79 tests/scripts/misc/metadata.zs:90
+STORE_OBJECT D2 0.0005                                                          | 80 tests/scripts/misc/metadata.zs:90
+LOAD D2 0.0007                                                                  | 81 tests/scripts/misc/metadata.zs:92
+ZCLASS_READ D2 0                                                                | 82 tests/scripts/misc/metadata.zs:92
+STORE D2 0.0004                                                                 | 83 tests/scripts/misc/metadata.zs:92
+LOAD D2 0.0004; InlineFunc[int WrapDeg(int)] Params                             | 84 tests/scripts/misc/metadata.zs:93
+WRAPDEGREES D2; InlineFunc[int WrapDeg(int)] Body                               | 85 tests/scripts/misc/metadata.zs:93
+ALLOCATEMEMV D2 3 0                                                             | 86 tests/scripts/misc/metadata.zs:95
+PUSHR D2                                                                        | 87 tests/scripts/misc/metadata.zs:95
+WRITEPODARRAY D2 {1,2,3}                                                        | 88 tests/scripts/misc/metadata.zs:95
+POP D2                                                                          | 89 tests/scripts/misc/metadata.zs:95
+STORE_OBJECT D2 0.0003                                                          | 90 tests/scripts/misc/metadata.zs:95
+LOAD D2 0.0003; for(each) ArrDecl                                            | 91 tests/scripts/misc/metadata.zs:96
+STORE_OBJECT D2 0.0001                                                          | 92 tests/scripts/misc/metadata.zs:96
+STOREV 0 0.0002; for(each) IndxDecl                                          | 93 tests/scripts/misc/metadata.zs:96
+STOREV 0 0; for(each) ValDecl                                                | 94 tests/scripts/misc/metadata.zs:96
+LOAD D0 0.0001; for(each) EndArrayCheck                                      | 95 tests/scripts/misc/metadata.zs:96
+ARRAYSIZE D0                                                                    | 96 tests/scripts/misc/metadata.zs:96
+LOAD D3 0.0002                                                                  | 97 tests/scripts/misc/metadata.zs:96
+COMPARER D3 D2                                                                  | 98 tests/scripts/misc/metadata.zs:96
+GOTOCMP 108 >=; for(each) to Else                                            | 99 tests/scripts/misc/metadata.zs:96
+READPODARRAYR D2 D3; for(each) Next Index                                    | 100 tests/scripts/misc/metadata.zs:96
+STORE D2 0                                                                      | 101 tests/scripts/misc/metadata.zs:96
+ADDV D3 1                                                                       | 102 tests/scripts/misc/metadata.zs:96
+STORE D3 0.0002                                                                 | 103 tests/scripts/misc/metadata.zs:96
+LOAD D2 0; InlineFunc[void Trace(untyped)] Params AND for(each) Body Start   | 104 tests/scripts/misc/metadata.zs:97
+TRACER D2; InlineFunc[void Trace(untyped)] Body AND for(each) Body End       | 105 tests/scripts/misc/metadata.zs:97
+GOTO 96; for(each) End                                                       | 106 tests/scripts/misc/metadata.zs:96
+REF_REMOVE 0.0001                                                               | 107 tests/scripts/misc/metadata.zs:96
+STOREV 1 0.0002; if(ahhh=true) [Opt:AlwaysOn]                                | 108 tests/scripts/misc/metadata.zs:99
+LOAD D2 0.0002; InlineFunc[void Trace(untyped)] Params                          | 109 tests/scripts/misc/metadata.zs:101
+TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 110 tests/scripts/misc/metadata.zs:101
+STOREV 0 0.0002                                                                 | 111 tests/scripts/misc/metadata.zs:103
+LOAD D2 0.0002; InlineFunc[void Trace(untyped)] Params                          | 112 tests/scripts/misc/metadata.zs:104
+TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 113 tests/scripts/misc/metadata.zs:104
+STOREV 0 0.0001                                                                 | 114 tests/scripts/misc/metadata.zs:112
+REF_REMOVE 0.0003                                                               | 115 tests/scripts/misc/metadata.zs:81
+REF_REMOVE 0.0007                                                               | 116 tests/scripts/misc/metadata.zs:81
+REF_REMOVE 0.0005                                                               | 117 tests/scripts/misc/metadata.zs:81
+REF_REMOVE 0.0006                                                               | 118 tests/scripts/misc/metadata.zs:81
+REF_REMOVE 0.0001                                                               | 119 tests/scripts/misc/metadata.zs:81
+POPARGS D5 0.0013                                                               | 120 tests/scripts/misc/metadata.zs:112
+RETURNFUNC; void run(int, int, int, int, int) Body End                          | 121 tests/scripts/misc/metadata.zs:112
+SETV D2 0; Func[Car Car::Car(int)] Body Start                                   | 122 tests/scripts/misc/metadata.zs:28
+SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 123 tests/scripts/misc/metadata.zs:28
+ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}                                         | 124 tests/scripts/misc/metadata.zs:28
+REF_INC -0.0001                                                                 | 125 tests/scripts/misc/metadata.zs:28
+SETR D4 SP2                                                                     | 126 tests/scripts/misc/metadata.zs:28
+PUSHR CLASS_THISKEY2                                                            | 127 tests/scripts/misc/metadata.zs:28
+LOAD D2 0                                                                       | 128 tests/scripts/misc/metadata.zs:29
+PUSHR D2                                                                        | 129 tests/scripts/misc/metadata.zs:29
+SETR D2 CLASS_THISKEY                                                           | 130 tests/scripts/misc/metadata.zs:29
+SETR D3 D2                                                                      | 131 tests/scripts/misc/metadata.zs:29
+POP D2                                                                          | 132 tests/scripts/misc/metadata.zs:29
+ZCLASS_WRITE D3 0                                                               | 133 tests/scripts/misc/metadata.zs:29
+POP D5                                                                          | 134 tests/scripts/misc/metadata.zs:29
+REF_AUTORELEASE CLASS_THISKEY                                                   | 135 tests/scripts/misc/metadata.zs:29
+REF_DEC -0.0001                                                                 | 136 tests/scripts/misc/metadata.zs:29
+SETR D2 CLASS_THISKEY                                                           | 137 tests/scripts/misc/metadata.zs:29
+POP CLASS_THISKEY                                                               | 138 tests/scripts/misc/metadata.zs:29
+RETURNFUNC; Func[Car Car::Car(int)] Body End                                    | 139 tests/scripts/misc/metadata.zs:29
+SETV D2 0; Func[IhaveAdefCtor IhaveAdefCtor::IhaveAdefCtor()] Body Start        | 140 tests/scripts/misc/metadata.zs:42
+SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 141 tests/scripts/misc/metadata.zs:42
+ZCLASS_CONSTRUCT CLASS_THISKEY {0}                                              | 142 tests/scripts/misc/metadata.zs:42
+REF_INC -0.0001                                                                 | 143 tests/scripts/misc/metadata.zs:42
+SETR D4 SP2                                                                     | 144 tests/scripts/misc/metadata.zs:42
+PUSHR CLASS_THISKEY2                                                            | 145 tests/scripts/misc/metadata.zs:42
 NOP
 REF_AUTORELEASE CLASS_THISKEY
 REF_DEC -0.0001
 SETR D2 CLASS_THISKEY
 POP CLASS_THISKEY
 RETURNFUNC; Func[IhaveAdefCtor IhaveAdefCtor::IhaveAdefCtor()] Body End
-SETR D4 SP2; Func[FilterBitflags do_filter(FilterBitflags)] Body Start          | 149 tests/scripts/misc/metadata.zs:65
-LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 150 tests/scripts/misc/metadata.zs:67
-TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 151 tests/scripts/misc/metadata.zs:67
-LOAD D2 0; return Start                                                         | 152 tests/scripts/misc/metadata.zs:68
-POP D5; return End                                                              | 153 tests/scripts/misc/metadata.zs:68
-RETURNFUNC; Func[FilterBitflags do_filter(FilterBitflags)] Body End             | 154 tests/scripts/misc/metadata.zs:68
-SETR D4 SP2; Func[void fn(int)] Body Start                                      | 155 tests/scripts/misc/metadata.zs:119
+SETR D4 SP2; Func[FilterBitflags do_filter(FilterBitflags)] Body Start          | 152 tests/scripts/misc/metadata.zs:65
+LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 153 tests/scripts/misc/metadata.zs:67
+TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 154 tests/scripts/misc/metadata.zs:67
+LOAD D2 0; return Start                                                         | 155 tests/scripts/misc/metadata.zs:68
+POP D5; return End                                                              | 156 tests/scripts/misc/metadata.zs:68
+RETURNFUNC; Func[FilterBitflags do_filter(FilterBitflags)] Body End             | 157 tests/scripts/misc/metadata.zs:68
+SETR D4 SP2; Func[void fn(int)] Body Start                                      | 158 tests/scripts/misc/metadata.zs:119
 NOP
 POP D5
 RETURNFUNC; Func[void fn(int)] Body End

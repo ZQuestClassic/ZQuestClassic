@@ -16,6 +16,7 @@
 %{
 #include <stdlib.h>
 #include <sstream>
+#include <string_view>
 #include "AST.h"
 #include "zalleg/zsyssimple.h"
 #include "y.tab.hpp"
@@ -30,6 +31,43 @@ std::ostringstream comment_str;
 std::ostringstream qstr;
 // Resets every newline. Used to attach comments on the same line (but after) a declaration.
 ZScript::AST* first_identifier_for_line = nullptr;
+// The other variables or enum members declared on the same line as `first_identifier_for_line`.
+// A comment at the end of the line documents all of them.
+std::vector<ZScript::AST*> other_declarations_for_line;
+// Whether the current line has any code before this point.
+bool token_on_line = false;
+
+// A comment at the end of a line may end with tags: `X = 1, // Some text. @versionadded 2.55.0`.
+// Puts each such tag on its own line, which is where the comment parser expects tags.
+static std::string split_trailing_comment_tags(std::string comment)
+{
+	static constexpr std::string_view tags[] = {"versionadded", "versionchanged", "deprecated"};
+
+	// A tag that begins the comment is already on its own line.
+	size_t start = comment.find_first_not_of(" \t");
+	if (start == std::string::npos)
+		return comment;
+
+	for (size_t pos = start + 1; pos < comment.size(); pos++)
+	{
+		if (comment[pos] != '@' || (comment[pos - 1] != ' ' && comment[pos - 1] != '\t'))
+			continue;
+
+		std::string_view rest = std::string_view(comment).substr(pos + 1);
+		for (std::string_view tag : tags)
+		{
+			if (!rest.starts_with(tag))
+				continue;
+			if (rest.size() > tag.size() && !isspace((unsigned char)rest[tag.size()]))
+				continue;
+
+			comment[pos - 1] = '\n';
+			break;
+		}
+	}
+
+	return comment;
+}
 
 // Defined in ffscript.ypp.
 void yymsg(std::string const& message, int32_t row = yyrow, int32_t col = yycol, char const* txt = yytext);
@@ -46,12 +84,13 @@ using namespace ZScript;
 
 int32_t srow, scol;
 
-#define NEWLINE ++yyrow; yycol = 1; doImportStr = 0
+#define NEWLINE ++yyrow; yycol = 1; doImportStr = 0; token_on_line = false
 #define ADVANCE yycol += yyleng
 
 #define UPDATE_YYLLOC \
 yylloc.first_line = yylloc.last_line = yyrow; \
 yylloc.first_column = yycol; \
+token_on_line = true; \
 yycol += yyleng; \
 yylloc.last_column = yycol
 
@@ -267,14 +306,21 @@ appx_equal	TOKEN( APPXEQUAL );
  /* Line Comments */
 "//".*		/* hit end of file */
 "//".*\n	{
+	bool is_trailing = token_on_line;
 	NEWLINE;
 	if (first_identifier_for_line)
 	{
-		first_identifier_for_line->doc_comment = &yytext[2];
+		std::string comment = split_trailing_comment_tags(&yytext[2]);
+		first_identifier_for_line->doc_comment = comment;
+		for (auto node : other_declarations_for_line)
+			node->doc_comment = comment;
 		first_identifier_for_line = nullptr;
+		other_declarations_for_line.clear();
 	}
-	else
+	else if (!is_trailing)
 	{
+		// A comment on a line of its own documents what follows it. One at the end of a line
+		// that declares nothing is not documentation.
 		comment_str << &yytext[2];
 	}
 }
@@ -562,6 +608,7 @@ auto		TOKEN( ZAUTO );
 [ \t\r]*\n	{
 	NEWLINE;
 	first_identifier_for_line = nullptr;
+	other_declarations_for_line.clear();
 }
 [ \t\r]+	ADVANCE;
 
@@ -582,4 +629,6 @@ void resetLexer() {
 	special_state = st_none;
 	comment_str.str("");
 	first_identifier_for_line = nullptr;
+	other_declarations_for_line.clear();
+	token_on_line = false;
 }

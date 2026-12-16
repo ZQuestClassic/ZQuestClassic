@@ -996,8 +996,14 @@ def apply_fixes(missing_tags, fix_versions):
 
     current_file = None
     lines = []
+    last_fixed = None
 
     for cls_name, sym_name, loc in missing_tags:
+        if (loc.file, loc.line) == last_fixed:
+            # Another symbol on this line was already tagged; they share the tag.
+            continue
+        last_fixed = (loc.file, loc.line)
+
         abs_path = root_dir / loc.file
         if str(abs_path) != current_file:
             if current_file:
@@ -1064,27 +1070,24 @@ def apply_fixes(missing_tags, fix_versions):
 
         if eol_comment_match:
             content = eol_comment_match.group(1).rstrip()
-            comment_text = eol_comment_match.group(2).strip()
 
             if sym_name in content:
-                # Remove the comment from the original line if we are moving it
-                lines[line_idx] = content
-                new_lines = []
-                if needs_blank:
-                    new_lines.append(f'{indent}//')
-                new_lines.extend(
-                    [
-                        f'{indent}// {comment_text}',
-                        f'{indent}//',
-                        f'{indent}// @versionadded {version}',
-                    ]
-                )
-                lines[insert_idx:insert_idx] = new_lines
+                # A comment at the end of the line may end with tags.
+                lines[line_idx] = f'{line.rstrip()} @versionadded {version}'
             else:
                 if needs_blank:
                     lines.insert(insert_idx, f'{indent}//')
                     insert_idx += 1
                 lines.insert(insert_idx, f'{indent}// @versionadded {version}')
+        elif (
+            insert_idx == line_idx
+            and not (line_idx > 0 and lines[line_idx - 1].strip().startswith('//'))
+            and re.fullmatch(r'[^(){}]*\b' + re.escape(sym_name) + r'\b[^(){}]*', line)
+            and (line.rstrip().endswith((',', ';')) or line.strip() == sym_name)
+        ):
+            # A variable or enum member declared on one line, with no comment: tag it on the
+            # same line.
+            lines[line_idx] = f'{line.rstrip()} // @versionadded {version}'
         else:
             if needs_blank:
                 lines.insert(insert_idx, f'{indent}//')

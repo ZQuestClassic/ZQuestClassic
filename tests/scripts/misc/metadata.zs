@@ -132,3 +132,16 @@ bool T2()
 	bool b = true && T();
 	return b;
 }
+
+typedef const int MY_DEFINE;
+MY_DEFINE TRAILING_TYPEDEF = 1; // THIS COMMENT USED #3 (the type is a typedef)
+int trailing_a, trailing_b; // THIS COMMENT USED #4 (by both variables)
+
+enum
+{
+    TRAILING_1, TRAILING_2, // THIS COMMENT USED #5 (by both). @versionadded 2.55.0
+    TRAILING_3 // THIS COMMENT USED #6. Not a tag: @notatag a@versionadded
+};
+
+typedef int MyTypedef; // COMMENT IGNORED (this line declares no variable)
+int after_typedef;

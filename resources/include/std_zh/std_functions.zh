@@ -2710,8 +2710,9 @@ namespace std
 		int x = (x1-x2);
 		int y = (y1-y2);
 		return Sqrt(x*x+y*y);
-	}// Chooses one of the options randomly and fairly.
+	}
 
+	// Chooses one of the options randomly and fairly.
 	float Choose(float a, float b)
 	{
 		return ( (!Rand(2)) ? a : b );
