@@ -1790,9 +1790,11 @@ class screendata {
 	//   SCRTRIGGERCOMBO2 D2 D3 D1
 	internal bool TriggerCombo(int layer, int pos, int trig_index = 0);
 
-	// Returns a pointer to the nth [portal] on the screen.
+	// Returns a pointer to the nth [portal] on the screen, counting from 0 like
+	// [Portals] does. Pass -1 for the Magic Mirror's portal, which is not one of
+	// [Portals] and always exists: it does nothing while its [portal::DMap] is -1.
 	//
-	// @param n - Between 1 and [NumPortals] (inclusive).
+	// @param n - Between 0 and [NumPortals] - 1 (inclusive), or -1.
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
 	//   POP D2
