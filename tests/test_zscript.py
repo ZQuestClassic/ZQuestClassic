@@ -40,6 +40,16 @@ sys.path.append(str((root_dir / 'scripts').absolute()))
 import run_target
 
 
+def may_fail_to_compile(script_subpath: Path) -> bool:
+    """Whether a snapshot of this script may be of a compile error.
+
+    Any other script has to compile. Otherwise a mistake in a test script (a
+    missing include, say) gets recorded as its expected output, and the test
+    passes without checking any ZASM.
+    """
+    return 'errors' in script_subpath.parts or 'err' in script_subpath.stem
+
+
 class TestZScript(unittest.TestCase):
     def setUp(self):
         self.maxDiff = None
@@ -70,7 +80,7 @@ class TestZScript(unittest.TestCase):
         # Normalize: Error P083: Could not find included file 'auto\test_runner.zs'. Please check your include paths!
         stdout = stdout.replace('auto\\', 'auto/')
         if p.returncode:
-            return stdout
+            return stdout, False
 
         zasm = zasm_path.read_text()
 
@@ -79,7 +89,7 @@ class TestZScript(unittest.TestCase):
             [l.strip() for l in zasm.splitlines() if not l.startswith('#')]
         ).strip()
 
-        return '\n'.join([stdout, zasm])
+        return '\n'.join([stdout, zasm]), True
 
     def test_zscript_compiler_expected_zasm(self):
         for script_path in test_scripts_dir.rglob('*.zs'):
@@ -87,9 +97,17 @@ class TestZScript(unittest.TestCase):
                 continue
 
             with self.subTest(msg=f'compile {script_path.name}'):
-                zasm = self.compile_script(script_path)
+                zasm, compiled = self.compile_script(script_path)
 
                 script_subpath = script_path.relative_to(test_scripts_dir)
+                # Checked before the snapshot, so that --update can't record
+                # a compile error as the expected output.
+                if not compiled and not may_fail_to_compile(script_subpath):
+                    self.fail(
+                        f'{script_subpath.as_posix()} failed to compile. If it is'
+                        ' meant to, put it in tests/scripts/errors, or put "err"'
+                        f' in its name.\n\n{zasm}'
+                    )
                 expected_path = expected_dir / script_subpath.with_name(
                     f'{script_subpath.stem}_expected.txt'
                 )
