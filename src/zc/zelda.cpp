@@ -1505,6 +1505,9 @@ void init_game_vars(bool is_cont_game = false)
 		show_layer_over=show_layer_push=show_sprites=show_ffcs=true;
 		cheat_superman=cheats_execute_light=cheats_execute_goto=show_walkflags=show_effectflags=show_ff_scripts=show_hitboxes=show_trigger_prox=show_trigger_log=show_viewport_follow=gofast=false;
 
+		// The mirror portal outlives every other sprite, so it must not keep a uid that is about
+		// to be handed out again.
+		mirror_portal.takeUID();
 		sprite::reset_uid_counter();
 		ResetSaveScreenSettings();
 		FFCore.shutdown();

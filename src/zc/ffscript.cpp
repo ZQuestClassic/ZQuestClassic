@@ -13035,8 +13035,12 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			case LOADPORTAL:
 			{
+				extern portal mirror_portal;
+
 				auto val = get_register(sarg1)/10000;
-				if(val != -1)
+				if(val == -1)
+					val = mirror_portal.getUID();
+				else
 				{
 					portal* prt = (portal*)portals.spr(val);
 					if(prt)
@@ -13054,7 +13058,10 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			{
 				portal* p = new portal();
 				if(portals.add(p))
+				{
+					p->screen_spawned = p->current_screen = script_spawn_screen();
 					ri->portalref() = SET_D(rEXP1, p->getUID());
+				}
 				else
 				{
 					ri->portalref() = SET_D(rEXP1, 0);

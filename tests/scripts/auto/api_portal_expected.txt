@@ -1,0 +1,3786 @@
+stderr:
+
+Compiling 'api_portal.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 58,
+    "symbols": 147,
+    "identifiers": 1106,
+    "elided": true
+  }
+}
+
+zasm:
+
+SETV GD3 0; void run() Body Start
+MARK_TYPE_REG GD1 0.0009
+SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
+QUIT; void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 100 0
+STORE_OBJECT D2 0.0002
+LOAD D2 0.0002; InlineFunc[void Game::GetSaveName(char32[])] Params
+GETSAVENAME D2; InlineFunc[void Game::GetSaveName(char32[])] Body
+ALLOCATEMEMV D2 19 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] Running %s\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0.0002; InlineFunc[int Game::GetGenericScript(char32[])] Params
+GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 -1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 35 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+LOAD D2 0.0001; InlineFunc[genericdata Game::LoadGenericData(int)] Params
+LOADGENERICDATA D2; InlineFunc[genericdata Game::LoadGenericData(int)] Body Start
+SETR D2 REFGENERICDATA; InlineFunc[genericdata Game::LoadGenericData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFGENERICDATA
+SETR GENDATARUNNING D2
+LOAD D2 0; while() Test
+PUSHR D2
+POP REFGENERICDATA
+SETR D2 GENDATARUNNING
+COMPAREV D2 0
+GOTOCMP 61 ==; Test 'while'
+PUSHR D4; while() Body Start
+CALLFUNC 0.3725; UsrFunc[void DrawLabel()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
+GOTO 50; while() End
+CALLFUNC 0.3559; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; void run() Body Start
+PUSHR D4
+PUSHV 0; UsrFunc[void Init(int)] Params
+CALLFUNC 0.3537; UsrFunc[void Init(int)] Call
+POP D4
+SETV D2 32
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 32
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+PUSHR D4
+CALLFUNC 0.0132; UsrFunc[void testDefaults()] Call
+PEEK D4
+CALLFUNC 0.0287; UsrFunc[void testVariables()] Call
+PEEK D4
+CALLFUNC 0.0764; UsrFunc[void testPosition()] Call
+PEEK D4
+CALLFUNC 0.0920; UsrFunc[void testUseSprite()] Call
+PEEK D4
+CALLFUNC 0.1079; UsrFunc[void testAnimation()] Call
+PEEK D4
+CALLFUNC 0.1226; UsrFunc[void testSprite()] Call
+PEEK D4
+CALLFUNC 0.1431; UsrFunc[void testSpriteDrawing()] Call
+PEEK D4
+CALLFUNC 0.1944; UsrFunc[void testOwnedObjects()] Call
+PEEK D4
+CALLFUNC 0.2017; UsrFunc[void testLists()] Call
+PEEK D4
+CALLFUNC 0.2297; UsrFunc[void testMirrorPortal()] Call
+PEEK D4
+CALLFUNC 0.2816; UsrFunc[void testSavedPortal()] Call
+PEEK D4
+CALLFUNC 0.3233; UsrFunc[void testRemoved()] Call
+PEEK D4
+CALLFUNC 0.3347; UsrFunc[void testWarp()] Call
+POP D4
+CALLFUNC 0.3559; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+SETV D2 0.0126; Func[ApiPortalTracker ApiPortalTracker::ApiPortalTracker()] Body Start
+SETR CLASS_THISKEY2 CLASS_THISKEY
+ZCLASS_CONSTRUCT CLASS_THISKEY {0}
+REF_INC -0.0001
+SETR D4 SP2
+PUSHR CLASS_THISKEY2
+NOP
+REF_AUTORELEASE CLASS_THISKEY
+REF_DEC -0.0001
+SETR D2 CLASS_THISKEY
+POP CLASS_THISKEY
+RETURNFUNC; Func[ApiPortalTracker ApiPortalTracker::ApiPortalTracker()] Body End
+STARTDESTRUCTOR "ApiPortalTracker"; Func[void ~ApiPortalTracker::ApiPortalTracker()] Body Start
+SETR D4 SP2
+SETR D2 GD3
+ADDV D2 1
+SETR GD3 D2
+RETURNFUNC; Func[void ~ApiPortalTracker::ApiPortalTracker()] Body End
+PUSHV 0; Func[void testDefaults()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 9 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Defaults"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0
+PUSHR D4
+LOAD D2 0; UsrFunc[void Assert(portal, char32[])] Params Start
+PUSHR D2
+ALLOCATEMEMV D2 8 0
+WRITEPODSTRING D2 "created"
+PUSHR D2; UsrFunc[void Assert(portal, char32[])] Params End
+CALLFUNC 0.3650; UsrFunc[void Assert(portal, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 0
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "X"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 0
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "Y"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV -1
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "DMap"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 0
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALACLK
+PUSHV 0
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "AClk"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALAFRM
+PUSHV 0
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "AFrame"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALOTILE
+PUSHV 0
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "OriginalTile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALASPD
+PUSHV 0
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "ASpeed"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALFRAMES
+PUSHV 0
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Frames"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+SETR D2 PORTALSAVED
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "SavedPortal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 1
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "CloseDisabled"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPSFX
+PUSHV 0
+ALLOCATEMEMV D2 8 0
+WRITEPODSTRING D2 "WarpSFX"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPVFX
+PUSHV 0
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "WarpEffect"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POP D5
+RETURNFUNC; Func[void testDefaults()] Body End
+PUSHV 0; Func[void testVariables()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 10 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Variables"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0
+SETV D2 3
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALDMAP D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV 3
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "DMap"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -5
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALDMAP D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV -1
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "DMap low bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 100000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALDMAP D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV 511
+ALLOCATEMEMV D2 16 0
+WRITEPODSTRING D2 "DMap high bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 69
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 69
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 0
+ALLOCATEMEMV D2 17 0
+WRITEPODSTRING D2 "Screen low bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 300
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 255
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "Screen high bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 1234
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALOTILE D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALOTILE
+PUSHV 1234
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "OriginalTile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALOTILE D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALOTILE
+PUSHV 0
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "OriginalTile low bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 7
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALASPD D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALASPD
+PUSHV 7
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "ASpeed"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 10000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALASPD D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALASPD
+PUSHV 9999
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "ASpeed high bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALASPD D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALASPD
+PUSHV 0
+ALLOCATEMEMV D2 17 0
+WRITEPODSTRING D2 "ASpeed low bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 4
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALFRAMES D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALFRAMES
+PUSHV 4
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Frames"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 10000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALFRAMES D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALFRAMES
+PUSHV 9999
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "Frames high bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 3
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALACLK D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALACLK
+PUSHV 3
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "AClk"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 10000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALACLK D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALACLK
+PUSHV 9999
+ALLOCATEMEMV D2 16 0
+WRITEPODSTRING D2 "AClk high bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 2
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALAFRM D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALAFRM
+PUSHV 2
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "AFrame"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 10000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALAFRM D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALAFRM
+PUSHV 9999
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "AFrame high bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFPORTAL
+SETR PORTALCLOSEDIS D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 0
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "CloseDisabled false"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFPORTAL
+SETR PORTALCLOSEDIS D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 1
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "CloseDisabled true"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+SETV D2 5
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALWARPSFX D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPSFX
+PUSHV 5
+ALLOCATEMEMV D2 8 0
+WRITEPODSTRING D2 "WarpSFX"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 300
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALWARPSFX D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPSFX
+PUSHV 255
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "WarpSFX high bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 2
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALWARPVFX D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPVFX
+PUSHV 2
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "WarpEffect"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALWARPVFX D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPVFX
+PUSHV 0
+ALLOCATEMEMV D2 21 0
+WRITEPODSTRING D2 "WarpEffect low bound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POP D5
+RETURNFUNC; Func[void testVariables()] Body End
+PUSHV 0; Func[void testPosition()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 9 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Position"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0
+SETV D2 120
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 88
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 120
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "X"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 88
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "Y"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 40.5000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 60.2500
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 40.5000
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "X fraction"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 60.2500
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "Y fraction"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -16.5000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 -8
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV -16.5000
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "X negative"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV -8
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "Y negative"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_X
+ADDV D2 1.5000
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV -15
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "X compound"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POP D5
+RETURNFUNC; Func[void testPosition()] Body End
+PUSHARGSV 0 0.0003; Func[void testUseSprite()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 10 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "UseSprite"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0002
+STOREV 0 0.0001; for() setup
+LOAD D2 0.0001; for() LoopTest
+COMPAREV D2 40
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 1073 ==; for() TestFail?
+LOAD D2 0.0001; InlineFunc[spritedata Game::LoadSpriteData(int)] Params AND for() Body Start
+LOADSPRITEDATAR D2; InlineFunc[spritedata Game::LoadSpriteData(int)] Body Start
+SETR D2 REFSPRITEDATA; InlineFunc[spritedata Game::LoadSpriteData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALACLK D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALAFRM D2
+LOAD D2 0.0002; InlineFunc[void portal::UseSprite(int)] Params Start
+PUSHR D2
+LOAD D2 0.0001; InlineFunc[void portal::UseSprite(int)] Params End
+POP REFPORTAL; InlineFunc[void portal::UseSprite(int)] Body Start
+PORTALUSESPRITE D2; InlineFunc[void portal::UseSprite(int)] Body End
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALOTILE
+LOAD D2 0
+PUSHR D2
+POP REFSPRITEDATA
+PUSHR SPRITEDATATILE
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "OriginalTile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_TILE
+LOAD D2 0
+PUSHR D2
+POP REFSPRITEDATA
+PUSHR SPRITEDATATILE
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "Tile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_CSET
+LOAD D2 0
+PUSHR D2
+POP REFSPRITEDATA
+SETR D2 SPRITEDATACSETS
+ANDV D2 15
+PUSHR D2
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "CSet"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALASPD
+LOAD D2 0
+PUSHR D2
+POP REFSPRITEDATA
+SETR D2 SPRITEDATASPEED
+COMPAREV D2 0
+GOTOCMP 1020 ==
+LOAD D2 0
+PUSHR D2
+POP REFSPRITEDATA
+SETR D2 SPRITEDATASPEED
+GOTO 1021
+SETV D2 1
+PUSHR D2
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "ASpeed"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALFRAMES
+LOAD D2 0
+PUSHR D2
+POP REFSPRITEDATA
+SETR D2 SPRITEDATAFRAMES
+COMPAREV D2 0
+GOTOCMP 1042 ==
+LOAD D2 0
+PUSHR D2
+POP REFSPRITEDATA
+SETR D2 SPRITEDATAFRAMES
+GOTO 1043
+SETV D2 1
+PUSHR D2
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Frames"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALACLK
+PUSHV 0
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "AClk"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALAFRM
+PUSHV 0
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "AFrame"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4; for() Body End
+LOAD D2 0.0001; for() LoopIncrement
+ADDV D2 1
+STORE D2 0.0001
+GOTO 931; for() End
+NOP
+LOAD D2 0.0002; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POPARGS D5 0.0003
+RETURNFUNC; Func[void testUseSprite()] Body End
+PUSHARGSV 0 0.0004; Func[void testAnimation()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 10 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Animation"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0003
+SETV D2 128
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 80
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 100
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALOTILE D2
+SETV D2 3
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALASPD D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALFRAMES D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALACLK D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALAFRM D2
+STOREV 0 0.0002
+STOREV 0 0.0001
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 14
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 1220 ==; for() TestFail?
+WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body Start
+LOAD D2 0.0002; if() Test
+ADDV D2 1
+STORE D2 0.0002
+COMPAREV D2 3
+SETCMP D2 I>=
+COMPAREV D2 0
+GOTOCMP 1180 ==; Test 'if'
+SETV D2 0; if() Body Start
+STORE D2 0.0002
+LOAD D2 0.0001; if() Test
+ADDV D2 1
+STORE D2 0.0001
+COMPAREV D2 2
+SETCMP D2 I>=
+COMPAREV D2 0
+GOTOCMP 1179 ==; Test 'if'
+SETV D2 0; if() Body Start
+STORE D2 0.0001; if() Body End
+NOP; if() Body End
+NOP
+PUSHR D4
+LOAD D2 0.0003; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALACLK
+LOAD D2 0.0002
+PUSHR D2
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "AClk"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0003; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALAFRM
+LOAD D2 0.0001
+PUSHR D2
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "AFrame"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0003; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_TILE
+LOAD D2 0.0001
+ADDV D2 100
+PUSHR D2
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "Tile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 1155; for() End
+NOP
+LOAD D2 0.0003; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POPARGS D5 0.0004
+RETURNFUNC; Func[void testAnimation()] Body End
+PUSHARGSV 0 0.0003; Func[void testSprite()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 7 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Sprite"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0002
+LOAD D2 0.0002
+STORE D2 0.0001
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "same pointer"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+SETV D2 41.7500
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 41.7500
+ALLOCATEMEMV D2 22 0
+WRITEPODSTRING D2 "X written as a sprite"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 60.2500
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+PUSHARGSR D4 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0002; UsrFunc[int spriteY(sprite)] Params Start
+PUSHR D2; UsrFunc[int spriteY(sprite)] Params End
+CALLFUNC 0.1424; UsrFunc[int spriteY(sprite)] Call
+POP D4
+PUSHR D2
+PUSHV 60.2500
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "Y read as a sprite"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_SPAWN_SCREEN
+PUSHR CURSCR
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "SpawnScreen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_CURRENT_SCREEN
+PUSHR CURSCR
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "CurrentScreen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 32
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 1338 ==; for() TestFail?
+PUSHR D4; for() Body Start
+LOAD D2 0.0002; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+PUSHR D2
+LOAD D2 0
+PUSHR D2
+POP D0
+POP REFSPRITE
+PUSHR SPRITE_MISCD
+PUSHV 0
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "Misc default"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.3622; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 1315; for() End
+NOP
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 32
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 1362 ==; for() TestFail?
+LOAD D2 0; for() Body Start
+ADDV D2 0.5000
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+LOAD D2 0
+PUSHR D2
+POP D0
+POP D2
+POP REFSPRITE
+SETR SPRITE_MISCD D2; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 1340; for() End
+NOP
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 32
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 1389 ==; for() TestFail?
+PUSHR D4; for() Body Start
+LOAD D2 0.0001; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+PUSHR D2
+LOAD D2 0
+PUSHR D2
+POP D0
+POP REFSPRITE
+PUSHR SPRITE_MISCD
+LOAD D2 0
+ADDV D2 0.5000
+PUSHR D2
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "Misc"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.3622; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 1364; for() End
+NOP
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+PUSHR D2
+SETV D2 5
+PUSHR D2
+POP D0
+POP REFSPRITE
+PUSHR SPRITE_MISCD
+PUSHV 0
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "Misc of another portal"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.3622; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 0
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "X of another portal"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+LOAD D2 0.0002; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POPARGS D5 0.0003
+RETURNFUNC; Func[void testSprite()] Body End
+SETR D4 SP2; Func[int spriteY(sprite)] Body Start
+LOAD D2 0; return Start
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+POP D5; return End
+RETURNFUNC; Func[int spriteY(sprite)] Body End
+PUSHARGSV 0 0.0002; Func[void testSpriteDrawing()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 15 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Sprite drawing"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0001
+SETV D2 128
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 80
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 100
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALOTILE D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALASPD D2
+SETV D2 4
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALFRAMES D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALACLK D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALAFRM D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_ENGINE_ANIMATE
+PUSHV 1
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "Animation default"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFSPRITE
+SETR SPRITE_ENGINE_ANIMATE D2
+SETV D2 200
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_TILE D2
+LOAD D2 0.0001
+PUSHR D2
+POP REFPORTAL
+SETR D2 PORTALAFRM
+STORE D2 0
+SETV D2 3; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_TILE
+PUSHV 200
+ALLOCATEMEMV D2 10 0
+WRITEPODSTRING D2 "Tile kept"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALAFRM
+LOAD D2 0
+PUSHR D2
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "AFrame kept"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFSPRITE
+SETR SPRITE_ENGINE_ANIMATE D2
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_TILE
+LOAD D2 0
+ADDV D2 1
+MODV D2 4
+ADDV D2 100
+PUSHR D2
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "Tile animates again"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_SCRIPT_TILE
+PUSHV -1
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "ScriptTile default"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 300
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_SCRIPT_TILE D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_SCRIPT_TILE
+PUSHV 300
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "ScriptTile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 7
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_CSET D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_CSET
+PUSHV 7
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "CSet"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 3
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_EXTEND D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_TILE_W D2
+SETV D2 3
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_TILE_H D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_EXTEND
+PUSHV 3
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Extend"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_TILE_W
+PUSHV 2
+ALLOCATEMEMV D2 10 0
+WRITEPODSTRING D2 "TileWidth"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_TILE_H
+PUSHV 3
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "TileHeight"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 1.5000
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_SCALE D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_SCALE
+PUSHV 1.5000
+ALLOCATEMEMV D2 6 0
+WRITEPODSTRING D2 "Scale"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 45
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_ROTATION D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_ROTATION
+PUSHV 45
+ALLOCATEMEMV D2 9 0
+WRITEPODSTRING D2 "Rotation"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_FLIP D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_FLIP
+PUSHV 1
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "Flip"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_DRAW_STYLE D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_DRAW_STYLE
+PUSHV 1
+ALLOCATEMEMV D2 10 0
+WRITEPODSTRING D2 "DrawStyle"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 4
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X_OFFSET D2
+SETV D2 -6
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y_OFFSET D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X_OFFSET
+PUSHV 4
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "DrawXOffset"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y_OFFSET
+PUSHV -6
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "DrawYOffset"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 40
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_LIGHT_RADIUS D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_LIGHT_RADIUS
+PUSHV 40
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "LightRadius"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 3; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALOTILE
+PUSHV 100
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "OriginalTile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALFRAMES
+PUSHV 4
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Frames"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 3
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV 3
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "InvisibleTimer"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV 2
+ALLOCATEMEMV D2 27 0
+WRITEPODSTRING D2 "InvisibleTimer counts down"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 3; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV 0
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "InvisibleTimer done"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -2
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_INVIS_CLK D2
+SETV D2 2; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_INVIS_CLK
+PUSHV -2
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "InvisibleTimer negative"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0.0001; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POPARGS D5 0.0002
+RETURNFUNC; Func[void testSpriteDrawing()] Body End
+SETR D4 SP2; Func[void ownTracker(sprite)] Body Start
+LOAD D2 0; InlineFunc[void sprite::OwnObject(untyped)] Params Start
+PUSHR D2
+PUSHR CLASS_THISKEY
+PUSHR D4
+CALLFUNC 0.0114; ClassFunc[ApiPortalTracker ApiPortalTracker::ApiPortalTracker()] Constructor Call
+POP D4
+POP CLASS_THISKEY; InlineFunc[void sprite::OwnObject(untyped)] Params End
+POP REFSPRITE; InlineFunc[void sprite::OwnObject(untyped)] Body Start
+OBJ_OWN_CLASS D2 0; InlineFunc[void sprite::OwnObject(untyped)] Body End
+POP D5
+RETURNFUNC; Func[void ownTracker(sprite)] Body End
+PUSHARGSV 0 0.0002; Func[void testOwnedObjects()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 14 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Owned objects"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+SETV D2 0
+SETR GD3 D2
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0001
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void ownTracker(sprite)] Params Start
+PUSHR D2; UsrFunc[void ownTracker(sprite)] Params End
+CALLFUNC 0.1932; UsrFunc[void ownTracker(sprite)] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void ownTracker(sprite)] Params Start
+PUSHR D2; UsrFunc[void ownTracker(sprite)] Params End
+CALLFUNC 0.1932; UsrFunc[void ownTracker(sprite)] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 29 0
+WRITEPODSTRING D2 "kept while the portal exists"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0.0001; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 2
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "released on Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -1; InlineFunc[portal screendata::LoadPortal(int)] Params
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+STORE D2 0
+PUSHR D4
+LOAD D2 0; UsrFunc[void ownTracker(sprite)] Params Start
+PUSHR D2; UsrFunc[void ownTracker(sprite)] Params End
+CALLFUNC 0.1932; UsrFunc[void ownTracker(sprite)] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 2
+ALLOCATEMEMV D2 26 0
+WRITEPODSTRING D2 "kept by the mirror portal"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 3
+ALLOCATEMEMV D2 30 0
+WRITEPODSTRING D2 "released by the mirror portal"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+POPARGS D5 0.0002
+RETURNFUNC; Func[void testOwnedObjects()] Body End
+PUSHARGSV 0 0.0004; Func[void testLists()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 6 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Lists"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "none to start"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD_INTERNAL_ARRAY_REF D2 @SCREEN_PORTALS REFSCREEN; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
+PUSHR D2
+PUSHV 0
+ALLOCATEMEMV D2 16 0
+WRITEPODSTRING D2 "Portals[] empty"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0003
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0002
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0001
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+SETV D2 3
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+PUSHR D4
+LOAD D2 0.0003; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+GOTOCMP 2095 ==
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+GOTOCMP 2095 ==
+LOAD D2 0.0003
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+GOTOCMP 2095 ==
+SETV D2 1
+GOTO 2096
+SETV D2 0
+PUSHR D2
+ALLOCATEMEMV D2 9 0
+WRITEPODSTRING D2 "distinct"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 3
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "NumPortals"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD_INTERNAL_ARRAY_REF D2 @SCREEN_PORTALS REFSCREEN; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
+PUSHR D2
+PUSHV 3
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "Portals[] size"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+SETV D2 0; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP D0
+SETR D2 SCREEN_PORTALS
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "Portals[0]"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+SETV D2 1; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP D0
+SETR D2 SCREEN_PORTALS
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "Portals[1]"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+SETV D2 2; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP D0
+SETR D2 SCREEN_PORTALS
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "Portals[2]"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+SETV D2 0; InlineFunc[portal screendata::LoadPortal(int)] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "LoadPortal(0)"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+SETV D2 1; InlineFunc[portal screendata::LoadPortal(int)] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "LoadPortal(1)"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+SETV D2 2; InlineFunc[portal screendata::LoadPortal(int)] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "LoadPortal(2)"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+SETV D2 1; InlineFunc[portal screendata::LoadPortal(int)] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 2
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "loaded Screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 3
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 2239 ==; for() TestFail?
+PUSHR D4; for() Body Start
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP D0
+SETR D2 SCREEN_PORTALS
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+LOAD D2 0
+ADDV D2 1
+PUSHR D2
+ALLOCATEMEMV D2 10 0
+WRITEPODSTRING D2 "iteration"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 2214; for() End
+NOP
+LOAD D2 0.0002; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+PUSHR D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 2
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "NumPortals after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+SETV D2 0; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP D0
+SETR D2 SCREEN_PORTALS
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "Portals[0] after Remove"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+SETV D2 1; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP D0
+SETR D2 SCREEN_PORTALS
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "Portals[1] after Remove"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0.0003; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+LOAD D2 0.0001; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+PUSHR D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 10 0
+WRITEPODSTRING D2 "none left"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+POPARGS D5 0.0004
+RETURNFUNC; Func[void testLists()] Body End
+PUSHARGSV 0 0.0006; Func[void testMirrorPortal()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 14 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Mirror portal"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+SETV D2 -1; InlineFunc[portal screendata::LoadPortal(int)] Params
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+STORE D2 0.0005
+PUSHR D4
+LOAD D2 0.0005; UsrFunc[void Assert(portal, char32[])] Params Start
+PUSHR D2
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "loaded"
+PUSHR D2; UsrFunc[void Assert(portal, char32[])] Params End
+CALLFUNC 0.3650; UsrFunc[void Assert(portal, char32[])] Call
+PEEK D4
+SETV D2 -1; InlineFunc[portal screendata::LoadPortal(int)] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "same pointer each time"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "NumPortals"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV -1
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "DMap"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 200.5000
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 120
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 7
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+SETV D2 9
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALWARPSFX D2
+SETV D2 50
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALOTILE D2
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFPORTAL
+SETR PORTALCLOSEDIS D2
+SETV D2 42
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 3
+PUSHR D2
+POP D0
+POP D2
+POP REFSPRITE
+SETR SPRITE_MISCD D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_SCALE D2
+LOAD D2 0.0005
+STORE D2 0.0004
+PUSHR D4
+LOAD D2 0.0004; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 25 0
+WRITEPODSTRING D2 "same pointer as a sprite"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0.0004; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 200.5000
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "X"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 120
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "Y"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0004; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+PUSHR D2
+SETV D2 3
+PUSHR D2
+POP D0
+POP REFSPRITE
+PUSHR SPRITE_MISCD
+PUSHV 42
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "Misc"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.3622; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 7
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPSFX
+PUSHV 9
+ALLOCATEMEMV D2 8 0
+WRITEPODSTRING D2 "WarpSFX"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALOTILE
+PUSHV 50
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "OriginalTile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 0
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "CloseDisabled"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+SETV D2 -1; InlineFunc[portal screendata::LoadPortal(int)] Params
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+STORE D2 0.0003
+PUSHR D4
+LOAD D2 0.0003; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 200.5000
+ALLOCATEMEMV D2 21 0
+WRITEPODSTRING D2 "X via second pointer"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 -1; InlineFunc[savedportal Game::LoadSavedPortal(int)] Params
+LOADSAVPORTAL D2; InlineFunc[savedportal Game::LoadSavedPortal(int)] Body
+STORE D2 0.0002
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "savedportal->Portal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; InlineFunc[portal savedportal::Generate()] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
+SETR REFSAVPORTAL D2; InlineFunc[portal savedportal::Generate()] Params End
+SAVEDPORTALGENERATE; InlineFunc[portal savedportal::Generate()] Body
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 22 0
+WRITEPODSTRING D2 "savedportal->Generate"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 26 0
+WRITEPODSTRING D2 "NumPortals after Generate"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+CREATESAVPORTAL; InlineFunc[savedportal Game::CreateSavedPortal()] Body
+STORE D2 0.0001
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0
+LOAD D2 0.0001
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSAVED D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 40 0
+WRITEPODSTRING D2 "mirror portal can't take a saved portal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0.0005
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALPORTAL D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 42 0
+WRITEPODSTRING D2 "saved portal can't take the mirror portal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALPORTAL D2
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 40 0
+WRITEPODSTRING D2 "mirror saved portal can't take a portal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+SETR D2 PORTALSAVED
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 17 0
+WRITEPODSTRING D2 "portal untouched"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+LOAD D2 0.0001; InlineFunc[void savedportal::Remove()] Params Start
+SETR REFSAVPORTAL D2; InlineFunc[void savedportal::Remove()] Params End
+SAVEDPORTALREMOVE; InlineFunc[void savedportal::Remove()] Body
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 7
+ALLOCATEMEMV D2 21 0
+WRITEPODSTRING D2 "Screen after a frame"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+PUSHR D2
+SETV D2 3
+PUSHR D2
+POP D0
+POP REFSPRITE
+PUSHR SPRITE_MISCD
+PUSHV 42
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "Misc after a frame"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.3622; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_SCALE
+PUSHV 2
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "Scale after a frame"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0.0005; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+PUSHR D4
+SETV D2 -1; InlineFunc[portal screendata::LoadPortal(int)] Params AND UsrFunc[void Assert(bool, char32[])] Params Start
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 26 0
+WRITEPODSTRING D2 "same pointer after Remove"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+PUSHR D2
+SETV D2 3
+PUSHR D2
+POP D0
+POP REFSPRITE
+PUSHR SPRITE_MISCD
+PUSHV 0
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "Misc after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.3622; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_SCALE
+PUSHV 0
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "Scale after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 0
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "X after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 0
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "Y after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 0
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "Screen after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV -1
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "DMap after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPSFX
+PUSHV 0
+ALLOCATEMEMV D2 21 0
+WRITEPODSTRING D2 "WarpSFX after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 1
+ALLOCATEMEMV D2 27 0
+WRITEPODSTRING D2 "CloseDisabled after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+SETV D2 4
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+PUSHR D4
+SETV D2 -1; InlineFunc[portal screendata::LoadPortal(int)] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOADPORTAL D2; InlineFunc[portal screendata::LoadPortal(int)] Body
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 4
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "usable after Remove"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+LOAD D2 0.0005; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+POPARGS D5 0.0006
+RETURNFUNC; Func[void testMirrorPortal()] Body End
+PUSHARGSV 0 0.0004; Func[void testSavedPortal()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 13 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Saved portal"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+SETR D2 SAVEDPORTALCOUNT
+STORE D2 0.0003
+CREATESAVPORTAL; InlineFunc[savedportal Game::CreateSavedPortal()] Body
+STORE D2 0.0002
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void Assert(savedportal, char32[])] Params Start
+PUSHR D2
+ALLOCATEMEMV D2 8 0
+WRITEPODSTRING D2 "created"
+PUSHR D2; UsrFunc[void Assert(savedportal, char32[])] Params End
+CALLFUNC 0.3676; UsrFunc[void Assert(savedportal, char32[])] Call
+PEEK D4
+PUSHR SAVEDPORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0003
+ADDV D2 1
+PUSHR D2
+ALLOCATEMEMV D2 16 0
+WRITEPODSTRING D2 "NumSavedPortals"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "no portal yet"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+SETR D2 CURDMAP
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALSRCDMAP D2
+SETR D2 CURSCR
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALSRCSCREEN D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALDESTDMAP D2
+SETV D2 18
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALDSTSCREEN D2
+SETV D2 96.5000
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALX D2
+SETV D2 64
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALY D2
+SETV D2 6
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALWARPSFX D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALWARPVFX D2
+SETV D2 3
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALSPRITE D2
+LOAD D2 0.0002; InlineFunc[portal savedportal::Generate()] Params Start
+SETR REFSAVPORTAL D2; InlineFunc[portal savedportal::Generate()] Params End
+SAVEDPORTALGENERATE; InlineFunc[portal savedportal::Generate()] Body
+STORE D2 0.0001
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void Assert(portal, char32[])] Params Start
+PUSHR D2
+ALLOCATEMEMV D2 10 0
+WRITEPODSTRING D2 "generated"
+PUSHR D2; UsrFunc[void Assert(portal, char32[])] Params End
+CALLFUNC 0.3650; UsrFunc[void Assert(portal, char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 1
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "NumPortals"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "savedportal->Portal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+SETR D2 PORTALSAVED
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "portal->SavedPortal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; InlineFunc[portal savedportal::Generate()] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
+SETR REFSAVPORTAL D2; InlineFunc[portal savedportal::Generate()] Params End
+SAVEDPORTALGENERATE; InlineFunc[portal savedportal::Generate()] Body
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 37 0
+WRITEPODSTRING D2 "Generate again gives the same portal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 1
+ALLOCATEMEMV D2 33 0
+WRITEPODSTRING D2 "NumPortals after second Generate"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 96.5000
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "X"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 64
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "Y"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV 2
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "DMap"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV 18
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPSFX
+PUSHV 6
+ALLOCATEMEMV D2 8 0
+WRITEPODSTRING D2 "WarpSFX"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPVFX
+PUSHV 1
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "WarpEffect"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALOTILE
+SETV D2 3; InlineFunc[spritedata Game::LoadSpriteData(int)] Params
+LOADSPRITEDATAR D2; InlineFunc[spritedata Game::LoadSpriteData(int)] Body Start
+SETR D2 REFSPRITEDATA; InlineFunc[spritedata Game::LoadSpriteData(int)] Body End
+PUSHR D2
+POP REFSPRITEDATA
+PUSHR SPRITEDATATILE
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "OriginalTile"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_SPAWN_SCREEN
+PUSHR CURSCR
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "SpawnScreen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSAVED D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+SETR D2 PORTALSAVED
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 9 0
+WRITEPODSTRING D2 "unlinked"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 28 0
+WRITEPODSTRING D2 "savedportal sees the unlink"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSAVED D2
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+PUSHR D2
+LOAD D2 0
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "linked from the portal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0.0001
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSAVPORTAL
+SETR SAVEDPORTALPORTAL D2
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFSAVPORTAL
+SETR D2 SAVEDPORTALPORTAL
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 28 0
+WRITEPODSTRING D2 "linked from the savedportal"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+SETR D2 PORTALSAVED
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "new portal linked"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void Assert(bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+SETR D2 PORTALSAVED
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "old portal unlinked"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.3663; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0.0001; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+LOAD D2 0.0002; InlineFunc[void savedportal::Remove()] Params Start
+SETR REFSAVPORTAL D2; InlineFunc[void savedportal::Remove()] Params End
+SAVEDPORTALREMOVE; InlineFunc[void savedportal::Remove()] Body
+PUSHR D4
+PUSHR SAVEDPORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0003
+PUSHR D2
+ALLOCATEMEMV D2 21 0
+WRITEPODSTRING D2 "saved portal removed"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 16 0
+WRITEPODSTRING D2 "portals removed"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+POPARGS D5 0.0004
+RETURNFUNC; Func[void testSavedPortal()] Body End
+PUSHV 0; Func[void testRemoved()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 8 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Removed"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0
+SETV D2 50
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALDMAP D2
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+PUSHR D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 0
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "X"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 0
+ALLOCATEMEMV D2 2 0
+WRITEPODSTRING D2 "Y"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALDMAP
+PUSHV -1
+ALLOCATEMEMV D2 5 0
+WRITEPODSTRING D2 "DMap"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALSCREEN
+PUSHV -1
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALWARPSFX
+PUSHV 0
+ALLOCATEMEMV D2 8 0
+WRITEPODSTRING D2 "WarpSFX"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 0
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "CloseDisabled"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+SETV D2 10
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+LOAD D2 0; InlineFunc[void portal::Remove()] Params Start
+SETR REFPORTAL D2; InlineFunc[void portal::Remove()] Params End
+PORTALREMOVE; InlineFunc[void portal::Remove()] Body
+PUSHR D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "NumPortals"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+POP D5
+RETURNFUNC; Func[void testRemoved()] Body End
+PUSHARGSV 0 0.0002; Func[void testWarp()] Body Start
+SETR D4 SP2
+PUSHR D4
+ALLOCATEMEMV D2 5 0; UsrFunc[void Label(char32[])] Params Start
+WRITEPODSTRING D2 "Warp"
+PUSHR D2; UsrFunc[void Label(char32[])] Params End
+CALLFUNC 0.3715; UsrFunc[void Label(char32[])] Call
+POP D4
+CREATEPORTAL; InlineFunc[portal screendata::CreatePortal()] Body
+STORE D2 0.0001
+LOAD D2 0.0001; InlineFunc[void portal::UseSprite(int)] Params Start
+PUSHR D2
+SETV D2 0; InlineFunc[void portal::UseSprite(int)] Params End
+POP REFPORTAL; InlineFunc[void portal::UseSprite(int)] Body Start
+PORTALUSESPRITE D2; InlineFunc[void portal::UseSprite(int)] Body End
+SETV D2 5
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALDMAP D2
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFPORTAL
+SETR PORTALSCREEN D2
+SETV D2 120
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 80
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+PUSHR CURSCR; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "no warp from afar"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 0
+ALLOCATEMEMV D2 6 0
+WRITEPODSTRING D2 "ready"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+SETV D2 1
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFPORTAL
+SETR PORTALCLOSEDIS D2
+SETV D2 124
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+SETV D2 84
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 3; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+PUSHR CURSCR; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "no warp while disabled"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(bool, bool, char32[])] Params Start
+PUSHR D2
+POP REFPORTAL
+PUSHR PORTALCLOSEDIS
+PUSHV 1
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "still disabled"
+PUSHR D2; UsrFunc[void AssertEqual(bool, bool, char32[])] Params End
+CALLFUNC 0.3594; UsrFunc[void AssertEqual(bool, bool, char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFPORTAL
+SETR PORTALCLOSEDIS D2
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 300
+GOTOCMP 3484 >=
+SETR D2 CURSCR
+COMPAREV D2 2
+GOTOCMP 3484 ==
+SETV D2 1
+GOTO 3485
+SETV D2 0
+COMPAREV D2 0
+GOTOCMP 3492 ==; for() TestFail?
+WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 3476; for() End
+NOP
+PUSHR D4
+PUSHR CURSCR; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 2
+ALLOCATEMEMV D2 14 0
+WRITEPODSTRING D2 "warped screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR CURDMAP; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 5
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "warped dmap"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+SETV D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+PUSHV 120
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Hero X"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+SETV D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+PUSHV 80
+ALLOCATEMEMV D2 7 0
+WRITEPODSTRING D2 "Hero Y"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR PORTALCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "portals gone after warp"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.3566; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+POPARGS D5 0.0002
+RETURNFUNC; Func[void testWarp()] Body End
+SETR D4 SP2; Func[void Init(int)] Body Start
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
+PUSHR D2
+PUSHVARGV 5
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 3556 ==; Test 'if'
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
+LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End
+NOP
+POP D5
+RETURNFUNC; Func[void Init(int)] Body End
+SETR D4 SP2; Func[void End()] Body Start
+ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] done\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void End()] Body End
+SETR D4 SP2; Func[void AssertEqual(int, int, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 3590 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End
+SETR D4 SP2; Func[void AssertEqual(bool, bool, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 BI!=
+COMPAREV D2 0
+GOTOCMP 3618 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(bool, bool, char32[])] Body End
+SETR D4 SP2; Func[void AssertEqual(untyped, untyped, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 3646 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(untyped, untyped, char32[])] Body End
+SETR D4 SP2; Func[void Assert(portal, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; unless() Test
+COMPAREV D2 0
+GOTOCMP 3659 !=; Test 'unless'
+LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
+PUSHR D2; UsrFunc[void Fail(char32[])] Params End
+CALLFUNC 0.3689; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0002
+RETURNFUNC; Func[void Assert(portal, char32[])] Body End
+SETR D4 SP2; Func[void Assert(bool, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; unless() Test
+COMPAREV D2 0
+GOTOCMP 3672 !=; Test 'unless'
+LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
+PUSHR D2; UsrFunc[void Fail(char32[])] Params End
+CALLFUNC 0.3689; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0002
+RETURNFUNC; Func[void Assert(bool, char32[])] Body End
+SETR D4 SP2; Func[void Assert(savedportal, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; unless() Test
+COMPAREV D2 0
+GOTOCMP 3685 !=; Test 'unless'
+LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
+PUSHR D2; UsrFunc[void Fail(char32[])] Params End
+CALLFUNC 0.3689; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0002
+RETURNFUNC; Func[void Assert(savedportal, char32[])] Body End
+SETR D4 SP2; Func[void Fail(char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0; InlineFunc[int strlen(char32[])] Params Start AND if() Test
+SETR D3 D2; InlineFunc[int strlen(char32[])] Params End
+STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
+COMPAREV D2 0
+SETCMP D2 I>
+COMPAREV D2 0
+GOTOCMP 3708 ==; Test 'if'
+ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed test: %s\n"
+PUSHR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GOTO 3713; if() Body End
+ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
+WRITEPODSTRING D2 "[Test] failed test\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End AND if() Else End
+NOP
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fail(char32[])] Body End
+SETR D4 SP2; Func[void Label(char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0
+SET_OBJECT GD1 D2 0.0009
+SETV D2 0
+SET_OBJECT GD2 D2 0.0009
+REF_REMOVE 0
+POP D5
+RETURNFUNC; Func[void Label(char32[])] Body End
+SETR D4 SP2; Func[void DrawLabel()] Body Start
+SETR D2 GD1; unless() Test
+COMPAREV D2 0
+GOTOCMP 3758 ==; Test 'unless' AND return (Void) AND unless() Body
+NOP
+SETV D2 0.0001
+PUSHR D2
+POP D2
+SETR SCREEN_DRAW_ORIGIN D2
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+PUSHARGSV 2 0.0003
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD1
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 3757 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
+RETURNFUNC; Func[void DrawLabel()] Body End

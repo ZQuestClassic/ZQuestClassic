@@ -49,7 +49,7 @@ static sprite* get_sprite(int uid)
 
 static bool as_float(sprite* s)
 {
-	return get_qr(qr_SPRITEXY_IS_FLOAT) || dynamic_cast<ffcdata*>(s);
+	return get_qr(qr_SPRITEXY_IS_FLOAT) || dynamic_cast<ffcdata*>(s) || dynamic_cast<portal*>(s);
 }
 
 int32_t sprite_get_register(int32_t reg)

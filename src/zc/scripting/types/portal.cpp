@@ -17,10 +17,11 @@ portal* checkPortal(int32_t ref, bool skiperr)
 {
 	extern portal mirror_portal;
 
+	// What the mirror portal's pointer used to be. Saved script variables may still hold it.
 	if(ref == -1)
 		return &mirror_portal;
 
-	portal* p = (portal*)portals.getByUID(ref);
+	portal* p = dynamic_cast<portal*>(sprite::getByUID(ref));
 	if(!p)
 	{
 		if(!skiperr)
@@ -184,9 +185,13 @@ void portal_set_register(int32_t reg, int32_t value)
 		}
 		case PORTALSAVED:
 		{
-			if(ri->portalref() < 0 || value < 0) break;
+			extern portal mirror_portal;
+
+			if(value < 0) break;
 			if(portal* p = checkPortal(GET_REF(portalref)))
 			{
+				// The mirror's portal and saved portal only go with each other.
+				if(p == &mirror_portal) break;
 				if(!value)
 					p->saved_data = 0;
 				else if(savedportal* sp = checkSavedPortal(value))

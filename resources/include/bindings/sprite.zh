@@ -59,9 +59,19 @@ class sprite {
 	// @zasm_var SPRITE_CURRENT_SCREEN
 	internal const int CurrentScreen;
 
+	// The position of the sprite. In a scrolling region this is relative to the
+	// top-left of the region.
+	//
+	// [ffc], [portal]: Always keeps the fractional part, whatever the quest rules say.
+	//
 	// @zasm_var SPRITE_X
 	internal int X;
 
+	// The position of the sprite. In a scrolling region this is relative to the
+	// top-left of the region.
+	//
+	// [ffc], [portal]: Always keeps the fractional part, whatever the quest rules say.
+	//
 	// @zasm_var SPRITE_Y
 	internal int Y;
 
@@ -125,6 +135,7 @@ class sprite {
 	// engine each frame if [Animation] is enabled.
 	//
 	// [ffc]: Not used - set [ffc::Data] to the desired combo instead.
+	// [portal]: While [Animation] is enabled, set each frame to [portal::OriginalTile] plus [portal::AFrame].
 	//
 	// @zasm_var SPRITE_TILE
 	internal int Tile;
@@ -141,6 +152,8 @@ class sprite {
 	// The sprite is invisible for this many frames.
 	// If < -1, invisibility does not run out. If == -1, this is
 	// "engine invisibility", and the engine might clear it at any time.
+	//
+	// [portal]: An invisible portal still warps the Hero.
 	//
 	// @versionadded 3.0
 	// @zasm_var SPRITE_INVIS_CLK
@@ -265,10 +278,14 @@ class sprite {
 
 	// The width of the hitbox, in pixels.
 	//
+	// [portal]: The hitbox is not used to decide when the Hero is warped.
+	//
 	// @zasm_var SPRITE_HIT_WIDTH
 	internal int HitWidth;
 
 	// The height of the hitbox, in pixels.
+	//
+	// [portal]: The hitbox is not used to decide when the Hero is warped.
 	//
 	// @zasm_var SPRITE_HIT_HEIGHT
 	internal int HitHeight;
@@ -334,6 +351,8 @@ class sprite {
 	// The sprite has no collision for this many frames.
 	// If < 0, does not run out.
 	//
+	// [portal]: Not used.
+	//
 	// @versionadded 3.0
 	// @zasm_var SPRITE_NOCOLL_CLK
 	internal int NoCollisionTimer;
@@ -346,7 +365,7 @@ class sprite {
 
 	// If the sprite is currently being switch-hooked.
 	//
-	// Note: currently not supported for [ffc], [Hero].
+	// Note: currently not supported for [ffc], [Hero], [portal].
 	//
 	// @zasm_var SPRITE_SWHOOKED
 	internal const bool SwitchHooked;
@@ -385,6 +404,7 @@ class sprite {
 	// Disabled if 0 (the sprite is never suspended).
 	//
 	// [Hero]: Does not apply.
+	// [portal]: Does not apply.
 	//
 	// @versionadded 3.0
 	// @default 48 for eweapons and npcs, 0 for all other sprites
@@ -411,6 +431,7 @@ class sprite {
 	//
 	// [Hero]: Does not apply.
 	// [ffc]: Does not apply for changers or stationary FFCs.
+	// [portal]: Does not apply.
 	//
 	// @versionadded 3.0
 	// @default 0
@@ -420,6 +441,7 @@ class sprite {
 	// An array of 32 misc values for scripts to use.
 	//
 	// [ffc]: only 16 values.
+	// [portal]: The Magic Mirror's portal is reset whenever it is reloaded (every screen change), losing these and anything it owns.
 	//
 	// @zasm_var SPRITE_MISCD
 	internal untyped Misc[];

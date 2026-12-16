@@ -2871,22 +2871,48 @@ void portal::LOADGFX(int32_t spr)
 	tile = o_tile;
 }
 
+// Nothing else does this for portals, as they are not destroyed the way sprites that run scripts
+// are.
+void portal::release_owned_objects()
+{
+#ifdef IS_PLAYER
+	if (is_exiting())
+		return;
+	if (uid)
+		FFCore.release_sprite_owned_objects(uid);
+#endif
+}
+
+portal::~portal()
+{
+	release_owned_objects();
+}
+
 bool portal::animate(int32_t)
 {
-	if(++aclk >= aspd)
+	if (do_animation)
 	{
-		aclk = 0;
-		if(++aframe >= frames)
+		if(++aclk >= aspd)
 		{
-			aframe = 0;
+			aclk = 0;
+			if(++aframe >= frames)
+			{
+				aframe = 0;
+			}
 		}
+		tile = o_tile + aframe;
 	}
-	tile = o_tile + aframe;
+	if (invis_timer > 0)
+		--invis_timer;
+	update_current_screen();
 	return false;
 }
-void portal::clear()
+void portal::clear(portal const& from)
 {
-	*this = portal();
+	release_owned_objects();
+	int32_t kept_uid = uid;
+	*this = from;
+	uid = kept_uid;
 }
 
 //BreakableCombo

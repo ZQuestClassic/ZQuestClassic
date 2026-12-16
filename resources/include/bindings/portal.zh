@@ -2,22 +2,22 @@
 // 
 // Load with [Screen->Portals], [Screen->LoadPortal], [Screen->CreatePortal], [savedportal::Portal], or [savedportal::Generate]
 //
+// A portal is a [sprite]:
+//
+// - It is drawn like any other sprite, so every variable that changes how a
+//   sprite is drawn works.
+// - The engine animates it using [OriginalTile], [ASpeed] and [Frames],
+//   unless [sprite::Animation] is false.
+// - The Hero is warped when within 12 pixels of its position.
+// - The engine never moves it, so the variables for jumping, gravity,
+//   falling, drowning, shadows and movement flags do nothing.
+//
+// @versionchanged 3.0 Is now a [sprite]. `X` and `Y` were variables of this class before.
 // @zasm_ref REFPORTAL
+// @extends sprite
 class portal {
 	// @delete
 	internal portal();
-
-	// The position of the portal. Like other sprites, in a scrolling region this
-	// is relative to the top-left of the region.
-	//
-	// @zasm_var PORTALX
-	internal int X;
-
-	// The position of the portal. Like other sprites, in a scrolling region this
-	// is relative to the top-left of the region.
-	//
-	// @zasm_var PORTALY
-	internal int Y;
 
 	// The DMap the portal warps to.
 	//

@@ -1107,6 +1107,7 @@ portal* loadportal(savedportal& p)
 			retp->x = zslongToFix(p.x) + offx;
 			retp->y = zslongToFix(p.y) + offy;
 			retp->saved_data = p.getUID();
+			retp->screen_spawned = retp->current_screen = srcscr;
 		}
 	}
 #endif
@@ -1115,13 +1116,14 @@ portal* loadportal(savedportal& p)
 void gamedata::load_portal()
 {
 #ifndef IS_EDITOR
-	mirror_portal.clear();
 	portal* tmp = loadportal(saved_mirror_portal);
 	if(tmp)
 	{
-		mirror_portal = *tmp;
+		mirror_portal.clear(*tmp);
 		delete tmp;
 	}
+	else
+		mirror_portal.clear();
 #endif
 }
 void gamedata::load_portals()

@@ -347,9 +347,14 @@ public:
 	bool prox_active = false;
 	portal();
 	portal(int32_t dm, int32_t scr, int32_t gfx, int32_t sfx, int32_t spr);
+	~portal();
 	virtual bool animate(int32_t);
 	void LOADGFX(int32_t spr);
-	void clear();
+	// Makes this a copy of `from`, but for the uid, so that script pointers to this portal stay good.
+	void clear(portal const& from = portal());
+
+private:
+	void release_owned_objects();
 };
 
 class breakable : public sprite
