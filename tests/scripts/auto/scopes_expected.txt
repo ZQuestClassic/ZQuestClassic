@@ -10924,7 +10924,7 @@ debug data:
       - int Script @ Reg[NPCDATASCRIPT]
       - int ShadowSprite @ Reg[NPCDSHADOWSPR]
       - bool[] Shield @ Reg[NPCDATASHIELD]
-      - bool SizeFlags @ Reg[NPCDATASIZEFLAG]
+      - int SizeFlags @ Reg[NPCDATASIZEFLAG]
       - int SpawnSprite @ Reg[NPCDSPAWNSPR]
       - int Step @ Reg[NPCDATASTEP]
       - int Tile @ Reg[NPCDATATILE]

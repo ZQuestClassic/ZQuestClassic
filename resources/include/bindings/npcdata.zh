@@ -477,7 +477,7 @@ class npcdata {
 
 	// @versionadded 3.0
 	// @zasm_var NPCDATASIZEFLAG
-	internal bool SizeFlags;
+	internal int SizeFlags;
 
 	// The 'Misc. Attributes' of the npc; now 32 of these; and
 	// datatype-insensitive.
