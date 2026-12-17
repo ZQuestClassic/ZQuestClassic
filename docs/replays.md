@@ -73,7 +73,7 @@ TODO: there's a lot more to say about how it actually works. replay versions, zp
 
 ## Test coverage
 
-- `pip install gcovr`
+- `uv sync` (installs gcovr - see [CONTRIBUTING.md](../CONTRIBUTING.md#testing))
 - `cmake -S . -B build -G 'Ninja Multi-Config'` (can skip if already configured a ninja multi-config build)
 - `cmake --build build --config Coverage -t zplayer zeditor zscript` (the auto test replays need the editor and compiler, to generate their quest)
 - `python tests/run_replay_tests.py --build_folder build/Coverage --replay --ci`

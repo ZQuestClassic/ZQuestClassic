@@ -3,8 +3,8 @@ description: Installs Python, uv, and the Python packages the scripts and tests 
 
 inputs:
   python-version:
-    description: The Python version to install
-    default: '3.12'
+    description: The Python version to install (by default, the one in .python-version)
+    default: ''
 
 runs:
   using: composite
@@ -13,6 +13,7 @@ runs:
       uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
+        python-version-file: .python-version
         # Many pinned packages have no Windows arm64 wheels; x64 Python runs
         # under emulation there (the binaries being built/tested stay native).
         architecture: ${{ (runner.os == 'Windows' && runner.arch == 'ARM64') && 'x64' || '' }}
@@ -28,4 +29,6 @@ runs:
     # `python` (and run_python.sh's `sudo -E python`) can import the packages.
     - name: Install Python packages
       shell: bash
-      run: uv pip install --system -r requirements.txt
+      run: |
+        uv export --locked --all-groups -q -o "$RUNNER_TEMP/requirements.txt"
+        uv pip install --system -r "$RUNNER_TEMP/requirements.txt"

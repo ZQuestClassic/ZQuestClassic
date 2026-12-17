@@ -12,12 +12,6 @@ if [ ! -d ".venv" ]; then
 	python -m venv .venv
 fi
 source .venv/bin/activate
-
-# Only install if requirements.txt changed.
-REQ_HASH_FILE=".venv/requirements.txt.md5"
-if [ ! -f "$REQ_HASH_FILE" ] || [ "$(md5sum requirements.txt)" != "$(cat $REQ_HASH_FILE)" ]; then
-	pip install -r requirements.txt
-	md5sum requirements.txt > "$REQ_HASH_FILE"
-fi
+bash infra/scripts/install_python_packages.sh docs
 
 python infra/scripts/update_docs.py

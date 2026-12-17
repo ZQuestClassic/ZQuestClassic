@@ -12,15 +12,16 @@ Logs are written to `allegro.log`.
 
 ## Testing
 
-Our tests use Python (3.11.4+), so first you should create a virtual env, then install our dependencies:
+Our tests and scripts use Python (3.11.5+) and the packages listed in `pyproject.toml`. [Install uv](https://docs.astral.sh/uv/getting-started/installation/), then install the packages into a virtual env (`.venv`) and activate it:
 
 ```sh
-python -m venv venv
-source venv/bin/activate
-python -m pip install -r requirements.txt
+uv sync
+source .venv/bin/activate
 ```
 
-You can run `source venv/bin/deactivate` to exit the virtual environment (or just close your terminal session).
+Run `uv sync` again whenever `uv.lock` changes. You can run `deactivate` to exit the virtual environment (or just close your terminal session). Instead of activating it, you can also prefix commands with `uv run`, like `uv run python tests/run_replay_tests.py`.
+
+To add a package, run `uv add --group dev <package>` (or `--group docs` or `--group api-server`). To update the locked versions, run `uv lock --upgrade`.
 
 ### Replays
 

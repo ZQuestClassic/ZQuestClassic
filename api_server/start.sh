@@ -10,7 +10,7 @@ if [ ! -d ../venv ] ; then
 fi
 
 source ../venv/bin/activate
-pip install -r ../requirements.txt
+bash "$ROOT_DIR/infra/scripts/install_python_packages.sh" api-server
 
 export FLASK_APP=server
 export FLASK_S3_BUCKET=zc-replays

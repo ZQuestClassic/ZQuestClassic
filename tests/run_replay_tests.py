@@ -1,6 +1,3 @@
-# Install python packages:
-#   python -m pip install -r requirements.txt
-
 # For more information, see replay.h
 
 # Before this will work, you need to install git-lfs:
@@ -1053,10 +1050,9 @@ if sys.stdout.isatty() and not is_ci and interactive:
         # TODO: I can't figured out how to use emoji w/ curses.
         print_emoji = False
     except:
-        # TODO add to requirements.txt
         if platform.system() == 'Windows':
             print(
-                'for a better experience, install the "windows-curses" package via pip'
+                'for a better experience, run `uv sync` to install the "windows-curses" package'
             )
 # Cap the duration in CI, in case it somehow never ends.
 # Only now, so --print_shards and re-opening old results don't need zeditor.

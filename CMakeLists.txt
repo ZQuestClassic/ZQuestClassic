@@ -141,7 +141,10 @@ if(ZC_OFFICIAL)
 	endif()
 endif()
 
-find_program(PYTHON python3 python REQUIRED)
+# Prefer the environment `uv sync` makes (see CONTRIBUTING.md), which has the
+# packages the scripts need.
+find_program(PYTHON NAMES python3 python NAMES_PER_DIR REQUIRED
+	HINTS "${CMAKE_CURRENT_SOURCE_DIR}/.venv/bin" "${CMAKE_CURRENT_SOURCE_DIR}/.venv/Scripts")
 
 if(MSVC)
 	set(CMAKE_CXX_FLAGS_ASAN "${CMAKE_CXX_FLAGS_DEBUG} /fsanitize=address /Zi" CACHE STRING "" FORCE)
