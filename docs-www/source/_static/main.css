@@ -343,3 +343,9 @@ img.ct-header {
 	max-width: 1032px;
 	image-rendering: pixelated;
 }
+
+/* Version badges explain themselves on hover; no need for the dotted underline too. */
+abbr.since {
+	text-decoration: none;
+	cursor: help;
+}

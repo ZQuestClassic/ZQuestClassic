@@ -222,7 +222,23 @@ def rst_toc(caption: str, documents):
     add('')
 
 
-def add_comment(symbol):
+def version_badge(symbol) -> str:
+    """
+    A badge to put next to a symbol's name, for the common case of a `@versionadded` tag that
+    only gives a version. Any other version note is a block in the symbol's comment.
+    """
+    if not symbol.comment:
+        return ''
+
+    versions = [
+        v.strip()
+        for v in symbol.comment.get_tag_many('versionadded')
+        if ' ' not in v.strip()
+    ]
+    return ''.join(f' :since:`{v}`' for v in versions)
+
+
+def add_comment(symbol, badge_shown=False):
     def word_suffix_guard(match: re.Match) -> str:
         # reStructuredText forbids inline roles being directly followed by a
         # word character (e.g. a plural "s"). Emit an escaped space so the role
@@ -288,6 +304,9 @@ def add_comment(symbol):
     def format_comment(text: str) -> str:
         return indent(sanitize(text), 3)
 
+    def is_badge(t) -> bool:
+        return badge_shown and t[0] == 'versionadded' and ' ' not in t[1].strip()
+
     interesting_tags = [
         'alias',
         'deprecated_alias',
@@ -305,7 +324,14 @@ def add_comment(symbol):
     ]
     has_comment_or_interesting_tags = symbol.comment and (
         symbol.comment.text
-        or next((t for t in symbol.comment.tags if t[0] in interesting_tags), None)
+        or next(
+            (
+                t
+                for t in symbol.comment.tags
+                if t[0] in interesting_tags and not is_badge(t)
+            ),
+            None,
+        )
     )
 
     if has_comment_or_interesting_tags:
@@ -321,12 +347,8 @@ def add_comment(symbol):
                 'versionchanged',
                 'versionremoved',
             ]:
-                data = value.split(' ', 1)
-                add(format_comment(f'.. {tag}:: {data[0].strip()}'))
-                if len(data) > 1:
-                    add(format_comment(indent(f'{data[1].strip()}', 3)))
-                add('')
-                add('')
+                # Printed after the comment text instead, see below.
+                pass
             elif tag in [
                 'deprecated',
                 'soft_deprecated',
@@ -352,6 +374,21 @@ def add_comment(symbol):
                 add('')
         add('')
         add(format_comment(symbol.comment.text))
+
+        # Version notes go after the description: what a symbol does matters more than when
+        # it changed.
+        for tag, value in symbol.comment.tags:
+            if tag not in ['versionadded', 'versionchanged', 'versionremoved']:
+                continue
+            if is_badge((tag, value)):
+                continue
+
+            data = value.split(' ', 1)
+            add('')
+            add(format_comment(f'.. {tag}:: {data[0].strip()}'))
+            if len(data) > 1:
+                add(format_comment(indent(f'{data[1].strip()}', 3)))
+            add('')
 
         # Aliases are just other names for this same symbol, so they don't get
         # an entry of their own. Call them out here instead.
@@ -406,8 +443,8 @@ def handle_variable(symbol: Variable):
     ]
     if symbol.loc:
         parts.append(symbol.loc.reflink())
-    add(' '.join(parts))
-    add_comment(symbol)
+    add(' '.join(parts) + version_badge(symbol))
+    add_comment(symbol, badge_shown=True)
 
     add('')
     add('.. rst-class:: classref-item-separator')
@@ -421,9 +458,11 @@ def handle_enum(symbol: Enum):
 
     add(f'enum **{get_full_symbol_name(symbol)}**: {reflink(symbol)}')
     if symbol.loc:
-        add(symbol.loc.reflink())
+        add(symbol.loc.reflink() + version_badge(symbol))
+    else:
+        add(version_badge(symbol).strip())
     add('')
-    add_comment(symbol)
+    add_comment(symbol, badge_shown=True)
 
     for member in symbol.members:
         add(f'.. _{member.loc.ref}:')
@@ -431,8 +470,11 @@ def handle_enum(symbol: Enum):
         add('.. rst-class:: classref-enumeration-constant')
         add('')
         value_str = format_value(member.type, member.value)
-        add(f'{reflink(symbol, symbol.name)} **{member.name}** = ``{value_str}``')
-        add_comment(member)
+        add(
+            f'{reflink(symbol, symbol.name)} **{member.name}** = ``{value_str}``'
+            + version_badge(member)
+        )
+        add_comment(member, badge_shown=True)
         add('')
 
     add('')
@@ -453,8 +495,8 @@ def handle_function(symbol: Function):
     ]
     if symbol.loc:
         parts.append(symbol.loc.reflink())
-    add(' '.join(parts))
-    add_comment(symbol)
+    add(' '.join(parts) + version_badge(symbol))
+    add_comment(symbol, badge_shown=True)
 
     add('')
     add('.. rst-class:: classref-item-separator')

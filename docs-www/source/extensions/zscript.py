@@ -353,7 +353,23 @@ class ScriptInfo(SphinxDirective):
 def depart_ignored(translator: SphinxTranslator, node: nodes.Node) -> None:
     pass
 
+def since_role(name, rawtext, text, lineno, inliner, options=None, content=None):
+    """
+    Version badge for something that not every version has, e.g. :since:`3.0, 2.55.18+`.
+    Hovering it says what the version means.
+    """
+    text = nodes.unescape(text)
+    node = nodes.abbreviation(
+        rawtext,
+        text,
+        explanation=f'Added in {text}',
+        classes=['since', 'sd-badge', 'sd-outline-info', 'sd-text-info'],
+    )
+    return [node], []
+
+
 def setup(app: Sphinx) -> ExtensionMetadata:
+    app.add_role('since', since_role)
     app.add_directive('zscript', ZScriptDirective)
     app.add_directive('todo', TodoDirective)
     app.add_directive('plans', PlansDirective)
