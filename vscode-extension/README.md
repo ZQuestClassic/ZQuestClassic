@@ -88,8 +88,9 @@ npm run watch
 # folder is used.
 # To re-update the extension, hit the "restart" thing in the first VS Code's debug pane
 
-# To run tests (be sure the watch process is running if making changes):
-npm run test
+# To run tests (be sure the watch process is running if making changes). uv run
+# provides the Python packages the tests use to download old releases:
+uv run npm run test
 # or (from the root folder): uv run python tests/test_zscript.py -- -k extension
 ```
 

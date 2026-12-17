@@ -144,7 +144,7 @@ You may instead wish to install it somewhere else. If so, set the `--prefix` opt
 
 ```sh
 sudo apt update
-sudo apt install python3-pip ninja-build libgtk-3-dev libdbus-1-dev libasound2-dev libssl-dev libcurl4-openssl-dev libstdc++-12-dev libpulse-dev
+sudo apt install python3 ninja-build libgtk-3-dev libdbus-1-dev libasound2-dev libssl-dev libcurl4-openssl-dev libstdc++-12-dev libpulse-dev
 ```
 
 ### Ubuntu
