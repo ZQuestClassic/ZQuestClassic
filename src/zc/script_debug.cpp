@@ -11,6 +11,7 @@
 #include "zconsole/ConsoleLogger.h"
 #include <fmt/format.h>
 #include <fmt/ranges.h>
+#include <mutex>
 #include <sstream>
 
 extern refInfo *ri;
@@ -63,6 +64,17 @@ ScriptDebugHandle::~ScriptDebugHandle()
 		al_fclose(file);
 }
 
+// Handles can be made on several threads at once (ex. -extract-zasm handles
+// scripts in parallel), all wanting the same folder. al_make_directory fails if
+// another thread creates part of the path between its own check and mkdir, which
+// left the folder missing for the following al_fopen.
+static void make_directory(const std::string& dir)
+{
+	static std::mutex mutex;
+	std::lock_guard lock(mutex);
+	al_make_directory(dir.c_str());
+}
+
 void ScriptDebugHandle::update_file()
 {
 	if (!DEBUG_PRINT_TO_FILE)
@@ -85,7 +97,7 @@ void ScriptDebugHandle::update_file()
 
 			std::string dir = fmt::format("{}/{}/{}", output_folder, name, counter / 1000);
 
-			al_make_directory(dir.c_str());
+			make_directory(dir);
 			std::string path = fmt::format("{}/debug-{}.txt", dir, counter);
 
 			file = al_fopen(path.c_str(), "w");
@@ -97,9 +109,12 @@ void ScriptDebugHandle::update_file()
 		std::string dir = fmt::format("{}/zasm/{}", output_folder, util::find_filename(qstpath));
 		std::string path = fmt::format("{}/zasm-{}.txt", dir, name);
 
-		al_make_directory(dir.c_str());
+		make_directory(dir);
 		file = al_fopen(path.c_str(), "w");
-		al_trace("[debug] writing zasm to %s\n", path.c_str());
+		if (file)
+			al_trace("[debug] writing zasm to %s\n", path.c_str());
+		else
+			al_trace("[debug] failed to open %s\n", path.c_str());
 	}
 }
 

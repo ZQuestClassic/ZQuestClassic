@@ -57,8 +57,9 @@ build/Release/zplayer -headless -replay <file.zplay> -frame 0 \
 
 - Add `-no-optimize-zasm` to see the *unoptimized* form the JIT compiles.
 - `-frame 0` makes it compile (precompile) and exit fast without running the whole replay.
-- `-extract-zasm <qst>` also dumps ZASM, but has a flush bug where only the **last** script
-  is written — prefer the `-jit-print-asm` route above.
+- `zplayer -headless -extract-zasm <abs qst path>` dumps every script's ZASM without a
+  replay, to `<-script-runtime-debug-folder, default zscript-debug>/zasm/<qst>/zasm-<script>.txt`.
+  Add `-no-optimize-zasm` for the unoptimized form.
 
 ## JIT / optimizer flags (zplayer)
 
