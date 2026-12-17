@@ -2,7 +2,7 @@ Be sure to read `CONTRIBUTING.md` first.
 
 All `*.zs` scripts in this folder are compiled and the output of the compiler is saved to `*_expected.txt` files next to each script. If the compiler output no longer matches the expected output, the tests in `test_zscript.py` will fail.
 
-To update the expected output files, you can run `uv run python tests/test_zscript.py --update`, or `uv run python tests/update_snapshots.py` (which covers more than just the zscript output). Be sure to have recently compiled everything before running.
+To update the expected output files, you can run `uv run pytest tests/test_zscript.py --update`, or `uv run python tests/update_snapshots.py` (which covers more than just the zscript output). Be sure to have recently compiled everything before running.
 
 # `tests/scripts` folders
 

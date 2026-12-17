@@ -1,12 +1,12 @@
 // There are multiple tests that ensure the correctness of these optimizations:
 //
-// 1. uv run python tests/test_optimize_zasm_unit.py
+// 1. uv run pytest tests/test_optimize_zasm_unit.py
 //
 //    Optimizes small synthetic snippets of ZASM, each saved as a snapshot test.
 //    See the files in tests/optimize_zasm and their expected values in tests/snapshots/optimize_zasm_unit
 //    To see all at once: uv run python tests/test_optimize_zasm_unit.py --print
 //
-// 2. uv run python tests/test_optimize_zasm.py
+// 2. uv run pytest tests/test_optimize_zasm.py
 //
 //    Optimizes the scripts in all the quests in tests/replays, and creates a snapshot test for the summary
 //    of the optimizer

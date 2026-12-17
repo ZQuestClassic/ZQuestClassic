@@ -181,21 +181,11 @@ def unit_tests(ctx: CiContext, args):
             env=env,
         )
 
-    logger.info("Discovering and running unittests...")
+    logger.info("Running the Python tests...")
     # With the durations of the slowest tests, to show where the time goes:
     # the runners differ a lot (the mac one takes several times longer than
-    # the rest). Not as `-m unittest discover tests --durations 30`: some test
-    # modules parse the command line themselves, and reject that.
-    run_python_cmd(
-        [
-            "-c",
-            "import unittest; unittest.main(module=None, argv=['unittest', 'discover', 'tests'], durations=30)",
-        ],
-        env=env,
-    )
-
-    logger.info("Running pytest unit tests...")
-    run_python_cmd("-m pytest tests/test_replay_harness.py --durations=10", env=env)
+    # the rest). -s shows the tests' output as they run, not only on failure.
+    run_python_cmd("-m pytest -s --durations=30", env=env)
 
 
 # -----------------------------------------------------------------------------

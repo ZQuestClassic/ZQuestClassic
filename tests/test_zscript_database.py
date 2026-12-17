@@ -2,7 +2,7 @@
 #
 # To update the snapshot at tests/snapshots/zscript_database_expected.txt:
 #
-#   uv run python tests/test_zscript_database.py --update
+#   uv run pytest tests/test_zscript_database.py --update
 #
 # or:
 #
@@ -21,25 +21,16 @@
 #   00531-example-enemy-2-55/ExampleEnemyNPCAnim.zs (calls NPCAnim::CustomMovement
 #     functions with only `using namespace NPCAnim`; fails in 2.55 too)
 
-import argparse
 import os
 import re
 import subprocess
 import sys
-import unittest
 
 from pathlib import Path
 
-from common import ZCTestCase, submit_all
+from common import ZCTestCase, main, submit_all
 
 ZSCRIPT_DATABASE_COMMIT = '0972b841631b47d3b38ea625e234511c13ecfd76'
-
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    '--update', action='store_true', default=False, help='Update snapshot'
-)
-parser.add_argument('unittest_args', nargs='*')
-args = parser.parse_args()
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent.resolve()
@@ -436,9 +427,8 @@ class TestZScriptDatabase(ZCTestCase):
         #     print(f'(url: {url}, downloads: {downloads}, author: {author}) {path}')
 
         expected_path = root_dir / 'tests/snapshots/zscript_database_expected.txt'
-        self.expect_snapshot(expected_path, result, args.update)
+        self.expect_snapshot(expected_path, result)
 
 
 if __name__ == '__main__':
-    sys.argv[1:] = args.unittest_args
-    unittest.main()
+    main()

@@ -44,6 +44,9 @@ api-server = [
 package = false
 default-groups = "all"
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.black]
 skip-string-normalization = true
 

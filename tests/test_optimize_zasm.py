@@ -5,28 +5,19 @@
 #
 # To update the snapshots:
 #
-#   uv run python tests/test_optimize_zasm.py --update
+#   uv run pytest tests/test_optimize_zasm.py --update
 #
 # or:
 #
 #   uv run python tests/update_snapshots.py
 
-import argparse
 import os
 import sys
-import unittest
 
 from pathlib import Path
 
-from common import ZCTestCase, submit_all
+from common import ZCTestCase, main, submit_all
 from lib import auto_tests_qst
-
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    '--update', action='store_true', default=False, help='Update snapshots'
-)
-parser.add_argument('unittest_args', nargs='*')
-args = parser.parse_args()
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
@@ -94,7 +85,7 @@ class TestOptimizeZasm(ZCTestCase):
             output = '\n'.join(filtered_lines) + '\n'
             output = output.replace('[optimizer] ', '')
             expected_path = expected_dir / f'{qst_path.stem}.txt'
-            self.expect_snapshot(expected_path, output, args.update)
+            self.expect_snapshot(expected_path, output)
 
     def test_optimize_zasm(self):
         auto_tests_qst.ensure()
@@ -110,5 +101,4 @@ class TestOptimizeZasm(ZCTestCase):
 
 
 if __name__ == '__main__':
-    sys.argv[1:] = args.unittest_args
-    unittest.main()
+    main()

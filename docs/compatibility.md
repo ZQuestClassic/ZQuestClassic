@@ -313,7 +313,7 @@ In `releases/2.55`:
 4. Add the entry at the end of the Compat list in `src/dialog/quest_rules.cpp`.
 5. Regenerate `resources/include/bindings/qrs.zh` with `BUILD_FOLDER=$PWD/build/Release python3
    scripts/generate_qr_constants.py`. Then update `scopes_expected.txt` and `metadata_expected.txt`
-   with `uv run python tests/test_zscript.py --update`.
+   with `uv run pytest tests/test_zscript.py --update`.
 6. Gate the behavior in the gameplay code, adding a replay check if a replay needs one.
 7. Write an auto test in `tests/scripts/auto` that sets the rule both ways with `Game->FFRules[]`
    and checks each behavior. Auto tests run in a quest in the current format, where every compat

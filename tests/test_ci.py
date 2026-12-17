@@ -11,6 +11,8 @@ import zipfile
 
 from pathlib import Path
 
+from common import main
+
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
 tmp_dir = root_dir / '.tmp/test_ci'
@@ -478,4 +480,4 @@ class TestReplayReport(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()

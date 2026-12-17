@@ -12,6 +12,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from common import main
 from lib.replay_helpers import read_replay_meta
 from replays import ReplayTestResults
 
@@ -727,4 +728,4 @@ class TestReplays(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()

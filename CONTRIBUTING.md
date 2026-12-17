@@ -48,14 +48,15 @@ Users can opt into uploading replays of the quests they play. Only replays for k
 
 ### Python test suite
 
-Separate from the replay rests, we have a number of test files written in Python (`./tests/test_*.py`).
+Separate from the replay rests, we have a number of test files written in Python (`./tests/test_*.py`), run with [pytest](https://docs.pytest.org/).
 
-* to run all of them: `uv run python -m unittest discover tests`
-* to run a single one: `uv run python tests/test_zplayer.py`
-* to run a single test inside one: `uv run python tests/test_zeditor.py -k quick_assign`
-* by default, the most recently built build folder is used. Set the `BUILD_FOLDER` environment variable to use a specific folder: `BUILD_FOLDER=build/Debug uv run python tests/test_zplayer.py`
+* to run all of them: `uv run pytest`
+* to run a single one: `uv run pytest tests/test_zplayer.py`
+* to run a single test inside one: `uv run pytest tests/test_zeditor.py -k quick_assign`
+* add `-s` to see the tests' output as they run (by default, pytest shows it only for the tests that fail)
+* by default, the most recently built build folder is used. Set the `BUILD_FOLDER` environment variable to use a specific folder: `BUILD_FOLDER=build/Debug uv run pytest tests/test_zplayer.py`
 
-Some tests validate against known good output - these are called snapshot tests. The known good output for these tests are kept in `tests/snapshots`. For example, `test_zscript.py` compiles many ZScript scripts and ensures the output of the compiler remains unchanged. If a code change modifies the output of one of these tests, you must update the snapshot results (either specifically with `uv run python tests/test_zscript.py --update`, or everything with `uv run python tests/update_snapshots.py`). Be sure to visually confirm the change in output is expected.
+Some tests validate against known good output - these are called snapshot tests. The known good output for these tests are kept in `tests/snapshots`. For example, `test_zscript.py` compiles many ZScript scripts and ensures the output of the compiler remains unchanged. If a code change modifies the output of one of these tests, you must update the snapshot results (either specifically with `uv run pytest tests/test_zscript.py --update`, or everything with `uv run python tests/update_snapshots.py`). Be sure to visually confirm the change in output is expected.
 
 ### More on testing
 

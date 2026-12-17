@@ -5,7 +5,7 @@
 #
 # To run:
 #
-#   uv run python tests/test_compare_report.py
+#   uv run pytest tests/test_compare_report.py
 
 import json
 import os
@@ -27,6 +27,7 @@ import run_test_workflow
 
 import compare_replays
 
+from common import main
 from compare_replays import trim_roundtrip
 from replays import ReplayTestResults
 
@@ -395,4 +396,4 @@ class TestCompareReport(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()

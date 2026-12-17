@@ -2,7 +2,7 @@
 #
 # To run:
 #
-#   uv run python tests/test_zplayer.py
+#   uv run pytest tests/test_zplayer.py
 
 import json
 import os
@@ -14,6 +14,7 @@ import unittest
 
 from pathlib import Path
 
+from common import main
 from lib import auto_tests_qst
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
@@ -385,4 +386,4 @@ class TestZPlayer(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()

@@ -7,6 +7,8 @@ import unittest
 
 from pathlib import Path
 
+from common import main
+
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
 overrides_dir = root_dir / 'scripts' / 'changelog_overrides'
@@ -79,4 +81,4 @@ class TestChangelog(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()

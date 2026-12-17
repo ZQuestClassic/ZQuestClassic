@@ -7,12 +7,11 @@
 #
 # To update the snapshots:
 #
-#   uv run python tests/test_jit.py --update
+#   uv run pytest tests/test_jit.py --update
 # or:
 #
 #   uv run python tests/update_snapshots.py
 
-import argparse
 import os
 import platform
 import re
@@ -24,14 +23,7 @@ import zlib
 
 from pathlib import Path
 
-from common import ZCTestCase
-
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    '--update', action='store_true', default=False, help='Update snapshots'
-)
-parser.add_argument('unittest_args', nargs='*')
-args = parser.parse_args()
+from common import ZCTestCase, main
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
@@ -113,7 +105,7 @@ class TestJIT(ZCTestCase):
 
                 output = '\n'.join(lines)
                 expected_path = expected_dir / qst_name / f'{output_path.stem}.txt'
-                self.expect_snapshot(expected_path, output, args.update)
+                self.expect_snapshot(expected_path, output)
 
     def test_jit_x64(self):
         # TODO: re-enable after figuring out why CI results differ.
@@ -179,9 +171,8 @@ class TestJIT(ZCTestCase):
             output,
         )
         expected_path = expected_dir / 'jit_runtime_debug_test.txt'
-        self.expect_snapshot(expected_path, output, args.update)
+        self.expect_snapshot(expected_path, output)
 
 
 if __name__ == '__main__':
-    sys.argv[1:] = args.unittest_args
-    unittest.main()
+    main()

@@ -115,8 +115,8 @@ uv run python tests/update_auto_script_tests.py --test   # just run them, no upd
   `run_replay_tests.py` generates the quest before running auto replays. A test that
   needs more from the quest should set it up itself.
 - After adding a script you also need its compiler snapshot: run
-  `uv run python tests/test_zscript.py --update TestZScript.test_zscript_compiler_expected_zasm`
-  (creates `<name>_expected.txt`), and `uv run python tests/test_optimize_zasm.py --update`
+  `uv run pytest tests/test_zscript.py --update -k test_zscript_compiler_expected_zasm`
+  (creates `<name>_expected.txt`), and `uv run pytest tests/test_optimize_zasm.py --update`
   (optimizer stats in `tests/snapshots/optimize_zasm/auto_tests.txt` shift when a script
   is added).
 - See `tests/scripts/README.md`.
@@ -124,9 +124,9 @@ uv run python tests/update_auto_script_tests.py --test   # just run them, no upd
 ## Snapshot tests
 
 ```bash
-uv run python tests/test_zscript.py --update          # compiler output per script (*_expected.txt) + more
-uv run python tests/test_optimize_zasm.py --update    # optimizer stats (tests/snapshots/optimize_zasm/)
-uv run python tests/test_jit.py --update              # JIT asm snapshots (tests/snapshots/jit/) — currently SKIPPED
+uv run pytest tests/test_zscript.py --update          # compiler output per script (*_expected.txt) + more
+uv run pytest tests/test_optimize_zasm.py --update    # optimizer stats (tests/snapshots/optimize_zasm/)
+uv run pytest tests/test_jit.py --update              # JIT asm snapshots (tests/snapshots/jit/) — currently SKIPPED
 uv run python tests/update_snapshots.py               # runs the snapshot updaters
 ```
 

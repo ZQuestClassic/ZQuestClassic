@@ -4,7 +4,7 @@
 #
 # To run:
 #
-#   uv run python tests/test_replay_uploads.py
+#   uv run pytest tests/test_replay_uploads.py
 
 import argparse
 import hashlib
@@ -18,6 +18,8 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
+
+from common import main
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
@@ -495,4 +497,4 @@ class TestReplayUploads(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()

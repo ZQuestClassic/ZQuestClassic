@@ -2,7 +2,7 @@
 #
 # To run:
 #
-#   uv run python tests/test_zeditor.py
+#   uv run pytest tests/test_zeditor.py
 
 import concurrent.futures
 import json
@@ -16,6 +16,7 @@ import unittest
 
 from pathlib import Path
 
+from common import main
 from lib import auto_tests_qst
 from replays import ReplayTestResults
 
@@ -454,4 +455,4 @@ class TestZEditor(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()

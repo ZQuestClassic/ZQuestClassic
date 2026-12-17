@@ -2,7 +2,7 @@
 #
 # To update the ZASM snapshots:
 #
-#   uv run python tests/test_zscript.py --update
+#   uv run pytest tests/test_zscript.py --update
 #
 # or:
 #
@@ -10,27 +10,18 @@
 #
 # To add a new script to the tests, simply add it to tests/scripts.
 
-import argparse
 import json
 import os
 import platform
 import re
 import subprocess
 import sys
-import unittest
 
 from pathlib import Path
 
-from common import ZCTestCase, parse_json, skip_unless_ci_platform, submit_all
+from common import ZCTestCase, main, parse_json, skip_unless_ci_platform, submit_all
 
 CI = 'CI' in os.environ
-
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    '--update', action='store_true', default=False, help='Update ZASM snapshots'
-)
-parser.add_argument('unittest_args', nargs='*')
-args = parser.parse_args()
 
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
@@ -251,7 +242,7 @@ class TestZScript(ZCTestCase):
                     expected_path = expected_dir / script_subpath.with_name(
                         f'{script_subpath.stem}_expected.txt'
                     )
-                    self.expect_snapshot(expected_path, output, args.update)
+                    self.expect_snapshot(expected_path, output)
 
     # The lint compares against the tip of releases/2.55, and some of what it finds is only
     # the two branches being out of step (say, a quest rule picked to 2.55 but not pushed
@@ -281,5 +272,4 @@ class TestZScript(ZCTestCase):
 
 
 if __name__ == '__main__':
-    sys.argv[1:] = args.unittest_args
-    unittest.main()
+    main()

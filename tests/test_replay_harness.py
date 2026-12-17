@@ -1,4 +1,4 @@
-# uv run python -m pytest tests/test_replay_harness.py
+# uv run pytest tests/test_replay_harness.py
 
 import os
 import sys

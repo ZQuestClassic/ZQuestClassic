@@ -81,15 +81,31 @@ def parse_json(json_str: str, context: str):
         raise e
 
 
+# Whether snapshot tests write their output as the new expected output instead
+# of comparing against it: set by `pytest --update` (see conftest.py).
+update_snapshots = False
+# The snapshots that --update changed, which conftest.py lists when the tests
+# end (pytest hides what a passing test prints).
+updated_snapshots: list[Path] = []
+
+
+def main():
+    """Runs the tests of the test file being run directly with pytest, passing
+    on the arguments (--update included)."""
+    import pytest
+
+    sys.exit(pytest.main(sys.argv))
+
+
 class ZCTestCase(unittest.TestCase):
-    def expect_snapshot(self, expected_path: Path, actual: str, update: bool):
+    def expect_snapshot(self, expected_path: Path, actual: str):
         expected = None
         if expected_path.exists():
             expected = expected_path.read_text()
 
-        if update:
+        if update_snapshots:
             if expected != actual:
-                print(f'updating snapshot {expected_path.name}')
+                updated_snapshots.append(expected_path)
                 expected_path.parent.mkdir(parents=True, exist_ok=True)
                 expected_path.write_text(actual)
         else:

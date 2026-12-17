@@ -91,7 +91,7 @@ npm run watch
 # To run tests (be sure the watch process is running if making changes). uv run
 # provides the Python packages the tests use to download old releases:
 uv run npm run test
-# or (from the root folder): uv run python tests/test_zscript.py -- -k extension
+# or (from the root folder): uv run pytest tests/test_zscript.py -k extension
 ```
 
 Most of the interesting code is in `server.ts`. `syntaxes/` has grammar stuff.

@@ -16,7 +16,7 @@ docs_generated_html_path = root_dir / 'docs-www/build/html'
 sys.path.append(str((root_dir / 'scripts').absolute()))
 import run_target
 
-from common import skip_unless_ci_platform
+from common import main, skip_unless_ci_platform
 
 
 class TestDocs(unittest.TestCase):
@@ -60,4 +60,4 @@ class TestDocs(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    main()
