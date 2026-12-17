@@ -117,8 +117,6 @@ jobs:
           filter: blob:none
 
       - uses: ./.github/actions/setup-python
-        with:
-          python-version: '3.12.8'
 
       - uses: actions/download-artifact@v8
         with:

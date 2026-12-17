@@ -25,15 +25,12 @@ jobs:
     steps:
       - name: git clone
         uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
       - name: Check advisories
         id: check
         run: |
           set +e
-          python scripts/check_dependency_advisories.py --output report.md
+          # Only the standard library, so the runner's own Python will do.
+          python3 scripts/check_dependency_advisories.py --output report.md
           code=$?
           # 1 means advisories were found. Anything higher is the script failing.
           if [ $code -gt 1 ]; then exit $code; fi
