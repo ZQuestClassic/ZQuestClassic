@@ -1,34 +1,32 @@
 name: Setup Python
-description: Installs Python, uv, and the Python packages the scripts and tests use.
-
-inputs:
-  python-version:
-    description: The Python version to install (by default, the one in .python-version)
-    default: ''
+description: >
+  Installs uv and the Python in .python-version, syncs the packages in uv.lock
+  into .venv, and puts .venv on PATH, so later steps can run `python`.
 
 runs:
   using: composite
   steps:
-    - name: Setup Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: ${{ inputs.python-version }}
-        python-version-file: .python-version
+    - name: Choose Python
+      id: python
+      shell: bash
+      run: |
+        # A uv-managed Python, not whichever one the runner image has.
+        echo "UV_MANAGED_PYTHON=1" >> "$GITHUB_ENV"
         # Many pinned packages have no Windows arm64 wheels; x64 Python runs
         # under emulation there (the binaries being built/tested stay native).
-        architecture: ${{ (runner.os == 'Windows' && runner.arch == 'ARM64') && 'x64' || '' }}
+        if [ "$RUNNER_OS" = Windows ] && [ "$RUNNER_ARCH" = ARM64 ]; then
+          echo "version=cpython-$(cat .python-version)-windows-x86_64-none" >> "$GITHUB_OUTPUT"
+        fi
 
     - name: Setup uv
       uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
       with:
+        python-version: ${{ steps.python.outputs.version }}
+        activate-environment: true
         # uv downloads the packages about as fast as a cache restores them, and
         # the cache space is better spent on the LFS objects.
         enable-cache: false
 
-    # Into the interpreter setup-python put on PATH, not a virtual env, so that
-    # `python` (and run_python.sh's `sudo -E python`) can import the packages.
     - name: Install Python packages
       shell: bash
-      run: |
-        uv export --locked --all-groups -q -o "$RUNNER_TEMP/requirements.txt"
-        uv pip install --system -r "$RUNNER_TEMP/requirements.txt"
+      run: uv sync --locked
