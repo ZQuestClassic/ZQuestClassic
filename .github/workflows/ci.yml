@@ -312,11 +312,7 @@ jobs:
         working-directory: web
         env:
           BUILD_FOLDER: ../build_emscripten/RelWithDebInfo
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          cache: pip
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/setup-python
       # terror_of_necromancy_demo6_05_of_54 and stellar_seas_intro cover the wasm
       # JIT's frozen-generic content (RUNGENFRZSCR) and mid-run script adoption
       # (see jit_create_script_impl) - the shortest replays that exercise both.

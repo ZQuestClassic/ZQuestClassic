@@ -101,13 +101,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          cache: pip
-
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        uses: ./.github/actions/setup-python
 
       - name: Edit the pull request's comment
         env:
@@ -233,13 +227,7 @@ jobs:
           enableCrossOsArchive: true
 
       - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          cache: pip
-
-      - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        uses: ./.github/actions/setup-python
 
       - uses: actions/download-artifact@v8
         with:

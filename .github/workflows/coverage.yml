@@ -81,10 +81,7 @@ jobs:
     steps:
       - name: git clone
         uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - run: pip install -r requirements.txt
+      - uses: ./.github/actions/setup-python
 
       - uses: actions/download-artifact@v8
         with:

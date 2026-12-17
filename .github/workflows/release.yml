@@ -116,11 +116,9 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - uses: actions/setup-python@v7
+      - uses: ./.github/actions/setup-python
         with:
           python-version: '3.12.8'
-          cache: pip
-      - run: pip install -r requirements.txt
 
       - uses: actions/download-artifact@v8
         with:

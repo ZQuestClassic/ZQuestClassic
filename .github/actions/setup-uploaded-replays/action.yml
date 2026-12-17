@@ -20,14 +20,7 @@ runs:
   using: composite
   steps:
     - name: Setup Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: '3.12'
-        cache: pip
-
-    - name: Install Python dependencies
-      shell: bash
-      run: pip install uv && uv pip install --system -r requirements.txt
+      uses: ./.github/actions/setup-python
 
     # llvm provides llvm-symbolizer, without which ASan reports have no symbols.
     - name: Install Linux Test Dependencies

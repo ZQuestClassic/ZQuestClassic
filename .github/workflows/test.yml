@@ -138,16 +138,7 @@ jobs:
           enableCrossOsArchive: true
 
       - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          # Many pinned packages have no Windows arm64 wheels; x64 Python runs
-          # under emulation there (the binaries being built/tested stay native).
-          architecture: ${{ (runner.os == 'Windows' && runner.arch == 'ARM64') && 'x64' || '' }}
-          cache: pip
-
-      - name: Install Python dependencies
-        run: pip install uv && uv pip install --system -r requirements.txt
+        uses: ./.github/actions/setup-python
 
       - name: Install Linux Test Dependencies
         if: ${{ contains(inputs.runs-on, 'ubuntu') }}
@@ -461,16 +452,7 @@ jobs:
       - run: git fetch --depth=1 origin releases/2.55
 
       - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-          # Many pinned packages have no Windows arm64 wheels; x64 Python runs
-          # under emulation there (the binaries being built/tested stay native).
-          architecture: ${{ (runner.os == 'Windows' && runner.arch == 'ARM64') && 'x64' || '' }}
-          cache: pip
-
-      - name: Install Python dependencies
-        run: pip install uv && uv pip install --system -r requirements.txt
+        uses: ./.github/actions/setup-python
 
       - name: Install Linux Test Dependencies
         if: ${{ contains(inputs.runs-on, 'ubuntu') }}

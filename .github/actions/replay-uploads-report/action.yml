@@ -24,14 +24,7 @@ runs:
   using: composite
   steps:
     - name: Setup Python
-      uses: actions/setup-python@v7
-      with:
-        python-version: '3.12'
-        cache: pip
-
-    - name: Install Python dependencies
-      shell: bash
-      run: pip install -r requirements.txt
+      uses: ./.github/actions/setup-python
 
     # The results of the failing shards (none when every replay passed).
     - name: Download uploaded replay results
