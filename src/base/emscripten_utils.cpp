@@ -31,8 +31,15 @@ EM_ASYNC_JS(void, em_init_fs_, (), {
 			if (resource.endsWith('.qst')) url += '.gz';
             writeFakeFile(path, url);
         }
-        for (const music of quest.music) {
-            writeFakeFile(releasePrefix + '/music/' + music, ZC.dataOrigin + questPrefix + '/music/' + music);
+        // The engine looks for music in a music folder next to the .qst (see
+        // find_for_quest_impl), and a release may have its .qst inside a folder.
+        const qstDirs = new Set(release.resources
+            .filter(resource => resource.endsWith('.qst'))
+            .map(resource => PATH.dirname(releasePrefix + '/' + resource)));
+        for (const dir of qstDirs) {
+            for (const music of quest.music) {
+                writeFakeFile(dir + '/music/' + music, ZC.dataOrigin + questPrefix + '/music/' + music);
+            }
         }
     }
   }
