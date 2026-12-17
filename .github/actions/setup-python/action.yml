@@ -6,22 +6,12 @@ description: >
 runs:
   using: composite
   steps:
-    - name: Choose Python
-      id: python
-      shell: bash
-      run: |
-        # A uv-managed Python, not whichever one the runner image has.
-        echo "UV_MANAGED_PYTHON=1" >> "$GITHUB_ENV"
-        # Many pinned packages have no Windows arm64 wheels; x64 Python runs
-        # under emulation there (the binaries being built/tested stay native).
-        if [ "$RUNNER_OS" = Windows ] && [ "$RUNNER_ARCH" = ARM64 ]; then
-          echo "version=cpython-$(cat .python-version)-windows-x86_64-none" >> "$GITHUB_OUTPUT"
-        fi
-
     - name: Setup uv
       uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      env:
+        # The venv gets a uv-managed Python, not whichever one the runner has.
+        UV_MANAGED_PYTHON: '1'
       with:
-        python-version: ${{ steps.python.outputs.version }}
         activate-environment: true
         # uv downloads the packages about as fast as a cache restores them, and
         # the cache space is better spent on the LFS objects.

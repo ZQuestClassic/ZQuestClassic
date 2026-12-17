@@ -1050,7 +1050,7 @@ if sys.stdout.isatty() and not is_ci and interactive:
         # TODO: I can't figured out how to use emoji w/ curses.
         print_emoji = False
     except:
-        if platform.system() == 'Windows':
+        if platform.system() == 'Windows' and platform.machine() != 'ARM64':
             print(
                 'for a better experience, run `uv sync` to install the "windows-curses" package'
             )

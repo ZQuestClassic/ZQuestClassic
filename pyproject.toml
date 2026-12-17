@@ -22,7 +22,8 @@ dev = [
   # The time zones for zoneinfo (scripts/package.py), which Windows lacks.
   "tzdata>=2026.2; sys_platform == 'win32'",
   "requests>=2.34.2",
-  "windows-curses>=2.3.2; sys_platform == 'win32'",
+  # Has no Windows arm64 builds (run_replay_tests.py works without it).
+  "windows-curses>=2.3.2; sys_platform == 'win32' and platform_machine != 'ARM64'",
 ]
 # docs.zquestclassic.com (docs-www/).
 docs = [
