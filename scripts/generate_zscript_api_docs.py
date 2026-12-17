@@ -166,8 +166,13 @@ def rst_h2(text: str):
     lines.append('')
 
 
-def doclink(target, label='🔗') -> str:
+def doclink(target, label) -> str:
     return f':ref:`{label}<{target}>`'
+
+
+def symbol_anchor(symbol, label: str) -> str:
+    # The symbol's name, in bold, linking to its own anchor.
+    return f':symbol:`{label}<{symbol.loc.ref}>`'
 
 
 def add(text: str):
@@ -433,13 +438,12 @@ def handle_variable(symbol: Variable):
 
     parts = [
         str(symbol.type),
-        f'**{get_full_symbol_name(symbol)}**',
+        symbol_anchor(symbol, get_full_symbol_name(symbol)),
         (
             f'= ``{format_value(symbol.type, symbol.value)}``'
             if symbol.value != None
             else ''
         ),
-        reflink(symbol),
     ]
     if symbol.loc:
         parts.append(symbol.loc.reflink())
@@ -456,7 +460,7 @@ def handle_variable(symbol: Variable):
 def handle_enum(symbol: Enum):
     add(f'.. _{symbol.loc.ref}:\n')
 
-    add(f'enum **{get_full_symbol_name(symbol)}**: {reflink(symbol)}')
+    add(f'enum {symbol_anchor(symbol, get_full_symbol_name(symbol))}')
     if symbol.loc:
         add(symbol.loc.reflink() + version_badge(symbol))
     else:
@@ -471,7 +475,7 @@ def handle_enum(symbol: Enum):
         add('')
         value_str = format_value(member.type, member.value)
         add(
-            f'{reflink(symbol, symbol.name)} **{member.name}** = ``{value_str}``'
+            f'{reflink(symbol, symbol.name)} {symbol_anchor(member, member.name)} = ``{value_str}``'
             + version_badge(member)
         )
         add_comment(member, badge_shown=True)
@@ -490,8 +494,9 @@ def handle_function(symbol: Function):
 
     parts = [
         str(symbol.return_type),
-        f'**{get_full_symbol_name(symbol)}**' + '\\ ' + str(symbol.parameters),
-        reflink(symbol),
+        symbol_anchor(symbol, get_full_symbol_name(symbol))
+        + '\\ '
+        + str(symbol.parameters),
     ]
     if symbol.loc:
         parts.append(symbol.loc.reflink())

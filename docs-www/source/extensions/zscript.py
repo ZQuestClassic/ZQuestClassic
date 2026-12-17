@@ -14,6 +14,7 @@ from docutils.parsers.rst.directives.admonitions import BaseAdmonition
 from sphinx import addnodes
 from sphinx.application import Sphinx
 from sphinx.locale import _
+from sphinx.roles import XRefRole
 from sphinx.util.docutils import SphinxDirective, SphinxTranslator
 from sphinx.util.typing import ExtensionMetadata
 
@@ -368,8 +369,24 @@ def since_role(name, rawtext, text, lineno, inliner, options=None, content=None)
     return [node], []
 
 
+class SymbolNameRole(XRefRole):
+    """
+    A symbol's name, in bold, linking to its own anchor, e.g. :symbol:`PlaySound<target>`.
+    Works like :ref:, which can't be bold since reST markup doesn't nest.
+    """
+
+    def run(self):
+        self.name = 'std:ref'
+        return super().run()
+
+    def result_nodes(self, document, env, node, is_ref):
+        result, messages = super().result_nodes(document, env, node, is_ref)
+        return [nodes.strong('', '', *result)], messages
+
+
 def setup(app: Sphinx) -> ExtensionMetadata:
     app.add_role('since', since_role)
+    app.add_role('symbol', SymbolNameRole(lowercase=True, innernodeclass=nodes.inline, warn_dangling=True))
     app.add_directive('zscript', ZScriptDirective)
     app.add_directive('todo', TodoDirective)
     app.add_directive('plans', PlansDirective)

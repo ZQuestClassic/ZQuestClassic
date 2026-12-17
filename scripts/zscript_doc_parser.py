@@ -29,7 +29,7 @@ seen_warnings = []
 types = {}
 
 
-def reflink(symbol, label='🔗') -> str:
+def reflink(symbol, label) -> str:
     return f':ref:`{label}<{symbol.loc.ref}>`'
 
 
