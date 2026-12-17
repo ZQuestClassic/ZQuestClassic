@@ -183,9 +183,6 @@ class bitmap {
 	// If [render_source] != `NULL`, then it will use that bitmap as the texture.
 	// Otherwise, if `NULL`, it defaults to using a tile.
 	//
-	// For [polygon_render_mode], use [PolygonRenderMode] to render the
-	// bitmap as a texture.
-	//
 	// For bitmap textures, specify the exact height and width of the texture as
 	// args [w] and [h].
 	//
@@ -193,6 +190,7 @@ class bitmap {
 	// power of 2.
 	//
 	// @versionchanged 2.55.20 [render_source] works again (2.55.10 to 2.55.19 ignored it).
+	// @param [PolygonRenderMode] polygon_render_mode
 	// @zasm
 	//   BMPQUADR
 	//   POPARGS D5 0.0017
@@ -205,6 +203,7 @@ class bitmap {
 	// specify a bitmap as your texture.
 	//
 	// @versionchanged 2.55.20 [render_source] works again (2.55.10 to 2.55.19 ignored it).
+	// @param [PolygonRenderMode] render_mode
 	// @zasm
 	//   BMPTRIANGLER
 	//   POPARGS D5 0.0015
@@ -212,8 +211,8 @@ class bitmap {
 						   int y3, int w, int h, int cset, int flip,
 						   int texture, int render_mode, bitmap render_source);
 
-	// Identical to [Screen->Quad], but it draws to a target bitmap, and you can
-	// specify a bitmap as your texture.
+	// Identical to [Screen->Quad3D], but it draws to a target bitmap, and you
+	// can specify a bitmap as your texture.
 	//
 	// Pass the bitmap pointer that you want to use to [render_source].
 	//
@@ -235,6 +234,7 @@ class bitmap {
 	// then this function will default to using a tile.
 	//
 	// @versionchanged 2.55.20 [render_source] works again (2.55.10 to 2.55.19 ignored it).
+	// @param [PolygonRenderMode] polytype
 	// @zasm
 	//   BMPQUAD3DR
 	//   POPARGS D5 0.0010
@@ -247,6 +247,7 @@ class bitmap {
 	//
 	// @versionchanged 2.55.20 No longer ignores the third vertex's z, or draws 56 pixels too low on
 	// bitmaps created by a script. [render_source] works again (2.55.10 to 2.55.19 ignored it).
+	// @param [PolygonRenderMode] polytype
 	// @zasm
 	//   BMPTRIANGLE3DR
 	//   POPARGS D5 0.0010

@@ -54,25 +54,53 @@ enum DrawOrigin
 	DRAW_ORIGIN_SPRITE = 6L,
 };
 
-// Polygon rendering modes. Use with Screen->"Psuedo 3D" or "*3D" drawing functions. ie; Polygon, Quad, or Triangle
-// For more detail on these polygon rendering modes, see https://github.com/ZQuestClassic/ZQuestClassic/blob/main/third_party/allegro_legacy/docs/src/allegro._tx#L7808.
+// How [Screen->Quad], [Screen->Triangle], [Screen->Quad3D] and
+// [Screen->Triangle3D] (and their [bitmap] versions) fill the shape.
+//
+// The first three modes draw solid colors; the rest draw the texture (the
+// tile, combo or bitmap) stretched over the shape. The texture modes combine
+// these options:
+//
+// - Perspective (`P` in the name): textures with perspective correction,
+//   using each vertex's z. Only the 3D functions give vertices a z; with
+//   [Screen->Quad] and [Screen->Triangle], use the modes without `P`, which
+//   stretch the texture evenly across the screen.
+// - Masked (`MASK`): the texture's color 0 pixels (ex. a tile's transparent
+//   pixels) are not drawn. Otherwise they are drawn in color 0.
+// - Lit (`LIT`): tints the texture about halfway toward each vertex's color
+//   value, blending the tint between vertices. A value of 0 leaves it
+//   untinted.
+// - Translucent (`TRANS`): drawn about 50% see-through. Color 0 pixels are
+//   not drawn, even without `MASK`.
+//
+// Some modes use a color value for each vertex: the `cset` argument for
+// [Screen->Quad] and [Screen->Triangle] (the same for every vertex), or that
+// vertex's entry in the `csets` array for the 3D functions. Except for
+// [PT_COLSHADED], it is used as a palette index (0-255), not a CSet. Only the
+// 3D functions can give vertices different values, so with [Screen->Quad] and
+// [Screen->Triangle], [PT_FLATSHADED] is the same as [PT_FLAT].
+//
+// [PT_COLSHADED] reads each vertex's color value as a 24-bit RGB color
+// (0xRRGGBB). But an int only reaches 214747 (0x346DB), and the palette
+// lookup drops the low 3 bits of each channel, so red is always 0: only
+// blue/green shades are possible, and only with the 3D functions.
 enum PolygonRenderMode
 {
-	PT_FLAT                        = 0,  // Single color shading.
-	PT_FLATSHADED                  = 1,  // "" with flat shading (*3D only).
-	PT_COLSHADED                   = 2,  // "" with color shading (*3D only).
-	PT_TEXTURE                     = 3,  // Texture mapped polygon using 2d linear interpolation.
-	PT_PTEXTURE                    = 4,  // "".
-	PT_MASKTEXTURE                 = 5,  // Transparent texture mapped polygon using 2d linear interpolation.
-	PT_MASKPTEXTURE                = 6,  // "".
-	PT_LITTEXTURE                  = 7,  // "" with lighting (*3D only).
-	PT_LITPTEXTURE                 = 8,  // "" (*3D only).
-	PT_MASKLITTEXTURE              = 9,  // "" with transparency.
-	PT_MASKLITPTEXTURE             = 10, // "".
-	PT_TRANSTEXTURE                = 11, // Translucent texture mapped polygon using 2d linear interpolation.
-	PT_TRANSPTEXTURE               = 12, // "".
-	PT_MASKTRANSTEXTURE            = 13, // Translucent and transparent texture mapped polygon using 2d linear interpolation.
-	PT_MASKTRANSPTEXTURE           = 14, // "".
+	PT_FLAT                        = 0,  // One solid color: the first vertex's color value.
+	PT_FLATSHADED                  = 1,  // Steps through the palette between the vertices' color values.
+	PT_COLSHADED                   = 2,  // RGB gradient between the vertices' color values. Mostly broken; see above.
+	PT_TEXTURE                     = 3,  // Texture.
+	PT_PTEXTURE                    = 4,  // Texture, with perspective.
+	PT_MASKTEXTURE                 = 5,  // Masked texture.
+	PT_MASKPTEXTURE                = 6,  // Masked texture, with perspective.
+	PT_LITTEXTURE                  = 7,  // Lit texture.
+	PT_LITPTEXTURE                 = 8,  // Lit texture, with perspective.
+	PT_MASKLITTEXTURE              = 9,  // Masked, lit texture.
+	PT_MASKLITPTEXTURE             = 10, // Masked, lit texture, with perspective.
+	PT_TRANSTEXTURE                = 11, // Translucent texture.
+	PT_TRANSPTEXTURE               = 12, // Translucent texture, with perspective.
+	PT_MASKTRANSTEXTURE            = 13, // Masked, translucent texture.
+	PT_MASKTRANSPTEXTURE           = 14, // Masked, translucent texture, with perspective.
 };
 
 // Sprite lists. Used with [Screen->ClearSprites].
@@ -1444,6 +1472,7 @@ class screendata {
 	internal void DrawComboCloaked(int layer, int x, int y, int combo,
 								   int tilewidth, int tileheight, int flip = 0);
 
+	// @param [PolygonRenderMode] render_mode
 	// @zasm
 	//   QUADR
 	//   POPARGS D5 0.0015
@@ -1451,6 +1480,7 @@ class screendata {
 					   int x3, int y3, int x4, int y4, int w,
 					   int h, int cset, int flip, int texture, int render_mode);
 
+	// @param [PolygonRenderMode] render_mode
 	// @zasm
 	//   TRIANGLER
 	//   POPARGS D5 0.0013
@@ -1458,6 +1488,7 @@ class screendata {
 						   int x3, int y3, int w, int h, int cset,
 						   int flip, int texture, int render_mode);
 
+	// @param [PolygonRenderMode] render_mode
 	// @zasm
 	//   QUAD3DR
 	//   POPARGS D5 0.0008
@@ -1467,6 +1498,7 @@ class screendata {
 	// Draws a textured triangle. Each of its three vertices in [pos] has an x, y and z.
 	//
 	// @versionchanged 2.55.20 No longer ignores the third vertex's z.
+	// @param [PolygonRenderMode] polytype
 	// @zasm
 	//   TRIANGLE3DR
 	//   POPARGS D5 0.0008

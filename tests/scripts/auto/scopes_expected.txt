@@ -2415,271 +2415,271 @@ POP D2; Func[void ZInfo::GetItemType(char32[], int)] Body Start                 
 POP D3                                                                          | 2386 resources/include/bindings/zinfo.zh:17
 MODULEGETIC D3 D2                                                               | 2387 resources/include/bindings/zinfo.zh:17
 RETURNFUNC; Func[void ZInfo::GetItemType(char32[], int)] Body End               | 2388 resources/include/bindings/zinfo.zh:17
-POP D2; Func[itemsprite screendata::LoadItem(int)] Body Start                   | 2389 resources/include/bindings/screendata.zh:1168
-SUBV D2 1                                                                       | 2390 resources/include/bindings/screendata.zh:1168
-LOADITEMR D2                                                                    | 2391 resources/include/bindings/screendata.zh:1168
-SETR D2 REFITEM                                                                 | 2392 resources/include/bindings/screendata.zh:1168
-RETURNFUNC; Func[itemsprite screendata::LoadItem(int)] Body End                 | 2393 resources/include/bindings/screendata.zh:1168
-POP D2; Func[itemsprite screendata::CreateItem(int)] Body Start                 | 2394 resources/include/bindings/screendata.zh:1177
-CREATEITEMR D2                                                                  | 2395 resources/include/bindings/screendata.zh:1177
-SETR D2 REFITEM                                                                 | 2396 resources/include/bindings/screendata.zh:1177
-RETURNFUNC; Func[itemsprite screendata::CreateItem(int)] Body End               | 2397 resources/include/bindings/screendata.zh:1177
-POP D2; Func[ffc screendata::LoadFFC(int)] Body Start                           | 2398 resources/include/bindings/screendata.zh:1186
-LOAD_FFC D2                                                                     | 2399 resources/include/bindings/screendata.zh:1186
-RETURNFUNC; Func[ffc screendata::LoadFFC(int)] Body End                         | 2400 resources/include/bindings/screendata.zh:1186
-POP D3; Func[ffc screendata::LoadFFC(int, int)] Body Start                      | 2401 resources/include/bindings/screendata.zh:1197
-POP D2                                                                          | 2402 resources/include/bindings/screendata.zh:1197
-LOAD_FFC_2 D2 D3                                                                | 2403 resources/include/bindings/screendata.zh:1197
-RETURNFUNC; Func[ffc screendata::LoadFFC(int, int)] Body End                    | 2404 resources/include/bindings/screendata.zh:1197
-POP D2; Func[npc screendata::LoadNPC(int)] Body Start                           | 2405 resources/include/bindings/screendata.zh:1207
-SUBV D2 1                                                                       | 2406 resources/include/bindings/screendata.zh:1207
-LOADNPCR D2                                                                     | 2407 resources/include/bindings/screendata.zh:1207
-SETR D2 REFNPC                                                                  | 2408 resources/include/bindings/screendata.zh:1207
-RETURNFUNC; Func[npc screendata::LoadNPC(int)] Body End                         | 2409 resources/include/bindings/screendata.zh:1207
-POP D2; Func[npc screendata::CreateNPC(int)] Body Start                         | 2410 resources/include/bindings/screendata.zh:1216
-CREATENPCR D2                                                                   | 2411 resources/include/bindings/screendata.zh:1216
-SETR D2 REFNPC                                                                  | 2412 resources/include/bindings/screendata.zh:1216
-RETURNFUNC; Func[npc screendata::CreateNPC(int)] Body End                       | 2413 resources/include/bindings/screendata.zh:1216
-POP D2; Func[void screendata::ClearSprites(int)] Body Start                     | 2414 resources/include/bindings/screendata.zh:1225
-CLEARSPRITESR D2                                                                | 2415 resources/include/bindings/screendata.zh:1225
-SETR D2 REFNPC                                                                  | 2416 resources/include/bindings/screendata.zh:1225
-RETURNFUNC; Func[void screendata::ClearSprites(int)] Body End                   | 2417 resources/include/bindings/screendata.zh:1225
-RECTR; Func[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2418 resources/include/bindings/screendata.zh:1259
-POPARGS D5 0.0012                                                               | 2419 resources/include/bindings/screendata.zh:1259
-RETURNFUNC; Func[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2420 resources/include/bindings/screendata.zh:1259
-CIRCLER; Func[void screendata::Circle(int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2421 resources/include/bindings/screendata.zh:1266
-POPARGS D5 0.0011                                                               | 2422 resources/include/bindings/screendata.zh:1266
-RETURNFUNC; Func[void screendata::Circle(int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2423 resources/include/bindings/screendata.zh:1266
-ARCR; Func[void screendata::Arc(int, int, int, int, int, int, int, int, int, int, int, bool, bool, int)] Body Start | 2424 resources/include/bindings/screendata.zh:1298
-POPARGS D5 0.0014                                                               | 2425 resources/include/bindings/screendata.zh:1298
-RETURNFUNC; Func[void screendata::Arc(int, int, int, int, int, int, int, int, int, int, int, bool, bool, int)] Body End | 2426 resources/include/bindings/screendata.zh:1298
-ELLIPSER; Func[void screendata::Ellipse(int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2427 resources/include/bindings/screendata.zh:1306
-POPARGS D5 0.0012                                                               | 2428 resources/include/bindings/screendata.zh:1306
-RETURNFUNC; Func[void screendata::Ellipse(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2429 resources/include/bindings/screendata.zh:1306
-LINER; Func[void screendata::Line(int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2430 resources/include/bindings/screendata.zh:1313
-POPARGS D5 0.0011                                                               | 2431 resources/include/bindings/screendata.zh:1313
-RETURNFUNC; Func[void screendata::Line(int, int, int, int, int, int, int, int, int, int, int)] Body End | 2432 resources/include/bindings/screendata.zh:1313
-SPLINER; Func[void screendata::Spline(int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2433 resources/include/bindings/screendata.zh:1320
-POPARGS D5 0.0011                                                               | 2434 resources/include/bindings/screendata.zh:1320
-RETURNFUNC; Func[void screendata::Spline(int, int, int, int, int, int, int, int, int, int, int)] Body End | 2435 resources/include/bindings/screendata.zh:1320
-PUTPIXELR; Func[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Body Start | 2436 resources/include/bindings/screendata.zh:1327
-POPARGS D5 0.0008                                                               | 2437 resources/include/bindings/screendata.zh:1327
-RETURNFUNC; Func[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Body End | 2438 resources/include/bindings/screendata.zh:1327
-PIXELARRAYR; Func[void screendata::PutPixels(int, int, int, int, int)] Body Start | 2439 resources/include/bindings/screendata.zh:1346
-POPARGS D5 0.0005                                                               | 2440 resources/include/bindings/screendata.zh:1346
-RETURNFUNC; Func[void screendata::PutPixels(int, int, int, int, int)] Body End  | 2441 resources/include/bindings/screendata.zh:1346
-TILEARRAYR; Func[void screendata::DrawTiles(int, int)] Body Start               | 2442 resources/include/bindings/screendata.zh:1358
-POPARGS D5 0.0002                                                               | 2443 resources/include/bindings/screendata.zh:1358
-RETURNFUNC; Func[void screendata::DrawTiles(int, int)] Body End                 | 2444 resources/include/bindings/screendata.zh:1358
-COMBOARRAYR; Func[void screendata::DrawCombos(int, int)] Body Start             | 2445 resources/include/bindings/screendata.zh:1370
-POPARGS D5 0.0002                                                               | 2446 resources/include/bindings/screendata.zh:1370
-RETURNFUNC; Func[void screendata::DrawCombos(int, int)] Body End                | 2447 resources/include/bindings/screendata.zh:1370
-LINESARRAY; Func[void screendata::Lines(int, int)] Body Start                   | 2448 resources/include/bindings/screendata.zh:1382
-POPARGS D5 0.0002                                                               | 2449 resources/include/bindings/screendata.zh:1382
-RETURNFUNC; Func[void screendata::Lines(int, int)] Body End                     | 2450 resources/include/bindings/screendata.zh:1382
-DRAWCHARR; Func[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Body Start | 2451 resources/include/bindings/screendata.zh:1387
-POPARGS D5 0.0010                                                               | 2452 resources/include/bindings/screendata.zh:1387
-RETURNFUNC; Func[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Body End | 2453 resources/include/bindings/screendata.zh:1387
-DRAWINTR; Func[void screendata::DrawInteger(int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2454 resources/include/bindings/screendata.zh:1394
-POPARGS D5 0.0011                                                               | 2455 resources/include/bindings/screendata.zh:1394
-RETURNFUNC; Func[void screendata::DrawInteger(int, int, int, int, int, int, int, int, int, int, int)] Body End | 2456 resources/include/bindings/screendata.zh:1394
-DRAWTILER; Func[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2457 resources/include/bindings/screendata.zh:1407
-POPARGS D5 0.0015                                                               | 2458 resources/include/bindings/screendata.zh:1407
-RETURNFUNC; Func[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2459 resources/include/bindings/screendata.zh:1407
-DRAWMINITILE; Func[void screendata::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Body Start | 2460 resources/include/bindings/screendata.zh:1419
-POPARGS D5 0.0007                                                               | 2461 resources/include/bindings/screendata.zh:1419
-RETURNFUNC; Func[void screendata::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Body End | 2462 resources/include/bindings/screendata.zh:1419
-DRAWTILECLOAKEDR; Func[void screendata::DrawTileCloaked(int, int, int, int, int, int, int)] Body Start | 2463 resources/include/bindings/screendata.zh:1427
-POPARGS D5 0.0007                                                               | 2464 resources/include/bindings/screendata.zh:1427
-RETURNFUNC; Func[void screendata::DrawTileCloaked(int, int, int, int, int, int, int)] Body End | 2465 resources/include/bindings/screendata.zh:1427
-DRAWCOMBOR; Func[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2466 resources/include/bindings/screendata.zh:1433
-POPARGS D5 0.0016                                                               | 2467 resources/include/bindings/screendata.zh:1433
-RETURNFUNC; Func[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2468 resources/include/bindings/screendata.zh:1433
-DRAWCOMBOCLOAKEDR; Func[void screendata::DrawComboCloaked(int, int, int, int, int, int, int)] Body Start | 2469 resources/include/bindings/screendata.zh:1444
-POPARGS D5 0.0007                                                               | 2470 resources/include/bindings/screendata.zh:1444
-RETURNFUNC; Func[void screendata::DrawComboCloaked(int, int, int, int, int, int, int)] Body End | 2471 resources/include/bindings/screendata.zh:1444
-QUADR; Func[void screendata::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2472 resources/include/bindings/screendata.zh:1450
-POPARGS D5 0.0015                                                               | 2473 resources/include/bindings/screendata.zh:1450
-RETURNFUNC; Func[void screendata::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)] Body End | 2474 resources/include/bindings/screendata.zh:1450
-TRIANGLER; Func[void screendata::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2475 resources/include/bindings/screendata.zh:1457
-POPARGS D5 0.0013                                                               | 2476 resources/include/bindings/screendata.zh:1457
-RETURNFUNC; Func[void screendata::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int)] Body End | 2477 resources/include/bindings/screendata.zh:1457
-QUAD3DR; Func[void screendata::Quad3D(int, int[], int[], int[], int[], int, int, int)] Body Start | 2478 resources/include/bindings/screendata.zh:1464
-POPARGS D5 0.0008                                                               | 2479 resources/include/bindings/screendata.zh:1464
-RETURNFUNC; Func[void screendata::Quad3D(int, int[], int[], int[], int[], int, int, int)] Body End | 2480 resources/include/bindings/screendata.zh:1464
-TRIANGLE3DR; Func[void screendata::Triangle3D(int, int[], int[], int[], int[], int, int, int)] Body Start | 2481 resources/include/bindings/screendata.zh:1473
-POPARGS D5 0.0008                                                               | 2482 resources/include/bindings/screendata.zh:1473
-RETURNFUNC; Func[void screendata::Triangle3D(int, int[], int[], int[], int[], int, int, int)] Body End | 2483 resources/include/bindings/screendata.zh:1473
-FASTTILER; Func[void screendata::FastTile(int, int, int, int, int, int)] Body Start | 2484 resources/include/bindings/screendata.zh:1479
-POPARGS D5 0.0006                                                               | 2485 resources/include/bindings/screendata.zh:1479
-RETURNFUNC; Func[void screendata::FastTile(int, int, int, int, int, int)] Body End | 2486 resources/include/bindings/screendata.zh:1479
-FASTCOMBOR; Func[void screendata::FastCombo(int, int, int, int, int, int)] Body Start | 2487 resources/include/bindings/screendata.zh:1485
-POPARGS D5 0.0006                                                               | 2488 resources/include/bindings/screendata.zh:1485
-RETURNFUNC; Func[void screendata::FastCombo(int, int, int, int, int, int)] Body End | 2489 resources/include/bindings/screendata.zh:1485
-DRAWSTRINGR; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start | 2490 resources/include/bindings/screendata.zh:1491
-POPARGS D5 0.0009                                                               | 2491 resources/include/bindings/screendata.zh:1491
-RETURNFUNC; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End | 2492 resources/include/bindings/screendata.zh:1491
-DRAWSTRINGR2; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body Start | 2493 resources/include/bindings/screendata.zh:1502
-POPARGS D5 0.0011                                                               | 2494 resources/include/bindings/screendata.zh:1502
-RETURNFUNC; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body End | 2495 resources/include/bindings/screendata.zh:1502
-DRAWLAYERR; Func[void screendata::DrawLayer(int, int, int, int, int, int, int, int)] Body Start | 2496 resources/include/bindings/screendata.zh:1509
-POPARGS D5 0.0008                                                               | 2497 resources/include/bindings/screendata.zh:1509
-RETURNFUNC; Func[void screendata::DrawLayer(int, int, int, int, int, int, int, int)] Body End | 2498 resources/include/bindings/screendata.zh:1509
-DRAWSCREENR; Func[void screendata::DrawScreen(int, int, int, int, int, int)] Body Start | 2499 resources/include/bindings/screendata.zh:1515
-POPARGS D5 0.0006                                                               | 2500 resources/include/bindings/screendata.zh:1515
-RETURNFUNC; Func[void screendata::DrawScreen(int, int, int, int, int, int)] Body End | 2501 resources/include/bindings/screendata.zh:1515
-DRAWMAPDATA; Func[void screendata::DrawMapdata(int, mapdata, int, int, int)] Body Start | 2502 resources/include/bindings/screendata.zh:1528
-POPARGS D5 0.0005                                                               | 2503 resources/include/bindings/screendata.zh:1528
-RETURNFUNC; Func[void screendata::DrawMapdata(int, mapdata, int, int, int)] Body End | 2504 resources/include/bindings/screendata.zh:1528
-BITMAPR; Func[void screendata::DrawBitmap(int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2505 resources/include/bindings/screendata.zh:1534
-POPARGS D5 0.0012                                                               | 2506 resources/include/bindings/screendata.zh:1534
-RETURNFUNC; Func[void screendata::DrawBitmap(int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2507 resources/include/bindings/screendata.zh:1534
-BITMAPEXR; Func[void screendata::DrawBitmapEx(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2508 resources/include/bindings/screendata.zh:1541
-POPARGS D5 0.0016                                                               | 2509 resources/include/bindings/screendata.zh:1541
-RETURNFUNC; Func[void screendata::DrawBitmapEx(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2510 resources/include/bindings/screendata.zh:1541
-TILEBLIT; Func[void screendata::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2511 resources/include/bindings/screendata.zh:1571
-POPARGS D5 0.0017                                                               | 2512 resources/include/bindings/screendata.zh:1571
-RETURNFUNC; Func[void screendata::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2513 resources/include/bindings/screendata.zh:1571
-COMBOBLIT; Func[void screendata::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2514 resources/include/bindings/screendata.zh:1601
-POPARGS D5 0.0017                                                               | 2515 resources/include/bindings/screendata.zh:1601
-RETURNFUNC; Func[void screendata::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2516 resources/include/bindings/screendata.zh:1601
-SETRENDERTARGET; Func[void screendata::SetRenderTarget(int)] Body Start         | 2517 resources/include/bindings/screendata.zh:1615
-POP D3                                                                          | 2518 resources/include/bindings/screendata.zh:1615
-RETURNFUNC; Func[void screendata::SetRenderTarget(int)] Body End                | 2519 resources/include/bindings/screendata.zh:1615
-POP D3; Func[void screendata::Message(int)] Body Start                          | 2520 resources/include/bindings/screendata.zh:1625
-MSGSTRR D3                                                                      | 2521 resources/include/bindings/screendata.zh:1625
-RETURNFUNC; Func[void screendata::Message(int)] Body End                        | 2522 resources/include/bindings/screendata.zh:1625
-POP D2; Func[lweapon screendata::LoadLWeapon(int)] Body Start                   | 2523 resources/include/bindings/screendata.zh:1635
-SUBV D2 1                                                                       | 2524 resources/include/bindings/screendata.zh:1635
-LOADLWEAPONR D2                                                                 | 2525 resources/include/bindings/screendata.zh:1635
-SETR D2 REFLWPN                                                                 | 2526 resources/include/bindings/screendata.zh:1635
-RETURNFUNC; Func[lweapon screendata::LoadLWeapon(int)] Body End                 | 2527 resources/include/bindings/screendata.zh:1635
-POP D2; Func[lweapon screendata::CreateLWeapon(int)] Body Start                 | 2528 resources/include/bindings/screendata.zh:1644
-CREATELWEAPONR D2                                                               | 2529 resources/include/bindings/screendata.zh:1644
-SETR D2 REFLWPN                                                                 | 2530 resources/include/bindings/screendata.zh:1644
-RETURNFUNC; Func[lweapon screendata::CreateLWeapon(int)] Body End               | 2531 resources/include/bindings/screendata.zh:1644
-POP D2; Func[eweapon screendata::LoadEWeapon(int)] Body Start                   | 2532 resources/include/bindings/screendata.zh:1654
-SUBV D2 1                                                                       | 2533 resources/include/bindings/screendata.zh:1654
-LOADEWEAPONR D2                                                                 | 2534 resources/include/bindings/screendata.zh:1654
-SETR D2 REFEWPN                                                                 | 2535 resources/include/bindings/screendata.zh:1654
-RETURNFUNC; Func[eweapon screendata::LoadEWeapon(int)] Body End                 | 2536 resources/include/bindings/screendata.zh:1654
-POP D2; Func[eweapon screendata::CreateEWeapon(int)] Body Start                 | 2537 resources/include/bindings/screendata.zh:1663
-CREATEEWEAPONR D2                                                               | 2538 resources/include/bindings/screendata.zh:1663
-SETR D2 REFEWPN                                                                 | 2539 resources/include/bindings/screendata.zh:1663
-RETURNFUNC; Func[eweapon screendata::CreateEWeapon(int)] Body End               | 2540 resources/include/bindings/screendata.zh:1663
-POP D1; Func[bool screendata::isSolid(int, int)] Body Start                     | 2541 resources/include/bindings/screendata.zh:1669
-POP D0                                                                          | 2542 resources/include/bindings/screendata.zh:1669
-ISSOLID D2                                                                      | 2543 resources/include/bindings/screendata.zh:1669
-RETURNFUNC; Func[bool screendata::isSolid(int, int)] Body End                   | 2544 resources/include/bindings/screendata.zh:1669
-POP D2; Func[bool screendata::isSolidLayer(int, int, int)] Body Start           | 2545 resources/include/bindings/screendata.zh:1680
-POP D1                                                                          | 2546 resources/include/bindings/screendata.zh:1680
-POP D0                                                                          | 2547 resources/include/bindings/screendata.zh:1680
-ISSOLIDLAYER D2                                                                 | 2548 resources/include/bindings/screendata.zh:1680
-RETURNFUNC; Func[bool screendata::isSolidLayer(int, int, int)] Body End         | 2549 resources/include/bindings/screendata.zh:1680
-SECRETS; Func[void screendata::TriggerSecrets()] Body Start                     | 2550 resources/include/bindings/screendata.zh:1688
-RETURNFUNC; Func[void screendata::TriggerSecrets()] Body End                    | 2551 resources/include/bindings/screendata.zh:1688
-POP D2; Func[void screendata::TriggerSecrets(int)] Body Start                   | 2552 resources/include/bindings/screendata.zh:1698
-REGION_TRIGGER_SECRETS D2                                                       | 2553 resources/include/bindings/screendata.zh:1698
-RETURNFUNC; Func[void screendata::TriggerSecrets(int)] Body End                 | 2554 resources/include/bindings/screendata.zh:1698
-ZAPIN; Func[void screendata::ZapIn()] Body Start                                | 2555 resources/include/bindings/screendata.zh:1705
-ZAPIN                                                                           | 2556 resources/include/bindings/screendata.zh:1705
-RETURNFUNC; Func[void screendata::ZapIn()] Body End                             | 2557 resources/include/bindings/screendata.zh:1705
-ZAPOUT; Func[void screendata::ZapOut()] Body Start                              | 2558 resources/include/bindings/screendata.zh:1711
-RETURNFUNC; Func[void screendata::ZapOut()] Body End                            | 2559 resources/include/bindings/screendata.zh:1711
-WAVYIN; Func[void screendata::WavyIn()] Body Start                              | 2560 resources/include/bindings/screendata.zh:1717
-RETURNFUNC; Func[void screendata::WavyIn()] Body End                            | 2561 resources/include/bindings/screendata.zh:1717
-WAVYOUT; Func[void screendata::WavyOut()] Body Start                            | 2562 resources/include/bindings/screendata.zh:1723
-RETURNFUNC; Func[void screendata::WavyOut()] Body End                           | 2563 resources/include/bindings/screendata.zh:1723
-OPENWIPE; Func[void screendata::OpeningWipe()] Body Start                       | 2564 resources/include/bindings/screendata.zh:1729
-RETURNFUNC; Func[void screendata::OpeningWipe()] Body End                       | 2565 resources/include/bindings/screendata.zh:1729
-CLOSEWIPE; Func[void screendata::ClosingWipe()] Body Start                      | 2566 resources/include/bindings/screendata.zh:1735
-RETURNFUNC; Func[void screendata::ClosingWipe()] Body End                       | 2567 resources/include/bindings/screendata.zh:1735
-POP D2; Func[void screendata::OpeningWipe(int)] Body Start                      | 2568 resources/include/bindings/screendata.zh:1744
-OPENWIPESHAPE D2                                                                | 2569 resources/include/bindings/screendata.zh:1744
-RETURNFUNC; Func[void screendata::OpeningWipe(int)] Body End                    | 2570 resources/include/bindings/screendata.zh:1744
-POP D2; Func[void screendata::ClosingWipe(int)] Body Start                      | 2571 resources/include/bindings/screendata.zh:1753
-CLOSEWIPESHAPE D2                                                               | 2572 resources/include/bindings/screendata.zh:1753
-RETURNFUNC; Func[void screendata::ClosingWipe(int)] Body End                    | 2573 resources/include/bindings/screendata.zh:1753
-POLYGONR; Func[void screendata::Polygon(int, int, int, int, int)] Body Start    | 2574 resources/include/bindings/screendata.zh:1758
-POPARGS D5 0.0005                                                               | 2575 resources/include/bindings/screendata.zh:1758
-RETURNFUNC; Func[void screendata::Polygon(int, int, int, int, int)] Body End    | 2576 resources/include/bindings/screendata.zh:1758
-FRAMER; Func[void screendata::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body Start | 2577 resources/include/bindings/screendata.zh:1773
-POPARGS D5 0.0009                                                               | 2578 resources/include/bindings/screendata.zh:1773
-RETURNFUNC; Func[void screendata::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body End | 2579 resources/include/bindings/screendata.zh:1773
-SCREENDOSPAWN; Func[bool screendata::SpawnScreenEnemies()] Body Start           | 2580 resources/include/bindings/screendata.zh:1781
-RETURNFUNC; Func[bool screendata::SpawnScreenEnemies()] Body End                | 2581 resources/include/bindings/screendata.zh:1781
-POP D1; Func[bool screendata::TriggerCombo(int, int, int)] Body Start           | 2582 resources/include/bindings/screendata.zh:1791
-POP D3                                                                          | 2583 resources/include/bindings/screendata.zh:1791
-POP D2                                                                          | 2584 resources/include/bindings/screendata.zh:1791
-SCRTRIGGERCOMBO2 D2 D3 D1                                                       | 2585 resources/include/bindings/screendata.zh:1791
-RETURNFUNC; Func[bool screendata::TriggerCombo(int, int, int)] Body End         | 2586 resources/include/bindings/screendata.zh:1791
-POP D2; Func[portal screendata::LoadPortal(int)] Body Start                     | 2587 resources/include/bindings/screendata.zh:1802
-LOADPORTAL D2                                                                   | 2588 resources/include/bindings/screendata.zh:1802
-RETURNFUNC; Func[portal screendata::LoadPortal(int)] Body End                   | 2589 resources/include/bindings/screendata.zh:1802
-CREATEPORTAL; Func[portal screendata::CreatePortal()] Body Start                | 2590 resources/include/bindings/screendata.zh:1808
-RETURNFUNC; Func[portal screendata::CreatePortal()] Body End                    | 2591 resources/include/bindings/screendata.zh:1808
-DRAWLIGHT_SQUARE; Func[void screendata::DrawLightSquare(int, int, int, int, int, int, int)] Body Start | 2592 resources/include/bindings/screendata.zh:1817
-POPARGS D5 0.0007                                                               | 2593 resources/include/bindings/screendata.zh:1817
-RETURNFUNC; Func[void screendata::DrawLightSquare(int, int, int, int, int, int, int)] Body End | 2594 resources/include/bindings/screendata.zh:1817
-DRAWLIGHT_CIRCLE; Func[void screendata::DrawLightCircle(int, int, int, int, int, int, int)] Body Start | 2595 resources/include/bindings/screendata.zh:1828
-POPARGS D5 0.0007                                                               | 2596 resources/include/bindings/screendata.zh:1828
-RETURNFUNC; Func[void screendata::DrawLightCircle(int, int, int, int, int, int, int)] Body End | 2597 resources/include/bindings/screendata.zh:1828
-DRAWLIGHT_CONE; Func[void screendata::DrawLightCone(int, int, int, int, int, int, int, int)] Body Start | 2598 resources/include/bindings/screendata.zh:1840
-POPARGS D5 0.0008                                                               | 2599 resources/include/bindings/screendata.zh:1840
-RETURNFUNC; Func[void screendata::DrawLightCone(int, int, int, int, int, int, int, int)] Body End | 2600 resources/include/bindings/screendata.zh:1840
-SETR D2 SCREENDATAEXDOOR; Func[bool screendata::GetExDoor(int, int)] Body Start | 2601 resources/include/bindings/screendata.zh:1851
-POPARGS D5 0.0002                                                               | 2602 resources/include/bindings/screendata.zh:1851
-RETURNFUNC; Func[bool screendata::GetExDoor(int, int)] Body End                 | 2603 resources/include/bindings/screendata.zh:1851
-POP D2; Func[void screendata::SetExDoor(int, int, bool)] Body Start             | 2604 resources/include/bindings/screendata.zh:1861
-SETR SCREENDATAEXDOOR D2                                                        | 2605 resources/include/bindings/screendata.zh:1861
-POPARGS D5 0.0002                                                               | 2606 resources/include/bindings/screendata.zh:1861
-RETURNFUNC; Func[void screendata::SetExDoor(int, int, bool)] Body End           | 2607 resources/include/bindings/screendata.zh:1861
-SETSIDEWARP; Func[void screendata::SetSideWarp(int, int, int, int)] Body Start  | 2608 resources/include/bindings/screendata.zh:1868
-POPARGS D5 0.0004                                                               | 2609 resources/include/bindings/screendata.zh:1868
-RETURNFUNC; Func[void screendata::SetSideWarp(int, int, int, int)] Body End     | 2610 resources/include/bindings/screendata.zh:1868
-SETTILEWARP; Func[void screendata::SetTileWarp(int, int, int, int)] Body Start  | 2611 resources/include/bindings/screendata.zh:1873
-POPARGS D5 0.0004                                                               | 2612 resources/include/bindings/screendata.zh:1873
-RETURNFUNC; Func[void screendata::SetTileWarp(int, int, int, int)] Body End     | 2613 resources/include/bindings/screendata.zh:1873
-POP D1; Func[lweapon screendata::CreateLWeaponDx(int, int)] Body Start          | 2614 resources/include/bindings/screendata.zh:1882
-POP D0                                                                          | 2615 resources/include/bindings/screendata.zh:1882
-SETR D2 CREATELWPNDX                                                            | 2616 resources/include/bindings/screendata.zh:1882
-RETURNFUNC; Func[lweapon screendata::CreateLWeaponDx(int, int)] Body End        | 2617 resources/include/bindings/screendata.zh:1882
-POP D2; Func[npc screendata::LoadNPCByUID(int)] Body Start                      | 2618 resources/include/bindings/screendata.zh:1889
-LOADNPCBYSUID D2                                                                | 2619 resources/include/bindings/screendata.zh:1889
-SETR D2 REFNPC                                                                  | 2620 resources/include/bindings/screendata.zh:1889
-RETURNFUNC; Func[npc screendata::LoadNPCByUID(int)] Body End                    | 2621 resources/include/bindings/screendata.zh:1889
-POP D2; Func[lweapon screendata::LoadLWeaponByUID(int)] Body Start              | 2622 resources/include/bindings/screendata.zh:1896
-LOADLWEAPONBYSUID D2                                                            | 2623 resources/include/bindings/screendata.zh:1896
-SETR D2 REFLWPN                                                                 | 2624 resources/include/bindings/screendata.zh:1896
-RETURNFUNC; Func[lweapon screendata::LoadLWeaponByUID(int)] Body End            | 2625 resources/include/bindings/screendata.zh:1896
-POP D2; Func[eweapon screendata::LoadEWeaponByUID(int)] Body Start              | 2626 resources/include/bindings/screendata.zh:1903
-LOADWEAPONCBYSUID D2                                                            | 2627 resources/include/bindings/screendata.zh:1903
-SETR D2 REFEWPN                                                                 | 2628 resources/include/bindings/screendata.zh:1903
-RETURNFUNC; Func[eweapon screendata::LoadEWeaponByUID(int)] Body End            | 2629 resources/include/bindings/screendata.zh:1903
-POP D3; Func[int screendata::LayerMap(int)] Body Start                          | 2630 resources/include/bindings/screendata.zh:1909
-LAYERMAP D2 D3                                                                  | 2631 resources/include/bindings/screendata.zh:1909
-RETURNFUNC; Func[int screendata::LayerMap(int)] Body End                        | 2632 resources/include/bindings/screendata.zh:1909
-POP D3; Func[int screendata::LayerScreen(int)] Body Start                       | 2633 resources/include/bindings/screendata.zh:1915
-LAYERSCREEN D2 D3                                                               | 2634 resources/include/bindings/screendata.zh:1915
-RETURNFUNC; Func[int screendata::LayerScreen(int)] Body End                     | 2635 resources/include/bindings/screendata.zh:1915
-POP D2; Func[int screendata::GetSideWarpDMap(int)] Body Start                   | 2636 resources/include/bindings/screendata.zh:1921
-GETSIDEWARPDMAP D2                                                              | 2637 resources/include/bindings/screendata.zh:1921
-RETURNFUNC; Func[int screendata::GetSideWarpDMap(int)] Body End                 | 2638 resources/include/bindings/screendata.zh:1921
-POP D2; Func[int screendata::GetSideWarpScreen(int)] Body Start                 | 2639 resources/include/bindings/screendata.zh:1927
-GETSIDEWARPSCR D2                                                               | 2640 resources/include/bindings/screendata.zh:1927
-RETURNFUNC; Func[int screendata::GetSideWarpScreen(int)] Body End               | 2641 resources/include/bindings/screendata.zh:1927
-POP D2; Func[int screendata::GetSideWarpType(int)] Body Start                   | 2642 resources/include/bindings/screendata.zh:1933
-GETSIDEWARPTYPE D2                                                              | 2643 resources/include/bindings/screendata.zh:1933
-RETURNFUNC; Func[int screendata::GetSideWarpType(int)] Body End                 | 2644 resources/include/bindings/screendata.zh:1933
-POP D2; Func[int screendata::GetTileWarpDMap(int)] Body Start                   | 2645 resources/include/bindings/screendata.zh:1939
-GETTILEWARPDMAP D2                                                              | 2646 resources/include/bindings/screendata.zh:1939
-RETURNFUNC; Func[int screendata::GetTileWarpDMap(int)] Body End                 | 2647 resources/include/bindings/screendata.zh:1939
-POP D2; Func[int screendata::GetTileWarpScreen(int)] Body Start                 | 2648 resources/include/bindings/screendata.zh:1945
-GETTILEWARPSCR D2                                                               | 2649 resources/include/bindings/screendata.zh:1945
-RETURNFUNC; Func[int screendata::GetTileWarpScreen(int)] Body End               | 2650 resources/include/bindings/screendata.zh:1945
-POP D2; Func[int screendata::GetTileWarpType(int)] Body Start                   | 2651 resources/include/bindings/screendata.zh:1951
-GETTILEWARPTYPE D2                                                              | 2652 resources/include/bindings/screendata.zh:1951
-RETURNFUNC; Func[int screendata::GetTileWarpType(int)] Body End                 | 2653 resources/include/bindings/screendata.zh:1951
+POP D2; Func[itemsprite screendata::LoadItem(int)] Body Start                   | 2389 resources/include/bindings/screendata.zh:1196
+SUBV D2 1                                                                       | 2390 resources/include/bindings/screendata.zh:1196
+LOADITEMR D2                                                                    | 2391 resources/include/bindings/screendata.zh:1196
+SETR D2 REFITEM                                                                 | 2392 resources/include/bindings/screendata.zh:1196
+RETURNFUNC; Func[itemsprite screendata::LoadItem(int)] Body End                 | 2393 resources/include/bindings/screendata.zh:1196
+POP D2; Func[itemsprite screendata::CreateItem(int)] Body Start                 | 2394 resources/include/bindings/screendata.zh:1205
+CREATEITEMR D2                                                                  | 2395 resources/include/bindings/screendata.zh:1205
+SETR D2 REFITEM                                                                 | 2396 resources/include/bindings/screendata.zh:1205
+RETURNFUNC; Func[itemsprite screendata::CreateItem(int)] Body End               | 2397 resources/include/bindings/screendata.zh:1205
+POP D2; Func[ffc screendata::LoadFFC(int)] Body Start                           | 2398 resources/include/bindings/screendata.zh:1214
+LOAD_FFC D2                                                                     | 2399 resources/include/bindings/screendata.zh:1214
+RETURNFUNC; Func[ffc screendata::LoadFFC(int)] Body End                         | 2400 resources/include/bindings/screendata.zh:1214
+POP D3; Func[ffc screendata::LoadFFC(int, int)] Body Start                      | 2401 resources/include/bindings/screendata.zh:1225
+POP D2                                                                          | 2402 resources/include/bindings/screendata.zh:1225
+LOAD_FFC_2 D2 D3                                                                | 2403 resources/include/bindings/screendata.zh:1225
+RETURNFUNC; Func[ffc screendata::LoadFFC(int, int)] Body End                    | 2404 resources/include/bindings/screendata.zh:1225
+POP D2; Func[npc screendata::LoadNPC(int)] Body Start                           | 2405 resources/include/bindings/screendata.zh:1235
+SUBV D2 1                                                                       | 2406 resources/include/bindings/screendata.zh:1235
+LOADNPCR D2                                                                     | 2407 resources/include/bindings/screendata.zh:1235
+SETR D2 REFNPC                                                                  | 2408 resources/include/bindings/screendata.zh:1235
+RETURNFUNC; Func[npc screendata::LoadNPC(int)] Body End                         | 2409 resources/include/bindings/screendata.zh:1235
+POP D2; Func[npc screendata::CreateNPC(int)] Body Start                         | 2410 resources/include/bindings/screendata.zh:1244
+CREATENPCR D2                                                                   | 2411 resources/include/bindings/screendata.zh:1244
+SETR D2 REFNPC                                                                  | 2412 resources/include/bindings/screendata.zh:1244
+RETURNFUNC; Func[npc screendata::CreateNPC(int)] Body End                       | 2413 resources/include/bindings/screendata.zh:1244
+POP D2; Func[void screendata::ClearSprites(int)] Body Start                     | 2414 resources/include/bindings/screendata.zh:1253
+CLEARSPRITESR D2                                                                | 2415 resources/include/bindings/screendata.zh:1253
+SETR D2 REFNPC                                                                  | 2416 resources/include/bindings/screendata.zh:1253
+RETURNFUNC; Func[void screendata::ClearSprites(int)] Body End                   | 2417 resources/include/bindings/screendata.zh:1253
+RECTR; Func[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2418 resources/include/bindings/screendata.zh:1287
+POPARGS D5 0.0012                                                               | 2419 resources/include/bindings/screendata.zh:1287
+RETURNFUNC; Func[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2420 resources/include/bindings/screendata.zh:1287
+CIRCLER; Func[void screendata::Circle(int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2421 resources/include/bindings/screendata.zh:1294
+POPARGS D5 0.0011                                                               | 2422 resources/include/bindings/screendata.zh:1294
+RETURNFUNC; Func[void screendata::Circle(int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2423 resources/include/bindings/screendata.zh:1294
+ARCR; Func[void screendata::Arc(int, int, int, int, int, int, int, int, int, int, int, bool, bool, int)] Body Start | 2424 resources/include/bindings/screendata.zh:1326
+POPARGS D5 0.0014                                                               | 2425 resources/include/bindings/screendata.zh:1326
+RETURNFUNC; Func[void screendata::Arc(int, int, int, int, int, int, int, int, int, int, int, bool, bool, int)] Body End | 2426 resources/include/bindings/screendata.zh:1326
+ELLIPSER; Func[void screendata::Ellipse(int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2427 resources/include/bindings/screendata.zh:1334
+POPARGS D5 0.0012                                                               | 2428 resources/include/bindings/screendata.zh:1334
+RETURNFUNC; Func[void screendata::Ellipse(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2429 resources/include/bindings/screendata.zh:1334
+LINER; Func[void screendata::Line(int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2430 resources/include/bindings/screendata.zh:1341
+POPARGS D5 0.0011                                                               | 2431 resources/include/bindings/screendata.zh:1341
+RETURNFUNC; Func[void screendata::Line(int, int, int, int, int, int, int, int, int, int, int)] Body End | 2432 resources/include/bindings/screendata.zh:1341
+SPLINER; Func[void screendata::Spline(int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2433 resources/include/bindings/screendata.zh:1348
+POPARGS D5 0.0011                                                               | 2434 resources/include/bindings/screendata.zh:1348
+RETURNFUNC; Func[void screendata::Spline(int, int, int, int, int, int, int, int, int, int, int)] Body End | 2435 resources/include/bindings/screendata.zh:1348
+PUTPIXELR; Func[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Body Start | 2436 resources/include/bindings/screendata.zh:1355
+POPARGS D5 0.0008                                                               | 2437 resources/include/bindings/screendata.zh:1355
+RETURNFUNC; Func[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Body End | 2438 resources/include/bindings/screendata.zh:1355
+PIXELARRAYR; Func[void screendata::PutPixels(int, int, int, int, int)] Body Start | 2439 resources/include/bindings/screendata.zh:1374
+POPARGS D5 0.0005                                                               | 2440 resources/include/bindings/screendata.zh:1374
+RETURNFUNC; Func[void screendata::PutPixels(int, int, int, int, int)] Body End  | 2441 resources/include/bindings/screendata.zh:1374
+TILEARRAYR; Func[void screendata::DrawTiles(int, int)] Body Start               | 2442 resources/include/bindings/screendata.zh:1386
+POPARGS D5 0.0002                                                               | 2443 resources/include/bindings/screendata.zh:1386
+RETURNFUNC; Func[void screendata::DrawTiles(int, int)] Body End                 | 2444 resources/include/bindings/screendata.zh:1386
+COMBOARRAYR; Func[void screendata::DrawCombos(int, int)] Body Start             | 2445 resources/include/bindings/screendata.zh:1398
+POPARGS D5 0.0002                                                               | 2446 resources/include/bindings/screendata.zh:1398
+RETURNFUNC; Func[void screendata::DrawCombos(int, int)] Body End                | 2447 resources/include/bindings/screendata.zh:1398
+LINESARRAY; Func[void screendata::Lines(int, int)] Body Start                   | 2448 resources/include/bindings/screendata.zh:1410
+POPARGS D5 0.0002                                                               | 2449 resources/include/bindings/screendata.zh:1410
+RETURNFUNC; Func[void screendata::Lines(int, int)] Body End                     | 2450 resources/include/bindings/screendata.zh:1410
+DRAWCHARR; Func[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Body Start | 2451 resources/include/bindings/screendata.zh:1415
+POPARGS D5 0.0010                                                               | 2452 resources/include/bindings/screendata.zh:1415
+RETURNFUNC; Func[void screendata::DrawCharacter(int, int, int, int, int, int, int, int, char32, int)] Body End | 2453 resources/include/bindings/screendata.zh:1415
+DRAWINTR; Func[void screendata::DrawInteger(int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2454 resources/include/bindings/screendata.zh:1422
+POPARGS D5 0.0011                                                               | 2455 resources/include/bindings/screendata.zh:1422
+RETURNFUNC; Func[void screendata::DrawInteger(int, int, int, int, int, int, int, int, int, int, int)] Body End | 2456 resources/include/bindings/screendata.zh:1422
+DRAWTILER; Func[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2457 resources/include/bindings/screendata.zh:1435
+POPARGS D5 0.0015                                                               | 2458 resources/include/bindings/screendata.zh:1435
+RETURNFUNC; Func[void screendata::DrawTile(int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2459 resources/include/bindings/screendata.zh:1435
+DRAWMINITILE; Func[void screendata::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Body Start | 2460 resources/include/bindings/screendata.zh:1447
+POPARGS D5 0.0007                                                               | 2461 resources/include/bindings/screendata.zh:1447
+RETURNFUNC; Func[void screendata::DrawMiniTile(int, int, int, int, CornerIndex, int, int)] Body End | 2462 resources/include/bindings/screendata.zh:1447
+DRAWTILECLOAKEDR; Func[void screendata::DrawTileCloaked(int, int, int, int, int, int, int)] Body Start | 2463 resources/include/bindings/screendata.zh:1455
+POPARGS D5 0.0007                                                               | 2464 resources/include/bindings/screendata.zh:1455
+RETURNFUNC; Func[void screendata::DrawTileCloaked(int, int, int, int, int, int, int)] Body End | 2465 resources/include/bindings/screendata.zh:1455
+DRAWCOMBOR; Func[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start | 2466 resources/include/bindings/screendata.zh:1461
+POPARGS D5 0.0016                                                               | 2467 resources/include/bindings/screendata.zh:1461
+RETURNFUNC; Func[void screendata::DrawCombo(int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool, int)] Body End | 2468 resources/include/bindings/screendata.zh:1461
+DRAWCOMBOCLOAKEDR; Func[void screendata::DrawComboCloaked(int, int, int, int, int, int, int)] Body Start | 2469 resources/include/bindings/screendata.zh:1472
+POPARGS D5 0.0007                                                               | 2470 resources/include/bindings/screendata.zh:1472
+RETURNFUNC; Func[void screendata::DrawComboCloaked(int, int, int, int, int, int, int)] Body End | 2471 resources/include/bindings/screendata.zh:1472
+QUADR; Func[void screendata::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2472 resources/include/bindings/screendata.zh:1479
+POPARGS D5 0.0015                                                               | 2473 resources/include/bindings/screendata.zh:1479
+RETURNFUNC; Func[void screendata::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)] Body End | 2474 resources/include/bindings/screendata.zh:1479
+TRIANGLER; Func[void screendata::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int)] Body Start | 2475 resources/include/bindings/screendata.zh:1487
+POPARGS D5 0.0013                                                               | 2476 resources/include/bindings/screendata.zh:1487
+RETURNFUNC; Func[void screendata::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int)] Body End | 2477 resources/include/bindings/screendata.zh:1487
+QUAD3DR; Func[void screendata::Quad3D(int, int[], int[], int[], int[], int, int, int)] Body Start | 2478 resources/include/bindings/screendata.zh:1495
+POPARGS D5 0.0008                                                               | 2479 resources/include/bindings/screendata.zh:1495
+RETURNFUNC; Func[void screendata::Quad3D(int, int[], int[], int[], int[], int, int, int)] Body End | 2480 resources/include/bindings/screendata.zh:1495
+TRIANGLE3DR; Func[void screendata::Triangle3D(int, int[], int[], int[], int[], int, int, int)] Body Start | 2481 resources/include/bindings/screendata.zh:1505
+POPARGS D5 0.0008                                                               | 2482 resources/include/bindings/screendata.zh:1505
+RETURNFUNC; Func[void screendata::Triangle3D(int, int[], int[], int[], int[], int, int, int)] Body End | 2483 resources/include/bindings/screendata.zh:1505
+FASTTILER; Func[void screendata::FastTile(int, int, int, int, int, int)] Body Start | 2484 resources/include/bindings/screendata.zh:1511
+POPARGS D5 0.0006                                                               | 2485 resources/include/bindings/screendata.zh:1511
+RETURNFUNC; Func[void screendata::FastTile(int, int, int, int, int, int)] Body End | 2486 resources/include/bindings/screendata.zh:1511
+FASTCOMBOR; Func[void screendata::FastCombo(int, int, int, int, int, int)] Body Start | 2487 resources/include/bindings/screendata.zh:1517
+POPARGS D5 0.0006                                                               | 2488 resources/include/bindings/screendata.zh:1517
+RETURNFUNC; Func[void screendata::FastCombo(int, int, int, int, int, int)] Body End | 2489 resources/include/bindings/screendata.zh:1517
+DRAWSTRINGR; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start | 2490 resources/include/bindings/screendata.zh:1523
+POPARGS D5 0.0009                                                               | 2491 resources/include/bindings/screendata.zh:1523
+RETURNFUNC; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End | 2492 resources/include/bindings/screendata.zh:1523
+DRAWSTRINGR2; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body Start | 2493 resources/include/bindings/screendata.zh:1534
+POPARGS D5 0.0011                                                               | 2494 resources/include/bindings/screendata.zh:1534
+RETURNFUNC; Func[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body End | 2495 resources/include/bindings/screendata.zh:1534
+DRAWLAYERR; Func[void screendata::DrawLayer(int, int, int, int, int, int, int, int)] Body Start | 2496 resources/include/bindings/screendata.zh:1541
+POPARGS D5 0.0008                                                               | 2497 resources/include/bindings/screendata.zh:1541
+RETURNFUNC; Func[void screendata::DrawLayer(int, int, int, int, int, int, int, int)] Body End | 2498 resources/include/bindings/screendata.zh:1541
+DRAWSCREENR; Func[void screendata::DrawScreen(int, int, int, int, int, int)] Body Start | 2499 resources/include/bindings/screendata.zh:1547
+POPARGS D5 0.0006                                                               | 2500 resources/include/bindings/screendata.zh:1547
+RETURNFUNC; Func[void screendata::DrawScreen(int, int, int, int, int, int)] Body End | 2501 resources/include/bindings/screendata.zh:1547
+DRAWMAPDATA; Func[void screendata::DrawMapdata(int, mapdata, int, int, int)] Body Start | 2502 resources/include/bindings/screendata.zh:1560
+POPARGS D5 0.0005                                                               | 2503 resources/include/bindings/screendata.zh:1560
+RETURNFUNC; Func[void screendata::DrawMapdata(int, mapdata, int, int, int)] Body End | 2504 resources/include/bindings/screendata.zh:1560
+BITMAPR; Func[void screendata::DrawBitmap(int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2505 resources/include/bindings/screendata.zh:1566
+POPARGS D5 0.0012                                                               | 2506 resources/include/bindings/screendata.zh:1566
+RETURNFUNC; Func[void screendata::DrawBitmap(int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2507 resources/include/bindings/screendata.zh:1566
+BITMAPEXR; Func[void screendata::DrawBitmapEx(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2508 resources/include/bindings/screendata.zh:1573
+POPARGS D5 0.0016                                                               | 2509 resources/include/bindings/screendata.zh:1573
+RETURNFUNC; Func[void screendata::DrawBitmapEx(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2510 resources/include/bindings/screendata.zh:1573
+TILEBLIT; Func[void screendata::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2511 resources/include/bindings/screendata.zh:1603
+POPARGS D5 0.0017                                                               | 2512 resources/include/bindings/screendata.zh:1603
+RETURNFUNC; Func[void screendata::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2513 resources/include/bindings/screendata.zh:1603
+COMBOBLIT; Func[void screendata::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 2514 resources/include/bindings/screendata.zh:1633
+POPARGS D5 0.0017                                                               | 2515 resources/include/bindings/screendata.zh:1633
+RETURNFUNC; Func[void screendata::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 2516 resources/include/bindings/screendata.zh:1633
+SETRENDERTARGET; Func[void screendata::SetRenderTarget(int)] Body Start         | 2517 resources/include/bindings/screendata.zh:1647
+POP D3                                                                          | 2518 resources/include/bindings/screendata.zh:1647
+RETURNFUNC; Func[void screendata::SetRenderTarget(int)] Body End                | 2519 resources/include/bindings/screendata.zh:1647
+POP D3; Func[void screendata::Message(int)] Body Start                          | 2520 resources/include/bindings/screendata.zh:1657
+MSGSTRR D3                                                                      | 2521 resources/include/bindings/screendata.zh:1657
+RETURNFUNC; Func[void screendata::Message(int)] Body End                        | 2522 resources/include/bindings/screendata.zh:1657
+POP D2; Func[lweapon screendata::LoadLWeapon(int)] Body Start                   | 2523 resources/include/bindings/screendata.zh:1667
+SUBV D2 1                                                                       | 2524 resources/include/bindings/screendata.zh:1667
+LOADLWEAPONR D2                                                                 | 2525 resources/include/bindings/screendata.zh:1667
+SETR D2 REFLWPN                                                                 | 2526 resources/include/bindings/screendata.zh:1667
+RETURNFUNC; Func[lweapon screendata::LoadLWeapon(int)] Body End                 | 2527 resources/include/bindings/screendata.zh:1667
+POP D2; Func[lweapon screendata::CreateLWeapon(int)] Body Start                 | 2528 resources/include/bindings/screendata.zh:1676
+CREATELWEAPONR D2                                                               | 2529 resources/include/bindings/screendata.zh:1676
+SETR D2 REFLWPN                                                                 | 2530 resources/include/bindings/screendata.zh:1676
+RETURNFUNC; Func[lweapon screendata::CreateLWeapon(int)] Body End               | 2531 resources/include/bindings/screendata.zh:1676
+POP D2; Func[eweapon screendata::LoadEWeapon(int)] Body Start                   | 2532 resources/include/bindings/screendata.zh:1686
+SUBV D2 1                                                                       | 2533 resources/include/bindings/screendata.zh:1686
+LOADEWEAPONR D2                                                                 | 2534 resources/include/bindings/screendata.zh:1686
+SETR D2 REFEWPN                                                                 | 2535 resources/include/bindings/screendata.zh:1686
+RETURNFUNC; Func[eweapon screendata::LoadEWeapon(int)] Body End                 | 2536 resources/include/bindings/screendata.zh:1686
+POP D2; Func[eweapon screendata::CreateEWeapon(int)] Body Start                 | 2537 resources/include/bindings/screendata.zh:1695
+CREATEEWEAPONR D2                                                               | 2538 resources/include/bindings/screendata.zh:1695
+SETR D2 REFEWPN                                                                 | 2539 resources/include/bindings/screendata.zh:1695
+RETURNFUNC; Func[eweapon screendata::CreateEWeapon(int)] Body End               | 2540 resources/include/bindings/screendata.zh:1695
+POP D1; Func[bool screendata::isSolid(int, int)] Body Start                     | 2541 resources/include/bindings/screendata.zh:1701
+POP D0                                                                          | 2542 resources/include/bindings/screendata.zh:1701
+ISSOLID D2                                                                      | 2543 resources/include/bindings/screendata.zh:1701
+RETURNFUNC; Func[bool screendata::isSolid(int, int)] Body End                   | 2544 resources/include/bindings/screendata.zh:1701
+POP D2; Func[bool screendata::isSolidLayer(int, int, int)] Body Start           | 2545 resources/include/bindings/screendata.zh:1712
+POP D1                                                                          | 2546 resources/include/bindings/screendata.zh:1712
+POP D0                                                                          | 2547 resources/include/bindings/screendata.zh:1712
+ISSOLIDLAYER D2                                                                 | 2548 resources/include/bindings/screendata.zh:1712
+RETURNFUNC; Func[bool screendata::isSolidLayer(int, int, int)] Body End         | 2549 resources/include/bindings/screendata.zh:1712
+SECRETS; Func[void screendata::TriggerSecrets()] Body Start                     | 2550 resources/include/bindings/screendata.zh:1720
+RETURNFUNC; Func[void screendata::TriggerSecrets()] Body End                    | 2551 resources/include/bindings/screendata.zh:1720
+POP D2; Func[void screendata::TriggerSecrets(int)] Body Start                   | 2552 resources/include/bindings/screendata.zh:1730
+REGION_TRIGGER_SECRETS D2                                                       | 2553 resources/include/bindings/screendata.zh:1730
+RETURNFUNC; Func[void screendata::TriggerSecrets(int)] Body End                 | 2554 resources/include/bindings/screendata.zh:1730
+ZAPIN; Func[void screendata::ZapIn()] Body Start                                | 2555 resources/include/bindings/screendata.zh:1737
+ZAPIN                                                                           | 2556 resources/include/bindings/screendata.zh:1737
+RETURNFUNC; Func[void screendata::ZapIn()] Body End                             | 2557 resources/include/bindings/screendata.zh:1737
+ZAPOUT; Func[void screendata::ZapOut()] Body Start                              | 2558 resources/include/bindings/screendata.zh:1743
+RETURNFUNC; Func[void screendata::ZapOut()] Body End                            | 2559 resources/include/bindings/screendata.zh:1743
+WAVYIN; Func[void screendata::WavyIn()] Body Start                              | 2560 resources/include/bindings/screendata.zh:1749
+RETURNFUNC; Func[void screendata::WavyIn()] Body End                            | 2561 resources/include/bindings/screendata.zh:1749
+WAVYOUT; Func[void screendata::WavyOut()] Body Start                            | 2562 resources/include/bindings/screendata.zh:1755
+RETURNFUNC; Func[void screendata::WavyOut()] Body End                           | 2563 resources/include/bindings/screendata.zh:1755
+OPENWIPE; Func[void screendata::OpeningWipe()] Body Start                       | 2564 resources/include/bindings/screendata.zh:1761
+RETURNFUNC; Func[void screendata::OpeningWipe()] Body End                       | 2565 resources/include/bindings/screendata.zh:1761
+CLOSEWIPE; Func[void screendata::ClosingWipe()] Body Start                      | 2566 resources/include/bindings/screendata.zh:1767
+RETURNFUNC; Func[void screendata::ClosingWipe()] Body End                       | 2567 resources/include/bindings/screendata.zh:1767
+POP D2; Func[void screendata::OpeningWipe(int)] Body Start                      | 2568 resources/include/bindings/screendata.zh:1776
+OPENWIPESHAPE D2                                                                | 2569 resources/include/bindings/screendata.zh:1776
+RETURNFUNC; Func[void screendata::OpeningWipe(int)] Body End                    | 2570 resources/include/bindings/screendata.zh:1776
+POP D2; Func[void screendata::ClosingWipe(int)] Body Start                      | 2571 resources/include/bindings/screendata.zh:1785
+CLOSEWIPESHAPE D2                                                               | 2572 resources/include/bindings/screendata.zh:1785
+RETURNFUNC; Func[void screendata::ClosingWipe(int)] Body End                    | 2573 resources/include/bindings/screendata.zh:1785
+POLYGONR; Func[void screendata::Polygon(int, int, int, int, int)] Body Start    | 2574 resources/include/bindings/screendata.zh:1790
+POPARGS D5 0.0005                                                               | 2575 resources/include/bindings/screendata.zh:1790
+RETURNFUNC; Func[void screendata::Polygon(int, int, int, int, int)] Body End    | 2576 resources/include/bindings/screendata.zh:1790
+FRAMER; Func[void screendata::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body Start | 2577 resources/include/bindings/screendata.zh:1805
+POPARGS D5 0.0009                                                               | 2578 resources/include/bindings/screendata.zh:1805
+RETURNFUNC; Func[void screendata::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body End | 2579 resources/include/bindings/screendata.zh:1805
+SCREENDOSPAWN; Func[bool screendata::SpawnScreenEnemies()] Body Start           | 2580 resources/include/bindings/screendata.zh:1813
+RETURNFUNC; Func[bool screendata::SpawnScreenEnemies()] Body End                | 2581 resources/include/bindings/screendata.zh:1813
+POP D1; Func[bool screendata::TriggerCombo(int, int, int)] Body Start           | 2582 resources/include/bindings/screendata.zh:1823
+POP D3                                                                          | 2583 resources/include/bindings/screendata.zh:1823
+POP D2                                                                          | 2584 resources/include/bindings/screendata.zh:1823
+SCRTRIGGERCOMBO2 D2 D3 D1                                                       | 2585 resources/include/bindings/screendata.zh:1823
+RETURNFUNC; Func[bool screendata::TriggerCombo(int, int, int)] Body End         | 2586 resources/include/bindings/screendata.zh:1823
+POP D2; Func[portal screendata::LoadPortal(int)] Body Start                     | 2587 resources/include/bindings/screendata.zh:1834
+LOADPORTAL D2                                                                   | 2588 resources/include/bindings/screendata.zh:1834
+RETURNFUNC; Func[portal screendata::LoadPortal(int)] Body End                   | 2589 resources/include/bindings/screendata.zh:1834
+CREATEPORTAL; Func[portal screendata::CreatePortal()] Body Start                | 2590 resources/include/bindings/screendata.zh:1840
+RETURNFUNC; Func[portal screendata::CreatePortal()] Body End                    | 2591 resources/include/bindings/screendata.zh:1840
+DRAWLIGHT_SQUARE; Func[void screendata::DrawLightSquare(int, int, int, int, int, int, int)] Body Start | 2592 resources/include/bindings/screendata.zh:1849
+POPARGS D5 0.0007                                                               | 2593 resources/include/bindings/screendata.zh:1849
+RETURNFUNC; Func[void screendata::DrawLightSquare(int, int, int, int, int, int, int)] Body End | 2594 resources/include/bindings/screendata.zh:1849
+DRAWLIGHT_CIRCLE; Func[void screendata::DrawLightCircle(int, int, int, int, int, int, int)] Body Start | 2595 resources/include/bindings/screendata.zh:1860
+POPARGS D5 0.0007                                                               | 2596 resources/include/bindings/screendata.zh:1860
+RETURNFUNC; Func[void screendata::DrawLightCircle(int, int, int, int, int, int, int)] Body End | 2597 resources/include/bindings/screendata.zh:1860
+DRAWLIGHT_CONE; Func[void screendata::DrawLightCone(int, int, int, int, int, int, int, int)] Body Start | 2598 resources/include/bindings/screendata.zh:1872
+POPARGS D5 0.0008                                                               | 2599 resources/include/bindings/screendata.zh:1872
+RETURNFUNC; Func[void screendata::DrawLightCone(int, int, int, int, int, int, int, int)] Body End | 2600 resources/include/bindings/screendata.zh:1872
+SETR D2 SCREENDATAEXDOOR; Func[bool screendata::GetExDoor(int, int)] Body Start | 2601 resources/include/bindings/screendata.zh:1883
+POPARGS D5 0.0002                                                               | 2602 resources/include/bindings/screendata.zh:1883
+RETURNFUNC; Func[bool screendata::GetExDoor(int, int)] Body End                 | 2603 resources/include/bindings/screendata.zh:1883
+POP D2; Func[void screendata::SetExDoor(int, int, bool)] Body Start             | 2604 resources/include/bindings/screendata.zh:1893
+SETR SCREENDATAEXDOOR D2                                                        | 2605 resources/include/bindings/screendata.zh:1893
+POPARGS D5 0.0002                                                               | 2606 resources/include/bindings/screendata.zh:1893
+RETURNFUNC; Func[void screendata::SetExDoor(int, int, bool)] Body End           | 2607 resources/include/bindings/screendata.zh:1893
+SETSIDEWARP; Func[void screendata::SetSideWarp(int, int, int, int)] Body Start  | 2608 resources/include/bindings/screendata.zh:1900
+POPARGS D5 0.0004                                                               | 2609 resources/include/bindings/screendata.zh:1900
+RETURNFUNC; Func[void screendata::SetSideWarp(int, int, int, int)] Body End     | 2610 resources/include/bindings/screendata.zh:1900
+SETTILEWARP; Func[void screendata::SetTileWarp(int, int, int, int)] Body Start  | 2611 resources/include/bindings/screendata.zh:1905
+POPARGS D5 0.0004                                                               | 2612 resources/include/bindings/screendata.zh:1905
+RETURNFUNC; Func[void screendata::SetTileWarp(int, int, int, int)] Body End     | 2613 resources/include/bindings/screendata.zh:1905
+POP D1; Func[lweapon screendata::CreateLWeaponDx(int, int)] Body Start          | 2614 resources/include/bindings/screendata.zh:1914
+POP D0                                                                          | 2615 resources/include/bindings/screendata.zh:1914
+SETR D2 CREATELWPNDX                                                            | 2616 resources/include/bindings/screendata.zh:1914
+RETURNFUNC; Func[lweapon screendata::CreateLWeaponDx(int, int)] Body End        | 2617 resources/include/bindings/screendata.zh:1914
+POP D2; Func[npc screendata::LoadNPCByUID(int)] Body Start                      | 2618 resources/include/bindings/screendata.zh:1921
+LOADNPCBYSUID D2                                                                | 2619 resources/include/bindings/screendata.zh:1921
+SETR D2 REFNPC                                                                  | 2620 resources/include/bindings/screendata.zh:1921
+RETURNFUNC; Func[npc screendata::LoadNPCByUID(int)] Body End                    | 2621 resources/include/bindings/screendata.zh:1921
+POP D2; Func[lweapon screendata::LoadLWeaponByUID(int)] Body Start              | 2622 resources/include/bindings/screendata.zh:1928
+LOADLWEAPONBYSUID D2                                                            | 2623 resources/include/bindings/screendata.zh:1928
+SETR D2 REFLWPN                                                                 | 2624 resources/include/bindings/screendata.zh:1928
+RETURNFUNC; Func[lweapon screendata::LoadLWeaponByUID(int)] Body End            | 2625 resources/include/bindings/screendata.zh:1928
+POP D2; Func[eweapon screendata::LoadEWeaponByUID(int)] Body Start              | 2626 resources/include/bindings/screendata.zh:1935
+LOADWEAPONCBYSUID D2                                                            | 2627 resources/include/bindings/screendata.zh:1935
+SETR D2 REFEWPN                                                                 | 2628 resources/include/bindings/screendata.zh:1935
+RETURNFUNC; Func[eweapon screendata::LoadEWeaponByUID(int)] Body End            | 2629 resources/include/bindings/screendata.zh:1935
+POP D3; Func[int screendata::LayerMap(int)] Body Start                          | 2630 resources/include/bindings/screendata.zh:1941
+LAYERMAP D2 D3                                                                  | 2631 resources/include/bindings/screendata.zh:1941
+RETURNFUNC; Func[int screendata::LayerMap(int)] Body End                        | 2632 resources/include/bindings/screendata.zh:1941
+POP D3; Func[int screendata::LayerScreen(int)] Body Start                       | 2633 resources/include/bindings/screendata.zh:1947
+LAYERSCREEN D2 D3                                                               | 2634 resources/include/bindings/screendata.zh:1947
+RETURNFUNC; Func[int screendata::LayerScreen(int)] Body End                     | 2635 resources/include/bindings/screendata.zh:1947
+POP D2; Func[int screendata::GetSideWarpDMap(int)] Body Start                   | 2636 resources/include/bindings/screendata.zh:1953
+GETSIDEWARPDMAP D2                                                              | 2637 resources/include/bindings/screendata.zh:1953
+RETURNFUNC; Func[int screendata::GetSideWarpDMap(int)] Body End                 | 2638 resources/include/bindings/screendata.zh:1953
+POP D2; Func[int screendata::GetSideWarpScreen(int)] Body Start                 | 2639 resources/include/bindings/screendata.zh:1959
+GETSIDEWARPSCR D2                                                               | 2640 resources/include/bindings/screendata.zh:1959
+RETURNFUNC; Func[int screendata::GetSideWarpScreen(int)] Body End               | 2641 resources/include/bindings/screendata.zh:1959
+POP D2; Func[int screendata::GetSideWarpType(int)] Body Start                   | 2642 resources/include/bindings/screendata.zh:1965
+GETSIDEWARPTYPE D2                                                              | 2643 resources/include/bindings/screendata.zh:1965
+RETURNFUNC; Func[int screendata::GetSideWarpType(int)] Body End                 | 2644 resources/include/bindings/screendata.zh:1965
+POP D2; Func[int screendata::GetTileWarpDMap(int)] Body Start                   | 2645 resources/include/bindings/screendata.zh:1971
+GETTILEWARPDMAP D2                                                              | 2646 resources/include/bindings/screendata.zh:1971
+RETURNFUNC; Func[int screendata::GetTileWarpDMap(int)] Body End                 | 2647 resources/include/bindings/screendata.zh:1971
+POP D2; Func[int screendata::GetTileWarpScreen(int)] Body Start                 | 2648 resources/include/bindings/screendata.zh:1977
+GETTILEWARPSCR D2                                                               | 2649 resources/include/bindings/screendata.zh:1977
+RETURNFUNC; Func[int screendata::GetTileWarpScreen(int)] Body End               | 2650 resources/include/bindings/screendata.zh:1977
+POP D2; Func[int screendata::GetTileWarpType(int)] Body Start                   | 2651 resources/include/bindings/screendata.zh:1983
+GETTILEWARPTYPE D2                                                              | 2652 resources/include/bindings/screendata.zh:1983
+RETURNFUNC; Func[int screendata::GetTileWarpType(int)] Body End                 | 2653 resources/include/bindings/screendata.zh:1983
 LOADRNG; Func[randgen randgen::randgen()] Body Start                            | 2654 resources/include/bindings/randgen.zh:8
 RETURNFUNC; Func[randgen randgen::randgen()] Body End                           | 2655 resources/include/bindings/randgen.zh:8
 POP REFRNG; Func[int randgen::Rand()] Body Start                                | 2656 resources/include/bindings/randgen.zh:15
@@ -3581,147 +3581,147 @@ RETURNFUNC; Func[void bitmap::DrawCombo(int, int, int, int, int, int, int, int, 
 BMPDRAWCOMBOCLOAKEDR; Func[void bitmap::DrawComboCloaked(int, int, int, int, int, int, int)] Body Start | 3552 resources/include/bindings/bitmap.zh:177
 POPARGS D5 0.0008                                                               | 3553 resources/include/bindings/bitmap.zh:177
 RETURNFUNC; Func[void bitmap::DrawComboCloaked(int, int, int, int, int, int, int)] Body End | 3554 resources/include/bindings/bitmap.zh:177
-BMPQUADR; Func[void bitmap::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body Start | 3555 resources/include/bindings/bitmap.zh:199
-POPARGS D5 0.0017                                                               | 3556 resources/include/bindings/bitmap.zh:199
-RETURNFUNC; Func[void bitmap::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body End | 3557 resources/include/bindings/bitmap.zh:199
-BMPTRIANGLER; Func[void bitmap::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body Start | 3558 resources/include/bindings/bitmap.zh:211
-POPARGS D5 0.0015                                                               | 3559 resources/include/bindings/bitmap.zh:211
-RETURNFUNC; Func[void bitmap::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body End | 3560 resources/include/bindings/bitmap.zh:211
+BMPQUADR; Func[void bitmap::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body Start | 3555 resources/include/bindings/bitmap.zh:197
+POPARGS D5 0.0017                                                               | 3556 resources/include/bindings/bitmap.zh:197
+RETURNFUNC; Func[void bitmap::Quad(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body End | 3557 resources/include/bindings/bitmap.zh:197
+BMPTRIANGLER; Func[void bitmap::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body Start | 3558 resources/include/bindings/bitmap.zh:210
+POPARGS D5 0.0015                                                               | 3559 resources/include/bindings/bitmap.zh:210
+RETURNFUNC; Func[void bitmap::Triangle(int, int, int, int, int, int, int, int, int, int, int, int, int, bitmap)] Body End | 3560 resources/include/bindings/bitmap.zh:210
 BMPQUAD3DR; Func[void bitmap::Quad3D(int, int, int, int, int, int, int, int, bitmap)] Body Start | 3561 resources/include/bindings/bitmap.zh:241
 POPARGS D5 0.0010                                                               | 3562 resources/include/bindings/bitmap.zh:241
 RETURNFUNC; Func[void bitmap::Quad3D(int, int, int, int, int, int, int, int, bitmap)] Body End | 3563 resources/include/bindings/bitmap.zh:241
-BMPTRIANGLE3DR; Func[void bitmap::Triangle3D(int, int, int, int, int, int, int, int, bitmap)] Body Start | 3564 resources/include/bindings/bitmap.zh:253
-POPARGS D5 0.0010                                                               | 3565 resources/include/bindings/bitmap.zh:253
-RETURNFUNC; Func[void bitmap::Triangle3D(int, int, int, int, int, int, int, int, bitmap)] Body End | 3566 resources/include/bindings/bitmap.zh:253
-BMPFASTTILER; Func[void bitmap::FastTile(int, int, int, int, int, int)] Body Start | 3567 resources/include/bindings/bitmap.zh:263
-POPARGS D5 0.0007                                                               | 3568 resources/include/bindings/bitmap.zh:263
-RETURNFUNC; Func[void bitmap::FastTile(int, int, int, int, int, int)] Body End  | 3569 resources/include/bindings/bitmap.zh:263
-BMPFASTCOMBOR; Func[void bitmap::FastCombo(int, int, int, int, int, int)] Body Start | 3570 resources/include/bindings/bitmap.zh:271
-POPARGS D5 0.0007                                                               | 3571 resources/include/bindings/bitmap.zh:271
-RETURNFUNC; Func[void bitmap::FastCombo(int, int, int, int, int, int)] Body End | 3572 resources/include/bindings/bitmap.zh:271
-BMPDRAWSTRINGR; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start | 3573 resources/include/bindings/bitmap.zh:279
-POPARGS D5 0.0010                                                               | 3574 resources/include/bindings/bitmap.zh:279
-RETURNFUNC; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End | 3575 resources/include/bindings/bitmap.zh:279
-BMPDRAWSTRINGR2; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body Start | 3576 resources/include/bindings/bitmap.zh:288
-POPARGS D5 0.0012                                                               | 3577 resources/include/bindings/bitmap.zh:288
-RETURNFUNC; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body End | 3578 resources/include/bindings/bitmap.zh:288
-BMPDRAWLAYERR; Func[void bitmap::DrawLayer(int, int, int, int, int, int, int, int)] Body Start | 3579 resources/include/bindings/bitmap.zh:297
-POPARGS D5 0.0009                                                               | 3580 resources/include/bindings/bitmap.zh:297
-RETURNFUNC; Func[void bitmap::DrawLayer(int, int, int, int, int, int, int, int)] Body End | 3581 resources/include/bindings/bitmap.zh:297
-BMPDRAWSCREENR; Func[void bitmap::DrawScreen(int, int, int, int, int, int)] Body Start | 3582 resources/include/bindings/bitmap.zh:304
-POPARGS D5 0.0007                                                               | 3583 resources/include/bindings/bitmap.zh:304
-RETURNFUNC; Func[void bitmap::DrawScreen(int, int, int, int, int, int)] Body End | 3584 resources/include/bindings/bitmap.zh:304
-BMPDRAWMAPDATA; Func[void bitmap::DrawMapdata(int, mapdata, int, int, int)] Body Start | 3585 resources/include/bindings/bitmap.zh:317
-POPARGS D5 0.0006                                                               | 3586 resources/include/bindings/bitmap.zh:317
-RETURNFUNC; Func[void bitmap::DrawMapdata(int, mapdata, int, int, int)] Body End | 3587 resources/include/bindings/bitmap.zh:317
-BMPBLIT; Func[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3588 resources/include/bindings/bitmap.zh:348
-POPARGS D5 0.0017                                                               | 3589 resources/include/bindings/bitmap.zh:348
-RETURNFUNC; Func[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3590 resources/include/bindings/bitmap.zh:348
-BMPBLITTO; Func[void bitmap::BlitTo(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3591 resources/include/bindings/bitmap.zh:385
-POPARGS D5 0.0017                                                               | 3592 resources/include/bindings/bitmap.zh:385
-RETURNFUNC; Func[void bitmap::BlitTo(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3593 resources/include/bindings/bitmap.zh:385
-BMPTILEBLIT; Func[void bitmap::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3594 resources/include/bindings/bitmap.zh:411
-POPARGS D5 0.0018                                                               | 3595 resources/include/bindings/bitmap.zh:411
-RETURNFUNC; Func[void bitmap::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3596 resources/include/bindings/bitmap.zh:411
-BMPCOMBOBLIT; Func[void bitmap::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3597 resources/include/bindings/bitmap.zh:436
-POPARGS D5 0.0018                                                               | 3598 resources/include/bindings/bitmap.zh:436
-RETURNFUNC; Func[void bitmap::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3599 resources/include/bindings/bitmap.zh:436
-BMPMODE7; Func[void bitmap::DrawPlane(int, untyped, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3600 resources/include/bindings/bitmap.zh:447
-POPARGS D5 0.0014                                                               | 3601 resources/include/bindings/bitmap.zh:447
-RETURNFUNC; Func[void bitmap::DrawPlane(int, untyped, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3602 resources/include/bindings/bitmap.zh:447
-POP D2; Func[bool bitmap::isValid()] Body Start                                 | 3603 resources/include/bindings/bitmap.zh:457
-ISVALIDBITMAP D2                                                                | 3604 resources/include/bindings/bitmap.zh:457
-RETURNFUNC; Func[bool bitmap::isValid()] Body End                               | 3605 resources/include/bindings/bitmap.zh:457
-POP D2; Func[bool bitmap::isAllocated()] Body Start                             | 3606 resources/include/bindings/bitmap.zh:464
-ISALLOCATEDBITMAP D2                                                            | 3607 resources/include/bindings/bitmap.zh:464
-RETURNFUNC; Func[bool bitmap::isAllocated()] Body End                           | 3608 resources/include/bindings/bitmap.zh:464
-WRITEBITMAP; Func[void bitmap::Write(int, char32[], bool)] Body Start           | 3609 resources/include/bindings/bitmap.zh:477
-POPARGS D5 0.0004                                                               | 3610 resources/include/bindings/bitmap.zh:477
-RETURNFUNC; Func[void bitmap::Write(int, char32[], bool)] Body End              | 3611 resources/include/bindings/bitmap.zh:477
-READBITMAP; Func[void bitmap::Read(int, char32[])] Body Start                   | 3612 resources/include/bindings/bitmap.zh:487
-POPARGS D5 0.0003                                                               | 3613 resources/include/bindings/bitmap.zh:487
-RETURNFUNC; Func[void bitmap::Read(int, char32[])] Body End                     | 3614 resources/include/bindings/bitmap.zh:487
-REGENERATEBITMAP; Func[void bitmap::Create(int, int, int)] Body Start           | 3615 resources/include/bindings/bitmap.zh:497
-POPARGS D5 0.0004                                                               | 3616 resources/include/bindings/bitmap.zh:497
-RETURNFUNC; Func[void bitmap::Create(int, int, int)] Body End                   | 3617 resources/include/bindings/bitmap.zh:497
-BMPPOLYGONR; Func[void bitmap::Polygon(int, int, int[], int, int)] Body Start   | 3618 resources/include/bindings/bitmap.zh:502
-POPARGS D5 0.0006                                                               | 3619 resources/include/bindings/bitmap.zh:502
-RETURNFUNC; Func[void bitmap::Polygon(int, int, int[], int, int)] Body End      | 3620 resources/include/bindings/bitmap.zh:502
-BITMAPCLEARTOCOLOR; Func[void bitmap::ClearToColor(int, int)] Body Start        | 3621 resources/include/bindings/bitmap.zh:510
-POPARGS D5 0.0003                                                               | 3622 resources/include/bindings/bitmap.zh:510
-RETURNFUNC; Func[void bitmap::ClearToColor(int, int)] Body End                  | 3623 resources/include/bindings/bitmap.zh:510
-POP REFBITMAP; Func[void bitmap::Free()] Body Start                             | 3624 resources/include/bindings/bitmap.zh:522
-BITMAPFREE                                                                      | 3625 resources/include/bindings/bitmap.zh:522
-RETURNFUNC; Func[void bitmap::Free()] Body End                                  | 3626 resources/include/bindings/bitmap.zh:522
-POP REFBITMAP; Func[void bitmap::Own()] Body Start                              | 3627 resources/include/bindings/bitmap.zh:532
-BITMAPOWN                                                                       | 3628 resources/include/bindings/bitmap.zh:532
-RETURNFUNC; Func[void bitmap::Own()] Body End                                   | 3629 resources/include/bindings/bitmap.zh:532
-BMPFRAMER; Func[void bitmap::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body Start | 3630 resources/include/bindings/bitmap.zh:539
-POPARGS D5 0.0010                                                               | 3631 resources/include/bindings/bitmap.zh:539
-RETURNFUNC; Func[void bitmap::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body End | 3632 resources/include/bindings/bitmap.zh:539
-BMPWRITETILE; Func[void bitmap::WriteTile(int, int, int, int, bool, bool)] Body Start | 3633 resources/include/bindings/bitmap.zh:550
-POPARGS D5 0.0007                                                               | 3634 resources/include/bindings/bitmap.zh:550
-RETURNFUNC; Func[void bitmap::WriteTile(int, int, int, int, bool, bool)] Body End | 3635 resources/include/bindings/bitmap.zh:550
-BMPDITHER; Func[void bitmap::Dither(int, bitmap, int, int, int)] Body Start     | 3636 resources/include/bindings/bitmap.zh:560
-POPARGS D5 0.0006                                                               | 3637 resources/include/bindings/bitmap.zh:560
-RETURNFUNC; Func[void bitmap::Dither(int, bitmap, int, int, int)] Body End      | 3638 resources/include/bindings/bitmap.zh:560
-BMPREPLCOLOR; Func[void bitmap::ReplaceColors(int, int, int, int)] Body Start   | 3639 resources/include/bindings/bitmap.zh:568
-POPARGS D5 0.0005                                                               | 3640 resources/include/bindings/bitmap.zh:568
-RETURNFUNC; Func[void bitmap::ReplaceColors(int, int, int, int)] Body End       | 3641 resources/include/bindings/bitmap.zh:568
-BMPSHIFTCOLOR; Func[void bitmap::ShiftColors(int, int, int, int)] Body Start    | 3642 resources/include/bindings/bitmap.zh:576
-POPARGS D5 0.0005                                                               | 3643 resources/include/bindings/bitmap.zh:576
-RETURNFUNC; Func[void bitmap::ShiftColors(int, int, int, int)] Body End         | 3644 resources/include/bindings/bitmap.zh:576
-BMPMASKDRAW; Func[void bitmap::MaskedDraw(int, bitmap, int)] Body Start         | 3645 resources/include/bindings/bitmap.zh:584
-POPARGS D5 0.0004                                                               | 3646 resources/include/bindings/bitmap.zh:584
-RETURNFUNC; Func[void bitmap::MaskedDraw(int, bitmap, int)] Body End            | 3647 resources/include/bindings/bitmap.zh:584
-BMPMASKDRAW2; Func[void bitmap::MaskedDraw(int, bitmap, int, int)] Body Start   | 3648 resources/include/bindings/bitmap.zh:592
-POPARGS D5 0.0005                                                               | 3649 resources/include/bindings/bitmap.zh:592
-RETURNFUNC; Func[void bitmap::MaskedDraw(int, bitmap, int, int)] Body End       | 3650 resources/include/bindings/bitmap.zh:592
-BMPMASKDRAW3; Func[void bitmap::MaskedDraw(int, bitmap, int, int, int)] Body Start | 3651 resources/include/bindings/bitmap.zh:600
-POPARGS D5 0.0006                                                               | 3652 resources/include/bindings/bitmap.zh:600
-RETURNFUNC; Func[void bitmap::MaskedDraw(int, bitmap, int, int, int)] Body End  | 3653 resources/include/bindings/bitmap.zh:600
-BMPMASKBLIT; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool)] Body Start | 3654 resources/include/bindings/bitmap.zh:609
-POPARGS D5 0.0005                                                               | 3655 resources/include/bindings/bitmap.zh:609
-RETURNFUNC; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool)] Body End   | 3656 resources/include/bindings/bitmap.zh:609
-BMPMASKBLIT2; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int)] Body Start | 3657 resources/include/bindings/bitmap.zh:618
-POPARGS D5 0.0006                                                               | 3658 resources/include/bindings/bitmap.zh:618
-RETURNFUNC; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int)] Body End | 3659 resources/include/bindings/bitmap.zh:618
-BMPMASKBLIT3; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int, int)] Body Start | 3660 resources/include/bindings/bitmap.zh:627
-POPARGS D5 0.0007                                                               | 3661 resources/include/bindings/bitmap.zh:627
-RETURNFUNC; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int, int)] Body End | 3662 resources/include/bindings/bitmap.zh:627
-CLEARBITMAP; Func[void bitmap::Clear(int)] Body Start                           | 3663 resources/include/bindings/bitmap.zh:636
-POPARGS D5 0.0002                                                               | 3664 resources/include/bindings/bitmap.zh:636
-RETURNFUNC; Func[void bitmap::Clear(int)] Body End                              | 3665 resources/include/bindings/bitmap.zh:636
-BMPDRAWSCREENSOLID2R; Func[void bitmap::DrawScreenSolid(int, int, int, int, int, int)] Body Start | 3666 resources/include/bindings/bitmap.zh:641
-POPARGS D5 0.0007                                                               | 3667 resources/include/bindings/bitmap.zh:641
-RETURNFUNC; Func[void bitmap::DrawScreenSolid(int, int, int, int, int, int)] Body End | 3668 resources/include/bindings/bitmap.zh:641
-BMPDRAWSCREENSOLIDR; Func[void bitmap::DrawScreenSolidity(int, int, int, int, int, int)] Body Start | 3669 resources/include/bindings/bitmap.zh:647
-POPARGS D5 0.0007                                                               | 3670 resources/include/bindings/bitmap.zh:647
-RETURNFUNC; Func[void bitmap::DrawScreenSolidity(int, int, int, int, int, int)] Body End | 3671 resources/include/bindings/bitmap.zh:647
-BMPDRAWSCREENCOMBOTR; Func[void bitmap::DrawScreenComboTypes(int, int, int, int, int, int)] Body Start | 3672 resources/include/bindings/bitmap.zh:653
-POPARGS D5 0.0007                                                               | 3673 resources/include/bindings/bitmap.zh:653
-RETURNFUNC; Func[void bitmap::DrawScreenComboTypes(int, int, int, int, int, int)] Body End | 3674 resources/include/bindings/bitmap.zh:653
-BMPDRAWSCREENCOMBOFR; Func[void bitmap::DrawScreenComboFlags(int, int, int, int, int, int)] Body Start | 3675 resources/include/bindings/bitmap.zh:659
-POPARGS D5 0.0007                                                               | 3676 resources/include/bindings/bitmap.zh:659
-RETURNFUNC; Func[void bitmap::DrawScreenComboFlags(int, int, int, int, int, int)] Body End | 3677 resources/include/bindings/bitmap.zh:659
-BMPDRAWSCREENCOMBOIR; Func[void bitmap::DrawScreenComboIFlags(int, int, int, int, int, int)] Body Start | 3678 resources/include/bindings/bitmap.zh:665
-POPARGS D5 0.0007                                                               | 3679 resources/include/bindings/bitmap.zh:665
-RETURNFUNC; Func[void bitmap::DrawScreenComboIFlags(int, int, int, int, int, int)] Body End | 3680 resources/include/bindings/bitmap.zh:665
-BMPDRAWLAYERSOLIDR; Func[void bitmap::DrawLayerSolid(int, int, int, int, int, int, int, bool, int)] Body Start | 3681 resources/include/bindings/bitmap.zh:671
-POPARGS D5 0.0010                                                               | 3682 resources/include/bindings/bitmap.zh:671
-RETURNFUNC; Func[void bitmap::DrawLayerSolid(int, int, int, int, int, int, int, bool, int)] Body End | 3683 resources/include/bindings/bitmap.zh:671
-BMPDRAWLAYERSOLIDITYR; Func[void bitmap::DrawLayerSolidity(int, int, int, int, int, int, int, bool, int)] Body Start | 3684 resources/include/bindings/bitmap.zh:677
-POPARGS D5 0.0010                                                               | 3685 resources/include/bindings/bitmap.zh:677
-RETURNFUNC; Func[void bitmap::DrawLayerSolidity(int, int, int, int, int, int, int, bool, int)] Body End | 3686 resources/include/bindings/bitmap.zh:677
-BMPDRAWLAYERCTYPER; Func[void bitmap::DrawLayerComboTypes(int, int, int, int, int, int, int, bool, int)] Body Start | 3687 resources/include/bindings/bitmap.zh:683
-POPARGS D5 0.0010                                                               | 3688 resources/include/bindings/bitmap.zh:683
-RETURNFUNC; Func[void bitmap::DrawLayerComboTypes(int, int, int, int, int, int, int, bool, int)] Body End | 3689 resources/include/bindings/bitmap.zh:683
-BMPDRAWLAYERCFLAGR; Func[void bitmap::DrawLayerComboFlags(int, int, int, int, int, int, int, bool, int)] Body Start | 3690 resources/include/bindings/bitmap.zh:689
-POPARGS D5 0.0010                                                               | 3691 resources/include/bindings/bitmap.zh:689
-RETURNFUNC; Func[void bitmap::DrawLayerComboFlags(int, int, int, int, int, int, int, bool, int)] Body End | 3692 resources/include/bindings/bitmap.zh:689
-BMPDRAWLAYERCIFLAGR; Func[void bitmap::DrawLayerComboIFlags(int, int, int, int, int, int, int, bool, int)] Body Start | 3693 resources/include/bindings/bitmap.zh:695
-POPARGS D5 0.0010                                                               | 3694 resources/include/bindings/bitmap.zh:695
-RETURNFUNC; Func[void bitmap::DrawLayerComboIFlags(int, int, int, int, int, int, int, bool, int)] Body End | 3695 resources/include/bindings/bitmap.zh:695
+BMPTRIANGLE3DR; Func[void bitmap::Triangle3D(int, int, int, int, int, int, int, int, bitmap)] Body Start | 3564 resources/include/bindings/bitmap.zh:254
+POPARGS D5 0.0010                                                               | 3565 resources/include/bindings/bitmap.zh:254
+RETURNFUNC; Func[void bitmap::Triangle3D(int, int, int, int, int, int, int, int, bitmap)] Body End | 3566 resources/include/bindings/bitmap.zh:254
+BMPFASTTILER; Func[void bitmap::FastTile(int, int, int, int, int, int)] Body Start | 3567 resources/include/bindings/bitmap.zh:264
+POPARGS D5 0.0007                                                               | 3568 resources/include/bindings/bitmap.zh:264
+RETURNFUNC; Func[void bitmap::FastTile(int, int, int, int, int, int)] Body End  | 3569 resources/include/bindings/bitmap.zh:264
+BMPFASTCOMBOR; Func[void bitmap::FastCombo(int, int, int, int, int, int)] Body Start | 3570 resources/include/bindings/bitmap.zh:272
+POPARGS D5 0.0007                                                               | 3571 resources/include/bindings/bitmap.zh:272
+RETURNFUNC; Func[void bitmap::FastCombo(int, int, int, int, int, int)] Body End | 3572 resources/include/bindings/bitmap.zh:272
+BMPDRAWSTRINGR; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start | 3573 resources/include/bindings/bitmap.zh:280
+POPARGS D5 0.0010                                                               | 3574 resources/include/bindings/bitmap.zh:280
+RETURNFUNC; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End | 3575 resources/include/bindings/bitmap.zh:280
+BMPDRAWSTRINGR2; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body Start | 3576 resources/include/bindings/bitmap.zh:289
+POPARGS D5 0.0012                                                               | 3577 resources/include/bindings/bitmap.zh:289
+RETURNFUNC; Func[void bitmap::DrawString(int, int, int, int, int, int, int, char32[], int, int, int)] Body End | 3578 resources/include/bindings/bitmap.zh:289
+BMPDRAWLAYERR; Func[void bitmap::DrawLayer(int, int, int, int, int, int, int, int)] Body Start | 3579 resources/include/bindings/bitmap.zh:298
+POPARGS D5 0.0009                                                               | 3580 resources/include/bindings/bitmap.zh:298
+RETURNFUNC; Func[void bitmap::DrawLayer(int, int, int, int, int, int, int, int)] Body End | 3581 resources/include/bindings/bitmap.zh:298
+BMPDRAWSCREENR; Func[void bitmap::DrawScreen(int, int, int, int, int, int)] Body Start | 3582 resources/include/bindings/bitmap.zh:305
+POPARGS D5 0.0007                                                               | 3583 resources/include/bindings/bitmap.zh:305
+RETURNFUNC; Func[void bitmap::DrawScreen(int, int, int, int, int, int)] Body End | 3584 resources/include/bindings/bitmap.zh:305
+BMPDRAWMAPDATA; Func[void bitmap::DrawMapdata(int, mapdata, int, int, int)] Body Start | 3585 resources/include/bindings/bitmap.zh:318
+POPARGS D5 0.0006                                                               | 3586 resources/include/bindings/bitmap.zh:318
+RETURNFUNC; Func[void bitmap::DrawMapdata(int, mapdata, int, int, int)] Body End | 3587 resources/include/bindings/bitmap.zh:318
+BMPBLIT; Func[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3588 resources/include/bindings/bitmap.zh:349
+POPARGS D5 0.0017                                                               | 3589 resources/include/bindings/bitmap.zh:349
+RETURNFUNC; Func[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3590 resources/include/bindings/bitmap.zh:349
+BMPBLITTO; Func[void bitmap::BlitTo(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3591 resources/include/bindings/bitmap.zh:386
+POPARGS D5 0.0017                                                               | 3592 resources/include/bindings/bitmap.zh:386
+RETURNFUNC; Func[void bitmap::BlitTo(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3593 resources/include/bindings/bitmap.zh:386
+BMPTILEBLIT; Func[void bitmap::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3594 resources/include/bindings/bitmap.zh:412
+POPARGS D5 0.0018                                                               | 3595 resources/include/bindings/bitmap.zh:412
+RETURNFUNC; Func[void bitmap::TileBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3596 resources/include/bindings/bitmap.zh:412
+BMPCOMBOBLIT; Func[void bitmap::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3597 resources/include/bindings/bitmap.zh:437
+POPARGS D5 0.0018                                                               | 3598 resources/include/bindings/bitmap.zh:437
+RETURNFUNC; Func[void bitmap::ComboBlit(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3599 resources/include/bindings/bitmap.zh:437
+BMPMODE7; Func[void bitmap::DrawPlane(int, untyped, int, int, int, int, int, int, int, int, int, int, bool)] Body Start | 3600 resources/include/bindings/bitmap.zh:448
+POPARGS D5 0.0014                                                               | 3601 resources/include/bindings/bitmap.zh:448
+RETURNFUNC; Func[void bitmap::DrawPlane(int, untyped, int, int, int, int, int, int, int, int, int, int, bool)] Body End | 3602 resources/include/bindings/bitmap.zh:448
+POP D2; Func[bool bitmap::isValid()] Body Start                                 | 3603 resources/include/bindings/bitmap.zh:458
+ISVALIDBITMAP D2                                                                | 3604 resources/include/bindings/bitmap.zh:458
+RETURNFUNC; Func[bool bitmap::isValid()] Body End                               | 3605 resources/include/bindings/bitmap.zh:458
+POP D2; Func[bool bitmap::isAllocated()] Body Start                             | 3606 resources/include/bindings/bitmap.zh:465
+ISALLOCATEDBITMAP D2                                                            | 3607 resources/include/bindings/bitmap.zh:465
+RETURNFUNC; Func[bool bitmap::isAllocated()] Body End                           | 3608 resources/include/bindings/bitmap.zh:465
+WRITEBITMAP; Func[void bitmap::Write(int, char32[], bool)] Body Start           | 3609 resources/include/bindings/bitmap.zh:478
+POPARGS D5 0.0004                                                               | 3610 resources/include/bindings/bitmap.zh:478
+RETURNFUNC; Func[void bitmap::Write(int, char32[], bool)] Body End              | 3611 resources/include/bindings/bitmap.zh:478
+READBITMAP; Func[void bitmap::Read(int, char32[])] Body Start                   | 3612 resources/include/bindings/bitmap.zh:488
+POPARGS D5 0.0003                                                               | 3613 resources/include/bindings/bitmap.zh:488
+RETURNFUNC; Func[void bitmap::Read(int, char32[])] Body End                     | 3614 resources/include/bindings/bitmap.zh:488
+REGENERATEBITMAP; Func[void bitmap::Create(int, int, int)] Body Start           | 3615 resources/include/bindings/bitmap.zh:498
+POPARGS D5 0.0004                                                               | 3616 resources/include/bindings/bitmap.zh:498
+RETURNFUNC; Func[void bitmap::Create(int, int, int)] Body End                   | 3617 resources/include/bindings/bitmap.zh:498
+BMPPOLYGONR; Func[void bitmap::Polygon(int, int, int[], int, int)] Body Start   | 3618 resources/include/bindings/bitmap.zh:503
+POPARGS D5 0.0006                                                               | 3619 resources/include/bindings/bitmap.zh:503
+RETURNFUNC; Func[void bitmap::Polygon(int, int, int[], int, int)] Body End      | 3620 resources/include/bindings/bitmap.zh:503
+BITMAPCLEARTOCOLOR; Func[void bitmap::ClearToColor(int, int)] Body Start        | 3621 resources/include/bindings/bitmap.zh:511
+POPARGS D5 0.0003                                                               | 3622 resources/include/bindings/bitmap.zh:511
+RETURNFUNC; Func[void bitmap::ClearToColor(int, int)] Body End                  | 3623 resources/include/bindings/bitmap.zh:511
+POP REFBITMAP; Func[void bitmap::Free()] Body Start                             | 3624 resources/include/bindings/bitmap.zh:523
+BITMAPFREE                                                                      | 3625 resources/include/bindings/bitmap.zh:523
+RETURNFUNC; Func[void bitmap::Free()] Body End                                  | 3626 resources/include/bindings/bitmap.zh:523
+POP REFBITMAP; Func[void bitmap::Own()] Body Start                              | 3627 resources/include/bindings/bitmap.zh:533
+BITMAPOWN                                                                       | 3628 resources/include/bindings/bitmap.zh:533
+RETURNFUNC; Func[void bitmap::Own()] Body End                                   | 3629 resources/include/bindings/bitmap.zh:533
+BMPFRAMER; Func[void bitmap::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body Start | 3630 resources/include/bindings/bitmap.zh:540
+POPARGS D5 0.0010                                                               | 3631 resources/include/bindings/bitmap.zh:540
+RETURNFUNC; Func[void bitmap::DrawFrame(int, int, int, int, int, int, int, bool, int)] Body End | 3632 resources/include/bindings/bitmap.zh:540
+BMPWRITETILE; Func[void bitmap::WriteTile(int, int, int, int, bool, bool)] Body Start | 3633 resources/include/bindings/bitmap.zh:551
+POPARGS D5 0.0007                                                               | 3634 resources/include/bindings/bitmap.zh:551
+RETURNFUNC; Func[void bitmap::WriteTile(int, int, int, int, bool, bool)] Body End | 3635 resources/include/bindings/bitmap.zh:551
+BMPDITHER; Func[void bitmap::Dither(int, bitmap, int, int, int)] Body Start     | 3636 resources/include/bindings/bitmap.zh:561
+POPARGS D5 0.0006                                                               | 3637 resources/include/bindings/bitmap.zh:561
+RETURNFUNC; Func[void bitmap::Dither(int, bitmap, int, int, int)] Body End      | 3638 resources/include/bindings/bitmap.zh:561
+BMPREPLCOLOR; Func[void bitmap::ReplaceColors(int, int, int, int)] Body Start   | 3639 resources/include/bindings/bitmap.zh:569
+POPARGS D5 0.0005                                                               | 3640 resources/include/bindings/bitmap.zh:569
+RETURNFUNC; Func[void bitmap::ReplaceColors(int, int, int, int)] Body End       | 3641 resources/include/bindings/bitmap.zh:569
+BMPSHIFTCOLOR; Func[void bitmap::ShiftColors(int, int, int, int)] Body Start    | 3642 resources/include/bindings/bitmap.zh:577
+POPARGS D5 0.0005                                                               | 3643 resources/include/bindings/bitmap.zh:577
+RETURNFUNC; Func[void bitmap::ShiftColors(int, int, int, int)] Body End         | 3644 resources/include/bindings/bitmap.zh:577
+BMPMASKDRAW; Func[void bitmap::MaskedDraw(int, bitmap, int)] Body Start         | 3645 resources/include/bindings/bitmap.zh:585
+POPARGS D5 0.0004                                                               | 3646 resources/include/bindings/bitmap.zh:585
+RETURNFUNC; Func[void bitmap::MaskedDraw(int, bitmap, int)] Body End            | 3647 resources/include/bindings/bitmap.zh:585
+BMPMASKDRAW2; Func[void bitmap::MaskedDraw(int, bitmap, int, int)] Body Start   | 3648 resources/include/bindings/bitmap.zh:593
+POPARGS D5 0.0005                                                               | 3649 resources/include/bindings/bitmap.zh:593
+RETURNFUNC; Func[void bitmap::MaskedDraw(int, bitmap, int, int)] Body End       | 3650 resources/include/bindings/bitmap.zh:593
+BMPMASKDRAW3; Func[void bitmap::MaskedDraw(int, bitmap, int, int, int)] Body Start | 3651 resources/include/bindings/bitmap.zh:601
+POPARGS D5 0.0006                                                               | 3652 resources/include/bindings/bitmap.zh:601
+RETURNFUNC; Func[void bitmap::MaskedDraw(int, bitmap, int, int, int)] Body End  | 3653 resources/include/bindings/bitmap.zh:601
+BMPMASKBLIT; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool)] Body Start | 3654 resources/include/bindings/bitmap.zh:610
+POPARGS D5 0.0005                                                               | 3655 resources/include/bindings/bitmap.zh:610
+RETURNFUNC; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool)] Body End   | 3656 resources/include/bindings/bitmap.zh:610
+BMPMASKBLIT2; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int)] Body Start | 3657 resources/include/bindings/bitmap.zh:619
+POPARGS D5 0.0006                                                               | 3658 resources/include/bindings/bitmap.zh:619
+RETURNFUNC; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int)] Body End | 3659 resources/include/bindings/bitmap.zh:619
+BMPMASKBLIT3; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int, int)] Body Start | 3660 resources/include/bindings/bitmap.zh:628
+POPARGS D5 0.0007                                                               | 3661 resources/include/bindings/bitmap.zh:628
+RETURNFUNC; Func[void bitmap::MaskedBlit(int, bitmap, bitmap, bool, int, int)] Body End | 3662 resources/include/bindings/bitmap.zh:628
+CLEARBITMAP; Func[void bitmap::Clear(int)] Body Start                           | 3663 resources/include/bindings/bitmap.zh:637
+POPARGS D5 0.0002                                                               | 3664 resources/include/bindings/bitmap.zh:637
+RETURNFUNC; Func[void bitmap::Clear(int)] Body End                              | 3665 resources/include/bindings/bitmap.zh:637
+BMPDRAWSCREENSOLID2R; Func[void bitmap::DrawScreenSolid(int, int, int, int, int, int)] Body Start | 3666 resources/include/bindings/bitmap.zh:642
+POPARGS D5 0.0007                                                               | 3667 resources/include/bindings/bitmap.zh:642
+RETURNFUNC; Func[void bitmap::DrawScreenSolid(int, int, int, int, int, int)] Body End | 3668 resources/include/bindings/bitmap.zh:642
+BMPDRAWSCREENSOLIDR; Func[void bitmap::DrawScreenSolidity(int, int, int, int, int, int)] Body Start | 3669 resources/include/bindings/bitmap.zh:648
+POPARGS D5 0.0007                                                               | 3670 resources/include/bindings/bitmap.zh:648
+RETURNFUNC; Func[void bitmap::DrawScreenSolidity(int, int, int, int, int, int)] Body End | 3671 resources/include/bindings/bitmap.zh:648
+BMPDRAWSCREENCOMBOTR; Func[void bitmap::DrawScreenComboTypes(int, int, int, int, int, int)] Body Start | 3672 resources/include/bindings/bitmap.zh:654
+POPARGS D5 0.0007                                                               | 3673 resources/include/bindings/bitmap.zh:654
+RETURNFUNC; Func[void bitmap::DrawScreenComboTypes(int, int, int, int, int, int)] Body End | 3674 resources/include/bindings/bitmap.zh:654
+BMPDRAWSCREENCOMBOFR; Func[void bitmap::DrawScreenComboFlags(int, int, int, int, int, int)] Body Start | 3675 resources/include/bindings/bitmap.zh:660
+POPARGS D5 0.0007                                                               | 3676 resources/include/bindings/bitmap.zh:660
+RETURNFUNC; Func[void bitmap::DrawScreenComboFlags(int, int, int, int, int, int)] Body End | 3677 resources/include/bindings/bitmap.zh:660
+BMPDRAWSCREENCOMBOIR; Func[void bitmap::DrawScreenComboIFlags(int, int, int, int, int, int)] Body Start | 3678 resources/include/bindings/bitmap.zh:666
+POPARGS D5 0.0007                                                               | 3679 resources/include/bindings/bitmap.zh:666
+RETURNFUNC; Func[void bitmap::DrawScreenComboIFlags(int, int, int, int, int, int)] Body End | 3680 resources/include/bindings/bitmap.zh:666
+BMPDRAWLAYERSOLIDR; Func[void bitmap::DrawLayerSolid(int, int, int, int, int, int, int, bool, int)] Body Start | 3681 resources/include/bindings/bitmap.zh:672
+POPARGS D5 0.0010                                                               | 3682 resources/include/bindings/bitmap.zh:672
+RETURNFUNC; Func[void bitmap::DrawLayerSolid(int, int, int, int, int, int, int, bool, int)] Body End | 3683 resources/include/bindings/bitmap.zh:672
+BMPDRAWLAYERSOLIDITYR; Func[void bitmap::DrawLayerSolidity(int, int, int, int, int, int, int, bool, int)] Body Start | 3684 resources/include/bindings/bitmap.zh:678
+POPARGS D5 0.0010                                                               | 3685 resources/include/bindings/bitmap.zh:678
+RETURNFUNC; Func[void bitmap::DrawLayerSolidity(int, int, int, int, int, int, int, bool, int)] Body End | 3686 resources/include/bindings/bitmap.zh:678
+BMPDRAWLAYERCTYPER; Func[void bitmap::DrawLayerComboTypes(int, int, int, int, int, int, int, bool, int)] Body Start | 3687 resources/include/bindings/bitmap.zh:684
+POPARGS D5 0.0010                                                               | 3688 resources/include/bindings/bitmap.zh:684
+RETURNFUNC; Func[void bitmap::DrawLayerComboTypes(int, int, int, int, int, int, int, bool, int)] Body End | 3689 resources/include/bindings/bitmap.zh:684
+BMPDRAWLAYERCFLAGR; Func[void bitmap::DrawLayerComboFlags(int, int, int, int, int, int, int, bool, int)] Body Start | 3690 resources/include/bindings/bitmap.zh:690
+POPARGS D5 0.0010                                                               | 3691 resources/include/bindings/bitmap.zh:690
+RETURNFUNC; Func[void bitmap::DrawLayerComboFlags(int, int, int, int, int, int, int, bool, int)] Body End | 3692 resources/include/bindings/bitmap.zh:690
+BMPDRAWLAYERCIFLAGR; Func[void bitmap::DrawLayerComboIFlags(int, int, int, int, int, int, int, bool, int)] Body Start | 3693 resources/include/bindings/bitmap.zh:696
+POPARGS D5 0.0010                                                               | 3694 resources/include/bindings/bitmap.zh:696
+RETURNFUNC; Func[void bitmap::DrawLayerComboIFlags(int, int, int, int, int, int, int, bool, int)] Body End | 3695 resources/include/bindings/bitmap.zh:696
 POP D2; Func[void bottledata::GetName(char32[])] Body Start                     | 3696 resources/include/bindings/bottledata.zh:58
 POP REFBOTTLETYPE                                                               | 3697 resources/include/bindings/bottledata.zh:58
 BOTTLENAMEGET D2                                                                | 3698 resources/include/bindings/bottledata.zh:58
