@@ -10,7 +10,7 @@
 #
 # To just run all the auto replays tests:
 #
-# python tests/update_auto_script_tests.py --test
+# uv run python tests/update_auto_script_tests.py --test
 
 import argparse
 import json
@@ -260,7 +260,7 @@ def update_auto_script_tests():
         if tests_missing_replays:
             names = ', '.join(t.name() for t in tests_missing_replays)
             raise Exception(
-                f'No replay found for auto test: {names}\nYou must run `python tests/update_auto_script_tests.py`'
+                f'No replay found for auto test: {names}\nYou must run `uv run python tests/update_auto_script_tests.py`'
             )
 
         validate(tests)

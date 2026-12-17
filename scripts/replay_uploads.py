@@ -17,13 +17,13 @@
 #
 # List every uploaded replay, grouped by qst:
 #
-#   python scripts/replay_uploads.py
+#   uv run python scripts/replay_uploads.py
 #
 # Check a change against the known good replays, graphics included. This downloads
 # their qst files and any baseline you don't have yet, then asserts them with your
 # build:
 #
-#   python scripts/replay_uploads.py --assert --only_known_good
+#   uv run python scripts/replay_uploads.py --assert --only_known_good
 #
 # The baselines are recorded on Linux x64, and a few replays draw slightly differently
 # elsewhere. To rule that out, record your own on the commit before your change with
@@ -32,7 +32,7 @@
 # switches back. A local copy that is merely an older baseline, left from before
 # it was re-pinned, is replaced with the pinned one without asking:
 #
-#   python scripts/replay_uploads.py --update --only_known_good
+#   uv run python scripts/replay_uploads.py --update --only_known_good
 #
 # Update the local copy of every uploaded replay, known good or not. Many fail, for
 # reasons nobody has looked into. --update accepts any graphical change, and fails
@@ -40,15 +40,15 @@
 # known good are made anew from the originals each time, so each one is checked
 # against what the player recorded:
 #
-#   python scripts/replay_uploads.py --update
+#   uv run python scripts/replay_uploads.py --update
 #
 # Debug why a replay can't be updated, or watch one. --debug checks that the version
 # it was recorded with can update it, then bisects from that version to find the last
 # build that can. For a 2.55 replay that only 3.0 plays differently, it prints a
 # scripts/replay_rng_diff.py command to compare a 2.55 build against yours instead:
 #
-#   python scripts/replay_uploads.py --debug <qst hash>/<id>.zplay
-#   python tests/run_replay_tests.py $PWD/.tmp/replay_uploads/<qst hash>/<id>-updated-main.zplay --show
+#   uv run python scripts/replay_uploads.py --debug <qst hash>/<id>.zplay
+#   uv run python tests/run_replay_tests.py $PWD/.tmp/replay_uploads/<qst hash>/<id>-updated-main.zplay --show
 #
 # The exit code is non-zero if any replay fails under --assert, or under --update with
 # --only_known_good. A plain --update over every replay expects failures and exits 0.
@@ -61,7 +61,7 @@
 # replay must still pass, otherwise nothing is written: one that no longer passes is a
 # bug to investigate, not something to drop silently.
 #
-#   python scripts/replay_uploads.py --refresh_known_good [--only <key> ...]
+#   uv run python scripts/replay_uploads.py --refresh_known_good [--only <key> ...]
 #
 # To rebuild the list from scratch, run the command below and commit the resulting
 # json. New and re-uploaded replays are added, and failing ones dropped. A known
@@ -73,7 +73,7 @@
 # million frames of a replay are used (see max_frames), and nothing from where it sits
 # idle for half an hour (see max_idle_frames).
 #
-#   python scripts/replay_uploads.py --update --update_known_good
+#   uv run python scripts/replay_uploads.py --update --update_known_good
 #
 # .github/workflows/replay-uploads-update.yml does that once a week on Linux x64, in
 # shards (--shard), and opens a pull request with the result. A shard writes only
@@ -89,7 +89,7 @@
 # it to the rebuild above as --coverage_build_folder, or choose again for the list as
 # it is:
 #
-#   python scripts/replay_uploads.py --update_assert_frames --coverage_build_folder <folder>
+#   uv run python scripts/replay_uploads.py --update_assert_frames --coverage_build_folder <folder>
 #
 # A shard of the rebuild only writes what it measured, to
 # .tmp/replay_uploads_coverage.zip, since choosing takes every shard's.
@@ -1353,7 +1353,7 @@ def debug_replay(replay_path: Path):
     original_path = get_replay_path(key)
     if not original_path.exists():
         print(
-            f'{key} is not downloaded: run `python scripts/replay_uploads.py --update --only {key}` first'
+            f'{key} is not downloaded: run `uv run python scripts/replay_uploads.py --update --only {key}` first'
         )
         sys.exit(1)
 
@@ -1425,7 +1425,7 @@ def debug_replay(replay_path: Path):
 
     platform = common.get_release_platform()
     def rng_diff_command(path: Path, build: str):
-        return f'python scripts/replay_rng_diff.py {path} --a <build of {build} with -replay-rng-trace> --b build/Release --calls'
+        return f'uv run python scripts/replay_rng_diff.py {path} --a <build of {build} with -replay-rng-trace> --b build/Release --calls'
 
     # Bisect from the version it was recorded with (known good, from above) to the newest
     # build of the same branch. For a 2.55 replay, if the newest 2.55 release still plays it,
@@ -1512,7 +1512,7 @@ def debug_replay(replay_path: Path):
 
     print('\nTo see a compare report, run:')
     print(
-        f'  python tests/run_replay_tests.py --baseline_version {last_good_version} {debug_replay_path}'
+        f'  uv run python tests/run_replay_tests.py --baseline_version {last_good_version} {debug_replay_path}'
     )
     print('\nTo find where the two start to play differently, run:')
     print(f'  {rng_diff_command(debug_replay_path, last_good_version)}')

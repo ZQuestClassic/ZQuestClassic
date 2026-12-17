@@ -2,11 +2,11 @@
 #
 # To update the snapshot at tests/snapshots/zscript_database_expected.txt:
 #
-#   python tests/test_zscript_database.py --update
+#   uv run python tests/test_zscript_database.py --update
 #
 # or:
 #
-#   python tests/update_snapshots.py
+#   uv run python tests/update_snapshots.py
 #
 # To debug a particular script, just find it in `.tmp/test_zscript_database`.
 

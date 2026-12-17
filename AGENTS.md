@@ -85,17 +85,16 @@ cmake --build build_emscripten --config Release -t web
 
 ## Python
 
-The Python scripts and tests need the packages listed in `pyproject.toml` and locked in
-`uv.lock`. `uv sync` installs them into `.venv`; run scripts with that environment (activated,
-or via `uv run python ...`). Add or update packages with `uv add --group <dev|docs|api-server>`
-and `uv lock --upgrade-package <name>`, never by editing `uv.lock` by hand.
+Run the Python scripts and tests with `uv run`, which first installs the packages locked in
+`uv.lock`. Change those packages only with uv (see the Testing section of CONTRIBUTING.md),
+never by editing `uv.lock` by hand.
 
 ## Replays
 
 You can run a small, quick set of replays like this:
 
 ```bash
-python tests/run_replay_tests.py --filter playground --filter auto/ --filter z3 --filter misc --build_folder build/Release
+uv run python tests/run_replay_tests.py --filter playground --filter auto/ --filter z3 --filter misc --build_folder build/Release
 ```
 
 where the builder folder is a path to where the zplayer executable is.
@@ -151,6 +150,6 @@ Then run all 2.55 git/build/test commands from that worktree. The `build_255` fo
 
 Run `scripts/threads.py` to read a Discord thread conversation. The thread id is the last segment of the thread's URL - for example, to read https://discord.com/channels/876899628556091432/1529206920379105291 run:
 
-> python scripts/threads.py show 1529206920379105291
+> uv run python scripts/threads.py show 1529206920379105291
 
 The script needs the `discord.py` package, and a Discord bot token in either the `ZC_DISCORD_API_KEY` env var or a `~/.zc_discord_key` file (just the token).

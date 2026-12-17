@@ -17,7 +17,7 @@ DLL is Windows 8+ even when the function itself is older. If they are, add the p
 windows7_imports.txt. Otherwise, load it at runtime with GetProcAddress and list the workaround
 in docs/windows_support.md.
 
-    python scripts/check_windows_imports.py <package .zip or folder>
+    uv run python scripts/check_windows_imports.py <package .zip or folder>
 """
 
 import argparse

@@ -6,8 +6,8 @@
 # trace for every draw from the generator in that frame, so you can see which code drew
 # differently.
 #
-#   python scripts/replay_rng_diff.py path/to/replay.zplay --a build/Release --b 2.55.20
-#   python scripts/replay_rng_diff.py path/to/replay.zplay --a ../ZQuestClassic-2.55/build/Release --b build/Release --calls
+#   uv run python scripts/replay_rng_diff.py path/to/replay.zplay --a build/Release --b 2.55.20
+#   uv run python scripts/replay_rng_diff.py path/to/replay.zplay --a ../ZQuestClassic-2.55/build/Release --b build/Release --calls
 #
 # --a and --b take a build folder (the folder with zplayer in it) or a release version, which
 # is downloaded. A build only supports this if it has -replay-rng-trace: releases from before

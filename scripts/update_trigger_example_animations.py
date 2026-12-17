@@ -5,7 +5,7 @@
 #
 # Run it after changing the example quest or its replays:
 #
-#   python scripts/update_trigger_example_animations.py --build_folder build/Release
+#   uv run python scripts/update_trigger_example_animations.py --build_folder build/Release
 #
 # The animations are lossless animated WebP at the game's full 60 fps. That is much smaller
 # than GIF, which also can't time frames finer than 1/100 s.

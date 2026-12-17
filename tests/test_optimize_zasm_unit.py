@@ -3,11 +3,11 @@
 #
 # To update the snapshots:
 #
-#   python tests/test_optimize_zasm_unit.py --update
+#   uv run python tests/test_optimize_zasm_unit.py --update
 #
 # or:
 #
-#   python tests/update_snapshots.py
+#   uv run python tests/update_snapshots.py
 #
 # To add a new test, create a file in tests/optimize_zasm and paste some ZASM in it. You need to manually
 # adjust GOTO jumps, but other than that, just paste it, run the test, and the input will be normalized for you.

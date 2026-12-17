@@ -353,7 +353,7 @@ def add_rng_diff_commands(test_runs: list[ReplayTestResults]):
             b = rng_diff_build_arg(test_results, False)
             run.rng_diff_command = ' '.join(
                 [
-                    'python scripts/replay_rng_diff.py',
+                    'uv run python scripts/replay_rng_diff.py',
                     shlex.quote(replay_path),
                     '--a',
                     shlex.quote(a) if not a.startswith('<') else a,
@@ -543,7 +543,7 @@ def create_compare_report(
     if did_prune:
         run_ids = list(dict.fromkeys(t.workflow_run_id for t in test_runs))
         args = ' '.join(f'--workflow_run {id}' for id in run_ids)
-        cmd = f'python tests/compare_replays.py {args}'
+        cmd = f'uv run python tests/compare_replays.py {args}'
         msg = f'The full report was too large to upload, so it has been reduced. To see the full report run this command locally:\\n\\t{cmd}'
         js += f'\nconsole.log("{msg}")'
 

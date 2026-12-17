@@ -22,9 +22,9 @@ Replays are implemented in `replay.cpp`.
 
 The player emits `.zplay.result.txt` files when the replay system is active. This allows for external programs (our python test scripts) to poll the results as the program runs.
 
-The replays tests run in CI live in `tests/replays`, and can be run like this: `python3 tests/run_replay_tests.py --filter tests/replays/classic_1st/classic_1st.zplay`. The results are summarized in `.tmp/default/test_results.json`.
+The replays tests run in CI live in `tests/replays`, and can be run like this: `uv run python tests/run_replay_tests.py --filter tests/replays/classic_1st/classic_1st.zplay`. The results are summarized in `.tmp/default/test_results.json`.
 
-A local web app makes common usages simpler. To start, run: `python tests/replay_runner/server.py`.
+A local web app makes common usages simpler. To start, run: `uv run python tests/replay_runner/server.py`.
 
 The `run_test_workflow.py` script can be used to run replays in CI. It can take the results of `run_replay_tests.py` to run just the set of replays that are currently failing.
 
@@ -39,7 +39,7 @@ To check that this pipeline works end to end, `tests/run_compare_selftest.py` ru
 `scripts/replay_rng_diff.py` plays a replay with two builds (build folders or release versions) and reports the first frame where they differ, using the `-replay-rng-trace` zplayer flag: it prints the state of the default random number generator and the hero's position after every frame. With `--calls`, it then prints a stack trace for every draw from the generator in that frame (`-replay-rng-trace-calls <first>-<last>`), lined up between the two builds, which usually points right at the code that played differently:
 
 ```sh
-python scripts/replay_rng_diff.py path/to/replay.zplay --a ../ZQuestClassic-2.55/build/Release --b build/Release --calls
+uv run python scripts/replay_rng_diff.py path/to/replay.zplay --a ../ZQuestClassic-2.55/build/Release --b build/Release --calls
 ```
 
 A random number drawn differently shows up in the very frame it happens, long before the replay fails on a screen change, a graphical difference or an rng desync.
@@ -73,11 +73,10 @@ TODO: there's a lot more to say about how it actually works. replay versions, zp
 
 ## Test coverage
 
-- `uv sync` (installs gcovr - see [CONTRIBUTING.md](../CONTRIBUTING.md#testing))
 - `cmake -S . -B build -G 'Ninja Multi-Config'` (can skip if already configured a ninja multi-config build)
 - `cmake --build build --config Coverage -t zplayer zeditor zscript` (the auto test replays need the editor and compiler, to generate their quest)
-- `python tests/run_replay_tests.py --build_folder build/Coverage --replay --ci`
-- `bash tests/generate_coverage_report.sh`
+- `uv run python tests/run_replay_tests.py --build_folder build/Coverage --replay --ci`
+- `uv run bash tests/generate_coverage_report.sh`
 - `open tests/.coverage/report/index.html`
 
 The weekly report (`.github/workflows/coverage.yml`) also plays back the known good uploaded replays, each for the frames CI asserts.

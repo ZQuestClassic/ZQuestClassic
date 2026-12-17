@@ -12,16 +12,15 @@ Logs are written to `allegro.log`.
 
 ## Testing
 
-Our tests and scripts use Python (3.11.5+) and the packages listed in `pyproject.toml`. [Install uv](https://docs.astral.sh/uv/getting-started/installation/), then install the packages into a virtual env (`.venv`) and activate it:
+Our tests and scripts use Python and the packages listed in `pyproject.toml`. [Install uv](https://docs.astral.sh/uv/getting-started/installation/), which gets both for you, then run them with `uv run`, like the commands below:
 
 ```sh
-uv sync
-source .venv/bin/activate
+uv run python tests/run_replay_tests.py --help
 ```
 
-Run `uv sync` again whenever `uv.lock` changes. You can run `deactivate` to exit the virtual environment (or just close your terminal session). Instead of activating it, you can also prefix commands with `uv run`, like `uv run python tests/run_replay_tests.py`.
+`uv run` keeps a virtual env (`.venv`) in line with `uv.lock`, installing what's missing before running the command. `uv sync` does just that part. If you'd rather type `python`, activate the virtual env with `source .venv/bin/activate` (and run `uv sync` yourself after `uv.lock` changes).
 
-To add a package, run `uv add --group dev <package>` (or `--group docs` or `--group api-server`). To update the locked versions, run `uv lock --upgrade`.
+To add a package, run `uv add --group dev <package>` (or `--group docs` or `--group api-server`). To update the locked versions, run `uv lock --upgrade-package <package>` for one package, or `uv lock --upgrade` for all of them.
 
 ### Replays
 
@@ -29,11 +28,11 @@ We have hundreds of replay test files (`tests/replays/**/*.zplay`), which are te
 
 ```sh
 # runs a single replay test:
-python tests/run_replay_tests.py --filter tests/replays/classic_1st/classic_1st.zplay
+uv run python tests/run_replay_tests.py --filter tests/replays/classic_1st/classic_1st.zplay
 # equivalent to:
-python tests/run_replay_tests.py --filter classic_1st.zplay
+uv run python tests/run_replay_tests.py --filter classic_1st.zplay
 # or to run all classic_1st replays:
-python tests/run_replay_tests.py --filter classic_1st
+uv run python tests/run_replay_tests.py --filter classic_1st
 ```
 
 * by default this runs against `build/Release`, but you can configure which folder to use with `--build_folder`
@@ -45,18 +44,18 @@ We have a local webserver for running these replays from a browser, and for visu
 
 ### User uploaded replays
 
-Users can opt into uploading replays of the quests they play. Only replays for known quests in the database are uploaded. To download them for local use, run `python scripts/replay_uploads.py` (requires an auth key, ask Connor for one).
+Users can opt into uploading replays of the quests they play. Only replays for known quests in the database are uploaded. To download them for local use, run `uv run python scripts/replay_uploads.py` (requires an auth key, ask Connor for one).
 
 ### Python test suite
 
 Separate from the replay rests, we have a number of test files written in Python (`./tests/test_*.py`).
 
-* to run all of them: `python -m unittest discover tests`
-* to run a single one: `python tests/test_zplayer.py`
-* to run a single test inside one: `python tests/test_zeditor.py -k quick_assign`
-* by default, the most recently built build folder is used. Set the `BUILD_FOLDER` environment variable to use a specific folder: `BUILD_FOLDER=build/Debug python tests/test_zplayer.py`
+* to run all of them: `uv run python -m unittest discover tests`
+* to run a single one: `uv run python tests/test_zplayer.py`
+* to run a single test inside one: `uv run python tests/test_zeditor.py -k quick_assign`
+* by default, the most recently built build folder is used. Set the `BUILD_FOLDER` environment variable to use a specific folder: `BUILD_FOLDER=build/Debug uv run python tests/test_zplayer.py`
 
-Some tests validate against known good output - these are called snapshot tests. The known good output for these tests are kept in `tests/snapshots`. For example, `test_zscript.py` compiles many ZScript scripts and ensures the output of the compiler remains unchanged. If a code change modifies the output of one of these tests, you must update the snapshot results (either specifically with `python test_zscript.py --update`, or everything with `python tests/update_snapshots.py`). Be sure to visually confirm the change in output is expected.
+Some tests validate against known good output - these are called snapshot tests. The known good output for these tests are kept in `tests/snapshots`. For example, `test_zscript.py` compiles many ZScript scripts and ensures the output of the compiler remains unchanged. If a code change modifies the output of one of these tests, you must update the snapshot results (either specifically with `uv run python tests/test_zscript.py --update`, or everything with `uv run python tests/update_snapshots.py`). Be sure to visually confirm the change in output is expected.
 
 ### More on testing
 

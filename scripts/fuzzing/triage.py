@@ -1,7 +1,7 @@
 # Re-runs every crash in .tmp/fuzz/artifacts/<target>/ and groups them by where they crashed,
 # so each distinct bug shows up once. See docs/fuzzing.md.
 #
-#   python scripts/fuzzing/triage.py <target> [--show]
+#   uv run python scripts/fuzzing/triage.py <target> [--show]
 
 import argparse
 import os

@@ -6,7 +6,7 @@
 #     git config diff.lfs.textconv cat
 
 # Default usage runs all the replays in assert mode:
-#   python tests/run_replay_tests.py
+#   uv run python tests/run_replay_tests.py
 #
 # If any fail, a comparison report is generated for you.
 
@@ -16,13 +16,13 @@
 # When done recording, just do Quit from the system menu.
 
 # To run a specific test, run:
-#   python tests/run_replay_tests.py --filter classic_1st.zplay
+#   uv run python tests/run_replay_tests.py --filter classic_1st.zplay
 #
 # Add `--frame <frame #>` to run the test only up to the specified frame.
 # Instead of the command line, you can also use the ZC > Replay menu.
 
 # To run just the tests containing a substring, run:
-#   python tests/run_replay_tests.py --filter playground
+#   uv run python tests/run_replay_tests.py --filter playground
 #
 # The auto tests quest isn't checked in: it is generated with the build being tested
 # before any replay that uses it runs. See tests/lib/auto_tests_qst.py.
@@ -31,7 +31,7 @@
 # Instead of the command line, you can also use the ZC > Replay menu.
 
 # To update an existing replay test, run:
-#   python tests/run_replay_tests.py --filter test.zplay --update
+#   uv run python tests/run_replay_tests.py --filter test.zplay --update
 #
 # This will accept any new changes and write the new replay file to disk.
 # This is mostly likely only needed for when new calls to `replay_step_comment`
@@ -39,7 +39,7 @@
 # IMPORTANT: make sure you closely watch the new replay test. Ensure it still works!
 
 # To update an existing replay test for a single screen, run:
-#   python tests/run_replay_tests.py --filter test.zplay --update --frame 123
+#   uv run python tests/run_replay_tests.py --filter test.zplay --update --frame 123
 #
 # To determine the frame number, find the `scr=` comment for the portion of the replay
 # you want to re-record. Whatever its frame number is (the number after 'C'), add one
@@ -1206,7 +1206,7 @@ if batch_mode:
     if failing_batch_files:
         print('\nre-run a failing batch on its own with:')
         for f in failing_batch_files:
-            print(f'  python tests/run_replay_tests.py --replay-batch {f}')
+            print(f'  uv run python tests/run_replay_tests.py --replay-batch {f}')
 
 failing_replays = [r.name for r in test_results.runs[-1] if should_consider_failure(r)]
 if mode == 'assert':

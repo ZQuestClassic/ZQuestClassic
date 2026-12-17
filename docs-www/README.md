@@ -5,7 +5,7 @@ This folder contains the source code for docs.zquestclassic.com.
 ## Building
 
 1. Ensure the `zscript` target is already built
-2. Run `bash docs-www/update.sh` to both populate the `source/zscript` files (which are generated from binding files) and run the Sphinx  generator
+2. Run `uv run bash docs-www/update.sh` to both populate the `source/zscript` files (which are generated from binding files) and run the Sphinx  generator
 3. Find result at `docs-www/build/html`
 
 ## Adding a tutorial

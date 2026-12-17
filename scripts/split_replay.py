@@ -1,5 +1,5 @@
 # Splits a replay into individual replays at every point where the original hit init_game.
-#   python scripts/split_replay.py --replay tests/replays/nes_remastered.zplay --output-folder tests/replays/nes_remastered
+#   uv run python scripts/split_replay.py --replay tests/replays/nes_remastered.zplay --output-folder tests/replays/nes_remastered
 #
 # This helps break up really long replays which can be hard to debug when an assert fails really deep into it.
 # Until the day where we can generate arbitrary save states (probably at specific boundraries - like in loadscr),

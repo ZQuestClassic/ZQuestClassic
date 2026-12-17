@@ -4,7 +4,7 @@
 #
 # To run:
 #
-#   python tests/test_replay_uploads.py
+#   uv run python tests/test_replay_uploads.py
 
 import argparse
 import hashlib

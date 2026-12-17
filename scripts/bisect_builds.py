@@ -1,13 +1,13 @@
 # To run a bisect:
-#   python scripts/bisect_builds.py --good 2.55-alpha-108 --bad 2.55-alpha-109
-#   python scripts/bisect_builds.py --bad 2.55-alpha-108 --good 2.55-alpha-109
+#   uv run python scripts/bisect_builds.py --good 2.55-alpha-108 --bad 2.55-alpha-109
+#   uv run python scripts/bisect_builds.py --bad 2.55-alpha-108 --good 2.55-alpha-109
 #
 # You can automate running a command on each bisect script by giving the command after `--`, like this:
-#   python scripts/bisect_builds.py ... -- %zq
-#   python scripts/bisect_builds.py ... -- %zc -test "/absolute/path/to/quest.qst" 0 119
+#   uv run python scripts/bisect_builds.py ... -- %zq
+#   uv run python scripts/bisect_builds.py ... -- %zc -test "/absolute/path/to/quest.qst" 0 119
 #
 # The auto tests quest (tests/replays/auto/auto_tests.qst) is not checked in. To bisect with
-# it or its replays, generate it once with a local build first (python tests/lib/auto_tests_qst.py):
+# it or its replays, generate it once with a local build first (uv run python tests/lib/auto_tests_qst.py):
 # every revision then plays that same quest.
 #
 # Use the '--local_builds' flag to build additional commits locally. This will take much longer, so

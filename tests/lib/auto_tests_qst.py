@@ -16,7 +16,7 @@
 # run_replay_tests.py generates it before running any replay that uses it. To run
 # by hand:
 #
-#   python tests/lib/auto_tests_qst.py
+#   uv run python tests/lib/auto_tests_qst.py
 #
 # Don't edit the generated quest: it is overwritten the next time it is generated. Set up
 # what a test needs in the test, or in auto_tests_quest.zs.
@@ -301,7 +301,7 @@ def ensure(build_folder: Path | None = None, reuse=False) -> Path:
         if not QST_PATH.exists():
             raise Exception(
                 f'{_display(QST_PATH)} does not exist, so it cannot be reused. '
-                'Generate it first: python tests/lib/auto_tests_qst.py'
+                'Generate it first: uv run python tests/lib/auto_tests_qst.py'
             )
         print(f'using the existing {_display(QST_PATH)}')
         return QST_PATH

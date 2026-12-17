@@ -56,7 +56,7 @@ with paths **relative to the repo root**, run by `tests/test_replays.py::test_ba
 
 ## Workflow
 
-1. **Find a failing batch.** `python tests/run_replay_tests.py --batch
+1. **Find a failing batch.** `uv run python tests/run_replay_tests.py --batch
    --seed 6014 --frame 1000`. Copy the `failing_batch_NN.txt` files somewhere safe.
 
 2. **Find which replay actually fails.** `--replay-batch failing_batch_NN.txt`.

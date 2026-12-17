@@ -49,10 +49,10 @@ Usage:
 ------
     # Check for versioning issues. Exits 1 if a tag is missing, and 2 if there are only
     # warnings (problems that can come from main and 2.55 being out of step).
-    python3 scripts/lint_zscript_versions.py
+    uv run python scripts/lint_zscript_versions.py
 
     # Automatically fix missing tags
-    python3 scripts/lint_zscript_versions.py --fix
+    uv run python scripts/lint_zscript_versions.py --fix
 """
 
 import argparse

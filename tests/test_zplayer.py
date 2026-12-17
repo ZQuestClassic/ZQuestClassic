@@ -2,7 +2,7 @@
 #
 # To run:
 #
-#   python tests/test_zplayer.py
+#   uv run python tests/test_zplayer.py
 
 import json
 import os

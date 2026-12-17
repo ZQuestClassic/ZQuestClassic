@@ -16,7 +16,7 @@
 # and when it is done:
 #
 #   gh run download <run id> --pattern 'replays-*' --dir .tmp/replay_fps
-#   python tests/update_replay_fps.py .tmp/replay_fps
+#   uv run python tests/update_replay_fps.py .tmp/replay_fps
 #
 # Replays that the given results do not cover keep the speed they had.
 

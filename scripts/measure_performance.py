@@ -24,20 +24,20 @@ for measuring precompile cost, but too short to amortize it.
 
 Examples:
   # Full comparison (all three modes) over the default benchmarks.
-  python scripts/measure_performance.py
+  uv run python scripts/measure_performance.py
 
   # Just JIT vs interpreter, 3 runs each (medians reported).
-  python scripts/measure_performance.py --mode jit --mode nojit --runs 3
+  uv run python scripts/measure_performance.py --mode jit --mode nojit --runs 3
 
   # A custom subset of replays (substring match), a specific build.
-  python scripts/measure_performance.py --build_folder build/RelWithDebInfo \\
+  uv run python scripts/measure_performance.py --build_folder build/RelWithDebInfo \\
       --filter yuurand --filter z3
 
   # Only the maths benchmark, JIT vs no-JIT.
-  python scripts/measure_performance.py --no-replays --mode jit --mode nojit
+  uv run python scripts/measure_performance.py --no-replays --mode jit --mode nojit
 
   # Write per-run rows to a CSV for later analysis.
-  python scripts/measure_performance.py --csv .tmp/perf.csv
+  uv run python scripts/measure_performance.py --csv .tmp/perf.csv
 """
 
 import argparse

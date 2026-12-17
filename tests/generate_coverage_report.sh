@@ -10,7 +10,7 @@
 #
 # Then run instrumented binaries:
 #   cmake --build build --config Coverage --clean-first
-#   python tests/run_replay_tests.py --build_folder build/Coverage --replay --ci
+#   uv run python tests/run_replay_tests.py --build_folder build/Coverage --replay --ci
 
 set -e
 

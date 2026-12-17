@@ -27,7 +27,7 @@ static int hot_function_call_count_threshold;
 // Use with a tool like `find-first-fail`: https://gitlab.com/ole.tange/tangetools/-/blob/master/find-first-fail/find-first-fail
 // 1. Enable ENABLE_BISECT_TOOL below.
 // 2. Make a new script `tmp.sh` calling a failing replay (change to use the failing replay, but don't change --extra_args):
-//        python tests/run_replay_tests.py --filter stellar --frame 40000 --not_interactive --extra_args="-replay-fail-assert-instant -jit-precompile -jit-threads 0 -test-jit-bisect $1"
+//        uv run python tests/run_replay_tests.py --filter stellar --frame 40000 --not_interactive --extra_args="-replay-fail-assert-instant -jit-precompile -jit-threads 0 -test-jit-bisect $1"
 // 3. Run the bisect script (may need to increase the end range if script is large, as it is based on number of functions):
 //        bash ~/tools/find-first-fail.sh -s 0 -e 10000 -v -q bash tmp.sh
 // 4. For the number given, set `-test-jit-bisect` to that, and set a breakpoint

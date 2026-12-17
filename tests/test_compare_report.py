@@ -5,7 +5,7 @@
 #
 # To run:
 #
-#   python tests/test_compare_report.py
+#   uv run python tests/test_compare_report.py
 
 import json
 import os
@@ -385,7 +385,7 @@ class TestCompareReport(unittest.TestCase):
         # play differently; the builds are placeholders, since neither is a release.
         self.assertEqual(
             linux['desync.zplay']['rng_diff_command'],
-            'python scripts/replay_rng_diff.py tests/replays/desync.zplay'
+            'uv run python scripts/replay_rng_diff.py tests/replays/desync.zplay'
             ' --a <build of main 0123456789 (baseline)> --b <build of ref> --frame 110 --calls',
         )
         self.assertIsNone(linux['gfx.zplay']['rng_diff_command'])

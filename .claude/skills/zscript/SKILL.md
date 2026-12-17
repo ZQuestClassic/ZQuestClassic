@@ -81,10 +81,10 @@ build/Release/zplayer -headless -replay <file.zplay> -frame 0 \
 
 ```bash
 # Quick set (fast):
-python tests/run_replay_tests.py --filter playground --filter auto/ --filter z3 --filter misc --build_folder build/Release
+uv run python tests/run_replay_tests.py --filter playground --filter auto/ --filter z3 --filter misc --build_folder build/Release
 
 # A specific replay (pass an ABSOLUTE path; relative paths fail to load):
-python tests/run_replay_tests.py --build_folder build/Release "$PWD/tests/replays/auto/auto_bug_mod_int_min.zplay"
+uv run python tests/run_replay_tests.py --build_folder build/Release "$PWD/tests/replays/auto/auto_bug_mod_int_min.zplay"
 ```
 
 Useful flags: `--jit`/`--no-jit` (default jit on), `--optimize-zasm`/`--no-optimize-zasm`
@@ -103,8 +103,8 @@ Helpers: `Test::Init()`, `Test::End()`, `Test::AssertEqual(actual, expected)`,
 `Test::Assert(cond)`, `Test::Fail(msg)`. Assertion failures print and `Game->Exit()`.
 
 ```bash
-python tests/update_auto_script_tests.py          # generate auto.zs and auto_tests.qst, record/update replays
-python tests/update_auto_script_tests.py --test   # just run them, no update
+uv run python tests/update_auto_script_tests.py          # generate auto.zs and auto_tests.qst, record/update replays
+uv run python tests/update_auto_script_tests.py --test   # just run them, no update
 ```
 
 - This regenerates `auto_tests.qst`, so other auto replays may churn. That's expected
@@ -115,8 +115,8 @@ python tests/update_auto_script_tests.py --test   # just run them, no update
   `run_replay_tests.py` generates the quest before running auto replays. A test that
   needs more from the quest should set it up itself.
 - After adding a script you also need its compiler snapshot: run
-  `python tests/test_zscript.py --update TestZScript.test_zscript_compiler_expected_zasm`
-  (creates `<name>_expected.txt`), and `python tests/test_optimize_zasm.py --update`
+  `uv run python tests/test_zscript.py --update TestZScript.test_zscript_compiler_expected_zasm`
+  (creates `<name>_expected.txt`), and `uv run python tests/test_optimize_zasm.py --update`
   (optimizer stats in `tests/snapshots/optimize_zasm/auto_tests.txt` shift when a script
   is added).
 - See `tests/scripts/README.md`.
@@ -124,10 +124,10 @@ python tests/update_auto_script_tests.py --test   # just run them, no update
 ## Snapshot tests
 
 ```bash
-python tests/test_zscript.py --update          # compiler output per script (*_expected.txt) + more
-python tests/test_optimize_zasm.py --update    # optimizer stats (tests/snapshots/optimize_zasm/)
-python tests/test_jit.py --update              # JIT asm snapshots (tests/snapshots/jit/) — currently SKIPPED
-python tests/update_snapshots.py               # runs the snapshot updaters
+uv run python tests/test_zscript.py --update          # compiler output per script (*_expected.txt) + more
+uv run python tests/test_optimize_zasm.py --update    # optimizer stats (tests/snapshots/optimize_zasm/)
+uv run python tests/test_jit.py --update              # JIT asm snapshots (tests/snapshots/jit/) — currently SKIPPED
+uv run python tests/update_snapshots.py               # runs the snapshot updaters
 ```
 
 ## Recording a replay manually
@@ -177,7 +177,7 @@ Works for both native backends (x64 and a64). When a replay fails only under JIT
    comment above it documents an alternate find-first-fail workflow), rebuild zplayer.
 2. Binary-search `N`:
    ```bash
-   python tests/run_replay_tests.py --filter <replay> --no-optimize-zasm \
+   uv run python tests/run_replay_tests.py --filter <replay> --no-optimize-zasm \
      --extra_args="-jit-threads 0 -test-jit-bisect N"
    ```
    `-test-jit-bisect N` runs the first N functions interpreted and JIT-compiles the rest.
@@ -198,7 +198,7 @@ slow (~8 min/build), and some bug classes defeat bisection — read this before 
 # build the web engine (repackages packages/web; -t zplayer does NOT — stale-wasm trap)
 source ~/tools/emsdk/emsdk_env.sh && cmake --build build_emscripten --config Release -t web
 # run a replay (ABSOLUTE path required — /host/ maps to the real fs)
-python tests/run_replay_tests.py --build_folder build_emscripten/Release --frame 4000 "$ABS.zplay"
+uv run python tests/run_replay_tests.py --build_folder build_emscripten/Release --frame 4000 "$ABS.zplay"
 ```
 
 - **`--no-jit` is the correctness oracle.** If the replay passes with `--no-jit` (it almost

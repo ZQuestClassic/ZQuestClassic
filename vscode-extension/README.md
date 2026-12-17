@@ -90,7 +90,7 @@ npm run watch
 
 # To run tests (be sure the watch process is running if making changes):
 npm run test
-# or (from the root folder): python tests/test_zscript.py -- -k extension
+# or (from the root folder): uv run python tests/test_zscript.py -- -k extension
 ```
 
 Most of the interesting code is in `server.ts`. `syntaxes/` has grammar stuff.

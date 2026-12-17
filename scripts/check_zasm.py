@@ -4,7 +4,7 @@
 #
 # First, you should run these commands to populate `build/Release/zscript-debug/zasm`:
 #
-#   python scripts/run_for_every_qst.py --starting_index 235 ./build/Release/zplayer -extract-zasm %s
+#   uv run python scripts/run_for_every_qst.py --starting_index 235 ./build/Release/zplayer -extract-zasm %s
 #   find tests/replays -name '*.qst' -exec ./build/Release/zplayer -extract-zasm $PWD/{} \;
 
 import argparse

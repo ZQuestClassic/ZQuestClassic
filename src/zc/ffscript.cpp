@@ -10073,7 +10073,7 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 			// the frame and runs FFCs/enemies), so scripts run nested here - the path
 			// that exposed the web-JIT nested-script crash. To reach this loop:
 			//
-			// python tests/run_replay_tests.py --build_folder build_emscripten/Release --filter terror_of_necromancy_demo6_05_of_54.zplay
+			// uv run python tests/run_replay_tests.py --build_folder build_emscripten/Release --filter terror_of_necromancy_demo6_05_of_54.zplay
 			//
 			// Without jit_can_start_script() (nested scripts run interpreted) that run
 			// traps with "unreachable" around frame 7998.

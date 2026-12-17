@@ -1,8 +1,8 @@
-# python -m pip install git+ssh://git@github.com/connorjclark/zquest-data.git@2e9c43
+# uv pip install git+ssh://git@github.com/connorjclark/zquest-data.git@2e9c43
 
 # To update the files in docs folder:
-#   python scripts/analyze_quest_rules.py > docs/quest_database.md
-#   python scripts/analyze_quest_rules.py --no_compat > docs/quest_database_no_compat.md
+#   uv run python scripts/analyze_quest_rules.py > docs/quest_database.md
+#   uv run python scripts/analyze_quest_rules.py --no_compat > docs/quest_database_no_compat.md
 
 import argparse
 import logging

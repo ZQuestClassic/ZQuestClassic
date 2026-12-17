@@ -189,7 +189,7 @@ header version checks.
 - **The test replays.** Run the whole suite, not just the quick set:
 
   ```bash
-  python tests/run_replay_tests.py --build_folder build/Release
+  uv run python tests/run_replay_tests.py --build_folder build/Release
   ```
 
 - **The uploaded replays.** These are players' own replays, and they find what the tests miss:
@@ -198,7 +198,7 @@ header version checks.
   this way. See "Uploaded replays" in `infra/README.md`. Run them with:
 
   ```bash
-  python scripts/replay_uploads.py --assert --only_known_good --full_length --build_folder build/Release
+  uv run python scripts/replay_uploads.py --assert --only_known_good --full_length --build_folder build/Release
   ```
 
   Without `--full_length` each replay stops at the frame CI runs it to, and some are skipped.
@@ -313,7 +313,7 @@ In `releases/2.55`:
 4. Add the entry at the end of the Compat list in `src/dialog/quest_rules.cpp`.
 5. Regenerate `resources/include/bindings/qrs.zh` with `BUILD_FOLDER=$PWD/build/Release python3
    scripts/generate_qr_constants.py`. Then update `scopes_expected.txt` and `metadata_expected.txt`
-   with `python tests/test_zscript.py --update`.
+   with `uv run python tests/test_zscript.py --update`.
 6. Gate the behavior in the gameplay code, adding a replay check if a replay needs one.
 7. Write an auto test in `tests/scripts/auto` that sets the rule both ways with `Game->FFRules[]`
    and checks each behavior. Auto tests run in a quest in the current format, where every compat

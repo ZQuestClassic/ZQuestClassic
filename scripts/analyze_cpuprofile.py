@@ -1,8 +1,8 @@
 # Summarizes a V8 .cpuprofile (as written by web/tests/run_replay.js with
 # PROFILE=1): top functions by self time, with wasm frames grouped by module.
 #
-#   PROFILE=1 python tests/run_replay_tests.py --build_folder build_emscripten/Release <replay>
-#   python scripts/analyze_cpuprofile.py <test-results-dir>/0/<name>/profile.cpuprofile
+#   PROFILE=1 uv run python tests/run_replay_tests.py --build_folder build_emscripten/Release <replay>
+#   uv run python scripts/analyze_cpuprofile.py <test-results-dir>/0/<name>/profile.cpuprofile
 
 import argparse
 import collections

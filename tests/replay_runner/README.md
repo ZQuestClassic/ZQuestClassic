@@ -1,6 +1,6 @@
 # Replay Runner webapp
 
-Start with `python tests/replay_runner/server.py`
+Start with `uv run python tests/replay_runner/server.py`
 
 Open up a terminal, start this, and minimize the window. Keep it running while running any replays. If it closes, you'll lose whatever run it was doing. It can't resume.
 
@@ -12,4 +12,4 @@ When the replay finishes, there's a button for generating a compare report. just
 
 Press "Load" to view previous runs. Restarting the server doesn't lose anything here (or generated compare reports).
 
-Defaults to using build/Release to run replays. Can change by setting `BUILD_FOLDER` environment variable, like `BUILD_FOLDER=build/Debug python ...`
+Defaults to using build/Release to run replays. Can change by setting `BUILD_FOLDER` environment variable, like `BUILD_FOLDER=build/Debug uv run python ...`

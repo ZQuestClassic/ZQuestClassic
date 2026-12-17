@@ -17,8 +17,8 @@ a file with the same name next to the including file would shadow it.
 Existing violations are listed in EXCEPTIONS below. A violation not in that list fails the
 check, and so does an exception that no longer exists - delete it, so the list only shrinks.
 
-    python scripts/check_layering.py            # check
-    python scripts/check_layering.py --update   # rewrite EXCEPTIONS to the current violations
+    uv run python scripts/check_layering.py            # check
+    uv run python scripts/check_layering.py --update   # rewrite EXCEPTIONS to the current violations
 """
 
 import argparse
@@ -235,7 +235,7 @@ def main():
         print(f'src/{file}:{lineno}: includes {target}, but {reason}')
     if new:
         print(f'\n{len(new)} include(s) break the module layering (see the top of scripts/check_layering.py).')
-        print('Fix them, or if they are really needed, run `python scripts/check_layering.py --update`')
+        print('Fix them, or if they are really needed, run `uv run python scripts/check_layering.py --update`')
         print('to add them as exceptions.')
     for a in angled:
         print(a)
@@ -243,7 +243,7 @@ def main():
         print('\nThese exceptions no longer apply:')
         for v in stale:
             print(f'    {v}')
-        print('Run `python scripts/check_layering.py --update` to remove them.')
+        print('Run `uv run python scripts/check_layering.py --update` to remove them.')
     return 1 if new or stale or angled else 0
 
 

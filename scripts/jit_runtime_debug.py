@@ -2,7 +2,7 @@
 # of an instruction resulting in unexpected registers/stack.
 #
 # To debug a replay that is failing only in JIT, run:
-#   python scripts/jit_runtime_debug.py --replay_path tests/replays/stellar_seas_randomizer.zplay
+#   uv run python scripts/jit_runtime_debug.py --replay_path tests/replays/stellar_seas_randomizer.zplay
 
 import argparse
 import json

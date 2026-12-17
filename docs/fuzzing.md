@@ -22,7 +22,7 @@ Needs LLVM's clang (on macOS: `brew install llvm`; Apple's clang has no libFuzze
 
 ```sh
 bash scripts/fuzzing/build_fuzzer.sh      # build_fuzz/zplayer
-python3 scripts/fuzzing/create_corpus.py  # seed inputs from tests/, in .tmp/fuzz/seeds
+uv run python scripts/fuzzing/create_corpus.py  # seed inputs from tests/, in .tmp/fuzz/seeds
 bash scripts/fuzzing/run_fuzzer.sh qst 4  # 4 parallel jobs; extra args go to libFuzzer
 ```
 
@@ -49,7 +49,7 @@ MAX_LEN=262144 bash scripts/fuzzing/run_fuzzer.sh qst 4
 Then group the crashes by where they happen:
 
 ```sh
-python3 scripts/fuzzing/triage.py qst
+uv run python scripts/fuzzing/triage.py qst
 ```
 
 To reproduce one, run zplayer on it from the build folder (the target comes from an env var, as

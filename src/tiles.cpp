@@ -590,7 +590,7 @@ void unpack_tile(tiledata *buf, int32_t tile, int32_t flip, [[maybe_unused]] boo
 
     // This is only still here because of a crash during grabbing. See get_tile_bytes.
     // Disabled for player because it causes a flaky failure for:
-    //  python tests/run_replay_tests.py --filter freedom_in_chains --frame 143580
+    //  uv run python tests/run_replay_tests.py --filter freedom_in_chains --frame 143580
     // ...on mac only.
 #if IS_EDITOR
     if(tile==unpack_oldtile&&(flip&5)==(unpack_oldflip&5)&&unpack_oldnewtilebuf==buf[tile].data&&!force)

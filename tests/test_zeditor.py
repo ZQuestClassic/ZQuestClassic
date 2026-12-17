@@ -2,7 +2,7 @@
 #
 # To run:
 #
-#   python tests/test_zeditor.py
+#   uv run python tests/test_zeditor.py
 
 import concurrent.futures
 import json

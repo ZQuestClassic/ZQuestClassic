@@ -1,19 +1,19 @@
 // There are multiple tests that ensure the correctness of these optimizations:
 //
-// 1. python tests/test_optimize_zasm_unit.py
+// 1. uv run python tests/test_optimize_zasm_unit.py
 //
 //    Optimizes small synthetic snippets of ZASM, each saved as a snapshot test.
 //    See the files in tests/optimize_zasm and their expected values in tests/snapshots/optimize_zasm_unit
-//    To see all at once: python tests/test_optimize_zasm_unit.py --print
+//    To see all at once: uv run python tests/test_optimize_zasm_unit.py --print
 //
-// 2. python tests/test_optimize_zasm.py
+// 2. uv run python tests/test_optimize_zasm.py
 //
 //    Optimizes the scripts in all the quests in tests/replays, and creates a snapshot test for the summary
 //    of the optimizer
 //
 // 3. zplayer -test-zc will run a few unit tests, located in zasm_optimize_test.cpp.
 //
-// 4. python scripts/run_for_every_qst.py --starting_index 235 ./build/Debug/zplayer -extract-zasm %s -optimize-zasm -optimize-zasm-experimental 2>&1 | code -
+// 4. uv run python scripts/run_for_every_qst.py --starting_index 235 ./build/Debug/zplayer -extract-zasm %s -optimize-zasm -optimize-zasm-experimental 2>&1 | code -
 //
 //    Run in debug mode (for asserts) on every quest in the database.
 //
@@ -85,7 +85,7 @@ static void zasm_optimize_trace(fmt::format_string<Args...> s, Args&&... args)
 // Use with a tool like `find-first-fail`: https://gitlab.com/ole.tange/tangetools/-/blob/master/find-first-fail/find-first-fail
 // 1. Enable ENABLE_BISECT_TOOL below.
 // 2. Make a new script `tmp.sh` calling a failing replay:
-//        python tests/run_replay_tests.py --filter stellar --frame 40000 --extra_args="-replay-fail-assert-instant -test-bisect $1"
+//        uv run python tests/run_replay_tests.py --filter stellar --frame 40000 --extra_args="-replay-fail-assert-instant -test-bisect $1"
 // 3. Run the bisect script (may need to increase the end range up to 100000 or more):
 //        bash ~/tools/find-first-fail.sh -s 0 -e 10000 -v -q bash tmp.sh
 // 4. For the number given, set `-test-bisect` to that, and set a breakpoint

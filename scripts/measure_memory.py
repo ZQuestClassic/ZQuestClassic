@@ -17,17 +17,17 @@ Monitor reports as "Memory"), and the peak resident set size elsewhere. With
 
 Examples:
   # Measure the default quests with build/Release.
-  python scripts/measure_memory.py
+  uv run python scripts/measure_memory.py
 
   # Save a baseline, change something, rebuild, then compare against it.
-  python scripts/measure_memory.py --json .tmp/memory_before.json
-  python scripts/measure_memory.py --baseline .tmp/memory_before.json
+  uv run python scripts/measure_memory.py --json .tmp/memory_before.json
+  uv run python scripts/measure_memory.py --baseline .tmp/memory_before.json
 
   # Faster: cap every replay at 20000 frames, only the yuurand quest.
-  python scripts/measure_memory.py --max-frames 20000 --filter yuurand
+  uv run python scripts/measure_memory.py --max-frames 20000 --filter yuurand
 
   # Approximate a 1 GB device, where the JIT compile memory budget is ~32 MB.
-  python scripts/measure_memory.py --zplayer-args="-jit-compile-memory-budget-mb 32"
+  uv run python scripts/measure_memory.py --zplayer-args="-jit-compile-memory-budget-mb 32"
 """
 
 import argparse

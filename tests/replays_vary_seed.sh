@@ -6,14 +6,14 @@
 # up under specific batch orderings, so varying the seed increases coverage.
 #
 # Usage:
-#   tests/replays_vary_seed.sh N [extra run_replay_tests.py args...]
+#   uv run tests/replays_vary_seed.sh N [extra run_replay_tests.py args...]
 #
 # Examples:
-#   tests/replays_vary_seed.sh 10 --filter playground
-#   tests/replays_vary_seed.sh 5 --batch-size 6 --filter playground --filter misc
+#   uv run tests/replays_vary_seed.sh 10 --filter playground
+#   uv run tests/replays_vary_seed.sh 5 --batch-size 6 --filter playground --filter misc
 #
 # Stops at the first run that fails and exits non-zero. Reproduce that run with:
-#   python tests/run_replay_tests.py --batch --seed <SEED> ...
+#   uv run python tests/run_replay_tests.py --batch --seed <SEED> ...
 
 set -uo pipefail
 
@@ -35,7 +35,7 @@ for ((i = 1; i <= n; i++)); do
   if ! python "$runner" --batch --seed "$seed" "$@"; then
     echo ""
     echo "run $i/$n failed (seed $seed); stopping."
-    echo "reproduce with: python tests/run_replay_tests.py --batch --seed $seed $*"
+    echo "reproduce with: uv run python tests/run_replay_tests.py --batch --seed $seed $*"
     exit 1
   fi
 done

@@ -14,10 +14,10 @@
 # REPLAY_FAILURE_DISCORD_WEBHOOK are ignored).
 #
 # Examples:
-#   python tests/run_compare_selftest.py --repo connorjclark/ZeldaClassic --branch main
-#   python tests/run_compare_selftest.py --repo ZQuestClassic/ZQuestClassic --branch releases/2.55
+#   uv run python tests/run_compare_selftest.py --repo connorjclark/ZeldaClassic --branch main
+#   uv run python tests/run_compare_selftest.py --repo ZQuestClassic/ZQuestClassic --branch releases/2.55
 #   # Skip the dispatch and build a report for an existing failed CI or Test run:
-#   python tests/run_compare_selftest.py --repo ZQuestClassic/ZQuestClassic --run-id 123456789
+#   uv run python tests/run_compare_selftest.py --repo ZQuestClassic/ZQuestClassic --run-id 123456789
 
 import argparse
 import os
