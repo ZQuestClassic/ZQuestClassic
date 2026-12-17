@@ -59,6 +59,12 @@ LINKER_FLAGS=(
   # otherwise only on with ASSERTIONS) one thrown on a worker thread is logged as just
   # "Uncaught [object Object]".
   -s EXCEPTION_STACK_TRACES=1
+  # Binaryen otherwise inlines every function that has one caller, however big, making
+  # functions of 250+ KB. The browser compiles a function the first time it is called,
+  # all of it, so these caused a 20-50 ms hitch on the first frame of play (measured on
+  # an M5 Pro). The size is in Binaryen's IR nodes (about 2.5 bytes each). Smaller limits
+  # slowed down play.
+  -s BINARYEN_EXTRA_PASSES=--one-caller-inline-max-function-size=1000
   -s MINIFY_HTML=0
   -s ENVIRONMENT=web,worker
   -lidbfs.js
