@@ -517,7 +517,7 @@ int32_t read_one_old_subscreen(PACKFILE *f, subscreen_group* g, word s_version)
 					break;
 					
 				default:
-					temp_sub->d1 += itype_custom1 - ssiMAX;
+					temp_sub->d1 += itype_custom1 - int(ssiMAX);
 				}
 			}
 			
