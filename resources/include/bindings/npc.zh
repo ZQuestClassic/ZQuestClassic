@@ -258,11 +258,75 @@ enum BossPal
 	BPAL_FROZEN // Unused
 };
 
-// "special" walk flags.
+// The `walk_type` argument of the npc movement functions: changes what
+// blocks the npc.
+//
+// There are two sets of movement rules:
+//
+// - Scripted movement: [npc::Move], [npc::MoveAtAngle], [npc::MoveXY],
+//   [npc::CanMove] (the version taking `pxamnt`), [npc::CanMoveAtAngle],
+//   [npc::CanMoveXY] and [npc::CanPlace]. Solid objects (ex. solid ffcs)
+//   block the npc, unless noted below.
+// - Engine movement: [npc::NewDir], [npc::NewDir8], [npc::ConstantWalk],
+//   [npc::ConstantWalk8], [npc::VariableWalk], [npc::VariableWalk8],
+//   [npc::HaltingWalk], [npc::HaltingWalk8] and the array version of
+//   [npc::CanMove]. The walk functions use `walk_type` to decide which way
+//   the npc can go; the steps it then takes are not checked. Solid objects
+//   never block. If the npc has [MV_USE_SCRIPTED_MOVEMENT_ENGINE] set, each
+//   point is checked by the scripted movement rules instead.
+//
+// A value marked "Engine movement only" acts as [SPW_NONE] when a point is
+// checked by the scripted movement rules.
 enum NPCWalkType
 {
-	SPW_NONE, SPW_DOOR, SPW_CLIPRIGHT, SPW_FLOATER, SPW_TRAP, SPW_HALFSTEP, 
-	SPW_WATER, SPW_WIZZROBE, SPW_CLIPBOTTOMRIGHT
+	// Walks on the ground. Blocked by solid combos, pits, water, the screen
+	// edge, and No Enemies / No Ground Enemies combos and flags, unless the
+	// npc's [sprite::MoveFlags] say otherwise.
+	//
+	// With engine movement, walkable water only blocks if [qr_DROWN] is on,
+	// and the npc stays out of the 2 tile wide walls of a dungeon.
+	SPW_NONE,
+	// As [SPW_NONE], but in a dungeon the npc may step into the left and
+	// right walls, to walk through their doorways.
+	//
+	// Engine movement only.
+	SPW_DOOR,
+	// As [SPW_NONE], but for an npc 2 tiles wide (like a Dodongo): the npc
+	// only goes right if a 32 pixel wide npc could.
+	//
+	// Engine movement only, but this check still applies with
+	// [MV_USE_SCRIPTED_MOVEMENT_ENGINE].
+	SPW_CLIPRIGHT,
+	// Flies: ignores solid combos and solid objects. Blocked by No Fly Zone
+	// combos, combos set to block flying enemies, and the No Enemies flags.
+	// Pits and water block it unless its [sprite::MoveFlags] allow them. May
+	// go 8 pixels further up at the top of the screen. In a dungeon, stays
+	// out of the 2 tile wide walls.
+	SPW_FLOATER,
+	// Unused; the same as [SPW_NONE].
+	SPW_TRAP,
+	// As [SPW_NONE], but checks the 16x16 area at the npc's position rounded
+	// down to a multiple of 8 pixels, instead of the whole tile it is in. For
+	// npcs that move in half-tile steps.
+	//
+	// Engine movement only.
+	SPW_HALFSTEP,
+	// Checks the solidity of the bottom half of each tile, plus pits, the
+	// screen edge and dungeon walls. The No Enemies flags do not block, and
+	// neither do solid water combos unless [qr_NO_SOLID_SWIM] is on. The
+	// engine uses this for Traps.
+	//
+	// Engine movement only.
+	SPW_WATER,
+	// As [SPW_FLOATER], but not blocked by No Fly Zone combos, combos set to
+	// block flying enemies, or the No Enemies flags. With engine movement,
+	// water does not block it either, and it stays out of the 2 tile wide
+	// border on every screen, not just in dungeons.
+	SPW_WIZZROBE,
+	// As [SPW_NONE], but unless moving straight up or left, the npc is
+	// blocked by the bottom 48 pixels and the right 48 pixels of the screen.
+	// For npcs 2 tiles big. [npc::CanPlace] always checks this.
+	SPW_CLIPBOTTOMRIGHT
 };
 
 enum NPCMoveStatus
@@ -749,7 +813,9 @@ class npc {
 	//
 	// Uses an array literal for its args:
 	//
-	// { int rate, int homing, int special }
+	// { int rate, int homing, int walk_type }
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -764,7 +830,9 @@ class npc {
 	//
 	// Pass NULL as the pointer to run without args, or use:
 	//
-	// {int rate, int homing, int special}
+	// {int rate, int homing, int walk_type}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -775,7 +843,9 @@ class npc {
 
 	// As ConstantWalk(), but 8-directions.
 	//
-	// {int rate, int homing, int special}
+	// {int rate, int homing, int walk_type}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -786,7 +856,9 @@ class npc {
 
 	// Causes the npc to walk and occasionally change speed.
 	//
-	// {int rate, int homing, int special}
+	// {int rate, int homing, int walk_type}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -797,10 +869,12 @@ class npc {
 
 	// As VariableWalk(), but 8-directions.
 	//
-	// {int rate, int homing, int newclk, int special}
+	// {int rate, int homing, int newclk, int walk_type}
 	//
-	// {int rate, int homing, int newclk, int special, int dx1, int dy1, int
+	// {int rate, int homing, int newclk, int walk_type, int dx1, int dy1, int
 	// dx2, int dy2}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -811,7 +885,9 @@ class npc {
 
 	// Causes an npc to walk, and occasionally halt.
 	//
-	// {int rate, int homing, int special, int hrate, int haltcnt}
+	// {int rate, int homing, int walk_type, int hrate, int haltcnt}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -822,8 +898,10 @@ class npc {
 
 	// As HaltingWalk(), but 8-directions.
 	//
-	// {int newrate, int newhoming, int newclk, int special, int newhrate, int
+	// {int newrate, int newhoming, int newclk, int walk_type, int newhrate, int
 	// haltcnt}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -852,9 +930,11 @@ class npc {
 
 	// As NewDir(), but 8-directions.
 	//
-	// {int rate, int homing, int special}
+	// {int rate, int homing, int walk_type}
 	//
-	// {int rate, int homing, int special, int dx1, int dy1, int dx2, int dy2}
+	// {int rate, int homing, int walk_type, int dx1, int dy1, int dx2, int dy2}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @versionchanged 2.55.20 Did not work before this version. Recompile scripts to get the fix.
 	// @zasm
@@ -911,11 +991,13 @@ class npc {
 	//
 	// {int dir}: Dir only, should use the default step distance.
 	//
-	// {int dir, int special}
+	// {int dir, int walk_type}
 	//
-	// {int ndir, int step, int special}
+	// {int ndir, int step, int walk_type}
 	//
-	// {int ndir,int step,int special,int dx1,int dy1,int dx2,int dy2}
+	// {int ndir,int step,int walk_type,int dx1,int dy1,int dx2,int dy2}
+	//
+	// 'walk_type' is an [NPCWalkType]: what can block the npc.
 	//
 	// @zasm
 	//   POP D2
@@ -998,68 +1080,77 @@ class npc {
 	// Attempts to move the npc by 'pxamnt' pixels in the 'dir' direction,
 	// failing if it is blocked by something it cannot walk through.
 	//
+	// @param [NPCWalkType] walk_type - what can block the npc; for example,
+	// [SPW_FLOATER] for flying npcs.
 	// @zasm
 	//   POP D2
 	//   POP D3
 	//   POP D0
 	//   POP REFNPC
 	//   NPCMOVE
-	internal bool Move(int dir, int pxamnt, int special = 0);
+	internal bool Move(int dir, int pxamnt, int walk_type = 0);
 
 	// Attempts to move the npc by 'pxamnt' pixels in the 'degrees' angle,
 	// failing if it is blocked by something it cannot walk through.
 	//
+	// @param [NPCWalkType] walk_type - what can block the npc; for example,
+	// [SPW_FLOATER] for flying npcs.
 	// @zasm
 	//   POP D2
 	//   POP D3
 	//   POP D0
 	//   POP REFNPC
 	//   NPCMOVEANGLE
-	internal bool MoveAtAngle(int degrees, int pxamnt, int special = 0);
+	internal bool MoveAtAngle(int degrees, int pxamnt, int walk_type = 0);
 
 	// Attempts to move the npc by 'dx' in the x direction and 'dy' in the y
 	// direction, failing if it is blocked by something it cannot walk through.
 	//
+	// @param [NPCWalkType] walk_type - what can block the npc; for example,
+	// [SPW_FLOATER] for flying npcs.
 	// @zasm
 	//   POP D2
 	//   POP D3
 	//   POP D0
 	//   POP REFNPC
 	//   NPCMOVEXY
-	internal bool MoveXY(int dx, int dy, int special = 0);
+	internal bool MoveXY(int dx, int dy, int walk_type = 0);
 
-	// Attempts to move the npc by 'pxamnt' pixels in the 'dir' direction,
-	// failing if it is blocked by something it cannot walk through.
+	// Returns true if [Move] would succeed, without moving the npc.
 	//
+	// @param [NPCWalkType] walk_type - what can block the npc; for example,
+	// [SPW_FLOATER] for flying npcs.
 	// @zasm
 	//   POP D2
 	//   POP D3
 	//   POP D0
 	//   POP REFNPC
 	//   NPCCANMOVEDIR
-	internal bool CanMove(int dir, int pxamnt, int special = 0);
+	internal bool CanMove(int dir, int pxamnt, int walk_type = 0);
 
-	// Attempts to move the npc by 'pxamnt' pixels in the 'degrees' angle,
-	// failing if it is blocked by something it cannot walk through.
+	// Returns true if [MoveAtAngle] would succeed, without moving the npc.
 	//
+	// @param [NPCWalkType] walk_type - what can block the npc; for example,
+	// [SPW_FLOATER] for flying npcs.
 	// @zasm
 	//   POP D2
 	//   POP D3
 	//   POP D0
 	//   POP REFNPC
 	//   NPCCANMOVEANGLE
-	internal bool CanMoveAtAngle(int degrees, int pxamnt, int special = 0);
+	internal bool CanMoveAtAngle(int degrees, int pxamnt, int walk_type = 0);
 
-	// Attempts to move the npc by 'dx' in the x direction and 'dy' in the y
-	// direction, failing if it is blocked by something it cannot walk through.
+	// Returns true if [MoveXY] would succeed, without moving the npc.
 	//
+	// @param [NPCWalkType] walk_type - what can block the npc; for example,
+	// [SPW_FLOATER] for flying npcs.
 	// @zasm
 	//   POP D2
 	//   POP D3
 	//   POP D0
 	//   POP REFNPC
 	//   NPCCANMOVEXY
-	internal bool CanMoveXY(int dx, int dy, int special = 0);
+	internal bool CanMoveXY(int dx, int dy, int walk_type = 0);
 
 	// Checks if the npc could be arbitrarily placed (teleported) at 'nx,ny'.
 	//
@@ -1075,11 +1166,12 @@ class npc {
 	//
 	// Returns true if the npc could be placed successfully, false otherwise.
 	//
-	// @param [NPCWalkType] special - for example, [SPW_FLOATER] for flying enemies
+	// @param [NPCWalkType] walk_type - what can block the npc; for example,
+	// [SPW_FLOATER] for flying npcs.
 	// @zasm
 	//   NPCCANPLACE
 	//   POPARGS D5 0.0007
-	internal bool CanPlace(int nx, int ny, int special = SPW_NONE,
+	internal bool CanPlace(int nx, int ny, int walk_type = SPW_NONE,
 						   bool knockback = false, int nw = -1, int nh = -1);
 
 	// This returns true if the npc is currently in a flicker frame (either
