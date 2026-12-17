@@ -3,6 +3,8 @@ Some prerequisites to building from source:
 - CMake (3.29 or later)
 - For Windows: Visual Studio 2022 (version 17.3 or later)
 - For macOS: Xcode 15 or later
+- Python 3 (the build runs a few scripts)
+- (optional) [uv](https://docs.astral.sh/uv/getting-started/installation/), to install the Python packages the tests and other scripts need: run `uv sync` in the checkout (see [CONTRIBUTING.md](../CONTRIBUTING.md#testing)). Build folders configured after that `.venv` exists use its Python (an existing one keeps the Python it found, until you run `cmake -U PYTHON build`).
 
 # Configuring the build
 
