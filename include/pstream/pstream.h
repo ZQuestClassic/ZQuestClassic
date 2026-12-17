@@ -81,8 +81,12 @@ namespace redi
     static const pmode newpg   = std::ios_base::trunc;
 
   protected:
-    enum { bufsz = 32 };  ///< Size of pstreambuf buffers.
-    enum { pbsz  = 2 };   ///< Number of putback characters kept.
+    // local edit - not two anonymous enums, so that `bufsz - pbsz` is not
+    // arithmetic between different enumeration types (deprecated in C++20).
+    // enum { bufsz = 32 };  ///< Size of pstreambuf buffers.
+    // enum { pbsz  = 2 };   ///< Number of putback characters kept.
+    static constexpr int bufsz = 32;  ///< Size of pstreambuf buffers.
+    static constexpr int pbsz  = 2;   ///< Number of putback characters kept.
 
 #if __cplusplus >= 201103L
     template<typename T>
