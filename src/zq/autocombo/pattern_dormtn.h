@@ -6,16 +6,14 @@
 
 namespace AutoPattern
 {
-	enum
-	{
-		TOP = 0x100,
-		RIM = 0x200,
-		BASE = 0x400,
-		HALF = 0x800,
-		OUTERCORNER = 0x1000,
-		SOUTHUPPER = 0x2000,
-		SIDE = 0x4000
-	};
+	// Flags combined with the direction flags (U, D, ...) in apcombo::connflags.
+	constexpr uint32_t TOP = 0x100;
+	constexpr uint32_t RIM = 0x200;
+	constexpr uint32_t BASE = 0x400;
+	constexpr uint32_t HALF = 0x800;
+	constexpr uint32_t OUTERCORNER = 0x1000;
+	constexpr uint32_t SOUTHUPPER = 0x2000;
+	constexpr uint32_t SIDE = 0x4000;
 
 	class dor_face;
 
