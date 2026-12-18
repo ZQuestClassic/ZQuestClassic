@@ -30,6 +30,7 @@
 #include <chrono>
 #include <csetjmp>
 #include <csignal>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <pthread.h>
@@ -76,6 +77,11 @@ static int fuzz_callback(const uint8_t* data, size_t size)
 				pthread_kill(fuzzing_thread, SIGALRM);
 		}
 	}).detach();
+	// libFuzzer calls exit() itself when it is done, so mark the app as exiting the way quitting
+	// the game does: global objects check that in their destructors (ex: mirror_portal releasing
+	// script objects, which may be destroyed already). This runs before them, as it is
+	// registered after they were constructed.
+	std::atexit(set_is_exiting);
 	exit(LLVMFuzzerRunDriver(argc, argv, fuzz_callback));
 }
 
