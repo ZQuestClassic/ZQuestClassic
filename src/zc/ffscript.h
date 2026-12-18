@@ -949,6 +949,7 @@ ffcdata* ResolveFFCWithID(ffc_id_t id);
 ffcdata *ResolveFFC(int32_t ffcref);
 sprite* ResolveBaseSprite(int32_t uid);
 item* ResolveItemSprite(int32_t uid);
+weapon* ResolveWeaponSprite(int32_t uid, const char* name);
 enemy* ResolveNpc(int32_t uid);
 
 // Defines for script flags

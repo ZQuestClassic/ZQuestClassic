@@ -948,6 +948,11 @@ item* ResolveItemSprite(int32_t uid)
 	return ResolveSprite<item>(uid, "item");
 }
 
+weapon* ResolveWeaponSprite(int32_t uid, const char* name)
+{
+	return ResolveSprite<weapon>(uid, name);
+}
+
 enemy* ResolveNpc(int32_t uid)
 {
 	return ResolveSprite<enemy>(uid, "npc");
@@ -1029,71 +1034,6 @@ dword get_combo_from_trigger_ref(dword ref)
 ///------------------------------------------------//
 //           Pointer Handling Functions          //
 ///------------------------------------------------//
-
-//LWeapon Helper
-class LwpnH : public SH
-{
-
-public:
-	
-
-	static int32_t loadWeapon(const int32_t uid)
-	{
-		tempweapon = ResolveSprite<weapon>(uid, "lweapon");
-		if (!tempweapon)
-			return _InvalidSpriteUID;
-		
-		return _NoError;
-	}
-	
-	static INLINE weapon *getWeapon()
-	{
-		return tempweapon;
-	}
-	
-	static INLINE void clearTemp()
-	{
-		tempweapon = NULL;
-	}
-	
-private:
-
-	static weapon *tempweapon;
-};
-
-weapon *LwpnH::tempweapon = NULL;
-
-//EWeapon Helper
-class EwpnH : public SH
-{
-
-public:
-	
-	static int32_t loadWeapon(const int32_t uid)
-	{
-		tempweapon = ResolveSprite<weapon>(uid, "eweapon");
-		if (!tempweapon)
-			return _InvalidSpriteUID;
-		
-		return _NoError;
-	}
-	
-	static INLINE weapon *getWeapon()
-	{
-		return tempweapon;
-	}
-	
-	static INLINE void clearTemp()
-	{
-		tempweapon = NULL;
-	}
-	
-private:
-
-	static weapon *tempweapon;
-};
-
-weapon *EwpnH::tempweapon = NULL;
 
 void clearScriptHelperData()
 {

@@ -3,7 +3,9 @@
 class ffcdata;
 struct ffc_handle_t;
 
-#include "ffc.h"
+// Not "ffc.h": MSVC also looks for that next to each file that includes
+// this one, and finds zc/scripting/types/ffc.h for the files in there.
+#include "../ffc.h"
 #include <array>
 #include <cstddef>
 #include <vector>

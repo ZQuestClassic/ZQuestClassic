@@ -13,6 +13,27 @@ extern int32_t sarg1;
 extern int32_t sarg2;
 extern int32_t sarg3;
 
+weapon* EwpnH::tempweapon = nullptr;
+
+int32_t EwpnH::loadWeapon(const int32_t uid)
+{
+	tempweapon = ResolveWeaponSprite(uid, "eweapon");
+	if (!tempweapon)
+		return _InvalidSpriteUID;
+
+	return _NoError;
+}
+
+weapon* EwpnH::getWeapon()
+{
+	return tempweapon;
+}
+
+void EwpnH::clearTemp()
+{
+	tempweapon = nullptr;
+}
+
 int32_t eweapon_get_register(int32_t reg)
 {
 	if (reg == SPRITEMAXEWPN)
