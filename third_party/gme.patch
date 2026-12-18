@@ -10,13 +10,17 @@ chip's time on, so later writes went back in time (Vgm_Emu_Impl.cpp). And
 a loop with no delay in it never moved time on, so playback never returned
 (Vgm_Emu_Impl.cpp). Not reported upstream yet.
 
+Also fixes NSF playback that all but stopped: code that ran into memory with
+nothing mapped skipped through it one byte at a time without moving time
+on (Nsf_Emu.cpp). Found by fuzzing, not reported upstream yet.
+
 Also makes the FDS (Famicom Disk System) RAM area at $8000-DFFF writable
 for NSF playback. gme 0.6.6 maps that area, but drops writes to it. Taken
 from https://github.com/libgme/game-music-emu/pull/167, which upstream
 closed in favor of https://github.com/libgme/game-music-emu/pull/134.
 
 diff --git a/gme/Nsf_Emu.cpp b/gme/Nsf_Emu.cpp
-index 812504c..2585cd5 100644
+index 812504c..cb153c2 100644
 --- a/gme/Nsf_Emu.cpp
 +++ b/gme/Nsf_Emu.cpp
 @@ -593,6 +593,17 @@ void Nsf_Emu::cpu_write_misc( nes_addr_t addr, int data )
@@ -37,6 +41,25 @@ index 812504c..2585cd5 100644
  	}
  	#endif
  
+@@ -696,12 +707,18 @@ blargg_err_t Nsf_Emu::run_clocks( blip_time_t& duration, int )
+ 	{
+ 		nes_time_t end = min( (blip_time_t) next_play, duration );
+ 		end = min( end, time() + 32767 ); // allows CPU to use 16-bit time delta
++		nes_time_t start = time();
+ 		if ( cpu::run( end ) )
+ 		{
+ 			if ( r.pc != badop_addr )
+ 			{
+ 				set_warning( "Emulation error (illegal instruction)" );
+ 				r.pc++;
++				// Memory with nothing mapped reads as an illegal instruction that takes no time,
++				// so code that runs into it could skip through it for a very long time without
++				// moving time on. Count each one skipped like this as a NOP.
++				if ( time() == start )
++					set_time( start + 2 );
+ 			}
+ 			else
+ 			{
 diff --git a/gme/Vgm_Emu.cpp b/gme/Vgm_Emu.cpp
 index a5e5e27..d79df26 100644
 --- a/gme/Vgm_Emu.cpp
