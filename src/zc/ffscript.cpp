@@ -11196,11 +11196,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				FFScript::do_loadbitmapid(true);
 				break;
 			
-			//functions
-			case CREATEPALDATA:
-				FFCore.do_create_paldata(); break;
-			case CREATEPALDATACLR:
-				FFCore.do_create_paldata_clr(); break;
 			case MIXCLR:
 				FFCore.do_mix_clr(); break;
 			case CREATERGBHEX:
@@ -11211,58 +11206,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				FFCore.do_convert_from_rgb(); break;
 			case CONVERTTORGB:
 				FFCore.do_convert_to_rgb(); break;
-			case PALDATALOADLEVEL:
-				FFCore.do_paldata_load_level(); break;
-			case PALDATALOADSPRITE:
-				FFCore.do_paldata_load_sprite(); break;
-			case PALDATALOADMAIN:
-				FFCore.do_paldata_load_main(); break;
-			case PALDATALOADCYCLE:
-				FFCore.do_paldata_load_cycle(); break;
-			case PALDATALOADBITMAP:
-				FFCore.do_paldata_load_bitmap(); break;
-			case PALDATAWRITELEVEL:
-				FFCore.do_paldata_write_level(); break;
-			case PALDATAWRITELEVELCS:
-				FFCore.do_paldata_write_levelcset(); break;
-			case PALDATAWRITESPRITE:
-				FFCore.do_paldata_write_sprite(); break;
-			case PALDATAWRITESPRITECS:
-				FFCore.do_paldata_write_spritecset(); break;
-			case PALDATAWRITEMAIN:
-				FFCore.do_paldata_write_main(); break;
-			case PALDATAWRITEMAINCS:
-				FFCore.do_paldata_write_maincset(); break;
-			case PALDATAWRITECYCLE:
-				FFCore.do_paldata_write_cycle(); break;
-			case PALDATAWRITECYCLECS:
-				FFCore.do_paldata_write_cyclecset(); break;
-			case PALDATAVALIDCLR:
-				FFCore.do_paldata_colorvalid(); break;
-			case PALDATACLEARCLR:
-				FFCore.do_paldata_clearcolor(); break;
-			case PALDATACLEARCSET:
-				FFCore.do_paldata_clearcset(); break;
-			case PALDATAMIX:
-				FFCore.do_paldata_mix(); break;
-			case PALDATAMIXCS:
-				FFCore.do_paldata_mixcset(); break;
-			case PALDATACOPY:
-				FFCore.do_paldata_copy(); break;
-			case PALDATACOPYCSET:
-				FFCore.do_paldata_copycset(); break;
-			case PALDATAFREE:
-				if (user_paldata* pd = checkPalData(GET_REF(paldataref), true))
-				{
-					free_script_object(pd->id);
-				}
-				break;
-			case PALDATAOWN:
-				if (user_paldata* pd = checkPalData(GET_REF(paldataref), false))
-				{
-					own_script_object(pd, type, i);
-				}
-				break;
 			case GAME_CREATE_MESSAGE:
 				FFScript::do_createmessagedata();
 				break;

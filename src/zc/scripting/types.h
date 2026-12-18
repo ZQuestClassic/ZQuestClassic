@@ -32,6 +32,7 @@
 #include "zc/scripting/types/musicdata.h"
 #include "zc/scripting/types/npc.h"
 #include "zc/scripting/types/npcdata.h"
+#include "zc/scripting/types/paldata.h"
 #include "zc/scripting/types/portal.h"
 #include "zc/scripting/types/randgen.h"
 #include "zc/scripting/types/region.h"
@@ -85,6 +86,7 @@ enum class EngineSubsystem : uint8_t
 	musicdata,
 	npc,
 	npcdata,
+	paldata,
 	portal,
 	randgen,
 	region,

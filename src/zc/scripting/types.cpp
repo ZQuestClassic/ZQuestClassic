@@ -1666,6 +1666,32 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SWITCHNPC:
 			return EngineSubsystem::npc;
 
+		case CREATEPALDATA:
+		case CREATEPALDATACLR:
+		case PALDATACLEARCLR:
+		case PALDATACLEARCSET:
+		case PALDATACOPY:
+		case PALDATACOPYCSET:
+		case PALDATAFREE:
+		case PALDATALOADBITMAP:
+		case PALDATALOADCYCLE:
+		case PALDATALOADLEVEL:
+		case PALDATALOADMAIN:
+		case PALDATALOADSPRITE:
+		case PALDATAMIX:
+		case PALDATAMIXCS:
+		case PALDATAOWN:
+		case PALDATAVALIDCLR:
+		case PALDATAWRITECYCLE:
+		case PALDATAWRITECYCLECS:
+		case PALDATAWRITELEVEL:
+		case PALDATAWRITELEVELCS:
+		case PALDATAWRITEMAIN:
+		case PALDATAWRITEMAINCS:
+		case PALDATAWRITESPRITE:
+		case PALDATAWRITESPRITECS:
+			return EngineSubsystem::paldata;
+
 		case PORTALREMOVE:
 		case PORTALUSESPRITE:
 			return EngineSubsystem::portal;
@@ -1817,6 +1843,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::messagedata: return messagedata_run_command(command);
 		case EngineSubsystem::musicdata: return musicdata_run_command(command);
 		case EngineSubsystem::npc: return npc_run_command(command);
+		case EngineSubsystem::paldata: return paldata_run_command(command);
 		case EngineSubsystem::portal: return portal_run_command(command);
 		case EngineSubsystem::randgen: return randgen_run_command(command);
 		case EngineSubsystem::savedportal: return savedportal_run_command(command);
