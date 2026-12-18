@@ -211,31 +211,8 @@ ZC_FORCE_INLINE void scripting_engine_set_register(int32_t reg, int32_t value)
 	ZASM_NOTREACHED();
 }
 
-// TODO: replace cascading code with a routing table (like above), and move all commands to files in types/
-ZC_FORCE_INLINE std::optional<int32_t> scripting_engine_run_command(word command)
-{
-	if (auto r = user_object_run_command(command))
-		return *r;
-	if (auto r = itemsprite_run_command(command))
-		return *r;
-	if (auto r = game_run_command(command))
-		return *r;
-	if (auto r = npc_run_command(command))
-		return *r;
-	if (auto r = file_run_command(command))
-		return *r;
-	if (auto r = savemenu_run_command(command))
-		return *r;
-	if (auto r = directory_run_command(command))
-		return *r;
-	if (auto r = websocket_run_command(command))
-		return *r;
-	if (auto r = musicdata_run_command(command))
-		return *r;
-	if (auto r = weapondata_run_command(command))
-		return *r;
-	if (auto r = viewport_run_command(command))
-		return *r;
+// TODO: move all commands to files in types/
 
-	return std::nullopt;
-}
+// Runs a command handled by a file in types/, or returns nullopt if none handles it. Each such
+// command must be in getEngineSubsystemForCommand (zc/scripting/types.cpp).
+std::optional<int32_t> scripting_engine_run_command(word command);
