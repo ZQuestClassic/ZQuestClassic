@@ -29,6 +29,7 @@
 #include "zc/scripting/types/mapdata.h"
 #include "zc/scripting/types/messagedata.h"
 #include "zc/scripting/types/misc.h"
+#include "zc/scripting/types/module.h"
 #include "zc/scripting/types/musicdata.h"
 #include "zc/scripting/types/npc.h"
 #include "zc/scripting/types/npcdata.h"
@@ -84,6 +85,7 @@ enum class EngineSubsystem : uint8_t
 	mapdata,
 	messagedata,
 	misc,
+	module,
 	musicdata,
 	npc,
 	npcdata,

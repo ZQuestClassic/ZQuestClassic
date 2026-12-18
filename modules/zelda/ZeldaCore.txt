@@ -77,6 +77,7 @@ src/zc/scripting/types/lweapon.cpp
 src/zc/scripting/types/mapdata.cpp
 src/zc/scripting/types/messagedata.cpp
 src/zc/scripting/types/misc.cpp
+src/zc/scripting/types/module.cpp
 src/zc/scripting/types/musicdata.cpp
 src/zc/scripting/types/npc.cpp
 src/zc/scripting/types/npcdata.cpp

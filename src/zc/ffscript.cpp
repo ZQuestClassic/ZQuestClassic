@@ -12111,27 +12111,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			case ROUND: do_round(); break;
 			case ROUNDAWAY: do_roundaway(); break;
 			
-			//Module
-			case MODULEGETIC:
-			{
-				int32_t buf_pointer = SH::get_arg(sarg1, false);
-				int32_t element = SH::get_arg(sarg2, false) / 10000;
-				
-				if ( ((unsigned)element) > 511 )
-				{
-					Z_scripterrlog("Illegal itemclass supplied to ZInfo->GetItemClass().\nLegal values are 1 to 511.\n");
-				}
-				else
-				{
-					char buffer[256] = {0};
-					strcpy(buffer,ZI.getItemClassName(element));
-					buffer[255] = '\0';
-					ArrayH::setArray(buf_pointer, buffer);
-				}
-			
-				break;
-			}
-			
 			//}
 			case LOADSAVEMENU:
 			{
