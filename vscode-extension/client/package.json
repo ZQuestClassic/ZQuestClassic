@@ -8,7 +8,7 @@
 		"vscode": "^1.75.0"
 	},
 	"dependencies": {
-		"glob": "^15.0.3",
+		"glob": "^15.0.8",
 		"vscode-languageclient": "^9.0.1"
 	},
 	"devDependencies": {
