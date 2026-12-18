@@ -1685,6 +1685,76 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case RUNGENFRZSCR:
 			return EngineSubsystem::genericdata;
 
+		case ARRAYCOPY:
+		case ATOI:
+		case ATOI2:
+		case ATOL:
+		case CLEARTILER:
+		case CLEARTILEV:
+		case COMBO_ADJUST:
+		case COMBO_AT:
+		case CONVERTCASE:
+		case COPYTILERR:
+		case COPYTILERV:
+		case COPYTILEVR:
+		case COPYTILEVV:
+		case FLIPROTTILERR:
+		case FLIPROTTILERV:
+		case FLIPROTTILEVR:
+		case FLIPROTTILEVV:
+		case GETRTCTIMER:
+		case ILEN:
+		case ILEN2:
+		case ITOA:
+		case ITOACAT:
+		case LOWERTOUPPER:
+		case OVERLAYTILERR:
+		case OVERLAYTILERV:
+		case OVERLAYTILEVR:
+		case OVERLAYTILEVV:
+		case PRINTFA:
+		case PRINTFV:
+		case PRINTFVARG:
+		case REMCHR2:
+		case SHIFTTILERR:
+		case SHIFTTILERV:
+		case SHIFTTILEVR:
+		case SHIFTTILEVV:
+		case SPRINTFA:
+		case SPRINTFV:
+		case SPRINTFVARG:
+		case STRCAT:
+		case STRCHR:
+		case STRCSPN:
+		case STRINGCOMPARE:
+		case STRINGCOPY:
+		case STRINGICOMPARE:
+		case STRINGNCOMPARE:
+		case STRINGNICOMPARE:
+		case STRRCHR:
+		case STRSPN:
+		case STRSTR:
+		case SWAPTILERR:
+		case SWAPTILERV:
+		case SWAPTILEVR:
+		case SWAPTILEVV:
+		case TRACE2R:
+		case TRACE2V:
+		case TRACE3:
+		case TRACE4:
+		case TRACE5:
+		case TRACE6:
+		case TRACELR:
+		case TRACER:
+		case TRACEV:
+		case UPPERTOLOWER:
+		case XLEN:
+		case XLEN2:
+		case XTOA:
+		case XTOI:
+		case XTOI2:
+			return EngineSubsystem::global;
+
 		case CLEARTINT:
 		case CONVERTFROMRGB:
 		case CONVERTTORGB:
@@ -1969,6 +2039,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::file: return file_run_command(command);
 		case EngineSubsystem::game: return game_run_command(command);
 		case EngineSubsystem::genericdata: return genericdata_run_command(command);
+		case EngineSubsystem::global: return global_run_command(command);
 		case EngineSubsystem::graphics: return graphics_run_command(command);
 		case EngineSubsystem::itemdata: return itemdata_run_command(command);
 		case EngineSubsystem::itemsprite: return itemsprite_run_command(command);
