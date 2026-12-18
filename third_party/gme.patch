@@ -1,27 +1,45 @@
-Fixes out-of-bounds reads in VGM files, found by fuzzing (scripts/fuzzing).
-The data and loop offsets in a VGM header could point outside of the file
-where long is 32 bits (Vgm_Emu.cpp). For the same reason, a data block's
-size or a PCM seek's offset could move the reader before the data
-(Vgm_Emu_Impl.cpp). And when scanning for the FM chips at load, a file
-could end in the middle of a data block, or the block's size could move the
-reader outside of the file (Vgm_Emu_Impl.cpp). And a file could write to a
-second PSG chip that its header doesn't enable, which never moved that
-chip's time on, so later writes went back in time (Vgm_Emu_Impl.cpp). And
-a loop with no delay in it never moved time on, so playback never returned
-(Vgm_Emu_Impl.cpp). Not reported upstream yet.
+Fixes found by fuzzing (scripts/fuzzing), not reported upstream yet:
 
-Also fixes NSF playback that all but stopped: code that ran into memory with
-nothing mapped skipped through it one byte at a time without moving time
-on (Nsf_Emu.cpp). And in GBS, the return address pushed when calling the
-init and play routines could reach the sound chip, when the stack is in its
-registers, at an earlier time than its last write (Gbs_Emu.cpp). Found by
-fuzzing, not reported upstream yet.
+- VGM: the data and loop offsets in the header could point outside of the
+  file where long is 32 bits (Vgm_Emu.cpp).
+- VGM: for the same reason, a data block's size or a PCM seek's offset
+  could move the reader before the data (Vgm_Emu_Impl.cpp).
+- VGM: when scanning for the FM chips at load, a file could end in the
+  middle of a data block, or the block's size could move the reader outside
+  of the file (Vgm_Emu_Impl.cpp).
+- VGM: writes to a second PSG chip that the header doesn't enable never
+  moved that chip's time on, so later writes went back in time
+  (Vgm_Emu_Impl.cpp).
+- VGM: a loop with no delay in it never moved time on, so playback never
+  returned (Vgm_Emu_Impl.cpp).
+- NSF: code that ran into memory with nothing mapped skipped through it one
+  byte at a time without moving time on, so playback all but stopped
+  (Nsf_Emu.cpp).
+- GBS: the return address pushed when calling the init and play routines
+  could reach the sound chip, when the stack is in its registers, at an
+  earlier time than its last write (Gbs_Emu.cpp).
+- GBS: a call near the top of memory pushed a return address past $FFFF,
+  whose high byte didn't fit in a byte (Gb_Cpu.cpp).
 
 Also makes the FDS (Famicom Disk System) RAM area at $8000-DFFF writable
 for NSF playback. gme 0.6.6 maps that area, but drops writes to it. Taken
 from https://github.com/libgme/game-music-emu/pull/167, which upstream
 closed in favor of https://github.com/libgme/game-music-emu/pull/134.
 
+diff --git a/gme/Gb_Cpu.cpp b/gme/Gb_Cpu.cpp
+index 686d239..d676782 100644
+--- a/gme/Gb_Cpu.cpp
++++ b/gme/Gb_Cpu.cpp
+@@ -281,7 +281,8 @@ loop:
+ 		pc = GET_ADDR();
+ 	push:
+ 		sp = (sp - 1) & 0xFFFF;
+-		WRITE( sp, data >> 8 );
++		// pc can go past $FFFF (to be caught after the run), so keep the high byte a byte
++		WRITE( sp, (data >> 8) & 0xFF );
+ 		sp = (sp - 1) & 0xFFFF;
+ 		WRITE( sp, data & 0xFF );
+ 		goto loop;
 diff --git a/gme/Gbs_Emu.cpp b/gme/Gbs_Emu.cpp
 index dd8aeb6..4239267 100644
 --- a/gme/Gbs_Emu.cpp
