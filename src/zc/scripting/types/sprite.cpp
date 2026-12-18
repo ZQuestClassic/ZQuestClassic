@@ -10,11 +10,20 @@
 #include "zc/maps.h"
 #include "hero_tiles.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
+#include "zc/scripting/script_object.h"
+#include "zc/scripting/types/bitmap.h"
+#include "zc/scripting/types/directory.h"
+#include "zc/scripting/types/file.h"
+#include "zc/scripting/types/stack.h"
 #include "zc/scripting/zasm_check.h"
 
 #include <cstdint>
+#include <optional>
 
 extern refInfo *ri;
+extern int32_t sarg1;
+extern int32_t sarg2;
 
 static bool is_player(int ref)
 {
@@ -1043,3 +1052,90 @@ static ArrayRegistrar SPRITE_MOVE_FLAGS_registrar(SPRITE_MOVE_FLAGS, []{
 	impl.setMul10000(true);
 	return &impl;
 }());
+
+std::optional<int32_t> sprite_run_command(word command)
+{
+	switch (command)
+	{
+		case OBJ_OWN_BITMAP:
+		{
+			int bmpid = get_register(sarg1);
+			if(FFCore.isSystemBitref(bmpid))
+				break; //Don't attempt to own system bitmaps!
+			user_bitmap* b = checkBitmap(bmpid, false);
+			if(!b) break;
+			ScriptType own_type = (ScriptType)sarg2;
+			sprite* own_sprite = get_own_sprite(own_type);
+			own_script_object(b, own_sprite);
+			break;
+		}
+
+		case OBJ_OWN_PALDATA:
+		{
+			int palid = get_register(sarg1);
+			user_paldata* pd = checkPalData(palid, false);
+			if(!pd) break;
+			ScriptType own_type = (ScriptType)sarg2;
+			sprite* own_sprite = get_own_sprite(own_type);
+			own_script_object(pd, own_sprite);
+			break;
+		}
+
+		case OBJ_OWN_FILE:
+		{
+			int fileid = get_register(sarg1);
+			user_file* f = checkFile(fileid, false);
+			if(!f) break;
+			ScriptType own_type = (ScriptType)sarg2;
+			sprite* own_sprite = get_own_sprite(own_type);
+			own_script_object(f, own_sprite);
+			break;
+		}
+
+		case OBJ_OWN_DIR:
+		{
+			int dirid = get_register(sarg1);
+			user_dir* dr = checkDir(dirid, false);
+			if(!dr) break;
+			ScriptType own_type = (ScriptType)sarg2;
+			sprite* own_sprite = get_own_sprite(own_type);
+			own_script_object(dr, own_sprite);
+			break;
+		}
+
+		case OBJ_OWN_STACK:
+		{
+			int stackid = get_register(sarg1);
+			user_stack* st = checkStack(stackid, false);
+			if(!st) break;
+			ScriptType own_type = (ScriptType)sarg2;
+			sprite* own_sprite = get_own_sprite(own_type);
+			own_script_object(st, own_sprite);
+			break;
+		}
+
+		case OBJ_OWN_RNG:
+		{
+			int rngid = get_register(sarg1);
+			user_rng* r = checkRNG(rngid, false);
+			if(!r) break;
+			ScriptType own_type = (ScriptType)sarg2;
+			sprite* own_sprite = get_own_sprite(own_type);
+			own_script_object(r, own_sprite);
+			break;
+		}
+
+		case OBJ_OWN_ARRAY:
+		{
+			int arrid = get_register(sarg1);
+			ScriptType own_type = (ScriptType)sarg2;
+			sprite* own_sprite = get_own_sprite(own_type);
+			do_own_array(arrid, own_sprite);
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
