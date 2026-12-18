@@ -2006,6 +2006,102 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SAVEMENU_SWAP_OPT:
 			return EngineSubsystem::savemenu;
 
+		case ARCR:
+		case BITMAPEXR:
+		case BITMAPR:
+		case BMPDRAWSTRINGR2:
+		case CIRCLER:
+		case CLEARSPRITESR:
+		case CLEARSPRITESV:
+		case CLOSEWIPE:
+		case CLOSEWIPESHAPE:
+		case COMBOARRAYR:
+		case COMBOBLIT:
+		case CREATEEWEAPONR:
+		case CREATEEWEAPONV:
+		case CREATEITEMR:
+		case CREATEITEMV:
+		case CREATELWEAPONR:
+		case CREATELWEAPONV:
+		case CREATENPCR:
+		case CREATENPCV:
+		case CREATEPORTAL:
+		case DRAWCHARR:
+		case DRAWCOMBOCLOAKEDR:
+		case DRAWCOMBOR:
+		case DRAWINTR:
+		case DRAWLAYERR:
+		case DRAWLIGHT_CIRCLE:
+		case DRAWLIGHT_CONE:
+		case DRAWLIGHT_SQUARE:
+		case DRAWMAPDATA:
+		case DRAWMINITILE:
+		case DRAWSCREENR:
+		case DRAWSTRINGR:
+		case DRAWSTRINGR2:
+		case DRAWTILECLOAKEDR:
+		case DRAWTILER:
+		case ELLIPSE2:
+		case ELLIPSER:
+		case FASTCOMBOR:
+		case FASTTILER:
+		case FLOODFILL:
+		case FRAMER:
+		case GETSIDEWARPDMAP:
+		case GETSIDEWARPSCR:
+		case GETSIDEWARPTYPE:
+		case GETTILEWARPDMAP:
+		case GETTILEWARPSCR:
+		case GETTILEWARPTYPE:
+		case ISSOLID:
+		case ISSOLIDLAYER:
+		case LAYERMAP:
+		case LAYERSCREEN:
+		case LINER:
+		case LINESARRAY:
+		case LOADEWEAPONR:
+		case LOADEWEAPONV:
+		case LOADITEMR:
+		case LOADITEMV:
+		case LOADLWEAPONBYSUID:
+		case LOADLWEAPONR:
+		case LOADLWEAPONV:
+		case LOADNPCBYSUID:
+		case LOADNPCR:
+		case LOADNPCV:
+		case LOADPORTAL:
+		case LOADWEAPONCBYSUID:
+		case LOAD_FFC:
+		case LOAD_FFC_2:
+		case MSGSTRR:
+		case MSGSTRV:
+		case OPENWIPE:
+		case OPENWIPESHAPE:
+		case PIXELARRAYR:
+		case POLYGONR:
+		case PUTPIXELR:
+		case QUAD3DR:
+		case QUADR:
+		case RECTR:
+		case REGION_TRIGGER_SECRETS:
+		case SCREENDOSPAWN:
+		case SCRTRIGGERCOMBO:
+		case SCRTRIGGERCOMBO2:
+		case SECRETS:
+		case SETRENDERTARGET:
+		case SETSIDEWARP:
+		case SETTILEWARP:
+		case SPLINER:
+		case TILEARRAYR:
+		case TILEBLIT:
+		case TRIANGLE3DR:
+		case TRIANGLER:
+		case WAVYIN:
+		case WAVYOUT:
+		case ZAPIN:
+		case ZAPOUT:
+			return EngineSubsystem::screendata;
+
 		case OBJ_OWN_ARRAY:
 		case OBJ_OWN_BITMAP:
 		case OBJ_OWN_DIR:
@@ -2139,6 +2235,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::randgen: return randgen_run_command(command);
 		case EngineSubsystem::savedportal: return savedportal_run_command(command);
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);
+		case EngineSubsystem::screendata: return screendata_run_command(command);
 		case EngineSubsystem::sprite: return sprite_run_command(command);
 		case EngineSubsystem::stack: return stack_run_command(command);
 		case EngineSubsystem::subscreendata: return subscreendata_run_command(command);

@@ -2,21 +2,29 @@
 
 #include "base/check.h"
 #include "components/zasm/defines.h"
+#include "drawing.h"
+#include "particles.h"
+#include "zc/combo_trigger_log.h"
+#include "zc/combos.h"
 #include "zc/ffscript.h"
 #include "zc/guys.h"
 #include "zc/maps.h"
 #include "zc/rendertarget.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
 #include "zc/scripting/types/musicdata.h"
 #include "zc/scripting/zasm_check.h"
 #include "zc/zc_sys.h"
 #include "zc/zscriptversion.h"
 #include "zc/scripting/script_object.h"
 
+#include <optional>
+
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
 extern int32_t sarg3;
+extern char *guy_string[];
 
 int32_t screendata_get_register(int32_t reg)
 {
@@ -1396,3 +1404,927 @@ static ArrayRegistrar SCREEN_FFCS_registrar(SCREEN_FFCS, []{
 	impl.setReadOnly();
 	return &impl;
 }());
+
+void do_issolid()
+{
+	int32_t x = int32_t(GET_D(rINDEX) / 10000);
+	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
+	
+	set_register(sarg1, (_walkflag(x, y, 1) ? 10000 : 0));
+}
+
+void do_issolid_layer()
+{
+	int32_t x = int32_t(GET_D(rINDEX) / 10000);
+	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
+	int32_t layer = int32_t(GET_D(rEXP1) / 10000);
+
+	if(BC::checkBounds(layer, 0, 6) != SH::_NoError)
+	{
+		set_register(sarg1,10000);
+	}
+	else
+	{
+		set_register(sarg1, (_walkflag_layer(x, y, layer - 1, 1)) ? 10000 : 0);
+	}
+}
+
+void do_setsidewarp()
+{
+	int32_t warp   = SH::read_stack(ri->sp + 3) / 10000;
+	int32_t scrn = SH::read_stack(ri->sp + 2) / 10000;
+	int32_t dmap   = SH::read_stack(ri->sp + 1) / 10000;
+	int32_t type   = SH::read_stack(ri->sp + 0) / 10000;
+	
+	current_zasm_extra_context = "warp";
+	if (BC::checkBounds(warp, 0, 3) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "screen";
+	if (BC::checkBounds(scrn, -1, 0x87) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "dmap";
+	if (BC::checkBounds(dmap, -1, MAXDMAPS - 1) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "type";
+	if (BC::checkBounds(type, -1, wtMAX - 1) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "";
+	
+	mapscr* scr = get_script_screen();
+		
+	if(scrn > -1)
+		scr->sidewarpscr[warp] = scrn;
+		
+	if(dmap > -1)
+		scr->sidewarpdmap[warp] = dmap;
+		
+	if(type > -1)
+		scr->sidewarptype[warp] = type;
+}
+
+void do_settilewarp()
+{
+	int32_t warp   = SH::read_stack(ri->sp + 3) / 10000;
+	int32_t scrn = SH::read_stack(ri->sp + 2) / 10000;
+	int32_t dmap   = SH::read_stack(ri->sp + 1) / 10000;
+	int32_t type   = SH::read_stack(ri->sp + 0) / 10000;
+
+	current_zasm_extra_context = "warp";
+	if (BC::checkBounds(warp, 0, 3) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "screen";
+	if (BC::checkBounds(scrn, -1, 0x87) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "dmap";
+	if (BC::checkBounds(dmap, -1, MAXDMAPS - 1) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "type";
+	if (BC::checkBounds(type, -1, wtMAX - 1) != SH::_NoError)
+		return;
+
+	current_zasm_extra_context = "";
+
+	mapscr* scr = get_script_screen();
+		
+	if(scrn > -1)
+		scr->tilewarpscr[warp] = scrn;
+		
+	if(dmap > -1)
+		scr->tilewarpdmap[warp] = dmap;
+		
+	if(type > -1)
+		scr->tilewarptype[warp] = type;
+}
+
+void do_getsidewarpdmap(const bool v)
+{
+	int32_t warp = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkBounds(warp, 0, 3) != SH::_NoError)
+	{
+		set_register(sarg1, -10000);
+		return;
+	}
+	
+	set_register(sarg1, get_script_screen()->sidewarpdmap[warp]*10000);
+}
+
+void do_getsidewarpscr(const bool v)
+{
+	int32_t warp = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkBounds(warp, 0, 3) != SH::_NoError)
+	{
+		set_register(sarg1, -10000);
+		return;
+	}
+	
+	set_register(sarg1, get_script_screen()->sidewarpscr[warp]*10000);
+}
+
+void do_getsidewarptype(const bool v)
+{
+	int32_t warp = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkBounds(warp, 0, 3) != SH::_NoError)
+	{
+		set_register(sarg1, -10000);
+		return;
+	}
+	
+	set_register(sarg1, get_script_screen()->sidewarptype[warp]*10000);
+}
+
+void do_gettilewarpdmap(const bool v)
+{
+	int32_t warp = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkBounds(warp, 0, 3) != SH::_NoError)
+	{
+		set_register(sarg1, -10000);
+		return;
+	}
+	
+	set_register(sarg1, get_script_screen()->tilewarpdmap[warp]*10000);
+}
+
+void do_gettilewarpscr(const bool v)
+{
+	int32_t warp = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkBounds(warp, 0, 3) != SH::_NoError)
+	{
+		set_register(sarg1, -10000);
+		return;
+	}
+	
+	set_register(sarg1, get_script_screen()->tilewarpscr[warp]*10000);
+}
+
+void do_gettilewarptype(const bool v)
+{
+	int32_t warp = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkBounds(warp, 0, 3) != SH::_NoError)
+	{
+		set_register(sarg1, -10000);
+		return;
+	}
+	
+	set_register(sarg1, get_script_screen()->tilewarptype[warp]*10000);
+}
+
+void do_layerscreen()
+{
+	int32_t layer = (get_register(sarg2) / 10000) - 1;
+	mapscr* scr = get_script_screen();
+	
+	if(BC::checkBounds(layer, 0, 5) != SH::_NoError || scr->layermap[layer] == 0)
+		set_register(sarg1, -10000);
+	else
+		set_register(sarg1, scr->layerscreen[layer] * 10000);
+}
+
+void do_layermap()
+{
+	int32_t layer = (get_register(sarg2) / 10000) - 1;
+	mapscr* scr = get_script_screen();
+	
+	if(BC::checkBounds(layer, 0, 5) != SH::_NoError || scr->layermap[layer] == 0)
+		set_register(sarg1, -10000);
+	else
+		set_register(sarg1, scr->layermap[layer] * 10000);
+}
+
+void do_triggersecrets(int screen)
+{
+	if (!is_in_current_region(screen))
+	{
+		scripting_log_error_with_context("Must be given a screen in the current region. got: {}", screen);
+		return;
+	}
+
+	// A region can have a screen that doesn't exist, which has no secrets to trigger.
+	if (!get_scr(screen)->is_valid())
+		return;
+
+	trigger_secrets_for_screen(TriggerSource::Script, screen, false);
+}
+
+void do_clearsprites(const bool v)
+{
+	int32_t spritelist = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkBounds(spritelist, 0, 5) != SH::_NoError)
+		return;
+		
+	switch(spritelist)
+	{
+		case 0:
+			guys.clear();
+			break;
+			
+		case 1:
+			items.clear();
+			break;
+			
+		case 2:
+			Ewpns.clear();
+			break;
+			
+		case 3:
+			Lwpns.clear();
+			Hero.reset_hookshot();
+			break;
+			
+		case 4:
+			decorations.clear();
+			break;
+			
+		case 5:
+			particles.clear();
+			break;
+	}
+}
+
+void do_loadlweapon(const bool v)
+{
+	int32_t index = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkLWeaponIndex(index) != SH::_NoError)
+		ri->lwpnref() = 0; //MAX_DWORD; //Now NULL
+	else
+	{
+		ri->lwpnref() = Lwpns.spr(index)->getUID();
+		// This is too trivial to log. -L
+	}
+}
+
+void do_loadeweapon(const bool v)
+{
+	int32_t index = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkEWeaponIndex(index) != SH::_NoError)
+		ri->ewpnref() = 0; //MAX_DWORD; //Now NULL
+	else
+	{
+		ri->ewpnref() = Ewpns.spr(index)->getUID();
+	}
+}
+
+void do_loaditem(const bool v)
+{
+	int32_t index = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkItemIndex(index) != SH::_NoError)
+		ri->itemref() = 0; //MAX_DWORD; //Now NULL
+	else
+	{
+		ri->itemref() = items.spr(index)->getUID();
+	}
+}
+
+void do_loadnpc(const bool v)
+{
+	int32_t index = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkGuyIndex(index) != SH::_NoError)
+		ri->npcref() = 0; // MAX_DWORD;
+	else
+	{
+		ri->npcref() = guys.spr(index)->getUID();
+	}
+}
+
+// The screen a sprite a script creates is spawned on. Scripts can set the screen ref to anything,
+// but consumers of screen_spawned need it to be a loaded screen (see SPRITE_SPAWN_SCREEN).
+static int script_spawn_screen()
+{
+	int screen = ri->screenref();
+	if (is_in_current_region(screen))
+		return screen;
+
+	scripting_log_error_with_context("Invalid screen {}: screen is not in the current region", screen);
+	return cur_screen;
+}
+
+void do_createlweapon(const bool v)
+{
+	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkWeaponID(ID) != SH::_NoError)
+		return;
+	
+	if ( Lwpns.has_space() )
+	{
+		(void)Lwpns.add
+		(
+			new weapon
+			(
+				(zfix)0, /*X*/
+				(zfix)0, /*Y*/
+				(zfix)0, /*Z*/
+				ID,	 /*id*/
+				0,	 /*type*/
+				0,	 /*power*/
+				0,	 /*dir*/
+				-1,	 /*Parentid*/
+				Hero.getUID(), /*prntid*/
+				false,	 /*isdummy*/
+				1,	 /*script_gen*/
+				1,  /*islwpn*/
+				(ID==wWind?1:0)  /*special*/
+			)
+		);
+		weapon *w = (weapon*)Lwpns.spr(Lwpns.Count()-1); //last created
+		ri->lwpnref() = w->getUID();
+		w->screen_spawned = script_spawn_screen();
+		w->ScriptGenerated = 1;
+		w->isLWeapon = 1;
+		if(ID == wWind) w->specialinfo = 1;
+		Z_eventlog("Script created lweapon %d with UID = %u\n", ID, ri->lwpnref());
+	}
+	else
+	{
+		ri->lwpnref() = 0; // Now NULL
+		Z_scripterrlog("Couldn't create lweapon %d, screen lweapon limit reached\n", ID);
+	}
+}
+
+void do_createeweapon(const bool v)
+{
+	int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	if (ID >= wMax && replay_is_active() && replay_get_meta_str("qst") == "terror_of_necromancy_demo5.qst")
+		ID = wScript10;
+		
+	if(BC::checkWeaponID(ID) != SH::_NoError)
+		return;
+		
+	if ( Ewpns.has_space() )
+	{
+		addEwpn(0, 0, 0, ID, 0, 0, 0, -1,1); //Param 9 marks it as script-generated.
+		if( ID > wEnemyWeapons || ( ID >= wScript1 && ID <= wScript10) )
+		{
+			weapon *w = (weapon*)Ewpns.spr(Ewpns.Count()-1); //last created
+			w->screen_spawned = script_spawn_screen();
+			w->ScriptGenerated = 1;
+			w->isLWeapon = 0;
+			ri->ewpnref() = w->getUID();
+			Z_eventlog("Script created eweapon %d with UID = %u\n", ID, ri->ewpnref());
+		}
+		else
+		{
+			Z_scripterrlog("Couldn't create eweapon: Invalid ID/Type (%d) specified.\n", ID);
+			return;
+		}
+	}
+	else
+	{
+		ri->ewpnref() = 0;
+		Z_scripterrlog("Couldn't create eweapon %d, screen eweapon limit reached\n", ID);
+	}
+}
+
+void do_createitem(const bool v)
+{
+	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkItemID(ID) != SH::_NoError)
+		return;
+
+	if ( items.has_space() )
+	{
+		additem(0, (get_qr(qr_NOITEMOFFSET) ? 1: 0), ID, ipBIGRANGE);
+		sprite* item = items.spr(items.Count() - 1);
+		item->screen_spawned = script_spawn_screen();
+		ri->itemref() = item->getUID();
+		Z_eventlog("Script created item \"%s\" with UID = %u\n", itemsbuf.get(ID).name.c_str(), ri->itemref());
+	}
+	else
+	{
+		ri->itemref() = 0;
+		Z_scripterrlog("Couldn't create item \"%s\", screen item limit reached\n", itemsbuf.get(ID).name.c_str());
+	}
+}
+
+void do_createnpc(const bool v)
+{
+	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkGuyID(ID) != SH::_NoError)
+		return;
+		
+	//If we make a segmented enemy there'll be more than one sprite created
+	int spawn_screen = script_spawn_screen();
+	word numcreated = addenemy(spawn_screen, 0, 0, ID, -10);
+	
+	if(numcreated == 0)
+	{
+		ri->npcref() = 0;
+		Z_scripterrlog("Couldn't create NPC \"%s\", screen NPC limit reached\n", guy_string[ID]);
+	}
+	else
+	{
+		word index = guys.Count() - numcreated; //Get the main enemy, not a segment
+		ri->npcref() = guys.spr(index)->getUID();
+		
+		for(; index<guys.Count(); index++)
+		{
+			enemy* e = ((enemy*)guys.spr(index));
+			e->script_spawned = true;
+			e->screen_spawned = spawn_screen;
+		}
+			
+		Z_eventlog("Script created NPC \"%s\" with UID = %u\n", guy_string[ID], ri->npcref());
+	}
+}
+
+void do_message(const bool v)
+{
+	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkMessage(ID) != SH::_NoError)
+		return;
+		
+	if(ID == 0)
+	{
+		msgstr::dismiss();
+		blockpath = false;
+		Hero.finishedmsg();
+	}
+	else
+		msgstr::do_new(get_script_screen(), ID);
+}
+
+void do_set_rendertarget(bool)
+{
+	int32_t target = int32_t(SH::read_stack(ri->sp) / 10000);
+	zscriptDrawingRenderTarget->SetCurrentRenderTarget(target);
+}
+
+std::optional<int32_t> screendata_run_command(word command)
+{
+	switch (command)
+	{
+		case LOAD_FFC:
+		{
+			if (!ZScriptVersion::ffcRefIsSpriteId())
+			{
+				set_register(sarg1, get_register(sarg1) - 10000);
+				break;
+			}
+
+			int ffc_id = get_register(sarg1) / 10000 - 1;
+			if (auto ffc = ResolveFFCWithID(ffc_id))
+				set_register(sarg1, ffc->getUID());
+			else
+				set_register(sarg1, 0);
+			break;
+		}
+
+		case LOAD_FFC_2:
+		{
+			if (!ZScriptVersion::ffcRefIsSpriteId())
+			{
+				set_register(sarg1, get_register(sarg2) - 10000);
+				break;
+			}
+
+			int screen = get_register(sarg1) / 10000;
+			int index = get_register(sarg2) / 10000;
+
+			if (!is_in_current_region(screen))
+			{
+				scripting_log_error_with_context("Must use a screen in the current region. got: {}", screen);
+				break;
+			}
+			if (BC::checkMapdataFFC(index) != SH::_NoError)
+				break;
+
+			ffc_id_t ffc_id = get_region_screen_offset(screen)*MAXFFCS + index;
+			if (auto ffc = ResolveFFCWithID(ffc_id))
+				set_register(sarg1, ffc->getUID());
+			else
+				set_register(sarg1, 0);
+
+			break;
+		}
+
+		case MSGSTRR:
+			do_message(false);
+			break;
+
+		case MSGSTRV:
+			do_message(true);
+			break;
+
+		case LOADLWEAPONR:
+			do_loadlweapon(false);
+			break;
+
+		case LOADLWEAPONV:
+			do_loadlweapon(true);
+			break;
+
+		case LOADEWEAPONR:
+			do_loadeweapon(false);
+			break;
+
+		case LOADEWEAPONV:
+			do_loadeweapon(true);
+			break;
+
+		case LOADITEMR:
+			do_loaditem(false);
+			break;
+
+		case LOADITEMV:
+			do_loaditem(true);
+			break;
+
+		case LOADNPCBYSUID:
+			FFCore.do_loadnpc_by_script_uid(false);
+			break;
+
+		case LOADLWEAPONBYSUID:
+			FFCore.do_loadlweapon_by_script_uid(false);
+			break;
+
+		case LOADWEAPONCBYSUID:
+			FFCore.do_loadeweapon_by_script_uid(false);
+			break;
+
+		case LOADNPCR:
+			do_loadnpc(false);
+			break;
+
+		case LOADNPCV:
+			do_loadnpc(true);
+			break;
+
+		case CREATELWEAPONR:
+			do_createlweapon(false);
+			break;
+
+		case CREATELWEAPONV:
+			do_createlweapon(true);
+			break;
+
+		case CREATEEWEAPONR:
+			do_createeweapon(false);
+			break;
+
+		case CREATEEWEAPONV:
+			do_createeweapon(true);
+			break;
+
+		case CREATEITEMR:
+			do_createitem(false);
+			break;
+
+		case CREATEITEMV:
+			do_createitem(true);
+			break;
+
+		case CREATENPCR:
+			do_createnpc(false);
+			break;
+
+		case CREATENPCV:
+			do_createnpc(true);
+			break;
+
+		case CLEARSPRITESR:
+			do_clearsprites(false);
+			break;
+
+		case CLEARSPRITESV:
+			do_clearsprites(true);
+			break;
+
+		case ISSOLID:
+			do_issolid();
+			break;
+
+		case ISSOLIDLAYER:
+			do_issolid_layer();
+			break;
+
+		case SETSIDEWARP:
+			do_setsidewarp();
+			break;
+
+		case SETTILEWARP:
+			do_settilewarp();
+			break;
+
+		case GETSIDEWARPDMAP:
+			do_getsidewarpdmap(false);
+			break;
+
+		case GETSIDEWARPSCR:
+			do_getsidewarpscr(false);
+			break;
+
+		case GETSIDEWARPTYPE:
+			do_getsidewarptype(false);
+			break;
+
+		case GETTILEWARPDMAP:
+			do_gettilewarpdmap(false);
+			break;
+
+		case GETTILEWARPSCR:
+			do_gettilewarpscr(false);
+			break;
+
+		case GETTILEWARPTYPE:
+			do_gettilewarptype(false);
+			break;
+
+		case LAYERSCREEN:
+			do_layerscreen();
+			break;
+
+		case LAYERMAP:
+			do_layermap();
+			break;
+
+		case SECRETS:
+			do_triggersecrets(GET_REF(screenref));
+			break;
+
+		case REGION_TRIGGER_SECRETS:
+		{
+			int screen = get_register(sarg1) / 10000;
+			if (!is_in_current_region(screen))
+			{
+				scripting_log_error_with_context("Must use a screen in the current region. got: {}", screen);
+				break;
+			}
+
+			do_triggersecrets(screen);
+			break;
+		}
+
+		case DRAWLIGHT_CIRCLE:
+		{
+			if (get_qr(qr_SCRIPTS_SCREEN_DRAW_LIGHT_NO_OFFSET))
+			{
+				static const int ARGS = 7;
+				zfix cx = zslongToFix(SH::read_stack(ri->sp + (ARGS-1)));
+				zfix cy = zslongToFix(SH::read_stack(ri->sp + (ARGS-2)));
+				int radius = SH::read_stack(ri->sp + (ARGS-3));
+				int transp_rad = SH::read_stack(ri->sp + (ARGS-4));
+				int dith_rad = SH::read_stack(ri->sp + (ARGS-5));
+				int dith_type = SH::read_stack(ri->sp + (ARGS-6));
+				int dith_arg = SH::read_stack(ri->sp + (ARGS-7));
+				if(radius >= 0) radius /= 10000;
+				else radius = game->get_light_rad();
+				if(!radius) break;
+				if(transp_rad >= 0) transp_rad /= 10000;
+				if(dith_rad >= 0) dith_rad /= 10000;
+				if(dith_type >= 0) dith_type /= 10000;
+				if(dith_arg >= 0) dith_arg /= 10000;
+				
+				doDarkroomCircle(cx,cy,radius,darkscr_bmp,nullptr,dith_rad,transp_rad,dith_type,dith_arg);
+			}
+			else do_drawing_command(command, true);
+
+			break;
+		}
+
+		case DRAWLIGHT_SQUARE:
+		{
+			if (get_qr(qr_SCRIPTS_SCREEN_DRAW_LIGHT_NO_OFFSET))
+			{
+				static const int ARGS = 7;
+				zfix cx = zslongToFix(SH::read_stack(ri->sp + (ARGS-1)));
+				zfix cy = zslongToFix(SH::read_stack(ri->sp + (ARGS-2)));
+				int radius = SH::read_stack(ri->sp + (ARGS-3));
+				int transp_rad = SH::read_stack(ri->sp + (ARGS-4));
+				int dith_rad = SH::read_stack(ri->sp + (ARGS-5));
+				int dith_type = SH::read_stack(ri->sp + (ARGS-6));
+				int dith_arg = SH::read_stack(ri->sp + (ARGS-7));
+				if(radius >= 0) radius /= 10000;
+				else radius = game->get_light_rad();
+				if(!radius) break;
+				if(transp_rad >= 0) transp_rad /= 10000;
+				if(dith_rad >= 0) dith_rad /= 10000;
+				if(dith_type >= 0) dith_type /= 10000;
+				if(dith_arg >= 0) dith_arg /= 10000;
+
+				doDarkroomSquare(cx,cy,radius,darkscr_bmp,nullptr,dith_rad,transp_rad,dith_type,dith_arg);
+			}
+			else do_drawing_command(command, true);
+
+			break;
+		}
+
+		case DRAWLIGHT_CONE:
+		{
+			if (get_qr(qr_SCRIPTS_SCREEN_DRAW_LIGHT_NO_OFFSET))
+			{
+				static const int ARGS = 8;
+				zfix cx = zslongToFix(SH::read_stack(ri->sp + (ARGS-1)));
+				zfix cy = zslongToFix(SH::read_stack(ri->sp + (ARGS-2)));
+				int dir = SH::read_stack(ri->sp + (ARGS-3)) / 10000;
+				int length = SH::read_stack(ri->sp + (ARGS-4));
+				int transp_rad = SH::read_stack(ri->sp + (ARGS-5));
+				int dith_rad = SH::read_stack(ri->sp + (ARGS-6));
+				int dith_type = SH::read_stack(ri->sp + (ARGS-7));
+				int dith_arg = SH::read_stack(ri->sp + (ARGS-8));
+				if(length >= 0) length /= 10000;
+				else length = game->get_light_rad()*2;
+				if(!length) break;
+				if(dir < 0) break;
+				else dir = NORMAL_DIR(dir);
+				if(transp_rad >= 0) transp_rad /= 10000;
+				if(dith_rad >= 0) dith_rad /= 10000;
+				if(dith_type >= 0) dith_type /= 10000;
+				if(dith_arg >= 0) dith_arg /= 10000;
+
+				doDarkroomCone(cx,cy,length,dir,darkscr_bmp,nullptr,dith_rad,transp_rad,dith_type,dith_arg);
+			}
+			else do_drawing_command(command, true);
+
+			break;
+		}
+
+		case RECTR:
+		case CIRCLER:
+		case ARCR:
+		case ELLIPSER:
+		case LINER:
+		case PUTPIXELR:
+		case PIXELARRAYR:
+		case TILEARRAYR:
+		case LINESARRAY:
+		case COMBOARRAYR:
+		case DRAWTILER:
+		case DRAWMINITILE:
+		case DRAWTILECLOAKEDR:
+		case DRAWCOMBOR:
+		case DRAWCOMBOCLOAKEDR:
+		case DRAWCHARR:
+		case DRAWINTR:
+		case QUADR:
+		case TRIANGLER:
+		case QUAD3DR:
+		case TRIANGLE3DR:
+		case FASTTILER:
+		case FASTCOMBOR:
+		case DRAWSTRINGR:
+		case DRAWSTRINGR2:
+		case BMPDRAWSTRINGR2:
+		case SPLINER:
+		case BITMAPR:
+		case BITMAPEXR:
+		case DRAWLAYERR:
+		case DRAWSCREENR:
+		case POLYGONR:
+		case FRAMER:
+		case TILEBLIT:
+		case COMBOBLIT:
+		case DRAWMAPDATA:
+			do_drawing_command(command, true);
+			break;
+
+		case SETRENDERTARGET:
+			do_set_rendertarget(true);
+			break;
+
+			//Not Implemented
+		case ELLIPSE2:
+		case FLOODFILL:
+			break;
+
+		//Visual Effects
+		case WAVYIN:
+			FFScript::do_wavyin();
+			break;
+
+		case WAVYOUT:
+			FFScript::do_wavyout();
+			break;
+
+		case ZAPIN:
+			FFScript::do_zapin();
+			break;
+
+		case ZAPOUT:
+			FFScript::do_zapout();
+			break;
+
+		case OPENWIPE:
+		{
+			FFScript::do_openscreen();
+			break;
+		}
+
+		case CLOSEWIPE:
+		{
+			FFScript::do_closescreen();
+			break;
+		}
+
+		case OPENWIPESHAPE:
+		{
+			FFScript::do_openscreenshape();
+			break;
+		}
+
+		case CLOSEWIPESHAPE:
+		{
+			FFScript::do_closescreenshape();
+			break;
+		}
+
+		case SCREENDOSPAWN:
+		{
+			SET_D(rEXP1, scriptloadenemies(get_script_screen()->screen) ? 10000 : 0);
+			break;
+		}
+
+		case SCRTRIGGERCOMBO:
+		{
+			int32_t lyr = get_register(sarg1) / 10000;
+			int32_t pos = get_register(sarg2) / 10000;
+			rpos_t rpos = (rpos_t)pos;
+			if (BC::checkLayer(lyr) != SH::_NoError || BC::checkComboRpos(rpos) != SH::_NoError)
+			{
+				set_register(sarg1, 0);
+				break;
+			}
+
+			TriggerLogCause log_cause([]{ return std::string("a script"); });
+			set_register(sarg1, do_trigger_combo(get_rpos_handle(rpos, lyr), 0) ? 10000 : 0);
+			break;
+		}
+
+		case SCRTRIGGERCOMBO2:
+		{
+			int32_t lyr = get_register(sarg1) / 10000;
+			int32_t pos = get_register(sarg2) / 10000;
+			int32_t idx = get_register(sarg3) / 10000;
+			rpos_t rpos = (rpos_t)pos;
+			if (BC::checkLayer(lyr) != SH::_NoError || BC::checkComboRpos(rpos) != SH::_NoError)
+			{
+				set_register(sarg1, 0);
+				break;
+			}
+
+			TriggerLogCause log_cause([]{ return std::string("a script"); });
+			set_register(sarg1, do_trigger_combo(get_rpos_handle(rpos, lyr), idx) ? 10000 : 0);
+			break;
+		}
+
+		case LOADPORTAL:
+		{
+			auto val = get_register(sarg1)/10000;
+			if(val == -1)
+				val = mirror_portal.getUID();
+			else
+			{
+				portal* prt = (portal*)portals.spr(val);
+				if(prt)
+					val = prt->getUID();
+				else
+				{
+					Z_scripterrlog("Tried to load invalid portal index '%d'\n", val);
+					val = 0;
+				}
+			}
+			ri->portalref() = SET_D(rEXP1, val);
+			break;
+		}
+
+		case CREATEPORTAL:
+		{
+			portal* p = new portal();
+			if(portals.add(p))
+			{
+				p->screen_spawned = p->current_screen = script_spawn_screen();
+				ri->portalref() = SET_D(rEXP1, p->getUID());
+			}
+			else
+			{
+				ri->portalref() = SET_D(rEXP1, 0);
+				Z_scripterrlog("Unable to create new portal! Limit reached!\n");
+			}
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}

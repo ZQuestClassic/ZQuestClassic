@@ -221,8 +221,6 @@ ZC_FORCE_INLINE void scripting_engine_set_register(int32_t reg, int32_t value)
 	ZASM_NOTREACHED();
 }
 
-// TODO: move all commands to files in types/
-
 // Runs a command handled by a file in types/, or returns nullopt if none handles it. Each such
 // command must be in getEngineSubsystemForCommand (zc/scripting/types.cpp).
 std::optional<int32_t> scripting_engine_run_command(word command);
