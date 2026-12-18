@@ -8,6 +8,8 @@
 #include "zc/scripting/types/musicdata.h"
 #include "zc/scripting/zasm_check.h"
 
+#include <optional>
+
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
@@ -1168,3 +1170,33 @@ static ArrayRegistrar CMBTRIGFLAGS_registrar(CMBTRIGFLAGS, []{
 	impl.setMul10000(true);
 	return &impl;
 }());
+
+std::optional<int32_t> combotrigger_run_command(word command)
+{
+	switch (command)
+	{
+		case CMBTRIG_GET_LABEL:
+		{
+			if(auto* trig = get_combo_trigger(GET_REF(combotriggerref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::setArray(aptr, trig->label, true);
+			}
+			break;
+		}
+
+		case CMBTRIG_SET_LABEL:
+		{
+			if (auto* trig = get_combo_trigger(GET_REF(combotriggerref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::getString(aptr, trig->label);
+			}
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}

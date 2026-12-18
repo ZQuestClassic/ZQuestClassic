@@ -1479,6 +1479,10 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 	// run_script_int itself.
 	switch (command)
 	{
+		case CMBTRIG_GET_LABEL:
+		case CMBTRIG_SET_LABEL:
+			return EngineSubsystem::combotrigger;
+
 		case DIRECTORYFREE:
 		case DIRECTORYGET:
 		case DIRECTORYOWN:
@@ -1651,6 +1655,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 
 	switch (command_routing_table[command])
 	{
+		case EngineSubsystem::combotrigger: return combotrigger_run_command(command);
 		case EngineSubsystem::directory: return directory_run_command(command);
 		case EngineSubsystem::file: return file_run_command(command);
 		case EngineSubsystem::game: return game_run_command(command);

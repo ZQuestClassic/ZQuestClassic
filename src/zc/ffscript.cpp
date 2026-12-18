@@ -13931,25 +13931,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				}
 				break;
 			}
-			case CMBTRIG_GET_LABEL:
-			{
-				if(auto* trig = get_combo_trigger(GET_REF(combotriggerref)))
-				{
-					auto aptr = get_register(sarg1);
-					ArrayH::setArray(aptr, trig->label, true);
-				}
-				break;
-			}
-			case CMBTRIG_SET_LABEL:
-			{
-				if (auto* trig = get_combo_trigger(GET_REF(combotriggerref)))
-				{
-					auto aptr = get_register(sarg1);
-					ArrayH::getString(aptr, trig->label);
-				}
-				break;
-			}
-			
 			case REF_INC:
 			case REF_DEC:
 			{
