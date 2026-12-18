@@ -25,6 +25,9 @@ if [ -z "$ASAN_SYMBOLIZER_PATH" ]; then
         if [ -x "$s" ]; then export ASAN_SYMBOLIZER_PATH=$s; break; fi
     done
 fi
+# zplayer's log (allegro.log) isn't needed, and every process writing each line of it to the same
+# file made loading a quest with many strings that log warnings more than ten times slower.
+export ALLEGRO_LEGACY_TRACE=${ALLEGRO_LEGACY_TRACE:-/dev/null}
 export ZC_FUZZ=$TARGET
 # The zasm target runs its scripts in a game of this quest.
 export ZC_FUZZ_ZASM_QST=${ZC_FUZZ_ZASM_QST:-$ROOT/tests/replays/playground/playground.qst}
