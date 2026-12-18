@@ -1580,6 +1580,13 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case MAPDATAISSOLIDLYR:
 			return EngineSubsystem::mapdata;
 
+		case MESSAGEDATAGETSTRINGR:
+		case MESSAGEDATAGETSTRINGV:
+		case MESSAGEDATASETSTRINGR:
+		case MESSAGEDATASETSTRINGV:
+		case MESSAGEDATA_COPY_STYLE:
+			return EngineSubsystem::messagedata;
+
 		case MUSICDATA_GETNAME:
 		case MUSICDATA_GETPATH:
 		case MUSICDATA_SETNAME:
@@ -1712,6 +1719,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::itemsprite: return itemsprite_run_command(command);
 		case EngineSubsystem::lweapon: return lweapon_run_command(command);
 		case EngineSubsystem::mapdata: return mapdata_run_command(command);
+		case EngineSubsystem::messagedata: return messagedata_run_command(command);
 		case EngineSubsystem::musicdata: return musicdata_run_command(command);
 		case EngineSubsystem::npc: return npc_run_command(command);
 		case EngineSubsystem::portal: return portal_run_command(command);

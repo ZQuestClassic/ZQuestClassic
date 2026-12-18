@@ -11358,10 +11358,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			case GAME_CREATE_MESSAGE:
 				FFScript::do_createmessagedata();
 				break;
-			case MESSAGEDATA_COPY_STYLE:
-				FFScript::do_messagedata_copystyle();
-				break;
-
 			case LOADMESSAGEDATAR: //COMMAND
 				FFScript::do_loadmessagedata(false);
 				break;
@@ -11370,19 +11366,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			
 
-			case MESSAGEDATASETSTRINGR: //command
-				FFScript::do_messagedata_setstring(false);
-				break;
-			case MESSAGEDATASETSTRINGV: //command
-				FFScript::do_messagedata_setstring(false);
-				break;
-			
-			case MESSAGEDATAGETSTRINGR: //command
-				FFScript::do_messagedata_getstring(false);
-				break;
-			case MESSAGEDATAGETSTRINGV: //command
-				FFScript::do_messagedata_getstring(false);
-				break;	
 			case LOADITEMDATAV:
 				do_loaditemdata(true);
 				break;

@@ -4,7 +4,10 @@
 #include "components/zasm/defines.h"
 #include "zc/ffscript.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
 #include "zc/scripting/zasm_check.h"
+
+#include <optional>
 
 extern refInfo *ri;
 extern int32_t sarg1;
@@ -896,3 +899,33 @@ static ArrayRegistrar MESSAGEDATASEGMENTS_registrar(MESSAGEDATASEGMENTS, []{
 	impl.setReadOnly();
 	return &impl;
 }());
+
+std::optional<int32_t> messagedata_run_command(word command)
+{
+	switch (command)
+	{
+		case MESSAGEDATA_COPY_STYLE:
+			FFScript::do_messagedata_copystyle();
+			break;
+
+		case MESSAGEDATASETSTRINGR: //command
+			FFScript::do_messagedata_setstring(false);
+			break;
+
+		case MESSAGEDATASETSTRINGV: //command
+			FFScript::do_messagedata_setstring(false);
+			break;
+
+		case MESSAGEDATAGETSTRINGR: //command
+			FFScript::do_messagedata_getstring(false);
+			break;
+
+		case MESSAGEDATAGETSTRINGV: //command
+			FFScript::do_messagedata_getstring(false);
+			break;	
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
