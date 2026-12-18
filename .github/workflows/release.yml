@@ -126,7 +126,7 @@ jobs:
         run: python scripts/generate_changelog.py --format markdown --from ${{ needs.create-tag.outputs.previous-release-version }} --to ${{ needs.create-tag.outputs.release-version }} --to-ref ${{ github.sha }} --for-nightly=${{ github.event.inputs.version-type == 'nightly' }} > new_changelog.md
 
       - name: Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           name: ${{ needs.create-tag.outputs.release-name }}
           tag_name: ${{ needs.create-tag.outputs.release-version }}

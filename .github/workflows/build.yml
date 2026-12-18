@@ -133,7 +133,7 @@ jobs:
 
       - name: Setup vcpkg
         if: ${{ contains(inputs.runs-on, 'windows') }}
-        uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11.6
+        uses: lukka/run-vcpkg@c44e6faf1a63061f4191a7cca2814d3873963165 # v11.7
         with:
           vcpkgGitCommitId: 120deac3062162151622ca4860575a33844ba10b
 
