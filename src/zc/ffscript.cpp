@@ -4673,103 +4673,6 @@ void do_isvalidarray()
 	set_register(sarg1,is_valid_array(ptr) ? 10000 : 0);
 }
 
-void do_isvalidewpn()
-{
-	int32_t WID = get_register(sarg1);
-
-	for(int32_t j = 0; j < Ewpns.Count(); j++)
-		if(Ewpns.spr(j)->getUID() == WID)
-		{
-			set_register(sarg1, 10000);
-			return;
-		}
-	// unsure how an ewpn would be lifted, but, checking just to be safe
-	if(Hero.lift_wpn && Hero.lift_wpn->getUID() == WID)
-	{
-		set_register(sarg1, 10000);
-		return;
-	}
-	set_register(sarg1, 0);
-}
-
-void do_ewpnmakeangular()
-{
-	if(EwpnH::loadWeapon(GET_REF(ewpnref)) == SH::_NoError)
-	{
-		auto w = EwpnH::getWeapon();
-		if (!w->angular)
-		{
-			double vx;
-			double vy;
-			switch(NORMAL_DIR(w->dir))
-			{
-				case l_up:
-				case l_down:
-				case left:
-					vx = -1.0*w->step;
-					break;
-				case r_down:
-				case r_up:
-				case right:
-					vx = w->step;
-					break;
-					
-				default:
-					vx = 0;
-					break;
-			}
-			switch(NORMAL_DIR(w->dir))
-			{
-				case l_up:
-				case r_up:
-				case up:
-					vy = -1.0*w->step;
-					break;
-				case l_down:
-				case r_down:
-				case down:
-					vy = w->step;
-					break;
-					
-				default:
-					vy = 0;
-					break;
-			}
-			w->angular = true;
-			w->angle=zc::math::ArcTan2(vy, vx);
-			w->step=zslong_to_double(FFCore.Distance(0, 0, vx, vy));
-			w->doAutoRotate();
-		}
-	}
-}
-
-void do_ewpnmakedirectional()
-{
-	// This reads the eweapon from REFLWPN on purpose. Older compilers emit a stray
-	// EWPNMAKEDIRECTIONAL after every eweapon->MakeAngular(), which must stay a no-op.
-	// The eweapon->MakeDirectional() binding puts the eweapon in REFLWPN.
-	if(EwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
-	{
-		if (EwpnH::getWeapon()->angular)
-		{
-			EwpnH::getWeapon()->dir = NORMAL_DIR(AngleToDir(WrapAngle(EwpnH::getWeapon()->angle)));
-			EwpnH::getWeapon()->angular = false;
-			EwpnH::getWeapon()->doAutoRotate(true);
-		}
-	}
-}
-
-void do_ewpnusesprite(const bool v)
-{
-	int32_t ID = SH::get_arg(sarg1, v) / 10000;
-	
-	if(BC::checkWeaponMiscSprite(ID) != SH::_NoError)
-		return;
-		
-	if(EwpnH::loadWeapon(GET_REF(ewpnref)) == SH::_NoError)
-		EwpnH::getWeapon()->LOADGFX(ID);
-}
-
 void do_portalusesprite()
 {
 	int32_t ID = get_register(sarg1) / 10000;
@@ -11725,26 +11628,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				FFCore.do_isallocatedbitmap();
 				break;
 				
-			case ISVALIDEWPN:
-				do_isvalidewpn();
-				break;
-				
-			case EWPNMAKEANGULAR:
-				do_ewpnmakeangular();
-				break;
-			
-			case EWPNMAKEDIRECTIONAL:
-				do_ewpnmakedirectional();
-				break;
-				
-			case EWPNUSESPRITER:
-				do_ewpnusesprite(false);
-				break;
-				
-			case EWPNUSESPRITEV:
-				do_ewpnusesprite(true);
-				break;
-				
 			case CLEARSPRITESR:
 				do_clearsprites(false);
 				break;
@@ -12451,23 +12334,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			}
 			
-			case SWITCHEW:
-			{
-				byte effect = vbound(get_register(sarg1)/10000, 0, 255);
-				set_register(sarg1,0);
-				if(Hero.switchhookclk) break; //Already switching!
-				if(EwpnH::loadWeapon(GET_REF(ewpnref)) == SH::_NoError)
-				{
-					switching_object = EwpnH::getWeapon();
-					hooked_comborpos = rpos_t::None;
-					hooked_layerbits = 0;
-					switching_object->switch_hooked = true;
-					Hero.doSwitchHook(effect);
-					set_register(sarg1,10000);
-				}
-				break;
-			}
-			
 			case SWITCHCMB:
 			{
 				rpos_t rpos = (rpos_t)(get_register(sarg1)/10000);
@@ -12734,23 +12600,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				else Hero.explode(mode);
 				break;
 			}
-			case EWEAPONEXPLODER:
-			{
-				int32_t mode = get_register(sarg1) / 10000;
-				if ( (unsigned) mode > 2 ) 
-				{
-					Z_scripterrlog("Invalid mode (%d) passed to eweapon->Explode(int32_t mode)\n",mode);
-				}
-				else
-				{
-					if(EwpnH::loadWeapon(GET_REF(ewpnref)) == SH::_NoError)
-					{
-						EwpnH::getWeapon()->explode(mode);
-					}
-				}
-				break;
-			}
-				
 			case BOTTLENAMEGET:
 			{
 				int32_t arrayptr = get_register(sarg1);
@@ -12853,19 +12702,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			//Game over Screen
 			case SETCONTINUESCREEN: FFScript::FFChangeSubscreenText(); break;
 			case SETCONTINUESTRING: FFScript::FFSetSaveScreenSetting(); break;
-			
-			case EWPNDEL:
-			{
-				if(type == ScriptType::Ewpn && ri->ewpnref() == i)
-				{
-					FFCore.do_eweapon_delete();
-					earlyretval = RUNSCRIPT_SELFDELETE;
-					break;
-				}
-
-				FFCore.do_eweapon_delete();
-				break;
-			}
 			
 			case PLAYENHMUSICEX:
 				// DEPRECATED
