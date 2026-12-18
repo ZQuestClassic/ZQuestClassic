@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fuzzes every target in turn, for good, on a machine set aside for it. Each round pulls the
+# Fuzzes every target, for good, on a machine set aside for it. Each round pulls the
 # latest commits, rebuilds, fuzzes, and then files an issue for each new crash (see
 # report_issues.py). See docs/fuzzing.md.
 #
@@ -8,7 +8,12 @@
 # Settings, from the environment:
 #   ROUND_MINUTES  How long one round fuzzes for, split between the targets (default 360)
 #   TARGETS        Which targets (default "qst zasm sav zplay music")
-#   JOBS           Parallel fuzzing processes (default: one per core, less one)
+#   JOBS           Parallel fuzzing processes (default: half the logical cores)
+#   WEIGHTS        Each target's share of a round, as target=weight; others get 1
+#                  (default "qst=3 zasm=3")
+#   BESIDE         Targets that fuzz beside the others for the whole round, rather than taking
+#                  a turn (default "music"; "" for none)
+#   BESIDE_JOBS    Processes for each of those, taken from JOBS (default 2)
 #   PULL           0 to fuzz what is checked out, rather than pulling first (default 1)
 #   REPORT         0 to file nothing, dry to print what would be filed (default 1)
 #   ISSUES_REPO    Where to open issues; keep it private (default ZQuestClassic/fuzzing)
@@ -22,7 +27,17 @@ BUILD=${BUILD_FOLDER:-$ROOT/build_fuzz}
 FUZZ=$ROOT/.tmp/fuzz
 ROUND_MINUTES=${ROUND_MINUTES:-360}
 TARGETS=${TARGETS:-qst zasm sav zplay music}
-JOBS=${JOBS:-$(( $(getconf _NPROCESSORS_ONLN) - 1 ))}
+# Two processes on one core (hyper-threading) get little more done than one, for a lot more heat
+# and power, on a machine that runs this all the time.
+JOBS=${JOBS:-$(( $(getconf _NPROCESSORS_ONLN) / 2 ))}
+[ "$JOBS" -lt 1 ] && JOBS=1
+# The bigger and slower targets get more of each round.
+WEIGHTS=${WEIGHTS-qst=3 zasm=3}
+# Music's corpus is slow to play (GME emulates seconds of each file), and libFuzzer runs all of it
+# again in one process before it starts fuzzing, which takes half an hour while the other cores
+# wait. So music fuzzes on a few cores beside the other targets for the whole round.
+BESIDE=${BESIDE-music}
+BESIDE_JOBS=${BESIDE_JOBS:-2}
 PULL=${PULL:-1}
 REPORT=${REPORT:-1}
 # Private, as an issue shows how to crash the game with a file (see infra/README.md).
@@ -41,13 +56,29 @@ log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"
 }
 
-# The bigger and slower targets get more of each round.
 weight() {
-    case $1 in
-        qst|zasm) echo 3 ;;
-        *) echo 1 ;;
-    esac
+    local w
+    for w in $WEIGHTS; do
+        if [ "${w%%=*}" = "$1" ]; then
+            echo "${w#*=}"
+            return
+        fi
+    done
+    echo 1
 }
+
+# Each target keeps its own log, in .tmp/fuzz/logs/<target>/.
+fuzz() {
+    bash scripts/fuzzing/run_fuzzer.sh "$1" "$2" -max_total_time="$3" > /dev/null 2>&1 \
+        || log "Fuzzing $1 failed (see its log in .tmp/fuzz/logs/$1/)"
+}
+
+for w in $WEIGHTS; do
+    if ! [[ "$w" =~ ^[a-z]+=[1-9][0-9]*$ ]]; then
+        log "WEIGHTS should be a list of target=weight, each weight 1 or more, ex: \"qst=3 zasm=3\", not \"$WEIGHTS\""
+        exit 1
+    fi
+done
 
 # Keep the machine awake for as long as this runs.
 if command -v caffeinate > /dev/null; then
@@ -104,15 +135,31 @@ while true; do
         touch "$FUZZ/last-minimize"
     fi
 
-    total=0
-    for t in $TARGETS; do total=$(( total + $(weight "$t") )); done
+    turns=()
+    turn_jobs=$JOBS
+    pids=()
     for t in $TARGETS; do
-        seconds=$(( ROUND_MINUTES * 60 * $(weight "$t") / total ))
-        log "Fuzzing $t for ${seconds}s"
-        # It keeps its own log, in .tmp/fuzz/logs/<target>/.
-        bash scripts/fuzzing/run_fuzzer.sh "$t" "$JOBS" -max_total_time="$seconds" > /dev/null 2>&1 \
-            || log "Fuzzing $t failed (see its log in .tmp/fuzz/logs/$t/)"
+        if [[ " $BESIDE " == *" $t "* ]] && [ "$turn_jobs" -gt "$BESIDE_JOBS" ]; then
+            log "Fuzzing $t beside the others for $(( ROUND_MINUTES * 60 ))s"
+            fuzz "$t" "$BESIDE_JOBS" $(( ROUND_MINUTES * 60 )) &
+            pids+=($!)
+            turn_jobs=$(( turn_jobs - BESIDE_JOBS ))
+        else
+            turns+=("$t")
+        fi
     done
+
+    total=0
+    for t in ${turns[@]+"${turns[@]}"}; do total=$(( total + $(weight "$t") )); done
+    for t in ${turns[@]+"${turns[@]}"}; do
+        seconds=$(( ROUND_MINUTES * 60 * $(weight "$t") / total ))
+        # libFuzzer takes 0 to mean no limit.
+        [ "$seconds" -lt 1 ] && seconds=1
+        log "Fuzzing $t for ${seconds}s"
+        fuzz "$t" "$turn_jobs" "$seconds"
+    done
+    # Not a bare wait, which would also wait for caffeinate.
+    [ ${#pids[@]} -gt 0 ] && wait "${pids[@]}"
 
     if [ "$REPORT" != 0 ]; then
         log "Reporting"

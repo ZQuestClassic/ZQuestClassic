@@ -66,11 +66,10 @@ triage scripts do), and `ZC_FUZZ_PRINT=1` to see the script an input decodes to.
 ## Running all the time
 
 `run_forever.sh` is for a machine set aside for fuzzing. Each round it pulls, rebuilds, fuzzes
-every target (6 hours in all by default, most of it on `qst` and `zasm`), and then runs
-`report_issues.py`, which opens an issue (labelled `fuzz`) in the private
-[ZQuestClassic/fuzzing](https://github.com/ZQuestClassic/fuzzing) repo for each new crash. Once a
-week it also shrinks the corpora. See [infra/README.md](../infra/README.md#fuzzing-crashes) for why
-the repo is private, and how to close its issues.
+every target, and then runs `report_issues.py`, which opens an issue (labelled `fuzz`) in the
+private [ZQuestClassic/fuzzing](https://github.com/ZQuestClassic/fuzzing) repo for each new crash.
+Once a week it also shrinks the corpora. See [infra/README.md](../infra/README.md#fuzzing-crashes)
+for why the repo is private, and how to close its issues.
 
 Set it up in a clone of its own, on `main`:
 
@@ -80,10 +79,35 @@ gh auth login  # an account that can open issues and labels in ZQuestClassic/fuz
 bash scripts/fuzzing/run_forever.sh
 ```
 
-It says what it's doing in `.tmp/fuzz/logs/run_forever.log`. The top of the script lists its
-settings (round length, targets, jobs, ...), and `REPORT=dry` prints the issues instead of opening
-them. It keeps the machine awake while it runs (`caffeinate`), but a laptop still sleeps when its
-lid is closed.
+It says what it's doing in `.tmp/fuzz/logs/run_forever.log`. It keeps the machine awake while it
+runs (`caffeinate`), but a laptop still sleeps when its lid is closed.
+
+A round is 6 hours by default. `music` fuzzes on two cores for the whole round, because it spends
+its first half hour running its corpus again in one process. The other targets take turns on the
+rest of the cores, each for its weight's share of the round: 135 minutes each for `qst` and
+`zasm` (weight 3), and 45 minutes each for `sav` and `zplay` (weight 1). Each turn includes running
+that target's corpus again, which takes a few minutes. These settings, from the environment,
+change that:
+
+| Setting | Default | What it does |
+|---------|---------|--------------|
+| `ROUND_MINUTES` | `360` | How long a round fuzzes for |
+| `TARGETS` | `qst zasm sav zplay music` | Which targets to fuzz |
+| `JOBS` | half the logical cores | How many fuzzing processes run at once |
+| `WEIGHTS` | `qst=3 zasm=3` | Each target's share of a round, as `target=weight`. Targets not listed get 1 |
+| `BESIDE` | `music` | Targets that fuzz for the whole round beside the others, rather than taking a turn. `""` for none |
+| `BESIDE_JOBS` | `2` | How many of the `JOBS` each `BESIDE` target gets |
+| `PULL` | `1` | `0` to fuzz what is checked out, rather than pulling first |
+| `REPORT` | `1` | `0` to file nothing, `dry` to print what would be filed |
+| `ISSUES_REPO` | `ZQuestClassic/fuzzing` | Where to open issues. Keep it private |
+| `MINIMIZE_DAYS` | `7` | How often to shrink the corpora |
+| `ONCE` | `0` | `1` to stop after one round |
+
+For example, to spend more time on scripts, and fuzz music in turn like the others:
+
+```sh
+WEIGHTS="qst=2 zasm=4 music=1" BESIDE="" bash scripts/fuzzing/run_forever.sh
+```
 
 Each issue holds a signature of the crash: its kind, and the functions and files at the top of its
 stack. The next time a crash with that signature turns up, an open issue is left as it is, one
@@ -96,7 +120,8 @@ run alone, or only time out or run out of memory then, are only listed in the lo
 `.tmp/fuzz/artifacts-reported/`.
 
 To start it at login, save this as `~/Library/LaunchAgents/com.zquestclassic.fuzz.plist` (with the
-path of your clone), then run `launchctl load ~/Library/LaunchAgents/com.zquestclassic.fuzz.plist`:
+path of your clone), then run `launchctl load ~/Library/LaunchAgents/com.zquestclassic.fuzz.plist`.
+To change its settings, add an `EnvironmentVariables` dict of them (ex: `<key>JOBS</key><string>4</string>`):
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
