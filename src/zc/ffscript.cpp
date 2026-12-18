@@ -12670,15 +12670,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			}
 			case LOADGENERICDATA:
 				FFCore.do_loadgenericdata(false); break;
-			case RUNGENFRZSCR:
-			{
-				bool r = FFCore.runGenericFrozenEngine(word(GET_REF(genericdataref)));
-				set_register(sarg1, r ? 10000L : 0L);
-				break;
-			}
-			
-			///----------------------------------------------------------------------------------------------------//
-			
 			case SUBDATA_OPEN:
 			{
 				if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref), {sstACTIVE, sstMAP}))

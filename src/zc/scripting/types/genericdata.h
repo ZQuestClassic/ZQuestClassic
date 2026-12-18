@@ -4,6 +4,7 @@
 #include "base/ints.h"
 
 #include <cstdint>
+#include <optional>
 
 enum scr_timing
 {
@@ -85,3 +86,4 @@ user_genscript* checkGenericScr(int32_t ref);
 
 int32_t genericdata_get_register(int32_t reg);
 void genericdata_set_register(int32_t reg, int32_t value);
+std::optional<int32_t> genericdata_run_command(word command);

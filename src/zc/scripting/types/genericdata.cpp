@@ -4,10 +4,12 @@
 #include "components/zasm/defines.h"
 #include "zc/ffscript.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
 #include "zc/scripting/script_object.h"
 #include "zc/scripting/zasm_check.h"
 
 #include <cstdint>
+#include <optional>
 
 extern refInfo *ri;
 extern int32_t sarg1;
@@ -166,3 +168,20 @@ static ArrayRegistrar GENDATADATA_registrar(GENDATADATA, []{
 	});
 	return &impl;
 }());
+
+std::optional<int32_t> genericdata_run_command(word command)
+{
+	switch (command)
+	{
+		case RUNGENFRZSCR:
+		{
+			bool r = FFCore.runGenericFrozenEngine(word(GET_REF(genericdataref)));
+			set_register(sarg1, r ? 10000L : 0L);
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
