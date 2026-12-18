@@ -1628,6 +1628,10 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case PORTALUSESPRITE:
 			return EngineSubsystem::portal;
 
+		case SAVEDPORTALGENERATE:
+		case SAVEDPORTALREMOVE:
+			return EngineSubsystem::savedportal;
+
 		case SAVEMENU_ADD_MISCTEXT:
 		case SAVEMENU_ADD_OPT:
 		case SAVEMENU_GETNAME:
@@ -1706,6 +1710,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::musicdata: return musicdata_run_command(command);
 		case EngineSubsystem::npc: return npc_run_command(command);
 		case EngineSubsystem::portal: return portal_run_command(command);
+		case EngineSubsystem::savedportal: return savedportal_run_command(command);
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);
 		case EngineSubsystem::user_object: return user_object_run_command(command);
 		case EngineSubsystem::viewport: return viewport_run_command(command);

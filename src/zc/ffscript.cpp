@@ -9168,8 +9168,6 @@ sprite* get_own_sprite(refInfo* ri, ScriptType type)
 	return nullptr;
 }
 
-portal* loadportal(savedportal& p);
-
 ///----------------------------------------------------------------------------------------------------//
 //                                       Run the script                                                //
 ///----------------------------------------------------------------------------------------------------//
@@ -12499,57 +12497,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				ri->savportalref() = SET_D(rEXP1, ref.getUID());
 				break;
 			}
-			case SAVEDPORTALREMOVE:
-			{
-				if(savedportal* sp = checkSavedPortal(GET_REF(savportalref), true))
-				{
-					if(sp == &(game->saved_mirror_portal))
-						sp->clear();
-					else
-					{
-						//ensure all pointers to the object are cleared before deleting
-						portals.forEach([&](sprite& spr)
-						{
-							portal* tmp = (portal*)&spr;
-							if(sp->getUID() == tmp->saved_data)
-							{
-								tmp->saved_data = 0;
-							}
-							return false;
-						});
-						//delete the savedportal object from the vector
-						for(auto it = game->user_portals.begin();
-							it != game->user_portals.end();)
-						{
-							savedportal& tmp = *it;
-							if(sp == &tmp)
-							{
-								game->user_portals.erase(it);
-								break;
-							}
-							else ++it;
-						}
-					}
-				}
-				break;
-			}
-			case SAVEDPORTALGENERATE:
-			{
-				auto retval = 0;
-				if(savedportal* sp = checkSavedPortal(GET_REF(savportalref)))
-				{
-					retval = getPortalFromSaved(sp);
-					if(!retval)
-					{
-						if(portal* p = loadportal(*sp))
-							if(portals.add(p))
-								retval = p->getUID();
-					}
-				}
-				SET_D(rEXP1, retval);
-				break;
-			}
-			
 			case LINKEXPLODER:
 			{
 				int32_t mode = get_register(sarg1) / 10000;

@@ -8,10 +8,14 @@
 #include "zc/scripting/types/portal.h"
 #include "zc/scripting/zasm_check.h"
 
+#include <optional>
+
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
 extern int32_t sarg3;
+
+portal* loadportal(savedportal& p);
 
 savedportal* checkSavedPortal(int32_t ref, bool skiperr)
 {
@@ -211,4 +215,66 @@ void savedportal_set_register(int32_t reg, int32_t value)
 		default:
 			ZASM_NOTREACHED();
 	}
+}
+
+std::optional<int32_t> savedportal_run_command(word command)
+{
+	switch (command)
+	{
+		case SAVEDPORTALREMOVE:
+		{
+			if(savedportal* sp = checkSavedPortal(GET_REF(savportalref), true))
+			{
+				if(sp == &(game->saved_mirror_portal))
+					sp->clear();
+				else
+				{
+					//ensure all pointers to the object are cleared before deleting
+					portals.forEach([&](sprite& spr)
+					{
+						portal* tmp = (portal*)&spr;
+						if(sp->getUID() == tmp->saved_data)
+						{
+							tmp->saved_data = 0;
+						}
+						return false;
+					});
+					//delete the savedportal object from the vector
+					for(auto it = game->user_portals.begin();
+						it != game->user_portals.end();)
+					{
+						savedportal& tmp = *it;
+						if(sp == &tmp)
+						{
+							game->user_portals.erase(it);
+							break;
+						}
+						else ++it;
+					}
+				}
+			}
+			break;
+		}
+
+		case SAVEDPORTALGENERATE:
+		{
+			auto retval = 0;
+			if(savedportal* sp = checkSavedPortal(GET_REF(savportalref)))
+			{
+				retval = getPortalFromSaved(sp);
+				if(!retval)
+				{
+					if(portal* p = loadportal(*sp))
+						if(portals.add(p))
+							retval = p->getUID();
+				}
+			}
+			SET_D(rEXP1, retval);
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
 }
