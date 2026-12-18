@@ -12084,18 +12084,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_enh_music_crossfade();
 				break;
 			
-			case DIREXISTS:
-				FFCore.do_checkdir(true);
-				break;
-			
-			case FILEEXISTS:
-				FFCore.do_checkdir(false);
-				break;
-			
-			case FILESYSREMOVE:
-				FFCore.do_fs_remove();
-				break;
-			
 			case TOBYTE:
 				do_tobyte();
 				break;

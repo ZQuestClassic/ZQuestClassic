@@ -759,6 +759,18 @@ std::optional<int32_t> file_run_command(word command)
 			break;
 		}
 
+		case DIREXISTS:
+			FFCore.do_checkdir(true);
+			break;
+
+		case FILEEXISTS:
+			FFCore.do_checkdir(false);
+			break;
+
+		case FILESYSREMOVE:
+			FFCore.do_fs_remove();
+			break;
+
 		default: return std::nullopt;
 	}
 

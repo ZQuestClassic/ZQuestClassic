@@ -1532,10 +1532,12 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case FFCTRIGGER:
 			return EngineSubsystem::ffc;
 
+		case DIREXISTS:
 		case FILEALLOCATE:
 		case FILECLEARERR:
 		case FILECLOSE:
 		case FILECREATE:
+		case FILEEXISTS:
 		case FILEFLUSH:
 		case FILEFREE:
 		case FILEGETCHAR:
@@ -1553,6 +1555,7 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case FILEREMOVE:
 		case FILEREWIND:
 		case FILESEEK:
+		case FILESYSREMOVE:
 		case FILEUNGETCHAR:
 		case FILEWRITEBYTES:
 		case FILEWRITECHARS:
