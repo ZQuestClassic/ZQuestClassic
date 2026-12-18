@@ -4,7 +4,10 @@ where long is 32 bits (Vgm_Emu.cpp). For the same reason, a data block's
 size or a PCM seek's offset could move the reader before the data
 (Vgm_Emu_Impl.cpp). And when scanning for the FM chips at load, a file
 could end in the middle of a data block, or the block's size could move the
-reader outside of the file (Vgm_Emu_Impl.cpp). Not reported upstream yet.
+reader outside of the file (Vgm_Emu_Impl.cpp). And a file could write to a
+second PSG chip that its header doesn't enable, which never moved that
+chip's time on, so later writes went back in time (Vgm_Emu_Impl.cpp). Not
+reported upstream yet.
 
 Also makes the FDS (Famicom Disk System) RAM area at $8000-DFFF writable
 for NSF playback. gme 0.6.6 maps that area, but drops writes to it. Taken
@@ -69,10 +72,36 @@ index a5e5e27..d79df26 100644
  
  	if ( uses_fm )
 diff --git a/gme/Vgm_Emu_Impl.cpp b/gme/Vgm_Emu_Impl.cpp
-index 61d375e..de7fbdd 100644
+index 61d375e..74362c5 100644
 --- a/gme/Vgm_Emu_Impl.cpp
 +++ b/gme/Vgm_Emu_Impl.cpp
-@@ -326,10 +326,12 @@ blip_time_t Vgm_Emu_Impl::run_commands( vgm_time_t end_time )
+@@ -179,7 +179,11 @@ blip_time_t Vgm_Emu_Impl::run_commands( vgm_time_t end_time )
+ 				break;
+ 			}
+ 
+-			psg[1].write_ggstereo( to_blip_time( vgm_time ), *pos++ );
++			// Only a header that asks for the second chip sets it up. Without that, it has no
++			// output, and its time is never moved on at the end of a frame.
++			if ( psg_dual )
++				psg[1].write_ggstereo( to_blip_time( vgm_time ), *pos );
++			pos++;
+ 			break;
+ 
+ 		case cmd_psg_2:
+@@ -190,7 +194,11 @@ blip_time_t Vgm_Emu_Impl::run_commands( vgm_time_t end_time )
+ 				break;
+ 			}
+ 
+-			psg[1].write_data( to_blip_time( vgm_time ), *pos++ );
++			// Only a header that asks for the second chip sets it up. Without that, it has no
++			// output, and its time is never moved on at the end of a frame.
++			if ( psg_dual )
++				psg[1].write_data( to_blip_time( vgm_time ), *pos );
++			pos++;
+ 			break;
+ 
+ 		case cmd_delay:
+@@ -326,10 +334,12 @@ blip_time_t Vgm_Emu_Impl::run_commands( vgm_time_t end_time )
  
  			check( *pos == cmd_end );
  			int type = pos [1];
@@ -87,7 +116,7 @@ index 61d375e..de7fbdd 100644
  			{
  				set_track_ended();
  				set_warning( "cmd_data_block: Unexpected end of stream" );
-@@ -351,10 +353,16 @@ blip_time_t Vgm_Emu_Impl::run_commands( vgm_time_t end_time )
+@@ -351,10 +361,16 @@ blip_time_t Vgm_Emu_Impl::run_commands( vgm_time_t end_time )
  				break;
  			}
  
@@ -108,7 +137,7 @@ index 61d375e..de7fbdd 100644
  			pos += 4;
  			break;
  
-@@ -458,9 +466,16 @@ void Vgm_Emu_Impl::update_fm_rates( long* ym2413_rate, long* ym2612_rate ) const
+@@ -458,9 +474,16 @@ void Vgm_Emu_Impl::update_fm_rates( long* ym2413_rate, long* ym2612_rate ) const
  			p += 3;
  			break;
  
