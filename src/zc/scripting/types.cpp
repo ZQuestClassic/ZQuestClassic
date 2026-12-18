@@ -1511,6 +1511,9 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SWITCHEW:
 			return EngineSubsystem::eweapon;
 
+		case FFCTRIGGER:
+			return EngineSubsystem::ffc;
+
 		case FILEALLOCATE:
 		case FILECLEARERR:
 		case FILECLOSE:
@@ -1714,6 +1717,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::combotrigger: return combotrigger_run_command(command);
 		case EngineSubsystem::directory: return directory_run_command(command);
 		case EngineSubsystem::eweapon: return eweapon_run_command(command);
+		case EngineSubsystem::ffc: return ffc_run_command(command);
 		case EngineSubsystem::file: return file_run_command(command);
 		case EngineSubsystem::game: return game_run_command(command);
 		case EngineSubsystem::itemsprite: return itemsprite_run_command(command);

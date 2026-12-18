@@ -2,12 +2,15 @@
 
 #include "base/check.h"
 #include "components/zasm/defines.h"
+#include "zc/combo_trigger_log.h"
+#include "zc/combos.h"
 #include "zc/ffscript.h"
 #include "zc/scripting/arrays.h"
 #include "zc/scripting/zasm_check.h"
 #include "zc/zc_ffc.h"
 
 #include <cstdint>
+#include <optional>
 
 extern refInfo *ri;
 extern int32_t sarg1;
@@ -222,3 +225,25 @@ static ArrayRegistrar FFMISCD_registrar(FFMISCD, []{
 	impl.compatBoundSetterIndex();
 	return &impl;
 }());
+
+std::optional<int32_t> ffc_run_command(word command)
+{
+	switch (command)
+	{
+		case FFCTRIGGER:
+		{
+			int32_t idx = get_register(sarg1) / 10000;
+			ffcdata* ffc = ResolveFFC(GET_REF(ffcref));
+			TriggerLogCause log_cause([]{ return std::string("a script"); });
+			if (ffc)
+				set_register(sarg1, do_trigger_combo(get_ffc_handle(ffc), idx) ? 10000 : 0);
+			else
+				set_register(sarg1, 0);
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
