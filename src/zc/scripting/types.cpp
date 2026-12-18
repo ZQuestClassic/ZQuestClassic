@@ -1587,6 +1587,26 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case RUNGENFRZSCR:
 			return EngineSubsystem::genericdata;
 
+		case CLEARTINT:
+		case CONVERTFROMRGB:
+		case CONVERTTORGB:
+		case CREATERGB:
+		case CREATERGBHEX:
+		case FXWAVYR:
+		case FXWAVYV:
+		case FXZAPR:
+		case FXZAPV:
+		case GETTILEPIXEL:
+		case GREYSCALER:
+		case GREYSCALEV:
+		case MIXCLR:
+		case MONOCHROMER:
+		case MONOCHROMEV:
+		case MONOHUE:
+		case SETTILEPIXEL:
+		case TINT:
+			return EngineSubsystem::graphics;
+
 		case ITEMGETDISPLAYNAME:
 		case ITEMGETSHOWNNAME:
 		case ITEMNAME:
@@ -1849,6 +1869,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::file: return file_run_command(command);
 		case EngineSubsystem::game: return game_run_command(command);
 		case EngineSubsystem::genericdata: return genericdata_run_command(command);
+		case EngineSubsystem::graphics: return graphics_run_command(command);
 		case EngineSubsystem::itemdata: return itemdata_run_command(command);
 		case EngineSubsystem::itemsprite: return itemsprite_run_command(command);
 		case EngineSubsystem::lweapon: return lweapon_run_command(command);
