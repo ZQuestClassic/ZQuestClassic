@@ -1,9 +1,12 @@
 #pragma once
 
+#include "base/ints.h"
+
 #include "core/handles.h"
 #include "core/mapscr.h"
 #include "../../ffc.h"
 #include <cstdint>
+#include <optional>
 
 enum class mapdata_type
 {
@@ -58,3 +61,4 @@ int create_mapdata_temp_ref(mapdata_type type, int screen, int layer);
 
 int32_t mapdata_get_register(int32_t reg);
 void mapdata_set_register(int32_t reg, int32_t value);
+std::optional<int32_t> mapdata_run_command(word command);

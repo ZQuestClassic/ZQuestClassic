@@ -454,23 +454,6 @@ int32_t CScriptDrawingCommands::GetCount()
 	return count;
 }
 
-mapscr* GetScrollingMapscr(int layer, int x, int y)
-{
-	if (!screenscrolling)
-		return nullptr;
-
-	// Scripts can pass any position.
-	if (x < 0 || y < 0 || x >= scrolling_region.width || y >= scrolling_region.height)
-		return nullptr;
-
-	int screen = scrolling_region.origin_screen + map_scr_xy_to_index(x / 256, y / 176);
-	mapscr* m = FFCore.ScrollingScreensAll[screen * 7 + layer];
-	if (!m || !m->is_valid())
-		return nullptr;
-
-	return m;
-}
-
 static ffcdata* get_ffc(ffc_id_t ffc_id)
 {
 	return &get_scr_for_region_index_offset(ffc_id / MAXFFCS)->getFFC(ffc_id % MAXFFCS);
@@ -4234,142 +4217,6 @@ void do_issolid()
 	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
 	
 	set_register(sarg1, (_walkflag(x, y, 1) ? 10000 : 0));
-}
-
-void do_mapdataissolid()
-{
-	int32_t x = int32_t(GET_D(rINDEX) / 10000);
-	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
-
-	auto result = decode_mapdata_ref(GET_REF(mapdataref));
-	if (!result.scr)
-	{
-		scripting_log_error_with_context("mapdata pointer is either invalid or uninitialised");
-		set_register(sarg1,10000);
-	}
-	else
-	{
-		if (result.type == mapdata_type::CanonicalScreen)
-		{
-			set_register(sarg1, (_walkflag(x, y, 1, result.scr) ? 10000 : 0));
-			return;
-		}
-
-		if (result.type == mapdata_type::TemporaryCurrentRegion && result.layer == 0)
-		{
-			set_register(sarg1, (_walkflag(x, y, 1)) ? 10000 : 0);
-		}
-		else if (result.type == mapdata_type::TemporaryScrollingRegion && result.layer == 0)
-		{
-			std::array<const mapscr*, 7> screens;
-			screens[0] = GetScrollingMapscr(0, x, y);
-			// Nothing is solid off the scrolling region.
-			if (!screens[0])
-			{
-				set_register(sarg1, 0);
-				return;
-			}
-			for (int lyr = 1; lyr < 7; ++lyr)
-			{
-				screens[lyr] = GetScrollingMapscr(lyr, x, y);
-				// A layer the screen doesn't have is skipped by checking layer 0 again.
-				if (!screens[lyr])
-					screens[lyr] = screens[0];
-			}
-			bool result = _walkflag_new(screens, x, y, 0_zf, true);
-			set_register(sarg1, result ? 10000 : 0);
-		}
-		else
-		{
-			set_register(sarg1, (_walkflag(x, y, 1, result.scr) ? 10000 : 0));
-		}
-	}
-}
-
-void do_mapdataissolid_layer()
-{
-	int32_t x = int32_t(GET_D(rINDEX) / 10000);
-	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
-	int32_t layer = int32_t(GET_D(rEXP1) / 10000);
-
-	auto result = decode_mapdata_ref(GET_REF(mapdataref));
-	if (!result.scr)
-	{
-		scripting_log_error_with_context("mapdata pointer is either invalid or uninitialised");
-		set_register(sarg1,10000);
-	}
-	else
-	{
-		if(BC::checkBounds(layer, 0, 6) != SH::_NoError)
-		{
-			set_register(sarg1,10000);
-		}
-		else
-		{
-			if (result.temporary() && result.layer == 0)
-			{
-				// Check the live screen of the layer, as Screen->isSolidLayer() does. A layer that
-				// isn't there is not solid.
-				bool solid = false;
-				switch (result.type)
-				{
-					case mapdata_type::TemporaryCurrentRegion:
-					{
-						// Find the screen at this spot in the region.
-						solid = _walkflag_layer(x, y, layer - 1, 1);
-						break;
-					}
-					case mapdata_type::TemporaryScrollingRegion:
-					{
-						bool in_region = x >= 0 && y >= 0 && x < scrolling_region.width && y < scrolling_region.height;
-						if (mapscr* m = in_region ? GetScrollingMapscr(layer, x, y) : nullptr)
-							solid = _walkflag_layer_scrolling(x, y, 1, m);
-						break;
-					}
-					case mapdata_type::TemporaryCurrentScreen:
-					{
-						if (mapscr* m = get_scr_layer(result.screen, layer); m->is_valid())
-							solid = _walkflag_layer(x, y, 1, m);
-						break;
-					}
-					case mapdata_type::TemporaryScrollingScreen:
-					{
-						size_t index = result.screen * 7 + layer;
-						if (index < FFCore.ScrollingScreensAll.size())
-						{
-							mapscr* m = FFCore.ScrollingScreensAll[index];
-							if (m && m->is_valid())
-								solid = _walkflag_layer_scrolling(x, y, 1, m);
-						}
-						break;
-					}
-					default:
-						break;
-				}
-				set_register(sarg1, solid ? 10000 : 0);
-			}
-			else
-			{
-				mapscr* m = result.scr;
-
-				if(layer > 0)
-				{
-					// layermap holds the map number + 1 (0 for no layer), and its first entry is
-					// layer 1.
-					int index = (m->layermap[layer - 1] - 1) * MAPSCRS + m->layerscreen[layer - 1];
-					if(m->layermap[layer - 1] == 0 || (unsigned)index >= TheMaps.size())
-					{
-						set_register(sarg1,10000);
-						return;
-					}
-
-					m = &TheMaps[index];
-				}
-
-				set_register(sarg1, (_walkflag_layer(x, y, 1, m) ? 10000 : 0));
-			}
-		}
-	}
 }
 
 void do_issolid_layer()
@@ -11616,14 +11463,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_issolid();
 				break;
 			
-			case MAPDATAISSOLID:
-				do_mapdataissolid();
-				break;
-				
-			case MAPDATAISSOLIDLYR:
-				do_mapdataissolid_layer();
-				break;
-				
 			case ISSOLIDLAYER:
 				do_issolid_layer();
 				break;
