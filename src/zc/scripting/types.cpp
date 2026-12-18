@@ -1704,6 +1704,16 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SUBPAGE_SWAP_WIDG:
 			return EngineSubsystem::subscreenpage;
 
+		case SUBWIDG_CHECK_CONDITIONS:
+		case SUBWIDG_CHECK_VISIBLE:
+		case SUBWIDG_GET_LABEL:
+		case SUBWIDG_GET_SELTEXT_OVERRIDE:
+		case SUBWIDG_SET_LABEL:
+		case SUBWIDG_SET_SELTEXT_OVERRIDE:
+		case SUBWIDG_TY_GETTEXT:
+		case SUBWIDG_TY_SETTEXT:
+			return EngineSubsystem::subscreenwidget;
+
 		case ISVALIDOBJECT:
 		case OBJ_OWN_CLASS:
 		case STARTDESTRUCTOR:
@@ -1777,6 +1787,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);
 		case EngineSubsystem::subscreendata: return subscreendata_run_command(command);
 		case EngineSubsystem::subscreenpage: return subscreenpage_run_command(command);
+		case EngineSubsystem::subscreenwidget: return subscreenwidget_run_command(command);
 		case EngineSubsystem::user_object: return user_object_run_command(command);
 		case EngineSubsystem::viewport: return viewport_run_command(command);
 		case EngineSubsystem::weapondata: return weapondata_run_command(command);

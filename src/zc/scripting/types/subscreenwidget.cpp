@@ -6,6 +6,8 @@
 #include "zc/scripting/arrays.h"
 #include "zc/scripting/zasm_check.h"
 
+#include <optional>
+
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
@@ -3098,3 +3100,129 @@ static ArrayRegistrar SUBWIDGTY_TILE_registrar(SUBWIDGTY_TILE, []{
 	impl.setValueTransform(transforms::vbound<0, NEWMAXTILES-1>);
 	return &impl;
 }());
+
+std::optional<int32_t> subscreenwidget_run_command(word command)
+{
+	switch (command)
+	{
+		case SUBWIDG_GET_SELTEXT_OVERRIDE:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::setArray(aptr, widg->override_text, true);
+			}
+			break;
+		}
+
+		case SUBWIDG_SET_SELTEXT_OVERRIDE:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::getString(aptr, widg->override_text);
+			}
+			break;
+		}
+
+		case SUBWIDG_GET_LABEL:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::setArray(aptr, widg->label, true);
+			}
+			break;
+		}
+
+		case SUBWIDG_SET_LABEL:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::getString(aptr, widg->label);
+			}
+			break;
+		}
+
+		case SUBWIDG_CHECK_CONDITIONS:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				set_register(sarg1, widg->check_conditions() ? 10000 : 0);
+			}
+			break;
+		}
+
+		case SUBWIDG_CHECK_VISIBLE:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				extern int current_subscr_pos;
+				set_register(sarg1, widg->visible(current_subscr_pos, game->should_show_time()) ? 10000 : 0);
+			}
+			break;
+		}
+
+		case SUBWIDG_TY_GETTEXT:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				optional<string> str;
+				byte ty = widg->getType();
+				switch(ty)
+				{
+					case widgTEXT:
+						str = ((SW_Text*)widg)->text;
+						break;
+					case widgTEXTBOX:
+						str = ((SW_TextBox*)widg)->text;
+						break;
+					case widgITMCOOLDOWNTEXT:
+						str = ((SW_ItemCooldownText*)widg)->get_text();
+						break;
+					default:
+						bad_subwidg_type(true, ty);
+						break;
+				}
+				if(str)
+				{
+					auto aptr = get_register(sarg1);
+					ArrayH::setArray(aptr, *str, true);
+				}
+			}
+			break;
+		}
+
+		case SUBWIDG_TY_SETTEXT:
+		{
+			if(SubscrWidget* widg = checkSubWidg(GET_REF(subscreenwidgref)))
+			{
+				std::string* str = nullptr;
+				byte ty = widg->getType();
+				switch(ty)
+				{
+					case widgTEXT:
+						str = &((SW_Text*)widg)->text;
+						break;
+					case widgTEXTBOX:
+						str = &((SW_TextBox*)widg)->text;
+						break;
+					default:
+						bad_subwidg_type(true, ty);
+						break;
+				}
+				if(str)
+				{
+					auto aptr = get_register(sarg1);
+					ArrayH::getString(aptr, *str);
+				}
+			}
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
