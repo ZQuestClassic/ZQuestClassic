@@ -7,6 +7,8 @@
 #include "zc/scripting/arrays.h"
 #include "zc/scripting/zasm_check.h"
 
+#include <optional>
+
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
@@ -123,3 +125,42 @@ static ArrayRegistrar BOTTLEFLAGS_registrar(BOTTLEFLAGS, []{
 	impl.setMul10000(true);
 	return &impl;
 }());
+
+std::optional<int32_t> bottledata_run_command(word command)
+{
+	switch (command)
+	{
+		case BOTTLENAMEGET:
+		{
+			int32_t arrayptr = get_register(sarg1);
+			int32_t id = GET_REF(bottletyperef)-1;
+			if(unsigned(id) > 63)
+			{
+				Z_scripterrlog("Invalid bottledata ID (%d) passed to bottledata->GetName().\n", id);
+				break;
+			}
+			
+			ArrayH::setArray(arrayptr, QMisc.bottle_types[id].name);
+			break;
+		}
+
+		case BOTTLENAMESET:
+		{
+			int32_t arrayptr = get_register(sarg1);
+			int32_t id = GET_REF(bottletyperef)-1;
+			if(unsigned(id) > 63)
+			{
+				Z_scripterrlog("Invalid bottledata ID (%d) passed to bottledata->SetName().\n", id+1);
+				break;
+			}
+			string name;
+			ArrayH::getString(arrayptr, name, 31);
+			strcpy(QMisc.bottle_types[id].name, name.c_str());
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}

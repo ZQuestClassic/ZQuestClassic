@@ -1479,6 +1479,10 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 	// run_script_int itself.
 	switch (command)
 	{
+		case BOTTLENAMEGET:
+		case BOTTLENAMESET:
+			return EngineSubsystem::bottledata;
+
 		case COMBOD_GET_TRIGGER:
 			return EngineSubsystem::combodata;
 
@@ -1681,6 +1685,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 
 	switch (command_routing_table[command])
 	{
+		case EngineSubsystem::bottledata: return bottledata_run_command(command);
 		case EngineSubsystem::combodata: return combodata_run_command(command);
 		case EngineSubsystem::combotrigger: return combotrigger_run_command(command);
 		case EngineSubsystem::directory: return directory_run_command(command);
