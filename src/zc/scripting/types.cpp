@@ -1545,6 +1545,16 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SWITCHITM:
 			return EngineSubsystem::itemsprite;
 
+		case ISVALIDLWPN:
+		case LWEAPONEXPLODER:
+		case LWPNDEL:
+		case LWPNMAKEANGULAR:
+		case LWPNMAKEDIRECTIONAL:
+		case LWPNUSESPRITER:
+		case LWPNUSESPRITEV:
+		case SWITCHLW:
+			return EngineSubsystem::lweapon;
+
 		case MUSICDATA_GETNAME:
 		case MUSICDATA_GETPATH:
 		case MUSICDATA_SETNAME:
@@ -1663,6 +1673,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::file: return file_run_command(command);
 		case EngineSubsystem::game: return game_run_command(command);
 		case EngineSubsystem::itemsprite: return itemsprite_run_command(command);
+		case EngineSubsystem::lweapon: return lweapon_run_command(command);
 		case EngineSubsystem::musicdata: return musicdata_run_command(command);
 		case EngineSubsystem::npc: return npc_run_command(command);
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);

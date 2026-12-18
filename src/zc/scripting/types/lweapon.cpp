@@ -8,10 +8,13 @@
 #include "zc/ffscript.h"
 #include "zc/scripting/zasm_check.h"
 
+#include <optional>
+
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
 extern int32_t sarg3;
+extern int32_t earlyretval;
 
 weapon* LwpnH::tempweapon = nullptr;
 
@@ -766,4 +769,183 @@ void lweapon_set_register(int32_t reg, int32_t value)
 		default:
 			ZASM_NOTREACHED();
 	}
+}
+
+void do_isvalidlwpn()
+{
+	int32_t WID = get_register(sarg1);
+	//int32_t ct = Lwpns.Count();
+	
+	//for ( int32_t j = Lwpns.Count()-1; j >= 0; --j )
+	for(int32_t j = 0; j < Lwpns.Count(); j++)
+	//for(int32_t j = 0; j < ct; j++)
+		if(Lwpns.spr(j)->getUID() == WID)
+		{
+			set_register(sarg1, 10000);
+			return;
+		}
+	if(Hero.lift_wpn && Hero.lift_wpn->getUID() == WID)
+	{
+		set_register(sarg1, 10000);
+		return;
+	}
+	set_register(sarg1, 0);
+}
+
+void do_lwpnmakeangular()
+{
+	if(LwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
+	{
+		auto w = LwpnH::getWeapon();
+		if (!w->angular)
+		{
+			double vx;
+			double vy;
+			switch(NORMAL_DIR(w->dir))
+			{
+				case l_up:
+				case l_down:
+				case left:
+					vx = -1.0*w->step;
+					break;
+				case r_down:
+				case r_up:
+				case right:
+					vx = w->step;
+					break;
+					
+				default:
+					vx = 0;
+					break;
+			}
+			switch(NORMAL_DIR(w->dir))
+			{
+				case l_up:
+				case r_up:
+				case up:
+					vy = -1.0*w->step;
+					break;
+				case l_down:
+				case r_down:
+				case down:
+					vy = w->step;
+					break;
+					
+				default:
+					vy = 0;
+					break;
+			}
+			w->angular = true;
+			w->angle=zc::math::ArcTan2(vy, vx);
+			w->step=zslong_to_double(FFCore.Distance(0, 0, vx, vy));
+			w->doAutoRotate();
+		}
+	}
+}
+
+void do_lwpnmakedirectional()
+{
+	if(LwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
+	{
+		if (LwpnH::getWeapon()->angular)
+		{
+			LwpnH::getWeapon()->dir = NORMAL_DIR(AngleToDir(WrapAngle(LwpnH::getWeapon()->angle)));
+			LwpnH::getWeapon()->angular = false;
+			LwpnH::getWeapon()->doAutoRotate(true);
+		}
+	}
+}
+
+void do_lwpnusesprite(const bool v)
+{
+	int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkWeaponMiscSprite(ID) != SH::_NoError)
+		return;
+		
+	if(LwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
+		LwpnH::getWeapon()->LOADGFX(ID);
+}
+
+std::optional<int32_t> lweapon_run_command(word command)
+{
+	extern ScriptType curScriptType;
+	extern int32_t curScriptIndex;
+
+	ScriptType type = curScriptType;
+	int32_t i = curScriptIndex;
+
+	switch (command)
+	{
+		case ISVALIDLWPN:
+			do_isvalidlwpn();
+			break;
+
+		case LWPNMAKEANGULAR:
+			do_lwpnmakeangular();
+			break;
+
+		case LWPNMAKEDIRECTIONAL:
+			do_lwpnmakedirectional();
+			break;
+
+		case LWPNUSESPRITER:
+			do_lwpnusesprite(false);
+			break;
+
+		case LWPNUSESPRITEV:
+			do_lwpnusesprite(true);
+			break;
+
+		case SWITCHLW:
+		{
+			byte effect = vbound(get_register(sarg1)/10000, 0, 255);
+			set_register(sarg1,0);
+			if(Hero.switchhookclk) break; //Already switching!
+			if(LwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
+			{
+				switching_object = LwpnH::getWeapon();
+				hooked_comborpos = rpos_t::None;
+				hooked_layerbits = 0;
+				switching_object->switch_hooked = true;
+				Hero.doSwitchHook(effect);
+				set_register(sarg1,10000);
+			}
+			break;
+		}
+
+		case LWEAPONEXPLODER:
+		{
+			int32_t mode = get_register(sarg1) / 10000;
+			if ( (unsigned) mode > 2 ) 
+			{
+				Z_scripterrlog("Invalid mode (%d) passed to lweapon->Explode(int32_t mode)\n",mode);
+			}
+			else
+			{
+				if(LwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
+				{
+					LwpnH::getWeapon()->explode(mode);
+				}
+			}
+			break;
+		}
+
+		case LWPNDEL:
+		{
+			if(type == ScriptType::Lwpn && ri->lwpnref() == i)
+			{
+				FFCore.do_lweapon_delete();
+				earlyretval = RUNSCRIPT_SELFDELETE;
+				break;
+			}
+
+			FFCore.do_lweapon_delete();
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
 }
