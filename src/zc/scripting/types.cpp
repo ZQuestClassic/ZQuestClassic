@@ -1711,6 +1711,19 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case OBJ_OWN_STACK:
 			return EngineSubsystem::sprite;
 
+		case STACKCLEAR:
+		case STACKFREE:
+		case STACKGET:
+		case STACKOWN:
+		case STACKPEEKBACK:
+		case STACKPEEKFRONT:
+		case STACKPOPBACK:
+		case STACKPOPFRONT:
+		case STACKPUSHBACK:
+		case STACKPUSHFRONT:
+		case STACKSET:
+			return EngineSubsystem::stack;
+
 		case SUBDATA_CLOSE:
 		case SUBDATA_GET_NAME:
 		case SUBDATA_OPEN:
@@ -1809,6 +1822,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::savedportal: return savedportal_run_command(command);
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);
 		case EngineSubsystem::sprite: return sprite_run_command(command);
+		case EngineSubsystem::stack: return stack_run_command(command);
 		case EngineSubsystem::subscreendata: return subscreendata_run_command(command);
 		case EngineSubsystem::subscreenpage: return subscreenpage_run_command(command);
 		case EngineSubsystem::subscreenwidget: return subscreenwidget_run_command(command);
