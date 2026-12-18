@@ -475,7 +475,7 @@ class npcdata {
 	//
 	// @value [enum SizeOverrideBitflags]
 
-	// @versionadded 3.0
+	// @versionadded 2.55.20
 	// @zasm_var NPCDATASIZEFLAG
 	internal int SizeFlags;
 
