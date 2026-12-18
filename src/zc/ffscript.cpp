@@ -6295,30 +6295,6 @@ void user_paldata::mix(user_paldata *pal_start, user_paldata *pal_end, double pe
 	}
 }
 
-void item_display_name(const bool setter)
-{
-	int32_t ID = GET_REF(itemdataref);
-	if(invalid_item_id(ID))
-		return;
-	int32_t arrayptr = get_register(sarg1);
-	if(setter)
-	{
-		ArrayH::getString(arrayptr, itemsbuf[ID].display_name, 255);
-	}
-	else
-	{
-		ArrayH::setArray(arrayptr, itemsbuf.get(ID).display_name);
-	}
-}
-void item_shown_name()
-{
-	int32_t ID = GET_REF(itemdataref);
-	if(invalid_item_id(ID))
-		return;
-	int32_t arrayptr = get_register(sarg1);
-	ArrayH::setArray(arrayptr, itemsbuf.get(ID).get_name());
-}
-
 void FFScript::do_getDMapData_dmapname([[maybe_unused]] const bool v)
 {
 	int32_t ID = GET_REF(dmapdataref);
@@ -8714,19 +8690,6 @@ void do_toshort()
 }
 
 //Set npc and item names t.b.a. -Z
-
-void do_getitemname()
-{
-	int32_t arrayptr = get_register(sarg1);
-	auto itmid = GET_REF(itemdataref);
-	if(invalid_item_id(itmid))
-	{
-		scripting_log_error_with_context("Invalid itemdata access: {}", itmid);
-		return;
-	}
-	
-	ArrayH::setArray(arrayptr, itemsbuf.get(itmid).name);
-}
 
 void do_getffcscript()
 {
@@ -11145,10 +11108,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_message(true);
 				break;
 				
-			case ITEMNAME:
-				do_getitemname();
-				break;
-			
 			case LOADLWEAPONR:
 				do_loadlweapon(false);
 				break;
@@ -11306,13 +11265,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			case LOADRNG: //command
 				FFCore.do_loadrng(); break;
-
-			case ITEMGETDISPLAYNAME: //command
-				item_display_name(false); break;
-			case ITEMSETDISPLAYNAME: //command
-				item_display_name(true); break;
-			case ITEMGETSHOWNNAME: //command
-				item_shown_name(); break;
 
 			case GAME_CREATE_MESSAGE:
 				FFScript::do_createmessagedata();
@@ -12276,50 +12228,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				else Hero.explode(mode);
 				break;
 			}
-			case RUNITEMSCRIPT:
-			{
-				int32_t itemid = GET_REF(itemdataref);
-				if(unsigned(itemid) > itemsbuf.capacity()) break;
-				auto const& itm = itemsbuf.get(itemid);
-				int32_t mode = get_register(sarg1) / 10000;
-				auto& data = get_script_engine_data(ScriptType::Item, itemid);
-				switch(mode)
-				{
-					case 0:
-					{
-						data.doscript = 4;
-						break;
-					}
-					case 1:
-					{
-						if ( itm.scrconfig.script != 0 )
-						{
-							if ( !data.doscript ) 
-							{
-								data.clear_ref();
-								data.doscript = 1;
-							}
-							else
-							{
-								//Emily, clear the stack here, clear refinfo, and set up to run again on the next frame from the beginning.
-							}
-						}
-						break;
-					}
-					case 2:
-					default:
-					{
-						if (itm.scrconfig.script != 0)
-						{
-							if (data.doscript != 2)
-								data.doscript = 2;
-						}
-						break;
-					}
-				}
-				break;
-			}
-			
 			//Game over Screen
 			case SETCONTINUESCREEN: FFScript::FFChangeSubscreenText(); break;
 			case SETCONTINUESTRING: FFScript::FFSetSaveScreenSetting(); break;

@@ -1584,6 +1584,13 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case RUNGENFRZSCR:
 			return EngineSubsystem::genericdata;
 
+		case ITEMGETDISPLAYNAME:
+		case ITEMGETSHOWNNAME:
+		case ITEMNAME:
+		case ITEMSETDISPLAYNAME:
+		case RUNITEMSCRIPT:
+			return EngineSubsystem::itemdata;
+
 		case ISVALIDITEM:
 		case ITEMDEL:
 		case ITEMEXPLODER:
@@ -1743,6 +1750,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::file: return file_run_command(command);
 		case EngineSubsystem::game: return game_run_command(command);
 		case EngineSubsystem::genericdata: return genericdata_run_command(command);
+		case EngineSubsystem::itemdata: return itemdata_run_command(command);
 		case EngineSubsystem::itemsprite: return itemsprite_run_command(command);
 		case EngineSubsystem::lweapon: return lweapon_run_command(command);
 		case EngineSubsystem::mapdata: return mapdata_run_command(command);
