@@ -402,6 +402,7 @@ newcombo* checkComboFromTriggerRef(dword ref);
 weapon* checkLWpn(int32_t uid);
 weapon* checkEWpn(int32_t uid);
 SubscrPage *checkSubPage(int32_t ref, std::set<int> const& req_tys = {});
+std::pair<ZCSubscreen*,byte> load_subdata(dword ref);
 combo_trigger* get_first_combo_trigger();
 combo_trigger& get_first_combo_trigger(newcombo& cmb);
 combo_trigger* get_combo_trigger(dword ref);

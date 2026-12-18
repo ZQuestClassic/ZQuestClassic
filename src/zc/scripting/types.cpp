@@ -1696,6 +1696,14 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SUBDATA_SWAP_PAGES:
 			return EngineSubsystem::subscreendata;
 
+		case SUBPAGE_DELETE:
+		case SUBPAGE_FIND_WIDGET:
+		case SUBPAGE_FIND_WIDGET_BY_LABEL:
+		case SUBPAGE_MOVE_SEL:
+		case SUBPAGE_NEW_WIDG:
+		case SUBPAGE_SWAP_WIDG:
+			return EngineSubsystem::subscreenpage;
+
 		case ISVALIDOBJECT:
 		case OBJ_OWN_CLASS:
 		case STARTDESTRUCTOR:
@@ -1768,6 +1776,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::savedportal: return savedportal_run_command(command);
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);
 		case EngineSubsystem::subscreendata: return subscreendata_run_command(command);
+		case EngineSubsystem::subscreenpage: return subscreenpage_run_command(command);
 		case EngineSubsystem::user_object: return user_object_run_command(command);
 		case EngineSubsystem::viewport: return viewport_run_command(command);
 		case EngineSubsystem::weapondata: return weapondata_run_command(command);
