@@ -11314,47 +11314,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			case ITEMGETSHOWNNAME: //command
 				item_shown_name(); break;
 
-			case DMAPDATAGETNAMER: //command
-				FFScript::do_getDMapData_dmapname(false); break;
-			case DMAPDATAGETNAMEV: //command
-				FFScript::do_getDMapData_dmapname(true); break;
-
-			case DMAPDATASETNAMER: //command
-				FFScript::do_setDMapData_dmapname(false); break;
-			case DMAPDATASETNAMEV: //command
-				FFScript::do_setDMapData_dmapname(true); break;
-
-
-
-			case DMAPDATAGETTITLER: //command
-				FFScript::do_getDMapData_dmaptitle(false); break;
-			case DMAPDATAGETTITLEV: //command
-				FFScript::do_getDMapData_dmaptitle(true); break;
-			case DMAPDATASETTITLER: //command
-				FFScript::do_setDMapData_dmaptitle(false); break;
-			case DMAPDATASETTITLEV: //command
-				FFScript::do_setDMapData_dmaptitle(true); break;
-
-
-			case DMAPDATAGETINTROR: //command
-				FFScript::do_getDMapData_dmapintro(false); break;
-			case DMAPDATAGETINTROV: //command
-				FFScript::do_getDMapData_dmapintro(true); break;
-			case DMAPDATANSETITROR: //command
-				FFScript::do_setDMapData_dmapintro(false); break;
-			case DMAPDATASETINTROV: //command
-				FFScript::do_setDMapData_dmapintro(true); break;
-
-
-			case DMAPDATAGETMUSICR: //command, string to load a music file
-				FFScript::do_getDMapData_music(false); break;
-			case DMAPDATAGETMUSICV: //command, string to load a music file
-				FFScript::do_getDMapData_music(true); break;
-			case DMAPDATASETMUSICR: //command, string to load a music file
-				FFScript::do_setDMapData_music(false); break;
-			case DMAPDATASETMUSICV: //command, string to load a music file
-				FFScript::do_setDMapData_music(true); break;
-
 			case GAME_CREATE_MESSAGE:
 				FFScript::do_createmessagedata();
 				break;

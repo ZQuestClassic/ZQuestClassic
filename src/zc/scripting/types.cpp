@@ -1501,6 +1501,24 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case LOADDIRECTORYR:
 			return EngineSubsystem::directory;
 
+		case DMAPDATAGETINTROR:
+		case DMAPDATAGETINTROV:
+		case DMAPDATAGETMUSICR:
+		case DMAPDATAGETMUSICV:
+		case DMAPDATAGETNAMER:
+		case DMAPDATAGETNAMEV:
+		case DMAPDATAGETTITLER:
+		case DMAPDATAGETTITLEV:
+		case DMAPDATANSETITROR:
+		case DMAPDATASETINTROV:
+		case DMAPDATASETMUSICR:
+		case DMAPDATASETMUSICV:
+		case DMAPDATASETNAMER:
+		case DMAPDATASETNAMEV:
+		case DMAPDATASETTITLER:
+		case DMAPDATASETTITLEV:
+			return EngineSubsystem::dmapdata;
+
 		case EWEAPONEXPLODER:
 		case EWPNDEL:
 		case EWPNMAKEANGULAR:
@@ -1719,6 +1737,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::combodata: return combodata_run_command(command);
 		case EngineSubsystem::combotrigger: return combotrigger_run_command(command);
 		case EngineSubsystem::directory: return directory_run_command(command);
+		case EngineSubsystem::dmapdata: return dmapdata_run_command(command);
 		case EngineSubsystem::eweapon: return eweapon_run_command(command);
 		case EngineSubsystem::ffc: return ffc_run_command(command);
 		case EngineSubsystem::file: return file_run_command(command);

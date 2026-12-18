@@ -4,11 +4,14 @@
 #include "components/zasm/defines.h"
 #include "zc/ffscript.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
 #include "zc/scripting/types/musicdata.h"
 #include "zc/scripting/types/viewport.h"
 #include "zc/scripting/zasm_check.h"
 #include "zc/zc_sys.h"
 #include "zc/maps.h"
+
+#include <optional>
 
 extern refInfo *ri;
 extern int32_t sarg1;
@@ -579,3 +582,61 @@ static ArrayRegistrar DMAPDATACHARTED_registrar(DMAPDATACHARTED, []{
 	impl.setValueTransform(transforms::vbound<0, 0x8F>);
 	return &impl;
 }());
+
+std::optional<int32_t> dmapdata_run_command(word command)
+{
+	switch (command)
+	{
+		case DMAPDATAGETNAMER: //command
+			FFScript::do_getDMapData_dmapname(false); break;
+
+		case DMAPDATAGETNAMEV: //command
+			FFScript::do_getDMapData_dmapname(true); break;
+
+		case DMAPDATASETNAMER: //command
+			FFScript::do_setDMapData_dmapname(false); break;
+
+		case DMAPDATASETNAMEV: //command
+			FFScript::do_setDMapData_dmapname(true); break;
+
+		case DMAPDATAGETTITLER: //command
+			FFScript::do_getDMapData_dmaptitle(false); break;
+
+		case DMAPDATAGETTITLEV: //command
+			FFScript::do_getDMapData_dmaptitle(true); break;
+
+		case DMAPDATASETTITLER: //command
+			FFScript::do_setDMapData_dmaptitle(false); break;
+
+		case DMAPDATASETTITLEV: //command
+			FFScript::do_setDMapData_dmaptitle(true); break;
+
+		case DMAPDATAGETINTROR: //command
+			FFScript::do_getDMapData_dmapintro(false); break;
+
+		case DMAPDATAGETINTROV: //command
+			FFScript::do_getDMapData_dmapintro(true); break;
+
+		case DMAPDATANSETITROR: //command
+			FFScript::do_setDMapData_dmapintro(false); break;
+
+		case DMAPDATASETINTROV: //command
+			FFScript::do_setDMapData_dmapintro(true); break;
+
+		case DMAPDATAGETMUSICR: //command, string to load a music file
+			FFScript::do_getDMapData_music(false); break;
+
+		case DMAPDATAGETMUSICV: //command, string to load a music file
+			FFScript::do_getDMapData_music(true); break;
+
+		case DMAPDATASETMUSICR: //command, string to load a music file
+			FFScript::do_setDMapData_music(false); break;
+
+		case DMAPDATASETMUSICV: //command, string to load a music file
+			FFScript::do_setDMapData_music(true); break;
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
