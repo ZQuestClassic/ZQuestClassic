@@ -1670,6 +1670,19 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case PORTALUSESPRITE:
 			return EngineSubsystem::portal;
 
+		case LOADRNG:
+		case RNGFREE:
+		case RNGLRAND1:
+		case RNGLRAND2:
+		case RNGLRAND3:
+		case RNGOWN:
+		case RNGRAND1:
+		case RNGRAND2:
+		case RNGRAND3:
+		case RNGRSEED:
+		case RNGSEED:
+			return EngineSubsystem::randgen;
+
 		case SAVEDPORTALGENERATE:
 		case SAVEDPORTALREMOVE:
 			return EngineSubsystem::savedportal;
@@ -1783,6 +1796,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::musicdata: return musicdata_run_command(command);
 		case EngineSubsystem::npc: return npc_run_command(command);
 		case EngineSubsystem::portal: return portal_run_command(command);
+		case EngineSubsystem::randgen: return randgen_run_command(command);
 		case EngineSubsystem::savedportal: return savedportal_run_command(command);
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);
 		case EngineSubsystem::subscreendata: return subscreendata_run_command(command);

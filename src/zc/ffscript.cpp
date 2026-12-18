@@ -2247,7 +2247,7 @@ weapon *checkWpn(int32_t uid)
 	return ResolveSprite<weapon>(uid, "weapon");
 }
 
-static user_rng *checkRNG(uint32_t id, bool skipError = false)
+user_rng *checkRNG(uint32_t id, bool skipError)
 {
 	// A null RNG pointer is special-case, access engine rng.
 	if (id == 0) return &nulrng;
@@ -11263,9 +11263,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 					own_script_object(pd, type, i);
 				}
 				break;
-			case LOADRNG: //command
-				FFCore.do_loadrng(); break;
-
 			case GAME_CREATE_MESSAGE:
 				FFScript::do_createmessagedata();
 				break;
@@ -12445,74 +12442,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			}
 			
-			//{ Randgen Stuff
-			case RNGRAND1:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					SET_D(rEXP1, r->rand(214748, -214748)*10000L);
-				}
-				else SET_D(rEXP1, -10000L);
-				break;
-			case RNGRAND2:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					set_register(sarg1,r->rand(get_register(sarg1)/10000L)*10000L);
-				}
-				else set_register(sarg1,-10000L);
-				break;
-			case RNGRAND3:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					set_register(sarg1,r->rand(get_register(sarg1)/10000L, get_register(sarg2)/10000L)* 10000L);
-				}
-				else set_register(sarg1,-10000L);
-				break;
-			case RNGLRAND1:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					SET_D(rEXP1, r->rand());
-				}
-				else SET_D(rEXP1, -10000L);
-				break;
-			case RNGLRAND2:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					SET_D(rEXP1, r->rand(get_register(sarg1)));
-				}
-				else SET_D(rEXP1, -10000L);
-				break;
-			case RNGLRAND3:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					SET_D(rEXP1, r->rand(get_register(sarg1), get_register(sarg2)));
-				}
-				else SET_D(rEXP1, -10000L);
-				break;
-			case RNGSEED:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					r->srand(get_register(sarg1));
-				}
-				break;
-			case RNGRSEED:
-				if(user_rng* r = checkRNG(GET_REF(rngref)))
-				{
-					SET_D(rEXP1, r->srand());
-				}
-				else SET_D(rEXP1, -10000);
-				break;
-			case RNGFREE:
-				if(user_rng* r = checkRNG(GET_REF(rngref), true))
-				{
-					free_script_object(r->id);
-				}
-				break;
-			case RNGOWN:
-				if(user_rng* r = checkRNG(GET_REF(rngref), false))
-				{
-					own_script_object(r, type, i);
-				}
-				break;
 			//}
 			case LOADSAVEMENU:
 			{

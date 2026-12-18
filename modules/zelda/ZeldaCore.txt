@@ -82,6 +82,7 @@ src/zc/scripting/types/npc.cpp
 src/zc/scripting/types/npcdata.cpp
 src/zc/scripting/types/paldata.cpp
 src/zc/scripting/types/portal.cpp
+src/zc/scripting/types/randgen.cpp
 src/zc/scripting/types/region.cpp
 src/zc/scripting/types/savedportal.cpp
 src/zc/scripting/types/savemenu.cpp

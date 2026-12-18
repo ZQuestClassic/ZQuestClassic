@@ -33,6 +33,7 @@
 #include "zc/scripting/types/npc.h"
 #include "zc/scripting/types/npcdata.h"
 #include "zc/scripting/types/portal.h"
+#include "zc/scripting/types/randgen.h"
 #include "zc/scripting/types/region.h"
 #include "zc/scripting/types/savedportal.h"
 #include "zc/scripting/types/savemenu.h"
@@ -85,6 +86,7 @@ enum class EngineSubsystem : uint8_t
 	npc,
 	npcdata,
 	portal,
+	randgen,
 	region,
 	savedportal,
 	savemenu,
