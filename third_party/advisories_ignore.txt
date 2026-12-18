@@ -2,3 +2,5 @@
 #
 # <dependency> <advisory id> <reason>
 
+libvorbis CVE-2026-137078 Fixed by third_party/libvorbis/local_edits.patch
+libvorbis CVE-2026-137079 Not reachable. Only the crosslap and lapped seek functions get there, and nothing calls them

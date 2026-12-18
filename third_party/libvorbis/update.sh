@@ -12,3 +12,7 @@ python3 ../update_dependency.py https://github.com/xiph/vorbis/archive/${SHA}.ta
 
 cp -r vorbis_temp/lib vorbis_temp/include vorbis_temp/COPYING .
 rm -fr vorbis_temp
+
+# Our changes to the library (ctrl+f "local edit"). Drop a change from this file once the
+# pinned commit has it.
+patch -p3 < local_edits.patch
