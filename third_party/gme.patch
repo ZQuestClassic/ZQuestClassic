@@ -12,13 +12,35 @@ a loop with no delay in it never moved time on, so playback never returned
 
 Also fixes NSF playback that all but stopped: code that ran into memory with
 nothing mapped skipped through it one byte at a time without moving time
-on (Nsf_Emu.cpp). Found by fuzzing, not reported upstream yet.
+on (Nsf_Emu.cpp). And in GBS, the return address pushed when calling the
+init and play routines could reach the sound chip, when the stack is in its
+registers, at an earlier time than its last write (Gbs_Emu.cpp). Found by
+fuzzing, not reported upstream yet.
 
 Also makes the FDS (Famicom Disk System) RAM area at $8000-DFFF writable
 for NSF playback. gme 0.6.6 maps that area, but drops writes to it. Taken
 from https://github.com/libgme/game-music-emu/pull/167, which upstream
 closed in favor of https://github.com/libgme/game-music-emu/pull/134.
 
+diff --git a/gme/Gbs_Emu.cpp b/gme/Gbs_Emu.cpp
+index dd8aeb6..4239267 100644
+--- a/gme/Gbs_Emu.cpp
++++ b/gme/Gbs_Emu.cpp
+@@ -193,8 +193,14 @@ void Gbs_Emu::cpu_jsr( gb_addr_t addr )
+ {
+ 	check( cpu::r.sp == get_le16( header_.stack_ptr ) );
+ 	cpu::r.pc = addr;
++	// This runs between calls to cpu::run(), when cpu_time is already the time now, but clock()
++	// still takes off the time left over from the last run. The stack can be anywhere, so these
++	// writes can go to the sound chip, and must not be earlier than the last one it had.
++	blip_time_t time = cpu_time;
++	cpu_time += cpu::remain();
+ 	cpu_write( --cpu::r.sp, idle_addr >> 8 );
+ 	cpu_write( --cpu::r.sp, idle_addr&0xFF );
++	cpu_time = time;
+ }
+ 
+ void Gbs_Emu::set_tempo_( double t )
 diff --git a/gme/Nsf_Emu.cpp b/gme/Nsf_Emu.cpp
 index 812504c..cb153c2 100644
 --- a/gme/Nsf_Emu.cpp
