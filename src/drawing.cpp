@@ -1139,12 +1139,15 @@ int32_t countColor(BITMAP* src, BITMAP* mask, int32_t x, int32_t y, int32_t chec
 {
 	int32_t wid = zc_min(src->w-x, mask->w);
 	int32_t hei = zc_min(src->h-y, mask->h);
+	// The part of the mask that is off the left or top of 'src' is not counted.
+	int32_t startx = zc_max(0, -x);
+	int32_t starty = zc_max(0, -y);
 	int32_t count = 0;
-	for(int32_t ty = 0; ty < hei; ++ty)
+	for(int32_t ty = starty; ty < hei; ++ty)
 	{
 		uintptr_t mask_addr = bmp_read_line(mask, ty);
 		uintptr_t read_addr = bmp_read_line(src, ty+y);
-		for(int32_t tx = 0; tx < wid; ++tx)
+		for(int32_t tx = startx; tx < wid; ++tx)
 		{
 			int32_t maskc = bmp_read8(mask_addr+tx);
 			if(maskCol < 0 ? maskc : maskc==maskCol)
