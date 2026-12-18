@@ -12537,60 +12537,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			}
 			case LOADGENERICDATA:
 				FFCore.do_loadgenericdata(false); break;
-			case SUBDATA_OPEN:
-			{
-				if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref), {sstACTIVE, sstMAP}))
-				{
-					FFCore.queued_subscreen = sub;
-				}
-				break;
-			}
-			case SUBDATA_CLOSE:
-			{
-				if(checkSubData(GET_REF(subscreendataref), {sstACTIVE, sstMAP}))
-				{
-					if (type != ScriptType::EngineSubscreen
-						|| ri->subscreendataref() != get_subref(-1, i))
-					{
-						scripting_log_error_with_context("This function can only be used on the currently-open Active or Map subscreen.");
-					}
-					else earlyretval = RUNSCRIPT_SELFDELETE; // exit the subscreen itself
-				}
-				break;
-			}
-			case SUBDATA_GET_NAME:
-			{
-				if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref)))
-				{
-					auto aptr = get_register(sarg1);
-					ArrayH::setArray(aptr, sub->name, true);
-				}
-				break;
-			}
-			case SUBDATA_SET_NAME:
-			{
-				if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref)))
-				{
-					auto aptr = get_register(sarg1);
-					ArrayH::getString(aptr, sub->name);
-				}
-				break;
-			}
-			case SUBDATA_SWAP_PAGES:
-			{
-				ri->subscreendataref() = SH::read_stack(ri->sp+2);
-				if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref)))
-				{
-					int p1 = SH::read_stack(ri->sp+1) / 10000;
-					int p2 = SH::read_stack(ri->sp+0) / 10000;
-					if(unsigned(p1) >= sub->pages.size())
-						Z_scripterrlog("Invalid page index '%d' passed to subscreendata->SwapPages()\n", p1);
-					else if(unsigned(p2) >= sub->pages.size())
-						Z_scripterrlog("Invalid page index '%d' passed to subscreendata->SwapPages()\n", p2);
-					else sub->swap_pages(p1,p2);
-				}
-				break;
-			}
 			case SUBPAGE_SWAP_WIDG:
 			{
 				ri->subscreenpageref() = SH::read_stack(ri->sp+2);

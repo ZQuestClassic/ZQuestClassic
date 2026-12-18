@@ -1689,6 +1689,13 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SAVEMENU_SWAP_OPT:
 			return EngineSubsystem::savemenu;
 
+		case SUBDATA_CLOSE:
+		case SUBDATA_GET_NAME:
+		case SUBDATA_OPEN:
+		case SUBDATA_SET_NAME:
+		case SUBDATA_SWAP_PAGES:
+			return EngineSubsystem::subscreendata;
+
 		case ISVALIDOBJECT:
 		case OBJ_OWN_CLASS:
 		case STARTDESTRUCTOR:
@@ -1760,6 +1767,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::portal: return portal_run_command(command);
 		case EngineSubsystem::savedportal: return savedportal_run_command(command);
 		case EngineSubsystem::savemenu: return savemenu_run_command(command);
+		case EngineSubsystem::subscreendata: return subscreendata_run_command(command);
 		case EngineSubsystem::user_object: return user_object_run_command(command);
 		case EngineSubsystem::viewport: return viewport_run_command(command);
 		case EngineSubsystem::weapondata: return weapondata_run_command(command);

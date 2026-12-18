@@ -5,12 +5,16 @@
 #include "new_subscr.h"
 #include "zc/ffscript.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
 #include "zc/scripting/zasm_check.h"
+
+#include <optional>
 
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
 extern int32_t sarg3;
+extern int32_t earlyretval;
 
 int32_t subscreendata_get_register(int32_t reg)
 {
@@ -710,3 +714,78 @@ static ArrayRegistrar SUBDATAPAGES_registrar(SUBDATAPAGES, []{
 	impl.setReadOnly();
 	return &impl;
 }());
+
+std::optional<int32_t> subscreendata_run_command(word command)
+{
+	extern ScriptType curScriptType;
+	extern int32_t curScriptIndex;
+
+	ScriptType type = curScriptType;
+	int32_t i = curScriptIndex;
+
+	switch (command)
+	{
+		case SUBDATA_OPEN:
+		{
+			if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref), {sstACTIVE, sstMAP}))
+			{
+				FFCore.queued_subscreen = sub;
+			}
+			break;
+		}
+
+		case SUBDATA_CLOSE:
+		{
+			if(checkSubData(GET_REF(subscreendataref), {sstACTIVE, sstMAP}))
+			{
+				if (type != ScriptType::EngineSubscreen
+					|| ri->subscreendataref() != get_subref(-1, i))
+				{
+					scripting_log_error_with_context("This function can only be used on the currently-open Active or Map subscreen.");
+				}
+				else earlyretval = RUNSCRIPT_SELFDELETE; // exit the subscreen itself
+			}
+			break;
+		}
+
+		case SUBDATA_GET_NAME:
+		{
+			if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::setArray(aptr, sub->name, true);
+			}
+			break;
+		}
+
+		case SUBDATA_SET_NAME:
+		{
+			if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref)))
+			{
+				auto aptr = get_register(sarg1);
+				ArrayH::getString(aptr, sub->name);
+			}
+			break;
+		}
+
+		case SUBDATA_SWAP_PAGES:
+		{
+			ri->subscreendataref() = SH::read_stack(ri->sp+2);
+			if(ZCSubscreen* sub = checkSubData(GET_REF(subscreendataref)))
+			{
+				int p1 = SH::read_stack(ri->sp+1) / 10000;
+				int p2 = SH::read_stack(ri->sp+0) / 10000;
+				if(unsigned(p1) >= sub->pages.size())
+					Z_scripterrlog("Invalid page index '%d' passed to subscreendata->SwapPages()\n", p1);
+				else if(unsigned(p2) >= sub->pages.size())
+					Z_scripterrlog("Invalid page index '%d' passed to subscreendata->SwapPages()\n", p2);
+				else sub->swap_pages(p1,p2);
+			}
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
