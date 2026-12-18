@@ -46,6 +46,7 @@
 #include "zc/scripting/types/subscreendata.h"
 #include "zc/scripting/types/subscreenpage.h"
 #include "zc/scripting/types/subscreenwidget.h"
+#include "zc/scripting/types/text.h"
 #include "zc/scripting/types/user_object.h"
 #include "zc/scripting/types/viewport.h"
 #include "zc/scripting/types/websocket.h"
@@ -100,6 +101,7 @@ enum class EngineSubsystem : uint8_t
 	subscreendata,
 	subscreenpage,
 	subscreenwidget,
+	text,
 	user_object,
 	viewport,
 	weapon,

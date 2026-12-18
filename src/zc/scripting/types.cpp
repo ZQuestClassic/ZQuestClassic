@@ -1775,6 +1775,13 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SUBWIDG_TY_SETTEXT:
 			return EngineSubsystem::subscreenwidget;
 
+		case CHARWIDTHR:
+		case FONTHEIGHTR:
+		case MESSAGEHEIGHTR:
+		case MESSAGEWIDTHR:
+		case STRINGWIDTHR:
+			return EngineSubsystem::text;
+
 		case ISVALIDOBJECT:
 		case OBJ_OWN_CLASS:
 		case STARTDESTRUCTOR:
@@ -1853,6 +1860,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::subscreendata: return subscreendata_run_command(command);
 		case EngineSubsystem::subscreenpage: return subscreenpage_run_command(command);
 		case EngineSubsystem::subscreenwidget: return subscreenwidget_run_command(command);
+		case EngineSubsystem::text: return text_run_command(command);
 		case EngineSubsystem::user_object: return user_object_run_command(command);
 		case EngineSubsystem::viewport: return viewport_run_command(command);
 		case EngineSubsystem::weapondata: return weapondata_run_command(command);
