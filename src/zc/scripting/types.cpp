@@ -1546,6 +1546,7 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 			return EngineSubsystem::musicdata;
 
 		case BREAKSHIELD:
+		case ISVALIDNPC:
 		case NPCADD:
 		case NPCATTACK:
 		case NPCCANMOVE:
@@ -1558,6 +1559,7 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case NPCCONSTWALK8:
 		case NPCDATAGETNAME:
 		case NPCDEAD:
+		case NPCEXPLODER:
 		case NPCFIREBREATH:
 		case NPCFLOATWALK:
 		case NPCHALTWALK:
@@ -1581,6 +1583,7 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case NPC_SUMMON_MINION:
 		case NPC_SUMMON_MINION_LAYER:
 		case REPAIRSHIELD:
+		case SWITCHNPC:
 			return EngineSubsystem::npc;
 
 		case SAVEMENU_ADD_MISCTEXT:

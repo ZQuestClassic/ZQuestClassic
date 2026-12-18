@@ -4914,23 +4914,6 @@ void do_isvaliditem()
 	set_register(sarg1, 0);
 }
 
-void do_isvalidnpc()
-{
-	int32_t UID = get_register(sarg1);
-	//for ( int32_t j = guys.Count()-1; j >= 0; --j )
-	//int32_t ct = guys.Count(); 
-	
-	for(int32_t j = 0; j < guys.Count(); j++)
-	//for(int32_t j = 0; j < ct; j++)
-		if(guys.spr(j)->getUID() == UID)
-		{
-			set_register(sarg1, 10000);
-			return;
-		}
-		
-	set_register(sarg1, 0);
-}
-
 void do_isvalidlwpn()
 {
 	int32_t WID = get_register(sarg1);
@@ -12083,10 +12066,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				FFCore.do_isallocatedbitmap();
 				break;
 				
-			case ISVALIDNPC:
-				do_isvalidnpc();
-				break;
-				
 			case ISVALIDLWPN:
 				do_isvalidlwpn();
 				break;
@@ -12833,23 +12812,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			}
 			
-			case SWITCHNPC:
-			{
-				byte effect = vbound(get_register(sarg1)/10000, 0, 255);
-				set_register(sarg1,0);
-				if(Hero.switchhookclk) break; //Already switching!
-				if(GuyH::loadNPC(GET_REF(npcref)) == SH::_NoError)
-				{
-					switching_object = guys.getByUID(GET_REF(npcref));
-					hooked_comborpos = rpos_t::None;
-					hooked_layerbits = 0;
-					switching_object->switch_hooked = true;
-					Hero.doSwitchHook(effect);
-					set_register(sarg1,10000);
-				}
-				break;
-			}
-			
 			case SWITCHITM:
 			{
 				byte effect = vbound(get_register(sarg1)/10000, 0, 255);
@@ -13167,23 +13129,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				else Hero.explode(mode);
 				break;
 			}
-			case NPCEXPLODER:
-			{
-				int32_t mode = get_register(sarg1) / 10000;
-				if ( (unsigned) mode > 2 ) 
-				{
-					Z_scripterrlog("Invalid mode (%d) passed to npc->Explode(int32_t mode)\n",mode);
-				}
-				else
-				{
-					if(GuyH::loadNPC(GET_REF(npcref)) == SH::_NoError)
-					{
-						GuyH::getNPC()->explode(mode);
-					}
-				}
-				break;
-			}
-			
 			case ITEMEXPLODER:
 			{
 				
