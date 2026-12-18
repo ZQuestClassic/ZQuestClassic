@@ -85,6 +85,19 @@ The other repository secrets are for the baselines bucket only: `ZC_REPLAYS_READ
 
 A pull request from a fork gets no secrets in CI, so CI does not run the uploaded replays for it. A maintainer who has reviewed its code runs them with [replay-uploads-fork.yml](https://github.com/ZQuestClassic/ZQuestClassic/blob/main/.github/workflows/replay-uploads-fork.yml), and re-records what failed with the refresh workflow, giving each the pull request's number and the commit that was reviewed (they refuse to run if the pull request has moved on from it). Both run the pull request's code with a key of the baselines bucket (read, then write): running them is vouching for that code. The refreshed pins cannot be pushed to a fork, so the pull request gets a comment with the command that fetches them. The report comment on a pull request gives the exact command for each step, and the two workflow files say what limits the damage of a mistake.
 
+## Fuzzing crashes
+
+Repo: https://github.com/ZQuestClassic/fuzzing (private)
+Host: a spare machine running `scripts/fuzzing/run_forever.sh`
+
+The fuzzer runs all the time on a machine set aside for it (see `docs/fuzzing.md`), and opens an issue in this repo, labelled `fuzz`, for each new crash it finds. The repo holds only these issues.
+
+It is private because each issue has the input that crashes the game and its stack, and quests, saves and replays are files that players pass around. So don't move these issues to the main repo, or paste their inputs there, until the crash is fixed (and the fix is in a release, for one that could be worse than a crash). Every member of the ZQuestClassic org can read it (the org's base permission), so adding someone to the org shows them these issues.
+
+The issues are opened by the GitHub account that `gh` is logged in as on the fuzzing machine. That account needs to be able to open issues and create labels in the repo. GitHub doesn't notify an account of the issues it opens, so to hear about new crashes, log `gh` in as an account of its own and watch the repo with yours.
+
+A commit in the main repo closes an issue here with `Fixes ZQuestClassic/fuzzing#123`. If the crash comes back after that, the fuzzer reopens the issue. Close an issue as "not planned" for an assert that only fires in the fuzzing build, and the fuzzer leaves it closed.
+
 ## Archives
 
 Host: DigitalOcean Spaces (S3)

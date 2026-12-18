@@ -63,6 +63,62 @@ ZC_FUZZ=qst ./zplayer ../.tmp/fuzz/artifacts/qst/crash-...
 For `zasm`, also set `ZC_FUZZ_ZASM_QST` to `tests/replays/playground/playground.qst` (the run and
 triage scripts do), and `ZC_FUZZ_PRINT=1` to see the script an input decodes to.
 
+## Running all the time
+
+`run_forever.sh` is for a machine set aside for fuzzing. Each round it pulls, rebuilds, fuzzes
+every target (6 hours in all by default, most of it on `qst` and `zasm`), and then runs
+`report_issues.py`, which opens an issue (labelled `fuzz`) in the private
+[ZQuestClassic/fuzzing](https://github.com/ZQuestClassic/fuzzing) repo for each new crash. Once a
+week it also shrinks the corpora. See [infra/README.md](../infra/README.md#fuzzing-crashes) for why
+the repo is private, and how to close its issues.
+
+Set it up in a clone of its own, on `main`:
+
+```sh
+brew install llvm uv gh
+gh auth login  # an account that can open issues and labels in ZQuestClassic/fuzzing
+bash scripts/fuzzing/run_forever.sh
+```
+
+It says what it's doing in `.tmp/fuzz/logs/run_forever.log`. The top of the script lists its
+settings (round length, targets, jobs, ...), and `REPORT=dry` prints the issues instead of opening
+them. It keeps the machine awake while it runs (`caffeinate`), but a laptop still sleeps when its
+lid is closed.
+
+Each issue holds a signature of the crash: its kind, and the functions and files at the top of its
+stack. The next time a crash with that signature turns up, an open issue is left as it is, one
+closed as completed is reopened, and one closed any other way (not planned, duplicate) is left
+closed. So close the ones from asserts that only fire in this build as not planned. An issue closed
+during a round isn't reopened by that round's crashes, which are from a build made before the fix:
+their inputs are run again after the next round. Crashes that don't happen again when their input is
+run alone, or only time out or run out of memory then, are only listed in the log. Small inputs are pasted into the issue; bigger ones stay in
+`.tmp/fuzz/reported/<signature>/`. Crashes that have been dealt with move to
+`.tmp/fuzz/artifacts-reported/`.
+
+To start it at login, save this as `~/Library/LaunchAgents/com.zquestclassic.fuzz.plist` (with the
+path of your clone), then run `launchctl load ~/Library/LaunchAgents/com.zquestclassic.fuzz.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key><string>com.zquestclassic.fuzz</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/you/ZQuestClassic/scripts/fuzzing/run_forever.sh</string>
+    </array>
+    <key>RunAtLoad</key><true/>
+    <key>KeepAlive</key><true/>
+    <key>StandardOutPath</key><string>/tmp/zc-fuzz.log</string>
+    <key>StandardErrorPath</key><string>/tmp/zc-fuzz.log</string>
+</dict>
+</plist>
+```
+
+## Adding inputs
+
 The corpus is stored with compression taken off (mutating compressed bytes rarely gets anywhere).
 To add your own quests or saves, unpack them the same way:
 

@@ -8,7 +8,8 @@
 # in .tmp/fuzz/logs/<target>/<time>-asan/. Stop it with Ctrl+C; running it again
 # picks up where it left off.
 
-set -e
+# pipefail, so that this fails when zplayer does, not only when tee does.
+set -eo pipefail
 
 TARGET=$1
 JOBS=${2:-4}
