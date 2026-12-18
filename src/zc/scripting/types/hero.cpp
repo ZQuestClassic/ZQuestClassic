@@ -7,9 +7,11 @@
 #include "zc/ffscript.h"
 #include "zc/render.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
 #include "zc/scripting/zasm_check.h"
 
 #include <cstdint>
+#include <optional>
 
 extern refInfo *ri;
 extern int32_t sarg1;
@@ -1480,3 +1482,334 @@ static ArrayRegistrar LINKHITBY_registrar(LINKHITBY, []{
 	impl.setReadOnly();
 	return &impl;
 }());
+
+void do_warp(bool v)
+{
+	int32_t dmapid = SH::get_arg(sarg1, v) / 10000;
+	int32_t screen = SH::get_arg(sarg2, v) / 10000;
+	if ( ((unsigned)dmapid) >= MAXDMAPS ) 
+	{
+		Z_scripterrlog("Invalid DMap ID (%d) passed to Warp(). Aborting.\n", dmapid);
+		return;
+	}
+	if ( ((unsigned)screen) >= MAPSCRS ) 
+	{
+		Z_scripterrlog("Invalid Screen Index (%d) passed to Warp(). Aborting.\n", screen);
+		return;
+	}
+	if ( map_screen_index(DMaps[dmapid].map, screen + DMaps[dmapid].xoff) >= (int32_t)TheMaps.size() )
+	{
+		Z_scripterrlog("Invalid destination passed to Warp(). Aborting.\n");
+		return;
+	}
+	hero_scr->sidewarpdmap[0] = dmapid;
+	hero_scr->sidewarpscr[0]  = screen;
+	hero_scr->sidewarptype[0] = wtIWARP;
+	if(!get_qr(qr_OLD_HERO_WARP_RETSQUARE))
+	{
+		hero_scr->warpreturnc &= ~(3 << 8);
+		set_bit(&hero_scr->sidewarpoverlayflags,0,0);
+	}
+	Hero.ffwarp = true;
+}
+
+void do_pitwarp(bool v)
+{
+	int32_t dmapid = SH::get_arg(sarg1, v) / 10000;
+	int32_t screen = SH::get_arg(sarg2, v) / 10000;
+	if ( ((unsigned)dmapid) >= MAXDMAPS ) 
+	{
+		Z_scripterrlog("Invalid DMap ID (%d) passed to PitWarp(). Aborting.\n", dmapid);
+		return;
+	}
+	if ( ((unsigned)screen) >= MAPSCRS ) 
+	{
+		Z_scripterrlog("Invalid Screen Index (%d) passed to PitWarp(). Aborting.\n", screen);
+		return;
+	}
+	//Extra sanity guard. 
+	if ( map_screen_index(DMaps[dmapid].map, screen + DMaps[dmapid].xoff) >= (int32_t)TheMaps.size() )
+	{
+		Z_scripterrlog("Invalid destination passed to Warp(). Aborting.\n");
+		return;
+	}
+	hero_scr->sidewarpdmap[0] = dmapid;
+	hero_scr->sidewarpscr[0]  = screen;
+	hero_scr->sidewarptype[0] = wtIWARP;
+	if(!get_qr(qr_OLD_HERO_WARP_RETSQUARE))
+	{
+		hero_scr->warpreturnc &= ~(3 << 8);
+		set_bit(&hero_scr->sidewarpoverlayflags,0,0);
+	}
+	Hero.ffwarp = true;
+	Hero.ffpit = true;
+}
+
+void do_selectweapon(bool v, int32_t btn)
+{
+	switch(btn)
+	{
+		case 1:
+			if(!get_qr(qr_SELECTAWPN))
+				return;
+			break;
+		case 2:
+			if(!get_qr(qr_SET_XBUTTON_ITEMS))
+				return;
+			break;
+		case 3:
+			if(!get_qr(qr_SET_YBUTTON_ITEMS))
+				return;
+			break;
+	}
+		
+	byte dir=(byte)(SH::get_arg(sarg1, v)/10000);
+	
+	// Selection directions don't match the normal ones...
+	switch(dir)
+	{
+	case 0:
+		dir=SEL_UP;
+		break;
+		
+	case 1:
+		dir=SEL_DOWN;
+		break;
+		
+	case 2:
+		dir=SEL_LEFT;
+		break;
+		
+	case 3:
+		dir=SEL_RIGHT;
+		break;
+		
+	default:
+		return;
+	}
+	
+	switch(btn)
+	{
+		case 0:
+			selectNextBWpn(dir);
+			break;
+		case 1:
+			selectNextAWpn(dir);
+			break;
+		case 2:
+			selectNextXWpn(dir);
+			break;
+		case 3:
+			selectNextYWpn(dir);
+			break;
+	}
+}
+
+std::optional<int32_t> hero_run_command(word command)
+{
+	extern ScriptType curScriptType;
+	extern int32_t curScriptIndex;
+
+	ScriptType type = curScriptType;
+	int32_t i = curScriptIndex;
+
+	switch (command)
+	{
+		case WARP:
+			do_warp(true);
+			break;
+
+		case WARPR:
+			do_warp(false);
+			break;
+
+		case PITWARP:
+			do_pitwarp(true);
+			break;
+
+		case PITWARPR:
+			do_pitwarp(false);
+			break;
+
+		case SELECTAWPNV:
+			do_selectweapon(true, 1);
+			break;
+
+		case SELECTAWPNR:
+			do_selectweapon(false, 1);
+			break;
+
+		case SELECTBWPNV:
+			do_selectweapon(true, 0);
+			break;
+
+		case SELECTBWPNR:
+			do_selectweapon(false, 0);
+			break;
+
+		case SELECTXWPNR:
+			do_selectweapon(false, 2);
+			break;
+
+		case SELECTYWPNR:
+			do_selectweapon(false, 3);
+			break;
+
+		case SWITCHCMB:
+		{
+			rpos_t rpos = (rpos_t)(get_register(sarg1)/10000);
+			set_register(sarg1,0);
+			if(Hero.switchhookclk) break; //Already switching!
+			if (!is_valid_rpos(rpos))
+				break;
+			switching_object = NULL;
+			hooked_comborpos = rpos;
+			hooked_layerbits = 0;
+			Hero.doSwitchHook(get_register(sarg2)/10000);
+			if(!hooked_layerbits) //failed
+				Hero.reset_hookshot();
+			else set_register(sarg1,10000); //success return
+			break;
+		}
+
+		case LINKWARPEXR:
+		{
+			FFCore.do_warp_ex_array();
+			break;
+		}
+
+		case WARPEX:
+		{
+			FFCore.do_warp_ex();
+			break;
+		}
+
+		case KILLPLAYER:
+		{
+			Hero.kill(get_register(sarg1));
+			break;
+		}
+
+		case HEROMOVEXY:
+		{
+			zfix dx = zslongToFix(SH::read_stack(ri->sp + 4));
+			zfix dy = zslongToFix(SH::read_stack(ri->sp + 3));
+			bool kb = SH::read_stack(ri->sp + 2)!=0;
+			bool ign_sv = SH::read_stack(ri->sp + 1)!=0;
+			bool shove = SH::read_stack(ri->sp + 0)!=0;
+			SET_D(rEXP1, Hero.movexy(dx, dy, kb, ign_sv, shove) ? 10000 : 0);
+			break;
+		}
+
+		case HEROCANMOVEXY:
+		{
+			zfix dx = zslongToFix(SH::read_stack(ri->sp + 4));
+			zfix dy = zslongToFix(SH::read_stack(ri->sp + 3));
+			bool kb = SH::read_stack(ri->sp + 2)!=0;
+			bool ign_sv = SH::read_stack(ri->sp + 1)!=0;
+			bool shove = SH::read_stack(ri->sp + 0)!=0;
+			SET_D(rEXP1, Hero.can_movexy(dx, dy, kb, ign_sv, shove) ? 10000 : 0);
+			break;
+		}
+
+		case HEROMOVEATANGLE:
+		{
+			zfix degrees = zslongToFix(SH::read_stack(ri->sp + 4));
+			zfix pxamnt = zslongToFix(SH::read_stack(ri->sp + 3));
+			bool kb = SH::read_stack(ri->sp + 2)!=0;
+			bool ign_sv = SH::read_stack(ri->sp + 1)!=0;
+			bool shove = SH::read_stack(ri->sp + 0)!=0;
+			SET_D(rEXP1, Hero.moveAtAngle(degrees, pxamnt, kb, ign_sv, shove) ? 10000 : 0);
+			break;
+		}
+
+		case HEROCANMOVEATANGLE:
+		{
+			zfix degrees = zslongToFix(SH::read_stack(ri->sp + 4));
+			zfix pxamnt = zslongToFix(SH::read_stack(ri->sp + 3));
+			bool kb = SH::read_stack(ri->sp + 2)!=0;
+			bool ign_sv = SH::read_stack(ri->sp + 1)!=0;
+			bool shove = SH::read_stack(ri->sp + 0)!=0;
+			SET_D(rEXP1, Hero.can_moveAtAngle(degrees, pxamnt, kb, ign_sv, shove) ? 10000 : 0);
+			break;
+		}
+
+		case HEROMOVE:
+		{
+			int dir = SH::read_stack(ri->sp + 4)/10000;
+			zfix pxamnt = zslongToFix(SH::read_stack(ri->sp + 3));
+			bool kb = SH::read_stack(ri->sp + 2)!=0;
+			bool ign_sv = SH::read_stack(ri->sp + 1)!=0;
+			bool shove = SH::read_stack(ri->sp + 0)!=0;
+			SET_D(rEXP1, Hero.moveDir(dir, pxamnt, kb, ign_sv, shove) ? 10000 : 0);
+			break;
+		}
+
+		case HEROCANMOVE:
+		{
+			int dir = SH::read_stack(ri->sp + 4)/10000;
+			zfix pxamnt = zslongToFix(SH::read_stack(ri->sp + 3));
+			bool kb = SH::read_stack(ri->sp + 2)!=0;
+			bool ign_sv = SH::read_stack(ri->sp + 1)!=0;
+			bool shove = SH::read_stack(ri->sp + 0)!=0;
+			SET_D(rEXP1, Hero.can_moveDir(dir, pxamnt, kb, ign_sv, shove) ? 10000 : 0);
+			break;
+		}
+
+		case HEROLIFTRELEASE:
+		{
+			if(Hero.lift_wpn)
+			{
+				SET_D(rEXP1, Hero.lift_wpn->getUID());
+				Lwpns.add(Hero.lift_wpn);
+				Hero.lift_wpn = nullptr;
+			}
+			else SET_D(rEXP1, 0);
+			break;
+		}
+
+		case HEROLIFTGRAB:
+		{
+			auto lwuid = SH::read_stack(ri->sp + 2);
+			auto lifttime = SH::read_stack(ri->sp + 1)/10000;
+			auto liftheight = zslongToFix(SH::read_stack(ri->sp + 0));
+			weapon* wpn = checkLWpn(lwuid);
+			// Only an lweapon can be lifted: the hero holds it outside of every sprite list, and
+			// puts it in Lwpns when released. Any other weapon would stay in its own list too,
+			// and be freed from one list while still in the other.
+			if(wpn && wpn != Hero.lift_wpn && Lwpns.find(wpn) == -1)
+			{
+				scripting_log_error_with_context("Only an lweapon can be lifted");
+				wpn = nullptr;
+			}
+			if(wpn)
+			{
+				Hero.lift(wpn, lifttime, liftheight);
+				if(Lwpns.find(wpn) > -1)
+					Lwpns.remove(wpn);
+				if(type == ScriptType::Lwpn && lwuid == i)
+					earlyretval = RUNSCRIPT_SELFREMOVE;
+			}
+			break;
+		}
+
+		case HEROISFLICKERFRAME:
+			SET_D(rEXP1, Hero.is_hitflickerframe() ? 10000 : 0);
+			break;
+
+		case LINKEXPLODER:
+		{
+			int32_t mode = get_register(sarg1) / 10000;
+			if ( (unsigned) mode > 2 ) 
+			{
+				Z_scripterrlog("Invalid mode (%d) passed to Hero->Explode(int32_t mode)\n",mode);
+			}
+			else Hero.explode(mode);
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}

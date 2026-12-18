@@ -1775,6 +1775,32 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case TINT:
 			return EngineSubsystem::graphics;
 
+		case HEROCANMOVE:
+		case HEROCANMOVEATANGLE:
+		case HEROCANMOVEXY:
+		case HEROISFLICKERFRAME:
+		case HEROLIFTGRAB:
+		case HEROLIFTRELEASE:
+		case HEROMOVE:
+		case HEROMOVEATANGLE:
+		case HEROMOVEXY:
+		case KILLPLAYER:
+		case LINKEXPLODER:
+		case LINKWARPEXR:
+		case PITWARP:
+		case PITWARPR:
+		case SELECTAWPNR:
+		case SELECTAWPNV:
+		case SELECTBWPNR:
+		case SELECTBWPNV:
+		case SELECTXWPNR:
+		case SELECTYWPNR:
+		case SWITCHCMB:
+		case WARP:
+		case WARPEX:
+		case WARPR:
+			return EngineSubsystem::hero;
+
 		case ITEMGETDISPLAYNAME:
 		case ITEMGETSHOWNNAME:
 		case ITEMNAME:
@@ -2041,6 +2067,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 		case EngineSubsystem::genericdata: return genericdata_run_command(command);
 		case EngineSubsystem::global: return global_run_command(command);
 		case EngineSubsystem::graphics: return graphics_run_command(command);
+		case EngineSubsystem::hero: return hero_run_command(command);
 		case EngineSubsystem::itemdata: return itemdata_run_command(command);
 		case EngineSubsystem::itemsprite: return itemsprite_run_command(command);
 		case EngineSubsystem::lweapon: return lweapon_run_command(command);
