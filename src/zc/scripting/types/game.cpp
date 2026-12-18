@@ -14,9 +14,15 @@
 #include "zc/hero.h"
 #include "zc/maps.h"
 #include "zc/scripting/arrays.h"
+#include "zc/scripting/common.h"
+#include "zc/scripting/sram.h"
+#include "zc/scripting/types/bitmap.h"
+#include "zc/scripting/types/mapdata.h"
 #include "zc/scripting/types/musicdata.h"
 #include "advanced_music.h"
+#include "zc/scripting/types/savedportal.h"
 #include "zc/scripting/zasm_check.h"
+#include "zc/title.h"
 #include "zc/zelda.h"
 #include "zc/scripting/script_object.h"
 
@@ -26,6 +32,8 @@ extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
 extern int32_t sarg3;
+extern bool scriptCanSave;
+extern uint8_t using_SRAM;
 
 namespace {
 
@@ -940,6 +948,101 @@ void game_set_register(int32_t reg, int32_t value)
 	}
 }
 
+void do_showsavescreen()
+{
+	bool didsaved = save_game(false, 0);
+	set_register(sarg1, didsaved ? 10000 : 0);
+}
+
+void do_loaditemdata(const bool v)
+{
+	int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	//I *think* this is the right check ~Joe
+	if(BC::checkItemID(ID) != SH::_NoError)
+	{
+		ri->itemdataref() = -1; //new null value
+		return;
+	}
+	ri->itemdataref() = ID;
+}
+
+static void do_loadtmpscrforcombopos(const bool v)
+{
+	int32_t layer = SH::get_arg(sarg1, v) / 10000;
+	rpos_t rpos = (rpos_t)(SH::get_arg(sarg2, v) / 10000);
+
+	if (BC::checkBoundsRpos(rpos, (rpos_t)0, region_max_rpos) != SH::_NoError)
+	{
+		ri->mapdataref() = 0;
+		set_register(sarg1, ri->mapdataref());
+		return;
+	}
+	if (BC::checkBounds(layer, 0, 6) != SH::_NoError)
+	{
+		ri->mapdataref() = 0;
+		set_register(sarg1, ri->mapdataref());
+		return;
+	}
+
+	set_register(sarg1, create_mapdata_temp_ref(mapdata_type::TemporaryCurrentScreen, get_screen_for_rpos(rpos), layer));
+}
+
+void do_get_enh_music_filename(const bool v)
+{
+	int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	int32_t arrayptr = get_register(sarg2);
+	
+	if(BC::checkDMapID(ID) != SH::_NoError)
+		return;
+	string path;
+	if (auto* amus = checkMusic(find_or_make_dmap_music(ID)))
+		path = amus->enhanced.path;
+		
+	ArrayH::setArray(arrayptr, path);
+}
+
+void do_get_enh_music_track(const bool v)
+{
+	int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	
+	if(BC::checkDMapID(ID) != SH::_NoError)
+		return;
+	
+	if (auto* amus = checkMusic(find_or_make_dmap_music(ID)))
+		set_register(sarg1, (amus->enhanced.track+1)*10000);
+	else
+		set_register(sarg1, 0);
+}
+
+void do_set_dmap_enh_music([[maybe_unused]] const bool v)
+{
+	int32_t ID   = SH::read_stack(ri->sp + 2) / 10000;
+	int32_t arrayptr = SH::read_stack(ri->sp + 1);
+	int32_t track = (SH::read_stack(ri->sp + 0) / 10000)-1;
+	string filename_str;
+	
+	if(BC::checkDMapID(ID) != SH::_NoError)
+		return;
+		
+	ArrayH::getString(arrayptr, filename_str, 256);
+	if (auto* amus = checkMusic(find_or_make_dmap_music(ID)))
+	{
+		amus->enhanced.path = filename_str;
+		amus->enhanced.track = track;
+	}
+}
+
+void do_combotile(const bool v)
+{
+	int32_t combo = SH::get_arg(sarg2, v) / 10000;
+	
+	if(BC::checkCombo(combo) != SH::_NoError)
+		return;
+		
+	set_register(sarg1, combobuf[combo].tile * 10000);
+}
+
 std::optional<int32_t> game_run_command(word command)
 {
 	extern ScriptType curScriptType;
@@ -1039,6 +1142,256 @@ std::optional<int32_t> game_run_command(word command)
 		case SETDMAPINTRO:
 			do_setdmapintro(false);
 			break;
+
+		case SAVEGAMESTRUCTS:
+			using_SRAM = 1;
+			do_savegamestructs(false,false);
+			using_SRAM = 0;
+			break;
+
+		case READGAMESTRUCTS:
+			using_SRAM = 1;
+			do_loadgamestructs(false,false);
+			using_SRAM = 0;
+			break;
+
+		case GETFFCSCRIPT:
+			do_getffcscript();
+			break;
+
+		case GETITEMSCRIPT:
+			do_getitemscript();
+			break;
+
+		case GETNPCSCRIPT:	FFCore.do_getnpcscript(); break;
+
+		case GETCOMBOSCRIPT:	FFCore.do_getcomboscript(); break;
+
+		case GETLWEAPONSCRIPT:	FFCore.do_getlweaponscript(); break;
+
+		case GETEWEAPONSCRIPT:	FFCore.do_geteweaponscript(); break;
+
+		case GETHEROSCRIPT:	FFCore.do_getheroscript(); break;
+
+		case GETGENERICSCRIPT:	FFCore.do_getgenericscript(); break;
+
+		case GETGLOBALSCRIPT:	FFCore.do_getglobalscript(); break;
+
+		case GETDMAPSCRIPT:	FFCore.do_getdmapscript(); break;
+
+		case GETSCREENSCRIPT:	FFCore.do_getscreenscript(); break;
+
+		case GETSPRITESCRIPT:	FFCore.do_getitemspritescript(); break;
+
+		case GETUNTYPEDSCRIPT:	FFCore.do_getuntypedscript(); break;
+
+		case GETSUBSCREENSCRIPT:FFCore.do_getsubscreenscript(); break;
+
+		case GETNPCBYNAME:	FFCore.do_getnpcbyname(); break;
+
+		case GETITEMBYNAME:	FFCore.do_getitembyname(); break;
+
+		case GETCOMBOBYNAME:	FFCore.do_getcombobyname(); break;
+
+		case GETDMAPBYNAME:	FFCore.do_getdmapbyname(); break;
+
+		case GETMUSICFILE:
+			do_get_enh_music_filename(false);
+			break;
+
+		case GETMUSICTRACK:
+			do_get_enh_music_track(false);
+			break;
+
+		case SETDMAPENHMUSIC:
+			do_set_dmap_enh_music(false);
+			break;
+		
+		case LOADITEMDATAR:
+			do_loaditemdata(false);
+			break;
+
+		//New Datatypes
+		case LOADSHOPR:
+			FFScript::do_loadshopdata(false);
+			break;
+
+		case LOADSHOPV:
+			FFScript::do_loadshopdata(true);
+			break;
+
+		case LOADINFOSHOPR:
+			FFScript::do_loadinfoshopdata(false);
+			break;
+
+		case LOADINFOSHOPV:
+			FFScript::do_loadinfoshopdata(true);
+			break;
+
+		case LOADNPCDATAR:
+			FFScript::do_loadnpcdata(false);
+			break;
+
+		case LOADNPCDATAV:
+			FFScript::do_loadnpcdata(true);
+			break;
+
+		case LOADCOMBODATAR:
+			FFScript::do_loadcombodata(false);
+			break;
+
+		case LOADCOMBODATAV:
+			FFScript::do_loadcombodata(true);
+			break;
+
+		case LOADTMPSCR:
+			FFScript::do_loadmapdata_tempscr(false);
+			break;
+
+		case LOADTMPSCR2:
+			FFScript::do_loadmapdata_tempscr2(false);
+			break;
+
+		case REGION_LOAD_TMPSCR_FOR_LAYER_COMBO_POS:
+			do_loadtmpscrforcombopos(false);
+			break;
+
+		case LOADSCROLLSCR:
+			FFScript::do_loadmapdata_scrollscr(false);
+			break;
+
+		case LOADSCROLLSCR2:
+			FFScript::do_loadmapdata_scrollscr2(false);
+			break;
+
+		case LOADSPRITEDATAR:
+			FFScript::do_loadspritedata(false);
+			break;
+
+		case LOADSPRITEDATAV:
+			FFScript::do_loadspritedata(true);
+			break;
+
+		case LOADBITMAPDATAR:
+			FFScript::do_loadbitmapid(false);
+			break;
+
+		case LOADBITMAPDATAV:
+			FFScript::do_loadbitmapid(true);
+			break;
+
+		case GAME_CREATE_MESSAGE:
+			FFScript::do_createmessagedata();
+			break;
+
+		case LOADMESSAGEDATAR: //COMMAND
+			FFScript::do_loadmessagedata(false);
+			break;
+
+		case LOADMESSAGEDATAV: //COMMAND
+			FFScript::do_loadmessagedata(false);
+			break;
+
+		case LOADITEMDATAV:
+			do_loaditemdata(true);
+			break;
+
+		case COMBOTILE:
+			do_combotile(false);
+			break;
+
+		case GAMESETCUSTOMCURSOR:
+		{
+			int32_t bmpptr = SH::read_stack(ri->sp + 4);
+			int fx = SH::read_stack(ri->sp + 3) / 10000;
+			int fy = SH::read_stack(ri->sp + 2) / 10000;
+			bool recolor = SH::read_stack(ri->sp + 1)!=0;
+			bool scale = SH::read_stack(ri->sp + 0)!=0;
+			if(user_bitmap* b = checkBitmap(bmpptr,true))
+			{
+				custom_mouse(b->u_bmp,fx,fy,recolor,scale);
+			}
+			break;
+		}
+
+		case CURRENTITEMID:
+		{
+			int ity = SH::read_stack(ri->sp + 1) / 10000;
+			int flags = SH::read_stack(ri->sp + 0) / 10000;
+			bool checkcost = flags&0x01;
+			bool checkjinx = flags&0x02;
+			bool check_bunny = flags&0x04;
+			SET_D(rEXP1, current_item_id(ity,checkcost,checkjinx,check_bunny) * 10000);
+			break;
+		}
+
+		case SAVE:
+			if ( using_SRAM )
+			{
+				Z_scripterrlog("Cannot Save Game while reading or writing to SRAM. Aborting Save.\n");
+				break;
+			}
+			if(scriptCanSave)
+			{
+				save_game(false);
+				scriptCanSave=false;
+			}
+			break;
+
+		case SAVESCREEN:
+			do_showsavescreen();
+			break;
+
+		case SHOWF6SCREEN:
+			onTryQuit();
+			break;
+
+		case SAVEQUITSCREEN:
+			save_game(false, 1);
+			break;
+
+		case LOADSAVPORTAL:
+		{
+			auto val = get_register(sarg1)/10000;
+			if(val == -1)
+				val = game->saved_mirror_portal.getUID();
+			savedportal* prt = checkSavedPortal(val);
+			ri->savportalref() = SET_D(rEXP1, prt ? val : 0);
+			break;
+		}
+
+		case CREATESAVPORTAL:
+		{
+			if(game->user_portals.size() >= MAX_SAVED_PORTALS)
+			{
+				ri->savportalref() = SET_D(rEXP1, 0);
+				Z_scripterrlog("Cannot create any more Saved Portals! Remove some first!\n");
+				break;
+			}
+			savedportal& ref = game->user_portals.emplace_back();
+			ri->savportalref() = SET_D(rEXP1, ref.getUID());
+			break;
+		}
+
+		//Game over Screen
+		case SETCONTINUESCREEN: FFScript::FFChangeSubscreenText(); break;
+
+		case SETCONTINUESTRING: FFScript::FFSetSaveScreenSetting(); break;
+
+		//}
+		case LOADSAVEMENU:
+		{
+			auto val = get_register(sarg1)/10000;
+			if (unsigned(val-1) >= NUM_SAVE_MENUS)
+			{
+				Z_scripterrlog("Tried to load invalid save_menu index '%d'\n", val);
+			}
+			ri->savemenuref() = SET_D(rEXP1, val);
+			break;
+		}
+
+		case LOADGENERICDATA:
+			FFCore.do_loadgenericdata(false); break;
 
 		default: return std::nullopt;
 	}

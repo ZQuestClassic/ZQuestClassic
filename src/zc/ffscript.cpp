@@ -1028,7 +1028,7 @@ void clearScriptHelperData()
 ////END HELPER FUNCTIONS
 
 static int32_t numInstructions = 0; // Used to detect hangs
-static bool scriptCanSave = true;
+bool scriptCanSave = true;
 
 ScriptEngineData& get_script_engine_data(ScriptType type, int index)
 {
@@ -4050,12 +4050,6 @@ void do_boolcast(const bool isFloat)
 ///----------------------------------------------------------------------------------------------------//
 //Gameplay functions
 
-void do_showsavescreen()
-{
-	bool didsaved = save_game(false, 0);
-	set_register(sarg1, didsaved ? 10000 : 0);
-}
-
 ///----------------------------------------------------------------------------------------------------//
 //Screen Information
 
@@ -4430,19 +4424,6 @@ void do_loaditem(const bool v)
 	}
 }
 
-
-void do_loaditemdata(const bool v)
-{
-	int32_t ID = SH::get_arg(sarg1, v) / 10000;
-	
-	//I *think* this is the right check ~Joe
-	if(BC::checkItemID(ID) != SH::_NoError)
-	{
-		ri->itemdataref() = -1; //new null value
-		return;
-	}
-	ri->itemdataref() = ID;
-}
 
 void do_loadnpc(const bool v)
 {
@@ -6394,27 +6375,6 @@ void FFScript::do_loadmapdata_tempscr2(const bool v)
 	set_register(sarg1, ri->mapdataref());
 }
 
-static void do_loadtmpscrforcombopos(const bool v)
-{
-	int32_t layer = SH::get_arg(sarg1, v) / 10000;
-	rpos_t rpos = (rpos_t)(SH::get_arg(sarg2, v) / 10000);
-
-	if (BC::checkBoundsRpos(rpos, (rpos_t)0, region_max_rpos) != SH::_NoError)
-	{
-		ri->mapdataref() = 0;
-		set_register(sarg1, ri->mapdataref());
-		return;
-	}
-	if (BC::checkBounds(layer, 0, 6) != SH::_NoError)
-	{
-		ri->mapdataref() = 0;
-		set_register(sarg1, ri->mapdataref());
-		return;
-	}
-
-	set_register(sarg1, create_mapdata_temp_ref(mapdata_type::TemporaryCurrentScreen, get_screen_for_rpos(rpos), layer));
-}
-
 void FFScript::do_loadmapdata_scrollscr(const bool v)
 {
 	int32_t layer = SH::get_arg(sarg1, v) / 10000;
@@ -8300,56 +8260,6 @@ void FFScript::do_set_music_loop()
 	set_zcmusicloop(start, end);
 }
 
-void do_get_enh_music_filename(const bool v)
-{
-	int32_t ID = SH::get_arg(sarg1, v) / 10000;
-	int32_t arrayptr = get_register(sarg2);
-	
-	if(BC::checkDMapID(ID) != SH::_NoError)
-		return;
-	string path;
-	if (auto* amus = checkMusic(find_or_make_dmap_music(ID)))
-		path = amus->enhanced.path;
-		
-	ArrayH::setArray(arrayptr, path);
-}
-
-void do_get_enh_music_track(const bool v)
-{
-	int32_t ID = SH::get_arg(sarg1, v) / 10000;
-	
-	if(BC::checkDMapID(ID) != SH::_NoError)
-		return;
-	
-	if (auto* amus = checkMusic(find_or_make_dmap_music(ID)))
-		set_register(sarg1, (amus->enhanced.track+1)*10000);
-	else
-		set_register(sarg1, 0);
-}
-
-void do_set_dmap_enh_music([[maybe_unused]] const bool v)
-{
-	int32_t ID   = SH::read_stack(ri->sp + 2) / 10000;
-	int32_t arrayptr = SH::read_stack(ri->sp + 1);
-	int32_t track = (SH::read_stack(ri->sp + 0) / 10000)-1;
-	string filename_str;
-	
-	if(BC::checkDMapID(ID) != SH::_NoError)
-		return;
-		
-	ArrayH::getString(arrayptr, filename_str, 256);
-	if (auto* amus = checkMusic(find_or_make_dmap_music(ID)))
-	{
-		amus->enhanced.path = filename_str;
-		amus->enhanced.track = track;
-	}
-}
-
-
-
-
-
-
 ///----------------------------------------------------------------------------------------------------//
 //Array & string related
 
@@ -8469,16 +8379,6 @@ int32_t FFScript::Is8BitTile(int32_t i)
 	}
 
 	return newtilebuf[i].format == tf8Bit ? 1 : 0;
-}
-
-void do_combotile(const bool v)
-{
-	int32_t combo = SH::get_arg(sarg2, v) / 10000;
-	
-	if(BC::checkCombo(combo) != SH::_NoError)
-		return;
-		
-	set_register(sarg1, combobuf[combo].tile * 10000);
 }
 
 void do_readpod(const bool v)
@@ -9921,27 +9821,10 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_deallocatemem();
 				break;
 
-			case SAVEGAMESTRUCTS:
-				using_SRAM = 1;
-				do_savegamestructs(false,false);
-				using_SRAM = 0;
-				break;
-			case READGAMESTRUCTS:
-				using_SRAM = 1;
-				do_loadgamestructs(false,false);
-				using_SRAM = 0;
-				break;
 			case ARRAYSIZE:
 				do_arraysize();
 				break;
 			
-			case GETFFCSCRIPT:
-				do_getffcscript();
-				break;
-			case GETITEMSCRIPT:
-				do_getitemscript();
-				break;
-
 			case LOAD_FFC:
 			{
 				if (!ZScriptVersion::ffcRefIsSpriteId())
@@ -10091,23 +9974,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_arctan();
 				break;
 			
-			case GETNPCSCRIPT:	FFCore.do_getnpcscript(); break;
-			case GETCOMBOSCRIPT:	FFCore.do_getcomboscript(); break;
-			case GETLWEAPONSCRIPT:	FFCore.do_getlweaponscript(); break;
-			case GETEWEAPONSCRIPT:	FFCore.do_geteweaponscript(); break;
-			case GETHEROSCRIPT:	FFCore.do_getheroscript(); break;
-			case GETGENERICSCRIPT:	FFCore.do_getgenericscript(); break;
-			case GETGLOBALSCRIPT:	FFCore.do_getglobalscript(); break;
-			case GETDMAPSCRIPT:	FFCore.do_getdmapscript(); break;
-			case GETSCREENSCRIPT:	FFCore.do_getscreenscript(); break;
-			case GETSPRITESCRIPT:	FFCore.do_getitemspritescript(); break;
-			case GETUNTYPEDSCRIPT:	FFCore.do_getuntypedscript(); break;
-			case GETSUBSCREENSCRIPT:FFCore.do_getsubscreenscript(); break;
-			case GETNPCBYNAME:	FFCore.do_getnpcbyname(); break;
-			case GETITEMBYNAME:	FFCore.do_getitembyname(); break;
-			case GETCOMBOBYNAME:	FFCore.do_getcombobyname(); break;
-			case GETDMAPBYNAME:	FFCore.do_getdmapbyname(); break;
-				
 			case ABS:
 				do_abs(false);
 				break;
@@ -10382,20 +10248,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				FFCore.do_breakpoint();
 				break;
 				
-			case GETMUSICFILE:
-				do_get_enh_music_filename(false);
-				break;
-				
-			case GETMUSICTRACK:
-				do_get_enh_music_track(false);
-				break;
-				
-			case SETDMAPENHMUSIC:
-				do_set_dmap_enh_music(false);
-				break;
-			
-			// Audio->
-			
 			case MSGSTRR:
 				do_message(false);
 				break;
@@ -10426,85 +10278,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				
 			case LOADITEMV:
 				do_loaditem(true);
-				break;
-				
-			case LOADITEMDATAR:
-				do_loaditemdata(false);
-				break;
-			
-			//New Datatypes
-			case LOADSHOPR:
-				FFScript::do_loadshopdata(false);
-				break;
-			case LOADSHOPV:
-				FFScript::do_loadshopdata(true);
-				break;
-			
-			case LOADINFOSHOPR:
-				FFScript::do_loadinfoshopdata(false);
-				break;
-			case LOADINFOSHOPV:
-				FFScript::do_loadinfoshopdata(true);
-				break;
-			case LOADNPCDATAR:
-				FFScript::do_loadnpcdata(false);
-				break;
-			case LOADNPCDATAV:
-				FFScript::do_loadnpcdata(true);
-				break;
-			
-			case LOADCOMBODATAR:
-				FFScript::do_loadcombodata(false);
-				break;
-			case LOADCOMBODATAV:
-				FFScript::do_loadcombodata(true);
-				break;
-			
-			case LOADTMPSCR:
-				FFScript::do_loadmapdata_tempscr(false);
-				break;
-			case LOADTMPSCR2:
-				FFScript::do_loadmapdata_tempscr2(false);
-				break;
-			case REGION_LOAD_TMPSCR_FOR_LAYER_COMBO_POS:
-				do_loadtmpscrforcombopos(false);
-				break;
-			case LOADSCROLLSCR:
-				FFScript::do_loadmapdata_scrollscr(false);
-				break;
-			case LOADSCROLLSCR2:
-				FFScript::do_loadmapdata_scrollscr2(false);
-				break;
-			
-			case LOADSPRITEDATAR:
-				FFScript::do_loadspritedata(false);
-				break;
-			case LOADSPRITEDATAV:
-				FFScript::do_loadspritedata(true);
-				break;
-			
-			case LOADBITMAPDATAR:
-				FFScript::do_loadbitmapid(false);
-				break;
-			
-			
-			case LOADBITMAPDATAV:
-				FFScript::do_loadbitmapid(true);
-				break;
-			
-			case GAME_CREATE_MESSAGE:
-				FFScript::do_createmessagedata();
-				break;
-			case LOADMESSAGEDATAR: //COMMAND
-				FFScript::do_loadmessagedata(false);
-				break;
-			case LOADMESSAGEDATAV: //COMMAND
-				FFScript::do_loadmessagedata(false);
-				break;
-			
-
-			case LOADITEMDATAV:
-				do_loaditemdata(true);
 				break;
 				
 			case LOADNPCBYSUID:
@@ -10636,10 +10409,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			}
 
-			case COMBOTILE:
-				do_combotile(false);
-				break;
-			
 			case DRAWLIGHT_CIRCLE:
 			{
 				if (get_qr(qr_SCRIPTS_SCREEN_DRAW_LIGHT_NO_OFFSET))
@@ -10790,30 +10559,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				skipcont = 1;
 				scommand = 0xFFFF;
 				break;
-			case GAMESETCUSTOMCURSOR:
-			{
-				int32_t bmpptr = SH::read_stack(ri->sp + 4);
-				int fx = SH::read_stack(ri->sp + 3) / 10000;
-				int fy = SH::read_stack(ri->sp + 2) / 10000;
-				bool recolor = SH::read_stack(ri->sp + 1)!=0;
-				bool scale = SH::read_stack(ri->sp + 0)!=0;
-				if(user_bitmap* b = checkBitmap(bmpptr,true))
-				{
-					custom_mouse(b->u_bmp,fx,fy,recolor,scale);
-				}
-				break;
-			}
-			case CURRENTITEMID:
-			{
-				int ity = SH::read_stack(ri->sp + 1) / 10000;
-				int flags = SH::read_stack(ri->sp + 0) / 10000;
-				bool checkcost = flags&0x01;
-				bool checkjinx = flags&0x02;
-				bool check_bunny = flags&0x04;
-				SET_D(rEXP1, current_item_id(ity,checkcost,checkjinx,check_bunny) * 10000);
-				break;
-			}
-			
 			case GAMECONTINUE:
 				if ( using_SRAM )
 				{
@@ -10843,31 +10588,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				Quit = qSAVECONT;
 				skipcont = 1;
 				scommand =0xFFFF;
-				break;
-				
-			case SAVE:
-				if ( using_SRAM )
-				{
-					Z_scripterrlog("Cannot Save Game while reading or writing to SRAM. Aborting Save.\n");
-					break;
-				}
-				if(scriptCanSave)
-				{
-					save_game(false);
-					scriptCanSave=false;
-				}
-				break;
-				
-			case SAVESCREEN:
-				do_showsavescreen();
-				break;
-			
-			case SHOWF6SCREEN:
-				onTryQuit();
-				break;
-				
-			case SAVEQUITSCREEN:
-				save_game(false, 1);
 				break;
 				
 				//Not Implemented
@@ -10980,31 +10700,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				}
 				break;
 			}
-			case LOADSAVPORTAL:
-			{
-				auto val = get_register(sarg1)/10000;
-				if(val == -1)
-					val = game->saved_mirror_portal.getUID();
-				savedportal* prt = checkSavedPortal(val);
-				ri->savportalref() = SET_D(rEXP1, prt ? val : 0);
-				break;
-			}
-			case CREATESAVPORTAL:
-			{
-				if(game->user_portals.size() >= MAX_SAVED_PORTALS)
-				{
-					ri->savportalref() = SET_D(rEXP1, 0);
-					Z_scripterrlog("Cannot create any more Saved Portals! Remove some first!\n");
-					break;
-				}
-				savedportal& ref = game->user_portals.emplace_back();
-				ri->savportalref() = SET_D(rEXP1, ref.getUID());
-				break;
-			}
-			//Game over Screen
-			case SETCONTINUESCREEN: FFScript::FFChangeSubscreenText(); break;
-			case SETCONTINUESTRING: FFScript::FFSetSaveScreenSetting(); break;
-			
 			case TOBYTE:
 				do_tobyte();
 				break;
@@ -11020,19 +10715,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			case ROUND: do_round(); break;
 			case ROUNDAWAY: do_roundaway(); break;
 			
-			//}
-			case LOADSAVEMENU:
-			{
-				auto val = get_register(sarg1)/10000;
-				if (unsigned(val-1) >= NUM_SAVE_MENUS)
-				{
-					Z_scripterrlog("Tried to load invalid save_menu index '%d'\n", val);
-				}
-				ri->savemenuref() = SET_D(rEXP1, val);
-				break;
-			}
-			case LOADGENERICDATA:
-				FFCore.do_loadgenericdata(false); break;
 			case REF_INC:
 			case REF_DEC:
 			{
