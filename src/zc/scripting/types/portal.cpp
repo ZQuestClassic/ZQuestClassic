@@ -5,8 +5,11 @@
 #include "core/zdefs.h"
 #include "sprite.h"
 #include "zc/ffscript.h"
+#include "zc/scripting/common.h"
 #include "zc/scripting/types/savedportal.h"
 #include "zc/scripting/zasm_check.h"
+
+#include <optional>
 
 extern refInfo *ri;
 extern int32_t sarg1;
@@ -229,4 +232,45 @@ void portal_set_register(int32_t reg, int32_t value)
 		default:
 			ZASM_NOTREACHED();
 	}
+}
+
+void do_portalusesprite()
+{
+	int32_t ID = get_register(sarg1) / 10000;
+	
+	if(BC::checkWeaponMiscSprite(ID) != SH::_NoError)
+		return;
+	
+	if(portal* p = checkPortal(GET_REF(portalref)))
+		p->LOADGFX(ID);
+}
+
+std::optional<int32_t> portal_run_command(word command)
+{
+	switch (command)
+	{
+		case PORTALREMOVE:
+		{
+			if(portal* p = checkPortal(GET_REF(portalref), true))
+			{
+				if(p == &mirror_portal)
+					p->clear();
+				else
+				{
+					auto id = portals.find(p);
+					if(id > -1)
+						portals.del(id,true);
+				}
+			}
+			break;
+		}
+
+		case PORTALUSESPRITE:
+			do_portalusesprite();
+			break;
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
 }

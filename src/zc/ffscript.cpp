@@ -4662,17 +4662,6 @@ void do_isvalidarray()
 	set_register(sarg1,is_valid_array(ptr) ? 10000 : 0);
 }
 
-void do_portalusesprite()
-{
-	int32_t ID = get_register(sarg1) / 10000;
-	
-	if(BC::checkWeaponMiscSprite(ID) != SH::_NoError)
-		return;
-	
-	if(portal* p = checkPortal(GET_REF(portalref)))
-		p->LOADGFX(ID);
-}
-
 void do_clearsprites(const bool v)
 {
 	int32_t spritelist = SH::get_arg(sarg1, v) / 10000;
@@ -12510,24 +12499,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				ri->savportalref() = SET_D(rEXP1, ref.getUID());
 				break;
 			}
-			case PORTALREMOVE:
-			{
-				if(portal* p = checkPortal(GET_REF(portalref), true))
-				{
-					if(p == &mirror_portal)
-						p->clear();
-					else
-					{
-						auto id = portals.find(p);
-						if(id > -1)
-							portals.del(id,true);
-					}
-				}
-				break;
-			}
-			case PORTALUSESPRITE:
-				do_portalusesprite();
-				break;
 			case SAVEDPORTALREMOVE:
 			{
 				if(savedportal* sp = checkSavedPortal(GET_REF(savportalref), true))
