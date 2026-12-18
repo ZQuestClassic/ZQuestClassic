@@ -3,6 +3,7 @@
 #include "base/compiler.h"
 #include "base/headers.h"
 #include "base/zc_math.h"
+#include "zalleg/zalleg.h"
 
 struct newcombo;
 
