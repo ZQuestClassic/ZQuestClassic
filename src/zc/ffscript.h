@@ -404,6 +404,7 @@ weapon* checkEWpn(int32_t uid);
 user_rng *checkRNG(uint32_t id, bool skipError = false);
 void do_own_array(int arrindx, sprite* spr);
 script_object_type get_object_type_from_sarg(int32_t arg);
+void do_drawing_command(int32_t script_command, bool is_screen_draw);
 SubscrPage *checkSubPage(int32_t ref, std::set<int> const& req_tys = {});
 std::pair<ZCSubscreen*,byte> load_subdata(dword ref);
 combo_trigger* get_first_combo_trigger();

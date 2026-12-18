@@ -1,5 +1,6 @@
 #pragma once
 
+#include <optional>
 #include <user_object.h>
 #include "allegro5/display.h"
 #include "allegro/gfx.h"
@@ -92,3 +93,4 @@ user_bitmap* checkBitmap(int32_t ref, bool req_valid, bool skipError = false);
 
 int32_t bitmap_get_register(int32_t reg);
 void bitmap_set_register(int32_t reg, int32_t value);
+std::optional<int32_t> bitmap_run_command(word command);

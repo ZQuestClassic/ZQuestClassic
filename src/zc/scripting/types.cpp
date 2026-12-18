@@ -1479,6 +1479,70 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 	// run_script_int itself.
 	switch (command)
 	{
+		case BITMAPCLEARTOCOLOR:
+		case BITMAPFREE:
+		case BITMAPOWN:
+		case BMPARCR:
+		case BMPBLIT:
+		case BMPBLITTO:
+		case BMPCIRCLER:
+		case BMPCOMBOBLIT:
+		case BMPDITHER:
+		case BMPDRAWCHARR:
+		case BMPDRAWCOMBOCLOAKEDR:
+		case BMPDRAWCOMBOR:
+		case BMPDRAWINTR:
+		case BMPDRAWLAYERCFLAGR:
+		case BMPDRAWLAYERCIFLAGR:
+		case BMPDRAWLAYERCTYPER:
+		case BMPDRAWLAYERR:
+		case BMPDRAWLAYERSOLIDITYR:
+		case BMPDRAWLAYERSOLIDR:
+		case BMPDRAWMAPDATA:
+		case BMPDRAWMINITILE:
+		case BMPDRAWSCREENCOMBOFR:
+		case BMPDRAWSCREENCOMBOIR:
+		case BMPDRAWSCREENCOMBOTR:
+		case BMPDRAWSCREENR:
+		case BMPDRAWSCREENSOLID2R:
+		case BMPDRAWSCREENSOLIDR:
+		case BMPDRAWSTRINGR:
+		case BMPDRAWTILECLOAKEDR:
+		case BMPDRAWTILER:
+		case BMPELLIPSER:
+		case BMPFASTCOMBOR:
+		case BMPFASTTILER:
+		case BMPFRAMER:
+		case BMPLINER:
+		case BMPMASKBLIT:
+		case BMPMASKBLIT2:
+		case BMPMASKBLIT3:
+		case BMPMASKDRAW:
+		case BMPMASKDRAW2:
+		case BMPMASKDRAW3:
+		case BMPMODE7:
+		case BMPPOLYGONR:
+		case BMPPUTPIXELR:
+		case BMPQUAD3DR:
+		case BMPQUADR:
+		case BMPRECTR:
+		case BMPREPLCOLOR:
+		case BMPSHIFTCOLOR:
+		case BMPSPLINER:
+		case BMPTILEBLIT:
+		case BMPTRIANGLE3DR:
+		case BMPTRIANGLER:
+		case BMPWRITETILE:
+		case CLEARBITMAP:
+		case GRAPHICSCOUNTCOLOR:
+		case GRAPHICSGETPIXEL:
+		case ISALLOCATEDBITMAP:
+		case ISVALIDBITMAP:
+		case READBITMAP:
+		case REGENERATEBITMAP:
+		case WRITEBITMAP:
+			return EngineSubsystem::bitmap;
+
 		case BOTTLENAMEGET:
 		case BOTTLENAMESET:
 			return EngineSubsystem::bottledata;
@@ -1858,6 +1922,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 
 	switch (command_routing_table[command])
 	{
+		case EngineSubsystem::bitmap: return bitmap_run_command(command);
 		case EngineSubsystem::bottledata: return bottledata_run_command(command);
 		case EngineSubsystem::bottleshopdata: return bottleshopdata_run_command(command);
 		case EngineSubsystem::combodata: return combodata_run_command(command);

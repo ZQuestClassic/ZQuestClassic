@@ -6913,7 +6913,7 @@ static void warn_if_classic_only_draw_layer(const CScriptDrawingCommandVars& cmd
 		" (This error only prints once per line of code)\n", name);
 }
 
-static void do_drawing_command(int32_t script_command, bool is_screen_draw)
+void do_drawing_command(int32_t script_command, bool is_screen_draw)
 {
 	if (FFCore.skipscriptdraws)
 		return;
@@ -11156,14 +11156,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_isvalidarray();
 				break;
 				
-			case ISVALIDBITMAP:
-				FFCore.do_isvalidbitmap();
-				break;
-			
-			case ISALLOCATEDBITMAP:
-				FFCore.do_isallocatedbitmap();
-				break;
-				
 			case CLEARSPRITESR:
 				do_clearsprites(false);
 				break;
@@ -11236,13 +11228,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_triggersecrets(screen);
 				break;
 			}
-
-			case GRAPHICSGETPIXEL:
-				FFCore.do_graphics_getpixel();
-				break;
-			case GRAPHICSCOUNTCOLOR:
-				FFCore.do_bmpcollision();
-				break;
 
 			case COMBOTILE:
 				do_combotile(false);
@@ -11369,117 +11354,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_drawing_command(scommand, true);
 				break;
 				
-			case BMPRECTR:	
-			case BMPCIRCLER:
-			case BMPARCR:
-			case BMPELLIPSER:
-			case BMPLINER:
-			case BMPSPLINER:
-			case BMPPUTPIXELR:
-			case BMPDRAWTILER:
-			case BMPDRAWMINITILE:
-			case BMPDRAWTILECLOAKEDR:
-			case BMPDRAWCOMBOR:
-			case BMPDRAWCOMBOCLOAKEDR:
-			case BMPFASTTILER:
-			case BMPFASTCOMBOR:
-			case BMPDRAWCHARR:
-			case BMPDRAWINTR:
-			case BMPDRAWSTRINGR:
-			case BMPQUADR:
-			case BMPQUAD3DR:
-			case BMPTRIANGLER:
-			case BMPTRIANGLE3DR:
-			case BMPPOLYGONR:
-			case BMPDRAWLAYERR: 
-			case BMPDRAWLAYERSOLIDR: 
-			case BMPDRAWLAYERCFLAGR: 
-			case BMPDRAWLAYERCTYPER: 
-			case BMPDRAWLAYERCIFLAGR: 
-			case BMPDRAWLAYERSOLIDITYR: 
-			case BMPDRAWSCREENR:
-			case BMPDRAWSCREENSOLIDR:
-			case BMPDRAWSCREENSOLID2R:
-			case BMPDRAWSCREENCOMBOFR:
-			case BMPDRAWSCREENCOMBOIR:
-			case BMPDRAWSCREENCOMBOTR:
-			case BMPBLIT:
-			case BMPBLITTO:
-			case BMPTILEBLIT:
-			case BMPCOMBOBLIT:
-			case BMPMODE7:
-			case WRITEBITMAP:
-			case CLEARBITMAP:
-			case BITMAPCLEARTOCOLOR:
-			case BMPFRAMER:
-			case BMPWRITETILE:
-			case BMPDITHER:
-			case BMPREPLCOLOR:
-			case BMPSHIFTCOLOR:
-			case BMPMASKDRAW:
-			case BMPMASKDRAW2:
-			case BMPMASKDRAW3:
-			case BMPMASKBLIT:
-			case BMPMASKBLIT2:
-			case BMPMASKBLIT3:
-			case BMPDRAWMAPDATA:
-				do_drawing_command(scommand, false);
-				break;
-			case READBITMAP:
-			{
-				uint32_t bitref = SH::read_stack(ri->sp+2);
-				SET_D(rEXP2, bitref);
-				if(checkBitmap(bitref,false,true))
-					do_drawing_command(scommand, false);
-				else //If the pointer isn't allocated, attempt to allocate it first
-				{
-					bitref = FFCore.get_free_bitmap();
-					SET_D(rEXP2, bitref); //Return to ptr
-					if(bitref) SH::write_stack(ri->sp+2,bitref); //Write the ref, for the drawing command to read
-					else break; //No ref allocated; don't enqueue the drawing command.
-					do_drawing_command(scommand, false);
-				}
-				break;
-			}
-			case REGENERATEBITMAP:
-			{
-				int ref = SH::read_stack(ri->sp+3);
-				SET_D(rEXP2, ref);
-				if(checkBitmap(ref,false,true))
-					do_drawing_command(scommand, false);
-				else //If the pointer isn't allocated
-				{
-					int32_t w = SH::read_stack(ri->sp) / 10000;
-					int32_t h = SH::read_stack(ri->sp+1) / 10000;
-					if ( get_qr(qr_OLDCREATEBITMAP_ARGS) )
-					{
-						//flip height and width
-						h = h ^ w;
-						w = h ^ w; 
-						h = h ^ w;
-					}
-					
-					SET_D(rEXP2, FFCore.create_user_bitmap_ex(h,w)); //Return to ptr
-				}
-				break;
-			}
-			
-			case BITMAPFREE:
-			{
-				FFCore.do_deallocate_bitmap();
-				break;
-			}
-			
-			case BITMAPOWN:
-			{
-				if(FFCore.isSystemBitref(GET_REF(bitmapref)))
-					break; //Don't attempt to own system bitmaps!
-
-				if (auto bitmap = checkBitmap(GET_REF(bitmapref), false))
-					own_script_object(bitmap, type, i);
-				break;
-			}
-			
 			case COPYTILEVV:
 				do_copytile(true, true);
 				break;
