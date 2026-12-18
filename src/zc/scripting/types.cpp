@@ -1479,6 +1479,40 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 	// run_script_int itself.
 	switch (command)
 	{
+		case ADJUSTSFX:
+		case ADJUSTSFXVOLUMER:
+		case ADJUSTSFXVOLUMEV:
+		case ADJUSTVOLUMER:
+		case ADJUSTVOLUMEV:
+		case CONTINUESFX:
+		case ENDSOUNDR:
+		case ENDSOUNDV:
+		case ENHCROSSFADE:
+		case GETENHMUSICLEN:
+		case GETENHMUSICPOS:
+		case GETMUSICDATABYNAME:
+		case GETSFXCOMPLETION:
+		case LOADMUSICDATA:
+		case PAUSEMUSIC:
+		case PAUSESFX:
+		case PAUSESOUNDR:
+		case PAUSESOUNDV:
+		case PLAYENHMUSIC:
+		case PLAYENHMUSICEX:
+		case PLAYMIDIR:
+		case PLAYMIDIV:
+		case PLAYSOUNDEX:
+		case PLAYSOUNDR:
+		case PLAYSOUNDV:
+		case RESUMEMUSIC:
+		case RESUMESFX:
+		case RESUMESOUNDR:
+		case RESUMESOUNDV:
+		case SETENHMUSICLOOP:
+		case SETENHMUSICPOS:
+		case SETENHMUSICSPEED:
+			return EngineSubsystem::audio;
+
 		case BITMAPCLEARTOCOLOR:
 		case BITMAPFREE:
 		case BITMAPOWN:
@@ -1922,6 +1956,7 @@ std::optional<int32_t> scripting_engine_run_command(word command)
 
 	switch (command_routing_table[command])
 	{
+		case EngineSubsystem::audio: return audio_run_command(command);
 		case EngineSubsystem::bitmap: return bitmap_run_command(command);
 		case EngineSubsystem::bottledata: return bottledata_run_command(command);
 		case EngineSubsystem::bottleshopdata: return bottleshopdata_run_command(command);
