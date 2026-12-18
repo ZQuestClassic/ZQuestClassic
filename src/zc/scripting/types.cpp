@@ -1539,7 +1539,10 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case SWAPSUBSCREENV:
 			return EngineSubsystem::game;
 
+		case ISVALIDITEM:
 		case ITEMDEL:
+		case ITEMEXPLODER:
+		case SWITCHITM:
 			return EngineSubsystem::itemsprite;
 
 		case MUSICDATA_GETNAME:

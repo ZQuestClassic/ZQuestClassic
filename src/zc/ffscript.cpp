@@ -4897,23 +4897,6 @@ void do_isvalidarray()
 	set_register(sarg1,is_valid_array(ptr) ? 10000 : 0);
 }
 
-void do_isvaliditem()
-{
-	int32_t IID = get_register(sarg1);
-	//int32_t ct = items.Count();
-  
-	//for ( int32_t j = items.Count()-1; j >= 0; --j )
-	for(int32_t j = 0; j < items.Count(); j++)
-	//for(int32_t j = 0; j < ct; j++)
-		if(items.spr(j)->getUID() == IID)
-		{
-			set_register(sarg1, 10000);
-			return;
-		}
-		
-	set_register(sarg1, 0);
-}
-
 void do_isvalidlwpn()
 {
 	int32_t WID = get_register(sarg1);
@@ -12054,10 +12037,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				do_isvalidarray();
 				break;
 				
-			case ISVALIDITEM:
-				do_isvaliditem();
-				break;
-			
 			case ISVALIDBITMAP:
 				FFCore.do_isvalidbitmap();
 				break;
@@ -12812,23 +12791,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			}
 			
-			case SWITCHITM:
-			{
-				byte effect = vbound(get_register(sarg1)/10000, 0, 255);
-				set_register(sarg1,0);
-				if(Hero.switchhookclk) break; //Already switching!
-				if(ItemH::loadItem(GET_REF(itemref)) == SH::_NoError)
-				{
-					switching_object = ItemH::getItem();
-					hooked_comborpos = rpos_t::None;
-					hooked_layerbits = 0;
-					switching_object->switch_hooked = true;
-					Hero.doSwitchHook(effect);
-					set_register(sarg1,10000);
-				}
-				break;
-			}
-			
 			case SWITCHLW:
 			{
 				byte effect = vbound(get_register(sarg1)/10000, 0, 255);
@@ -13127,23 +13089,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 					Z_scripterrlog("Invalid mode (%d) passed to Hero->Explode(int32_t mode)\n",mode);
 				}
 				else Hero.explode(mode);
-				break;
-			}
-			case ITEMEXPLODER:
-			{
-				
-				int32_t mode = get_register(sarg1) / 10000;
-				if ( (unsigned) mode > 2 ) 
-				{
-					Z_scripterrlog("Invalid mode (%d) passed to item->Explode(int32_t mode)\n",mode);
-				}
-				else
-				{
-					if(ItemH::loadItem(GET_REF(itemref)) == SH::_NoError)
-					{
-						ItemH::getItem()->explode(mode);
-					}
-				}
 				break;
 			}
 			case LWEAPONEXPLODER:

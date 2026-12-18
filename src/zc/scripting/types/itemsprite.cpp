@@ -15,6 +15,7 @@
 #include <optional>
 
 extern refInfo *ri;
+extern int32_t sarg1;
 
 namespace {
 
@@ -1167,6 +1168,23 @@ void itemsprite_set_register(int32_t reg, int32_t value)
 	}
 }
 
+void do_isvaliditem()
+{
+	int32_t IID = get_register(sarg1);
+	//int32_t ct = items.Count();
+  
+	//for ( int32_t j = items.Count()-1; j >= 0; --j )
+	for(int32_t j = 0; j < items.Count(); j++)
+	//for(int32_t j = 0; j < ct; j++)
+		if(items.spr(j)->getUID() == IID)
+		{
+			set_register(sarg1, 10000);
+			return;
+		}
+		
+	set_register(sarg1, 0);
+}
+
 std::optional<int32_t> itemsprite_run_command(word command)
 {
 	extern int32_t sarg1;
@@ -1189,6 +1207,45 @@ std::optional<int32_t> itemsprite_run_command(word command)
 					return RUNSCRIPT_SELFDELETE;
 			}
 			else do_itemsprite_delete();
+			break;
+		}
+
+		case ISVALIDITEM:
+			do_isvaliditem();
+			break;
+
+		case SWITCHITM:
+		{
+			byte effect = vbound(get_register(sarg1)/10000, 0, 255);
+			set_register(sarg1,0);
+			if(Hero.switchhookclk) break; //Already switching!
+			if(ItemH::loadItem(GET_REF(itemref)) == SH::_NoError)
+			{
+				switching_object = ItemH::getItem();
+				hooked_comborpos = rpos_t::None;
+				hooked_layerbits = 0;
+				switching_object->switch_hooked = true;
+				Hero.doSwitchHook(effect);
+				set_register(sarg1,10000);
+			}
+			break;
+		}
+
+		case ITEMEXPLODER:
+		{
+			
+			int32_t mode = get_register(sarg1) / 10000;
+			if ( (unsigned) mode > 2 ) 
+			{
+				Z_scripterrlog("Invalid mode (%d) passed to item->Explode(int32_t mode)\n",mode);
+			}
+			else
+			{
+				if(ItemH::loadItem(GET_REF(itemref)) == SH::_NoError)
+				{
+					ItemH::getItem()->explode(mode);
+				}
+			}
 			break;
 		}
 
