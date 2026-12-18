@@ -16,6 +16,8 @@
 #   BESIDE_JOBS    Processes for each of those, taken from JOBS (default 2)
 #   PULL           0 to fuzz what is checked out, rather than pulling first (default 1)
 #   REPORT         0 to file nothing, dry to print what would be filed (default 1)
+#   ISSUES         0 to keep each new crash's details on this machine rather than open an issue,
+#                  without using GitHub (default 1)
 #   ISSUES_REPO    Where to open issues; keep it private (default ZQuestClassic/fuzzing)
 #   MINIMIZE_DAYS  How often to shrink the corpora (default 7)
 #   ONCE           1 to stop after one round
@@ -40,6 +42,7 @@ BESIDE=${BESIDE-music}
 BESIDE_JOBS=${BESIDE_JOBS:-2}
 PULL=${PULL:-1}
 REPORT=${REPORT:-1}
+ISSUES=${ISSUES:-1}
 # Private, as an issue shows how to crash the game with a file (see infra/README.md).
 ISSUES_REPO=${ISSUES_REPO:-ZQuestClassic/fuzzing}
 MINIMIZE_DAYS=${MINIMIZE_DAYS:-7}
@@ -171,6 +174,7 @@ while true; do
         [ -n "$built_commit" ] && flags+=(--commit "$built_commit")
         [ -n "$built_at" ] && flags+=(--built_at "$built_at")
         [ "$REPORT" = dry ] && flags+=(--dry-run)
+        [ "$ISSUES" = 0 ] && flags+=(--no-issues)
         uv run python scripts/fuzzing/report_issues.py --targets $TARGETS --repo "$ISSUES_REPO" \
             --build_folder "$BUILD" \
             ${flags[@]+"${flags[@]}"} >> "$LOG" 2>&1 \

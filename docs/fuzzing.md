@@ -99,6 +99,7 @@ change that:
 | `BESIDE_JOBS` | `2` | How many of the `JOBS` each `BESIDE` target gets |
 | `PULL` | `1` | `0` to fuzz what is checked out, rather than pulling first |
 | `REPORT` | `1` | `0` to file nothing, `dry` to print what would be filed |
+| `ISSUES` | `1` | `0` to keep each new crash's details on this machine rather than open an issue, without using GitHub |
 | `ISSUES_REPO` | `ZQuestClassic/fuzzing` | Where to open issues. Keep it private |
 | `MINIMIZE_DAYS` | `7` | How often to shrink the corpora |
 | `ONCE` | `0` | `1` to stop after one round |
@@ -118,6 +119,10 @@ their inputs are run again after the next round. Crashes that don't happen again
 run alone, or only time out or run out of memory then, are only listed in the log. Small inputs are pasted into the issue; bigger ones stay in
 `.tmp/fuzz/reported/<signature>/`. Crashes that have been dealt with move to
 `.tmp/fuzz/artifacts-reported/`.
+
+With `ISSUES=0`, nothing goes to GitHub. Each new crash's details and input go in
+`.tmp/fuzz/reported/<signature>/` (`details.md` has what the issue would have said), and the log
+lists them. A crash with a folder there isn't new: delete the folder to have it reported again.
 
 To start it at login, save this as `~/Library/LaunchAgents/com.zquestclassic.fuzz.plist` (with the
 path of your clone), then run `launchctl load ~/Library/LaunchAgents/com.zquestclassic.fuzz.plist`.

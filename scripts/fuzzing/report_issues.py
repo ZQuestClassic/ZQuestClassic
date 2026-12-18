@@ -2,7 +2,11 @@
 # not seen before, in a private repo (see infra/README.md for why). run_forever.sh runs this
 # after each round. See docs/fuzzing.md.
 #
-#   uv run python scripts/fuzzing/report_issues.py [--dry-run]
+#   uv run python scripts/fuzzing/report_issues.py [--dry-run] [--no-issues]
+#
+# With --no-issues it doesn't use GitHub. Each new crash's details and input are kept in
+# .tmp/fuzz/reported/<signature>/ instead, and a crash with a folder there is not new (delete the
+# folder to have it reported again).
 #
 # Each issue carries a signature of the crash (its kind, and the functions and files at the
 # top of its stack without line numbers), which later runs look for in the issues labelled
@@ -56,7 +60,12 @@ parser.add_argument(
     '--max_issues',
     type=int,
     default=10,
-    help='Most issues to open or reopen in one run (the rest wait for the next run)',
+    help='Most crashes to report in one run (the rest wait for the next run)',
+)
+parser.add_argument(
+    '--no-issues',
+    action='store_true',
+    help="Don't use GitHub, and keep the details of each new crash in .tmp/fuzz/reported/ instead",
 )
 parser.add_argument(
     '--dry-run',
@@ -271,7 +280,7 @@ def main():
     global args
     args = parser.parse_args()
 
-    known = existing_issues()
+    known = {} if args.no_issues else existing_issues()
     summary = []
     filed = 0
     label_ready = False
@@ -304,7 +313,12 @@ def main():
                 continue
 
             sig = signature(target, result)
+            kept = fuzz_dir / 'reported' / sig
             issue = known.get(sig)
+            if args.no_issues and kept.exists():
+                summary.append(f'  {len(group)}x {heading}: seen before, in {kept}')
+                done_with(target, inputs)
+                continue
             if issue and issue['state'] == 'OPEN':
                 summary.append(
                     f'  {len(group)}x {heading}: already open, {issue["url"]}'
@@ -327,23 +341,30 @@ def main():
             if filed >= args.max_issues:
                 summary.append(
                     f'  {len(group)}x {heading}: waiting for the next run (over the limit of '
-                    f'{args.max_issues} issues)'
+                    f'{args.max_issues} a run)'
                 )
                 continue
 
             text = details(sig, target, crash, result, len(group))
             filed += 1
             if args.dry_run:
-                action = (
-                    f'would reopen {issue["url"]}' if issue else 'would open an issue'
-                )
+                if args.no_issues:
+                    action = f'would keep it in {kept}'
+                elif issue:
+                    action = f'would reopen {issue["url"]}'
+                else:
+                    action = 'would open an issue'
                 print(f'=== {action}: {title(target, result)}\n{body(sig, text)}\n')
                 summary.append(f'  {len(group)}x {heading}: {action}')
                 continue
 
-            kept = fuzz_dir / 'reported' / sig
             kept.mkdir(parents=True, exist_ok=True)
             shutil.copy(crash, kept / crash.name)
+            if args.no_issues:
+                (kept / 'details.md').write_text(f'# {title(target, result)}\n\n{text}\n')
+                summary.append(f'  {len(group)}x {heading}: new, kept in {kept}')
+                done_with(target, inputs)
+                continue
             if not label_ready:
                 ensure_label()
                 label_ready = True

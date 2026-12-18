@@ -94,7 +94,7 @@ The fuzzer runs all the time on a machine set aside for it (see `docs/fuzzing.md
 
 It is private because each issue has the input that crashes the game and its stack, and quests, saves and replays are files that players pass around. So don't move these issues to the main repo, or paste their inputs there, until the crash is fixed (and the fix is in a release, for one that could be worse than a crash). Every member of the ZQuestClassic org can read it (the org's base permission), so adding someone to the org shows them these issues.
 
-The issues are opened by the GitHub account that `gh` is logged in as on the fuzzing machine. That account needs to be able to open issues and create labels in the repo. GitHub doesn't notify an account of the issues it opens, so to hear about new crashes, log `gh` in as an account of its own and watch the repo with yours.
+The issues are opened by the GitHub account that `gh` is logged in as on the fuzzing machine. That account needs to be able to open issues and create labels in the repo. GitHub doesn't notify an account of the issues it opens, so to hear about new crashes, log `gh` in as an account of its own and watch the repo with yours. To keep crashes off GitHub altogether, run it with `ISSUES=0`, which keeps each new crash's details on the machine instead.
 
 A commit in the main repo closes an issue here with `Fixes ZQuestClassic/fuzzing#123`. If the crash comes back after that, the fuzzer reopens the issue. Close an issue as "not planned" for an assert that only fires in the fuzzing build, and the fuzzer leaves it closed.
 
