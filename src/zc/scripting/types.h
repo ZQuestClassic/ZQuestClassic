@@ -7,6 +7,7 @@
 #include "zc/scripting/types/audio.h"
 #include "zc/scripting/types/bitmap.h"
 #include "zc/scripting/types/bottledata.h"
+#include "zc/scripting/types/bottleshopdata.h"
 #include "zc/scripting/types/combodata.h"
 #include "zc/scripting/types/combotrigger.h"
 #include "zc/scripting/types/debug.h"
@@ -58,6 +59,7 @@ enum class EngineSubsystem : uint8_t
 	audio,
 	bitmap,
 	bottledata,
+	bottleshopdata,
 	combodata,
 	combotrigger,
 	debug,

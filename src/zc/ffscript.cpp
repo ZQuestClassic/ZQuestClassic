@@ -12589,34 +12589,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				else Hero.explode(mode);
 				break;
 			}
-			case BSHOPNAMEGET:
-			{
-				int32_t arrayptr = get_register(sarg1);
-				int32_t id = GET_REF(bottleshopref)-1;
-				if(unsigned(id) > 255)
-				{
-					Z_scripterrlog("Invalid bottleshopdata ID (%d) passed to bottleshopdata->GetName().\n", id+1);
-					break;
-				}
-				
-				ArrayH::setArray(arrayptr, QMisc.bottle_shop_types[id].name);
-				break;
-			}
-			case BSHOPNAMESET:
-			{
-				int32_t arrayptr = get_register(sarg1);
-				int32_t id = GET_REF(bottleshopref);
-				if(unsigned(id) > 255)
-				{
-					Z_scripterrlog("Invalid bottleshopdata ID (%d) passed to bottleshopdata->SetName().\n", id);
-					break;
-				}
-				string name;
-				ArrayH::getString(arrayptr, name, 31);
-				strcpy(QMisc.bottle_shop_types[id].name, name.c_str());
-				break;
-			}
-			
 			case RUNITEMSCRIPT:
 			{
 				int32_t itemid = GET_REF(itemdataref);
