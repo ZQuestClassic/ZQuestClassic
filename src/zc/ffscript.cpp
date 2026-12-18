@@ -2288,17 +2288,6 @@ newcombo* checkCombo(int32_t ref, bool skipError)
 	return &combobuf[ref];
 }
 
-static bool checkComboRef()
-{
-	if (GET_REF(combodataref) < 0 || GET_REF(combodataref) > (MAXCOMBOS-1))
-	{
-		scripting_log_error_with_context("Invalid combodata ID: {}", GET_REF(combodataref));
-		return false;
-	}
-
-	return true;
-}
-
 newcombo* checkComboFromTriggerRef(dword ref)
 {
 	ref = get_combo_from_trigger_ref(ref);
@@ -13305,28 +13294,6 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				break;
 			}
 			
-			case COMBOD_GET_TRIGGER:
-			{
-				if(checkComboRef())
-				{
-					auto aptr = get_register(sarg1);
-					string name;
-					ArrayH::getString(aptr, name, 256);
-					newcombo const& cmb = combobuf[GET_REF(combodataref)];
-					int32_t ret = 0;
-					for(size_t idx = 0; idx < cmb.triggers.size(); ++idx)
-					{
-						if(cmb.triggers[idx].label == name)
-						{
-							ret = dword(GET_REF(combodataref)) | (dword(idx)<<24);
-							break;
-						}
-					}
-					
-					set_register(sarg1, ret);
-				}
-				break;
-			}
 			case REF_INC:
 			case REF_DEC:
 			{

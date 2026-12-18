@@ -9,6 +9,8 @@
 #include "zc/scripting/arrays.h"
 #include "zc/scripting/zasm_check.h"
 
+#include <optional>
+
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;
@@ -1619,3 +1621,36 @@ static ArrayRegistrar COMBODTRIGGERFLAGS_registrar(COMBODTRIGGERFLAGS, []{
 	impl.setValueTransform(transforms::vbound<0, 214747>);
 	return &impl;
 }());
+
+std::optional<int32_t> combodata_run_command(word command)
+{
+	switch (command)
+	{
+		case COMBOD_GET_TRIGGER:
+		{
+			if(checkComboRef())
+			{
+				auto aptr = get_register(sarg1);
+				string name;
+				ArrayH::getString(aptr, name, 256);
+				newcombo const& cmb = combobuf[GET_REF(combodataref)];
+				int32_t ret = 0;
+				for(size_t idx = 0; idx < cmb.triggers.size(); ++idx)
+				{
+					if(cmb.triggers[idx].label == name)
+					{
+						ret = dword(GET_REF(combodataref)) | (dword(idx)<<24);
+						break;
+					}
+				}
+				
+				set_register(sarg1, ret);
+			}
+			break;
+		}
+
+		default: return std::nullopt;
+	}
+
+	return RUNSCRIPT_OK;
+}
