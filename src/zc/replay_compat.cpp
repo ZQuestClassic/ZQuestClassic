@@ -173,6 +173,14 @@ bool replay_compat_enemy_sideview_one_point_bug()
 	return has_bug_fixed_in(20, 72);
 }
 
+// The check that ends sideview swimming looked at the player's y+15, 1 pixel lower than the
+// water check (see replay_compat_ladder_water_sensitivity_bug), so at the bottom edge of water the
+// player stopped swimming and started again every frame, and couldn't swim out.
+bool replay_compat_sideswim_exit_bottom_bug()
+{
+	return has_bug_fixed_in(20, 73);
+}
+
 // Trig, inverse trig, and log/pow switched from libm (and the replay-only Q15
 // trig) to the deterministic tables in zc_math.cpp in replay version 59 /
 // ZC 2.55.15. This owns the entire mode policy so zc_math.cpp needs no
