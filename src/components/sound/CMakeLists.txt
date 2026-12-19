@@ -1,8 +1,9 @@
+zc_patch_command(GME_PATCH_COMMAND ${CMAKE_SOURCE_DIR}/third_party/gme.patch)
 FetchContent_Declare(
 	gme_external
 	GIT_REPOSITORY https://github.com/libgme/game-music-emu
 	GIT_TAG        e5088858f504c200a65b798fa9553dabff089458 # 0.6.6
-	PATCH_COMMAND  git restore . && git apply ${CMAKE_SOURCE_DIR}/third_party/gme.patch
+	PATCH_COMMAND  ${GME_PATCH_COMMAND}
 	EXCLUDE_FROM_ALL
 )
 set(GME_YM2612_EMU "Nuked" CACHE STRING "Which YM2612 emulator to use: \"Nuked\" (LGPLv2.1+), \"MAME\" (GPLv2+), or \"GENS\" (LGPLv2.1+)")

@@ -326,6 +326,14 @@ if(NOT EMSCRIPTEN)
 	endif()
 endif()
 
+# Sets <out_var> to a FetchContent PATCH_COMMAND that applies <patch> to the dependency's checkout.
+# FetchContent applies it when configuring, so this also has CMake configure again when the patch
+# changes; otherwise a build keeps the sources the old patch made.
+function(zc_patch_command out_var patch)
+	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${patch})
+	set(${out_var} git restore . && git apply ${patch} PARENT_SCOPE)
+endfunction()
+
 function(enable_unity_build UB_SUFFIX SOURCE_VARIABLE_NAME)
   set(files ${${SOURCE_VARIABLE_NAME}})
   # Generate a unique filename for the unity build translation unit
@@ -392,13 +400,14 @@ if(WANT_VENDORED_LIBJPEG_TURBO)
 endif()
 
 if (NOT EMSCRIPTEN)
+	zc_patch_command(STDUUID_PATCH_COMMAND ${CMAKE_SOURCE_DIR}/third_party/stduuid.patch)
 	FetchContent_Declare(
 		stduuid
 		GIT_REPOSITORY
 			https://github.com/mariusbancila/stduuid
 		GIT_TAG
 			3afe7193facd5d674de709fccc44d5055e144d7a
-		PATCH_COMMAND  git restore . && git apply ${CMAKE_SOURCE_DIR}/third_party/stduuid.patch
+		PATCH_COMMAND  ${STDUUID_PATCH_COMMAND}
 		EXCLUDE_FROM_ALL
 	)
 	set(UUID_SYSTEM_GENERATOR ON CACHE INTERNAL "")
@@ -469,12 +478,13 @@ if(NOT EMSCRIPTEN)
 	# database. It is the default on Windows, macOS, and Linux; setting
 	# [joystick] driver = native opts back into the OS-native drivers (the
 	# launcher exposes this).
+	zc_patch_command(SDL2_PATCH_COMMAND ${CMAKE_SOURCE_DIR}/third_party/sdl2.patch)
 	FetchContent_Declare(
 	  SDL2
 	  GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
 	  GIT_TAG        release-2.32.10
 	  GIT_SHALLOW    TRUE
-	  PATCH_COMMAND  git restore . && git apply ${CMAKE_SOURCE_DIR}/third_party/sdl2.patch
+	  PATCH_COMMAND  ${SDL2_PATCH_COMMAND}
 	  EXCLUDE_FROM_ALL
 	)
 	set(SDL_SHARED OFF CACHE BOOL "" FORCE)
