@@ -1408,6 +1408,8 @@ void close_black_opening(int32_t x, int32_t y, bool wait, int32_t shape)
 		for(int32_t i=0; i<66; i++)
 		{
 			draw_screen();
+			// The draws to bitmaps must run once, not on every frame of this.
+			run_pending_offscreen_script_draws();
 			advanceframe(true);
 			
 			if(Quit)
@@ -4116,7 +4118,7 @@ void zapout()
 	blit(src,scrollbuf_old,0,0,256,0,256,src->h);
 	
 	FFCore.runGenericPassiveEngine(SCR_TIMING_END_FRAME);
-	script_drawing_commands.Clear();
+	flush_offscreen_script_draws();
 	
 	// zap out
 	for(int32_t i=1; i<=24; i++)
@@ -4156,6 +4158,9 @@ void zapin()
 void wavyout(bool showhero)
 {
 	draw_screen(showhero);
+	// That ran the queued draws, except those on the Hero's special layers if it didn't draw the
+	// Hero. The ones to bitmaps must not run again when the queue is next drawn, after the warp.
+	run_pending_offscreen_script_draws();
 	
 	BITMAP *wavebuf = create_bitmap_ex(8,288,framebuf->h);
 	clear_to_color(wavebuf,0);
@@ -4290,7 +4295,8 @@ void wavyin()
 void blackscr(int32_t fcnt,bool showsubscr)
 {
 	reset_pal_cycling();
-	script_drawing_commands.Clear();
+	// Not in the loop below, which may draw the queue on every black frame or not at all.
+	flush_offscreen_script_draws();
 	
 	FFCore.warpScriptCheck();
 	bool showtime = game->should_show_time();
@@ -4394,6 +4400,9 @@ void closescreen(int32_t shape)
 	for(int32_t i=79; i>=0; --i)
 	{
 		draw_screen();
+		// The draws to bitmaps must run once, not on every frame of this. The Hero isn't drawn
+		// (see above), so this also runs those on its special layers.
+		run_pending_offscreen_script_draws();
 		x=128-(((i*128/80)/8)*8);
 		
 		if(x>0)

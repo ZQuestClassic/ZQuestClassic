@@ -518,6 +518,14 @@ void do_walkflags(const std::array<screen_handle_t, 7>& screen_handles ,int32_t 
 void do_walkflags(int32_t x, int32_t y);
 void do_effectflags(mapscr* scr, int32_t x, int32_t y);
 void do_script_draws(BITMAP *bmp, mapscr *scr, int32_t x, int32_t y, bool hideLayer7 = false);
+// Runs the queued draws that write to an offscreen bitmap and haven't run yet, on every layer, then
+// removes every draw that writes to an offscreen bitmap from the queue. For a warp, when what
+// draws the frame the draws were queued on may not run them all (ex: it doesn't draw the Hero,
+// whose special layers then don't run), or the frame is never drawn.
+void run_pending_offscreen_script_draws();
+// As run_pending_offscreen_script_draws, then empties the queue. For when what follows may draw
+// the queue any number of times.
+void flush_offscreen_script_draws();
 void calc_darkroom_combos(screen_handles_t screen_handles, int offx, int offy);
 void calc_darkroom_ffcs(mapscr* scr, int offx, int offy);
 void draw_screen(bool showhero=true, bool runGeneric = false, bool drawPassiveSubscreenSeparate = false);

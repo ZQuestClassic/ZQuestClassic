@@ -310,6 +310,14 @@ public:
 	
 	int32_t sprite_draw_target_ref;
 
+	// True if this command writes to an offscreen bitmap (a user bitmap, or one of the
+	// deprecated RT_BITMAP* render targets), rather than the screen. Its effect outlives the
+	// frame, so it must not be thrown away with the rest of the frame's draws on a warp.
+	bool writes_offscreen_bitmap;
+	// True once the command has run. Lets a warp run the draws to offscreen bitmaps that haven't
+	// yet (see run_pending_offscreen_script_draws), and not the ones that have.
+	bool ran;
+
 	// Script metadata captured at queue time so deferred draw errors
 	// log the originating script rather than whatever ran last.
 	ScriptType script_type;
@@ -354,6 +362,16 @@ public:
     }
     
     void Clear();
+    // Throws away either the queued draws that write to an offscreen bitmap, or the rest (the
+    // draws to the screen), keeping the others in order. A warp keeps the offscreen ones, as
+    // their effect outlives the frame; once they have run, they are thrown away so they don't
+    // run again when the queue is drawn next.
+    void RemoveDraws(bool offscreen);
+    // The layers with draws queued, as (layer, sprite uid) pairs.
+    const std::vector<std::pair<int, int>>& DirtyLayers() const
+    {
+        return dirty_layers;
+    }
     
     int32_t Count() const
     {

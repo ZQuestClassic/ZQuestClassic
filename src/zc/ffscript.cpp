@@ -6997,6 +6997,16 @@ void do_drawing_command(int32_t script_command, bool is_screen_draw)
 	else
 		bmp_target = script_drawing_commands[j][DRAWCMD_BMP_TARGET];
 
+	{
+		// Blit and Mode7 write to the bitmap given as an argument, not to 'this'.
+		int bmp_dest = bmp_target;
+		if (script_command == BMPBLIT || script_command == BMPMODE7)
+			bmp_dest = script_drawing_commands[j][2];
+		auto [bitmap_id, is_user_bitmap] = resolveScriptingBitmapId(bmp_dest);
+		script_drawing_commands[j].writes_offscreen_bitmap =
+			is_user_bitmap || FFCore.doesResolveToDeprecatedSystemBitmap(bitmap_id);
+	}
+
 	auto [draw_origin, draw_origin_target] = get_draw_origin_for_draw_command(is_screen_draw, bmp_target);
 	script_drawing_commands[j].draw_origin = draw_origin;
 	script_drawing_commands[j].draw_origin_target = draw_origin_target;
@@ -7262,7 +7272,7 @@ bool FFScript::warp_player(int32_t warpType, int32_t dmap, int32_t screen, int32
 	}
 	Hero.finish_auto_walk();
 	//warp coordinates are wx, wy, not x, y! -Z
-	if ( !(warpFlags&warpFlagDONTKILLSCRIPTDRAWS) ) script_drawing_commands.Clear();
+	if ( !(warpFlags&warpFlagDONTKILLSCRIPTDRAWS) ) script_drawing_commands.RemoveDraws(/*offscreen=*/false);
 	//we also need to check if dmaps are sideview here! -Z
 	//Likewise, we need to add that check to the normal Hero:;dowarp(0
 	bool wasSideview = isSideViewGravity(t);
@@ -7348,9 +7358,13 @@ bool FFScript::warp_player(int32_t warpType, int32_t dmap, int32_t screen, int32
 			// discarded when the game loop restarts. Execute them now.
 			bool draws_flushed = warpEffect==warpEffectZap || warpEffect==warpEffectWave
 				|| (warpEffect==warpEffectOpen && !COOLSCROLL);
-			if(!draws_flushed && !get_qr(qr_SCROLLWARP_NO_RESET_FRAME))
+			if(!get_qr(qr_SCROLLWARP_NO_RESET_FRAME))
 			{
-				do_script_draws(framebuf, origin_scr, 0, playing_field_offset);
+				if(!draws_flushed)
+					do_script_draws(framebuf, origin_scr, 0, playing_field_offset);
+				// Draws to bitmaps that still haven't run (the special layers, or ones an arrival
+				// effect drew without the Hero) would be lost when the game loop restarts too.
+				run_pending_offscreen_script_draws();
 			}
 			if (!(warpFlags&warpFlagFORCECONTINUEMUSIC)) playLevelMusic();
 			warp_finish_setup();

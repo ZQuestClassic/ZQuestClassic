@@ -25081,7 +25081,7 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 
 	// Drawing commands probably shouldn't carry over...
 	if (!get_qr(qr_SCRIPTDRAWSINWARPS))
-		script_drawing_commands.Clear();
+		script_drawing_commands.RemoveDraws(/*offscreen=*/false);
 
 	if (replay_version_check(35))
 	{
@@ -25854,9 +25854,13 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		// Otherwise (Insta-Warp, Insta-Warp with Blackout), the queued draws would be
 		// silently discarded when the game loop restarts, which is especially harmful
 		// for draws targeting script bitmaps. Execute them now.
-		if(!draws_flushed && !get_qr(qr_SCROLLWARP_NO_RESET_FRAME))
+		if(!get_qr(qr_SCROLLWARP_NO_RESET_FRAME))
 		{
-			do_script_draws(framebuf, origin_scr, 0, playing_field_offset);
+			if(!draws_flushed)
+				do_script_draws(framebuf, origin_scr, 0, playing_field_offset);
+			// Draws to bitmaps that still haven't run (the special layers, or ones an arrival
+			// effect drew without the Hero) would be lost when the game loop restarts too.
+			run_pending_offscreen_script_draws();
 		}
 		if(reposition_sword_postwarp)
 		{
