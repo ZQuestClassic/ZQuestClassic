@@ -6,6 +6,7 @@ import re
 import shlex
 import subprocess
 import sys
+import urllib.request
 
 from pathlib import Path
 
@@ -811,8 +812,8 @@ def _ci_frames_text(assert_frames: int, frames: int) -> str:
     return f'{assert_frames:,}'
 
 
-# One line of a section of the pull request: the replay's key, and what the
-# update changes about it.
+# One line of a section of the pull request, under the line of its quest: the
+# replay's file, and what the update changes about it.
 def _replay_uploads_update_line(key: str, before: dict, after: dict) -> str:
     get_assert_frames = replay_uploads_coverage.get_assert_frames
 
@@ -831,11 +832,45 @@ def _replay_uploads_update_line(key: str, before: dict, after: dict) -> str:
 
         frames = change(f'{old["frames"]:,}', f'{new["frames"]:,}')
         text = f'{frames} frames, CI runs {change(ci(old), ci(new))}'
-    return f'{key}  {text}'
+    return f'  {key.split("/")[1]}  {text}'
 
 
+# The URL of the quest database's manifest, which names the quest of each .qst
+# hash (see scripts/database.py).
+QUEST_MANIFEST_URL = 'https://zc-data.nyc3.digitaloceanspaces.com/manifest.json'
+
+
+# The name of the quest of every .qst hash in the quest database, to head each
+# quest's replays in the pull request. Empty if the manifest can't be read: the
+# pull request then gives only the hashes.
+def _quest_names_by_qst_hash() -> dict[str, str]:
+    try:
+        with urllib.request.urlopen(QUEST_MANIFEST_URL, timeout=60) as response:
+            manifest = json.loads(response.read())
+    except Exception as e:
+        logger.warning(f"Could not read the quest names from {QUEST_MANIFEST_URL}: {e}")
+        return {}
+    names = {}
+    for entry in manifest.values():
+        if entry.get('type') != 'quests':
+            continue
+        for release in entry['releases']:
+            for resource, qst_hash in zip(release['resources'], release['resourceHashes']):
+                if resource.lower().endswith('.qst'):
+                    names.setdefault(qst_hash, entry['name'])
+    return names
+
+
+# The pull request's body. Each section lists its replays by quest, in order of
+# name: a line with the quest's name and hash (the first part of each key), then
+# a line for each of its replays.
 def _replay_uploads_update_body(
-    sections: dict, before: dict, after: dict, run_url: str, run_summary: str
+    sections: dict,
+    before: dict,
+    after: dict,
+    run_url: str,
+    run_summary: str,
+    quest_names: dict[str, str],
 ) -> str:
     get_assert_frames = replay_uploads_coverage.get_assert_frames
     intro = (
@@ -869,13 +904,27 @@ def _replay_uploads_update_body(
             ci = f'CI runs {ci_before:,} -> {ci_after:,} frames of them'
         # Leave room for the rest of each section.
         length = len('\n'.join(lines)) + 200 * len(sections)
+        # By quest name, so the releases of a quest are listed together.
+        def by_quest(key):
+            qst_hash = key.split('/')[0]
+            return (quest_names.get(qst_hash, qst_hash).casefold(), key)
+
         listed = []
-        for key in keys[:max_listed]:
-            line = _replay_uploads_update_line(key, before, after)
-            length += len(line) + 1
+        num_listed = 0
+        quest = None
+        for key in sorted(keys, key=by_quest)[:max_listed]:
+            new_lines = []
+            qst_hash = key.split('/')[0]
+            if qst_hash != quest:
+                quest_name = quest_names.get(qst_hash)
+                new_lines.append(f'{quest_name} ({qst_hash})' if quest_name else qst_hash)
+            new_lines.append(_replay_uploads_update_line(key, before, after))
+            length += sum(len(line) + 1 for line in new_lines)
             if length > max_length:
                 break
-            listed.append(line)
+            listed += new_lines
+            num_listed += 1
+            quest = qst_hash
         lines += [
             '',
             f'<details><summary><b>{name}</b>: {len(keys)}{f" ({ci})" if ci_before or ci_after else ""}</summary>',
@@ -883,8 +932,8 @@ def _replay_uploads_update_body(
             '```',
             *listed,
         ]
-        if len(keys) > len(listed):
-            lines.append(f'... and {len(keys) - len(listed)} more')
+        if len(keys) > num_listed:
+            lines.append(f'... and {len(keys) - num_listed} more')
         lines += ['```', '', '</details>']
     return '\n'.join(lines)
 
@@ -974,7 +1023,12 @@ def apply_replay_uploads_update(ctx: CiContext, args):
 
     run_url = f'https://github.com/{ctx.repo}/actions/runs/{int(args.run_id)}'
     body = _replay_uploads_update_body(
-        sections, base_known_good, known_good, run_url, run_summary
+        sections,
+        base_known_good,
+        known_good,
+        run_url,
+        run_summary,
+        _quest_names_by_qst_hash(),
     )
     if pr:
         gh.request('PATCH', pr['url'], json={'body': body})

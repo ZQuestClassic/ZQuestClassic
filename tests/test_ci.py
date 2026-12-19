@@ -312,14 +312,17 @@ class TestReplayReport(unittest.TestCase):
             },
         )
         body = self.ci._replay_uploads_update_body(
-            sections, before, after, 'https://run', 'CI runs some'
+            sections, before, after, 'https://run', 'CI runs some', {f'{1:032X}': 'Quest 1'}
         )
         self.assertIn('CI runs some', body)
         self.assertIn('1 replay stopped passing', body)
         self.assertIn('<b>Added, run by CI</b>: 1 (CI runs 5 frames of them)', body)
-        self.assertIn(f'{Key(3)}  10 frames, CI ran all', body)
-        self.assertIn(f'{Key(1)}  10 -> 20 frames, CI runs all', body)
-        self.assertIn(f'{Key(4)}  5 frames, CI runs all', body)
+        # Each replay is under a line for its quest: its name, if known, and
+        # its hash.
+        replay = '82d4e8f7-37d0-4724-88f6-f79d361e162c.zplay'
+        self.assertIn(f'{3:032X}\n  {replay}  10 frames, CI ran all', body)
+        self.assertIn(f'Quest 1 ({1:032X})\n  {replay}  10 -> 20 frames, CI runs all', body)
+        self.assertIn(f'{4:032X}\n  {replay}  5 frames, CI runs all', body)
 
         self.assertEqual(self.ci._describe_replay_uploads_update(before, before), {})
 
@@ -337,11 +340,11 @@ class TestReplayReport(unittest.TestCase):
             },
         )
         body = self.ci._replay_uploads_update_body(
-            sections, before, shorter, 'https://run', 'CI runs some'
+            sections, before, shorter, 'https://run', 'CI runs some', {}
         )
         self.assertNotIn('stopped passing', body)
-        self.assertIn(f'{Key(1)}  10 frames, CI runs all -> 3', body)
-        self.assertIn(f'{Key(5)}  4 frames, CI runs none', body)
+        self.assertIn(f'{1:032X}\n  {replay}  10 frames, CI runs all -> 3', body)
+        self.assertIn(f'{5:032X}\n  {replay}  4 frames, CI runs none', body)
         self.assertIn('(CI runs 20 -> 6 frames of them)', body)
         del shorter[Key(5)]
         self.ci._check_pins(shorter)
