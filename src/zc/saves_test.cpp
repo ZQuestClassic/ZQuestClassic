@@ -2,10 +2,14 @@
 #include "test_runner/test_runner.h"
 #include "zalleg/packfile.h"
 #include "zc/saves.h"
+#include <algorithm>
 #include <cstring>
 #include <fstream>
 #include <iterator>
 #include <system_error>
+#include <vector>
+#include <fmt/format.h>
+#include <fmt/ranges.h>
 
 #ifndef _WIN32
 #include <csignal>
@@ -403,6 +407,59 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 		if (!wrote || loaded || !load_err.contains("newer version"))
 		{
 			printf("failed too-new save test: wrote %d, loaded %d, err: %s\n", wrote, loaded, load_err.c_str());
+			tr.failed++;
+		}
+	}
+
+	// Saving moves the old save into the backup folder, numbered after the newest backup
+	// there, and then deletes the oldest backups past the limit.
+	tr.total++;
+	{
+		auto old_cwd = fs::current_path();
+		auto dir = fs::temp_directory_path() / "zc_saves_test_backups";
+		fs::remove_all(dir);
+		fs::create_directories(dir / "saves/backup/save");
+		fs::current_path(dir);
+		for (int i = 1; i <= 12; i++)
+			std::ofstream(fmt::format("saves/backup/save/save-backup-{:03}.sav", i), std::ios::binary) << "old backup";
+		std::ofstream("saves/backup/save/unrelated.txt", std::ios::binary) << "keep me";
+		std::ofstream("saves/save.sav", std::ios::binary) << "old save";
+
+		auto list_backups = [] {
+			std::vector<std::string> names;
+			for (auto& entry : fs::directory_iterator("saves/backup/save"))
+				names.push_back(entry.path().filename().string());
+			std::sort(names.begin(), names.end());
+			return names;
+		};
+
+		save_t s;
+		s.game = game;
+		s.header = &game->header;
+		s.path = "saves/save.sav";
+		s.write_to_disk = true;
+		std::string write_err;
+		bool wrote = _write_save(&s, write_err, 3);
+		auto after_first = list_backups();
+		std::ifstream in("saves/backup/save/save-backup-013.sav", std::ios::binary);
+		std::string newest((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		in.close();
+		wrote = wrote && _write_save(&s, write_err, 0);
+		auto after_second = list_backups();
+		bool save_exists = fs::exists("saves/save.sav");
+		s.game = nullptr;
+		s.header = nullptr;
+
+		fs::current_path(old_cwd);
+		fs::remove_all(dir);
+
+		std::vector<std::string> expected_first = {"save-backup-011.sav", "save-backup-012.sav", "save-backup-013.sav", "unrelated.txt"};
+		std::vector<std::string> expected_second = {"unrelated.txt"};
+		if (!wrote || after_first != expected_first || newest != "old save" || after_second != expected_second || !save_exists)
+		{
+			printf("failed save backup test: wrote %d, err: %s, first: %s, second: %s, newest: %s\n",
+				wrote, write_err.c_str(), fmt::format("{}", fmt::join(after_first, ",")).c_str(),
+				fmt::format("{}", fmt::join(after_second, ",")).c_str(), newest.c_str());
 			tr.failed++;
 		}
 	}

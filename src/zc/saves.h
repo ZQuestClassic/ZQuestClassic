@@ -3,6 +3,7 @@
 #include "gamedata.h"
 #include <expected>
 #include <filesystem>
+#include <optional>
 
 namespace fs = std::filesystem;
 
@@ -85,5 +86,6 @@ enum class ReadMode
 	Size,
 };
 
-bool _write_save(save_t* save, std::string& err);
+// backup_limit: how many old copies of the save to keep, instead of the config's.
+bool _write_save(save_t* save, std::string& err, std::optional<int> backup_limit = std::nullopt);
 bool _load_from_save_file_expect_one(ReadMode read_mode, fs::path path, save_t& out_save, std::string& err);

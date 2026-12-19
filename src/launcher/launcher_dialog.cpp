@@ -673,6 +673,7 @@ std::shared_ptr<GUI::Widget> LauncherDialog::view()
 							text = zc_get_config("zeldadx", "save_folder", "saves", App::zelda)
 						),
 						DummyWidget(),
+						CONFIG_TEXTFIELD_I("Save Backups:", App::zelda, "zeldadx", "save_backups", 10, -1, 9999, "How many old copies of each save file to keep in the 'backup' folder of the save folder. Each time the game saves, the previous save file becomes a backup, and the oldest backups past this limit are deleted. 0 keeps none; -1 keeps every one."),
 						//
 						CONFIG_DROPDOWN_I("Quickload Slot:", App::zelda,"zeldadx","quickload_slot",0,quickSlotList,"Unless 'disabled', this save slot will be immediately loaded upon launching."),
 						CONFIG_TEXTFIELD_I("Fastforward FPS Cap:", App::zelda, "zeldadx", "maxfps", 300, 0, 10000, "The target fps when holding the 'unthrottle' button (or when Cap FPS is off). This allows fast forwarding or slow-mo while still keeping a consistent and playable speed. 0 means 'as fast as possible'."),
