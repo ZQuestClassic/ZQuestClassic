@@ -774,48 +774,117 @@ def _baseline_pin(pin: dict | None) -> dict | None:
     return pin and {k: v for k, v in pin.items() if k != 'assert_frames'}
 
 
-# How an update changes a known good list, for the pull request: what is added,
-# what now covers more (or less) of its replay, what was only re-recorded, and
-# what is dropped.
+# How an update changes a known good list, for the pull request: what no
+# longer passes, what is added (and whether CI runs it), what now covers more
+# (or less) of its replay, what was only re-recorded, and what only runs a
+# different part of its baseline in CI. Each section is a sorted list of keys,
+# so a quest's replays are listed together.
 def _describe_replay_uploads_update(before: dict, after: dict) -> dict[str, list]:
-    both = [
-        k
-        for k in after
-        if k in before and _baseline_pin(after[k]) != _baseline_pin(before[k])
-    ]
+    get_assert_frames = replay_uploads_coverage.get_assert_frames
+    added = [k for k in after if k not in before]
+    both = [k for k in after if k in before]
+    changed = [k for k in both if _baseline_pin(after[k]) != _baseline_pin(before[k])]
     sections = {
-        'Added': [k for k in after if k not in before],
-        'Different length': [
-            k for k in both if after[k]['frames'] != before[k]['frames']
-        ],
-        'Re-recorded': [k for k in both if after[k]['frames'] == before[k]['frames']],
         'Removed (no longer passes)': [k for k in before if k not in after],
+        'Added, run by CI': [k for k in added if get_assert_frames(after[k])],
+        'Added, skipped by CI': [k for k in added if not get_assert_frames(after[k])],
+        'Different length': [
+            k for k in changed if after[k]['frames'] != before[k]['frames']
+        ],
+        'Re-recorded': [k for k in changed if after[k]['frames'] == before[k]['frames']],
+        'Runs a different part in CI': [
+            k
+            for k in both
+            if k not in changed
+            and get_assert_frames(after[k]) != get_assert_frames(before[k])
+        ],
     }
     return {name: sorted(keys) for name, keys in sections.items() if keys}
 
 
-def _replay_uploads_update_body(sections: dict, run_url: str, run_summary: str) -> str:
-    lines = [
+# How much of a replay of `frames` frames CI runs, for the pull request.
+def _ci_frames_text(assert_frames: int, frames: int) -> str:
+    if not assert_frames:
+        return 'none'
+    if assert_frames >= frames:
+        return 'all'
+    return f'{assert_frames:,}'
+
+
+# One line of a section of the pull request: the replay's key, and what the
+# update changes about it.
+def _replay_uploads_update_line(key: str, before: dict, after: dict) -> str:
+    get_assert_frames = replay_uploads_coverage.get_assert_frames
+
+    def ci(pin):
+        return _ci_frames_text(get_assert_frames(pin), pin['frames'])
+
+    old, new = before.get(key), after.get(key)
+    if not new:
+        text = f'{old["frames"]:,} frames, CI ran {ci(old)}'
+    elif not old:
+        text = f'{new["frames"]:,} frames, CI runs {ci(new)}'
+    else:
+
+        def change(a, b):
+            return b if a == b else f'{a} -> {b}'
+
+        frames = change(f'{old["frames"]:,}', f'{new["frames"]:,}')
+        text = f'{frames} frames, CI runs {change(ci(old), ci(new))}'
+    return f'{key}  {text}'
+
+
+def _replay_uploads_update_body(
+    sections: dict, before: dict, after: dict, run_url: str, run_summary: str
+) -> str:
+    get_assert_frames = replay_uploads_coverage.get_assert_frames
+    intro = (
         f'The known good uploaded replays, rebuilt from every uploaded replay by [this run]({run_url}). '
-        f'Their baselines are already in the bucket. '
-        f'A removed replay stopped passing on the base branch, which is worth a look before merging.',
+        f'Their baselines are already in the bucket.'
+    )
+    removed = sections.get('Removed (no longer passes)')
+    if removed:
+        intro += (
+            f' **{len(removed)} replay{"s" if len(removed) != 1 else ""} stopped passing on the base branch**, '
+            f'which is worth a look before merging.'
+        )
+    lines = [
+        intro,
         '',
         run_summary,
         '',
         'This branch belongs to the workflow: the next update replaces it.',
     ]
-    # A pull request's body has a size limit.
-    max_listed = 150
+    # A pull request's body has a size limit (65,536 characters).
+    max_listed = 100
+    max_length = 60_000
     for name, keys in sections.items():
+        ci_before = sum(get_assert_frames(before[k]) for k in keys if k in before)
+        ci_after = sum(get_assert_frames(after[k]) for k in keys if k in after)
+        if not any(k in after for k in keys):
+            ci = f'CI ran {ci_before:,} frames of them'
+        elif ci_before == ci_after or not any(k in before for k in keys):
+            ci = f'CI runs {ci_after:,} frames of them'
+        else:
+            ci = f'CI runs {ci_before:,} -> {ci_after:,} frames of them'
+        # Leave room for the rest of each section.
+        length = len('\n'.join(lines)) + 200 * len(sections)
+        listed = []
+        for key in keys[:max_listed]:
+            line = _replay_uploads_update_line(key, before, after)
+            length += len(line) + 1
+            if length > max_length:
+                break
+            listed.append(line)
         lines += [
             '',
-            f'<details><summary><b>{name}</b>: {len(keys)}</summary>',
+            f'<details><summary><b>{name}</b>: {len(keys)}{f" ({ci})" if ci_before or ci_after else ""}</summary>',
             '',
             '```',
-            *keys[:max_listed],
+            *listed,
         ]
-        if len(keys) > max_listed:
-            lines.append(f'... and {len(keys) - max_listed} more')
+        if len(keys) > len(listed):
+            lines.append(f'... and {len(keys) - len(listed)} more')
         lines += ['```', '', '</details>']
     return '\n'.join(lines)
 
@@ -886,10 +955,6 @@ def apply_replay_uploads_update(ctx: CiContext, args):
     logger.info(run_summary)
 
     sections = _describe_replay_uploads_update(base_known_good, known_good)
-    if not sections and known_good != base_known_good:
-        sections = {'Runs a different length in CI': sorted(
-            k for k in known_good if known_good[k] != base_known_good.get(k)
-        )}
     message = '\n'.join(
         [
             'test!: update the known good uploaded replays',
@@ -908,7 +973,9 @@ def apply_replay_uploads_update(ctx: CiContext, args):
         logger.info(f"{name}: {len(keys)}")
 
     run_url = f'https://github.com/{ctx.repo}/actions/runs/{int(args.run_id)}'
-    body = _replay_uploads_update_body(sections, run_url, run_summary)
+    body = _replay_uploads_update_body(
+        sections, base_known_good, known_good, run_url, run_summary
+    )
     if pr:
         gh.request('PATCH', pr['url'], json={'body': body})
     else:

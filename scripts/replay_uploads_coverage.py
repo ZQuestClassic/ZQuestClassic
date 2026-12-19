@@ -249,9 +249,10 @@ def choose_assert_frames(
 
     covered, everything = coverage_of(frames, assert_frames, coverage)
     summary = (
-        f'CI runs {sum(assert_frames.values()):,} of their {sum(frames.values()):,} frames '
-        f'(before: {sum(previous_assert_frames.values()):,}), '
-        f'in {sum(1 for f in assert_frames.values() if f)} of {len(frames)} replays. '
+        f'CI runs {sum(assert_frames.values()):,} of their {sum(frames.values()):,} frames, '
+        f'in {sum(1 for f in assert_frames.values() if f)} of {len(frames)} replays '
+        f'(before: {sum(previous_assert_frames.values()):,} of {sum(pin["frames"] for pin in previous.values()):,} frames, '
+        f'in {sum(1 for f in previous_assert_frames.values() if f)} of {len(previous)} replays). '
         f'That covers {covered:,} of the {everything:,} code regions that the {len(coverage)} measured replays cover in full.'
     )
     if coverage:

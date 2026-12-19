@@ -409,7 +409,10 @@ class TestReplayUploads(unittest.TestCase):
             {A: {**pin, 'assert_frames': 9}, B: pin}, {}, {A: {**pin, 'assert_frames': 4}}
         )
         self.assertEqual(known_good, {A: {**pin, 'assert_frames': 4}, B: pin})
-        self.assertIn('CI runs 14 of their 20 frames (before: 4), in 2 of 2 replays', summary)
+        self.assertIn(
+            'CI runs 14 of their 20 frames, in 2 of 2 replays (before: 4 of 10 frames, in 1 of 1 replays)',
+            summary,
+        )
 
     def test_coverage_snapshots(self):
         folder = self.work_dir / 'snapshots'

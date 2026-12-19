@@ -305,22 +305,45 @@ class TestReplayReport(unittest.TestCase):
         self.assertEqual(
             sections,
             {
-                'Added': [Key(4)],
+                'Removed (no longer passes)': [Key(3)],
+                'Added, run by CI': [Key(4)],
                 'Different length': [Key(1)],
                 'Re-recorded': [Key(2)],
-                'Removed (no longer passes)': [Key(3)],
             },
         )
-        body = self.ci._replay_uploads_update_body(sections, 'https://run', 'CI runs some')
+        body = self.ci._replay_uploads_update_body(
+            sections, before, after, 'https://run', 'CI runs some'
+        )
         self.assertIn('CI runs some', body)
-        self.assertIn('<b>Added</b>: 1', body)
-        self.assertIn(Key(3), body)
+        self.assertIn('1 replay stopped passing', body)
+        self.assertIn('<b>Added, run by CI</b>: 1 (CI runs 5 frames of them)', body)
+        self.assertIn(f'{Key(3)}  10 frames, CI ran all', body)
+        self.assertIn(f'{Key(1)}  10 -> 20 frames, CI runs all', body)
+        self.assertIn(f'{Key(4)}  5 frames, CI runs all', body)
 
         self.assertEqual(self.ci._describe_replay_uploads_update(before, before), {})
 
-        # How much of a replay CI runs is not a change to the replay.
+        # How much of a replay CI runs is not a change to the replay, but is
+        # listed.
         shorter = {k: {**pin, 'assert_frames': 3} for k, pin in before.items()}
-        self.assertEqual(self.ci._describe_replay_uploads_update(before, shorter), {})
+        shorter[Key(3)] = before[Key(3)]
+        shorter[Key(5)] = {**Pin(4, 'aa'), 'assert_frames': 0}
+        sections = self.ci._describe_replay_uploads_update(before, shorter)
+        self.assertEqual(
+            sections,
+            {
+                'Added, skipped by CI': [Key(5)],
+                'Runs a different part in CI': [Key(1), Key(2)],
+            },
+        )
+        body = self.ci._replay_uploads_update_body(
+            sections, before, shorter, 'https://run', 'CI runs some'
+        )
+        self.assertNotIn('stopped passing', body)
+        self.assertIn(f'{Key(1)}  10 frames, CI runs all -> 3', body)
+        self.assertIn(f'{Key(5)}  4 frames, CI runs none', body)
+        self.assertIn('(CI runs 20 -> 6 frames of them)', body)
+        del shorter[Key(5)]
         self.ci._check_pins(shorter)
 
     def test_count_failing_replays(self):
