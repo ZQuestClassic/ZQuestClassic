@@ -48,7 +48,7 @@ static side_load_state_t shared_side_load_state;
 
 static side_load_state_t& get_side_load_state(int screen)
 {
-	if (!replay_version_check(65))
+	if (replay_compat_sides_load_shared_state_bug())
 		return shared_side_load_state;
 	return get_screen_state(screen).side_load;
 }
@@ -1151,7 +1151,7 @@ bool enemy::Dead(int32_t index)
 	}
 	if(dying)
 	{
-		if (replay_version_check(0, 60) && deathexstate > -1 && deathexstate < 32)
+		if (replay_compat_death_exstate_early_bug() && deathexstate > -1 && deathexstate < 32)
 		{
 			setxmapflag(screen_spawned, 1<<deathexstate);
 			deathexstate = -1;
@@ -6493,7 +6493,7 @@ void enemy::place_on_axis(bool floater, bool solid_ok)
 	int32_t tried=0;
 	bool last_resort,placed=false;
 
-	bool region_bug = !replay_version_check(52);
+	bool region_bug = replay_compat_place_on_axis_region_bug();
 	if (region_bug)
 	{
 		lx=zc_min(zc_max(int32_t(Hero.getX().getInt())&0xF0,32),208);
@@ -12098,7 +12098,7 @@ void eWizzrobe::wizzrobe_attack()
 				break;
 			}
 			
-			bool region_jump_bug = !replay_version_check(65);
+			bool region_jump_bug = replay_compat_wizzrobe_region_jump_bug();
 			int32_t jx_max = region_jump_bug ? 208 : world_w-48;
 			int32_t jy_max = region_jump_bug ? 128 : world_h-48;
 			if(jdir>0 && jx>=32 && jx<=jx_max && jy>=32 && jy<=jy_max)
@@ -13614,7 +13614,7 @@ bool eMoldorm::animate(int32_t index)
 	update_current_screen();
 	if(switch_hooked) return enemy::animate(index);
 	int32_t max_y; //warning: Ugly hack. -Z
-	if (replay_version_check(65))
+	if (!replay_compat_moldorm_region_bounds_bug())
 		max_y = isdungeon(screen_spawned) ? world_h-76 : world_h-48;
 	else
 		max_y = isdungeon(screen_spawned) ? 100 : 100+28;

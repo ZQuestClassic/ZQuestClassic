@@ -39,6 +39,7 @@ using std::set;
 #include "zc/combos.h"
 #include "zc/combo_trigger_log.h"
 #include "zc/replay.h"
+#include "zc/replay_compat.h"
 #include "slopes.h"
 #include "particles.h"
 #include <fmt/format.h>
@@ -8468,7 +8469,7 @@ void draw_screen_for_map_view(BITMAP* dest, const screen_handles_t& screen_handl
 	}
 	do_layer(dest, 0, screen_handles[5], x, y);
 	do_ffc_layer(dest, 5, screen_handles[0], x, y);
-	if (replay_version_check(40))
+	if (!replay_compat_map_view_no_overhead_ffcs_bug())
 		do_ffc_layer(dest, -1000, screen_handles[0], x, y);
 	do_layer(dest, 0, screen_handles[6], x, y);
 	do_ffc_layer(dest, 6, screen_handles[0], x, y);

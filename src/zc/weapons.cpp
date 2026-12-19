@@ -60,7 +60,7 @@ static bool CanComboTrigger(weapon *w)
 	return false;
 }
 
-#define NOTRIG_COMPAT (replay_version_check(56) && no_triggers())
+#define NOTRIG_COMPAT (!replay_compat_notrigger_weapon_secret_flags_bug() && no_triggers())
 bool weapon::no_triggers() const
 {
 	if (no_collision()) return true;
@@ -773,7 +773,7 @@ int32_t weapon::seekEnemy2(int32_t j)
 
 void weapon::convertType(bool toLW)
 {
-	if (replay_version_check(52))
+	if (!replay_compat_weapon_convert_type_bug())
 	{
 		if((bool)isLWeapon == toLW) return; // Already the right type
 	}
@@ -967,7 +967,7 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 	screen_spawned=current_screen=get_screen_for_world_xy(x.getInt(), y.getInt());
 	id=Id;
 	level=Type;
-	isolated_freeze_viewport = !replay_version_check(56);
+	isolated_freeze_viewport = replay_compat_weapon_isolated_freeze_bug();
 	power=pow;
 	parentitem=Parentitem;
 	dir=zc_max(Dir,0);
@@ -3785,7 +3785,7 @@ bool weapon::animate([[maybe_unused]] int32_t index)
 					}
 					if(misc_wflags & WFLAG_STOP_WHEN_LANDING) //Stop movement
 					{
-						if(replay_version_check(42))
+						if(!replay_compat_stop_when_landing_no_collision_bug())
 							collision_check();
 						step = 0;
 					}
@@ -3820,7 +3820,7 @@ bool weapon::animate([[maybe_unused]] int32_t index)
 							}
 							if(misc_wflags & WFLAG_STOP_WHEN_LANDING) //Stop movement
 							{
-								if(replay_version_check(42))
+								if(!replay_compat_stop_when_landing_no_collision_bug())
 									collision_check();
 								step = 0;
 							}
@@ -3853,7 +3853,7 @@ bool weapon::animate([[maybe_unused]] int32_t index)
 							}
 							if(misc_wflags & WFLAG_STOP_WHEN_LANDING) //Stop movement
 							{
-								if(replay_version_check(42))
+								if(!replay_compat_stop_when_landing_no_collision_bug())
 									collision_check();
 								step = 0;
 							}

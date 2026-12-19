@@ -706,7 +706,7 @@ void spawn_decoration(newcombo const& cmb, const combined_handle_t& handle)
 {
 	auto [x, y] = handle.xy();
 	auto [cx, cy] = handle.center_xy();
-	if (replay_version_check(0, 47))
+	if (replay_compat_whole_pixel_combo_coords())
 	{
 		x = x.getInt();
 		y = y.getInt();
@@ -2355,7 +2355,7 @@ static bool handle_trigger_conditionals(combined_handle_t const& comb_handle, si
 		hero_x = FFCore.ScrollingData[SCROLLDATA_NEW_HERO_X];
 		hero_y = FFCore.ScrollingData[SCROLLDATA_NEW_HERO_Y];
 	}
-	if (replay_version_check(0, 47))
+	if (replay_compat_whole_pixel_combo_coords())
 	{
 		combo_x = combo_x.getInt();
 		combo_y = combo_y.getInt();
@@ -2619,7 +2619,7 @@ static void handle_trigger_results(const combined_handle_t& handle, combo_trigge
 	bool is_active_screen = is_in_current_region(scr);
 	auto [combo_x, combo_y] = handle.xy();
 	auto [center_x, center_y] = handle.center_xy();
-	if (replay_version_check(0, 47))
+	if (replay_compat_whole_pixel_combo_coords())
 	{
 		combo_x = combo_x.getInt();
 		combo_y = combo_y.getInt();

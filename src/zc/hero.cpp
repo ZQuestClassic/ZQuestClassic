@@ -92,7 +92,7 @@ byte lsteps[8] = { 1, 1, 2, 1, 1, 2, 1, 1 };
 
 #define CANFORCEFACEUP	(get_qr(qr_SIDEVIEWLADDER_FACEUP)!=0 && dir!=up && (action==walking || action==none))
 #define NO_GRIDLOCK		(get_qr(qr_DISABLE_4WAY_GRIDLOCK)||get_qr(qr_NEW_HERO_MOVEMENT2))
-#define NEW_MOVEMENT        (get_qr(qr_NEW_HERO_MOVEMENT) || (replay_version_check(52) && get_qr(qr_NEW_HERO_MOVEMENT2)))
+#define NEW_MOVEMENT        (get_qr(qr_NEW_HERO_MOVEMENT) || (!replay_compat_newer_movement_partial_bug() && get_qr(qr_NEW_HERO_MOVEMENT2)))
 #define FIXED_Z3_ANIMATION ((zinit.heroAnimationStyle==las_zelda3||zinit.heroAnimationStyle==las_zelda3slow)&&!get_qr(qr_BROKEN_Z3_ANIMATION))
 
 namespace
@@ -586,7 +586,7 @@ zfix HeroClass::get_terminalv(bool skip_custom) const
 void HeroClass::update_current_screen()
 {
 	int cx = x + 8, cy = y + 8;
-	if (replay_version_check(0, 43)) // hero_screen previously used top-left, not center
+	if (replay_compat_hero_screen_top_left_bug())
 	{
 		cx = x;
 		cy = y;
@@ -10379,7 +10379,7 @@ bool HeroClass::push_pixel(zfix dx, zfix dy)
 		return r && r2;
 	}
 
-	int check_offset = replay_version_check(52) ? 15 : 16;
+	int check_offset = replay_compat_ffc_push_stops_early_bug() ? 16 : 15;
 
 	if(dx < 0)
 	{
@@ -14436,7 +14436,7 @@ bool HeroClass::pitfall()
 			action=falling; FFCore.setHeroAction(falling);
 			spins = 0;
 			charging = 0;
-			if (replay_version_check(54))
+			if (!replay_compat_pitfall_attack_timer_bug())
 			{
 				attackclk = 0;
 				reset_hookshot();
@@ -14454,7 +14454,7 @@ bool HeroClass::try_drown()
 	if (walk_through_walls) return false;
 	if (!get_qr(qr_DROWN)) return false;
 	if (action == drowning || action == lavadrowning) return true;
-	if (replay_version_check(52) && action == sidedrowning) return true;
+	if (!replay_compat_sideview_drown_softlock_bug() && action == sidedrowning) return true;
 	int water = onWater(true);
 	if(!water) return false;
 	drownCombo = water;
@@ -18838,7 +18838,7 @@ bool HeroClass::premove()
 	bool liftonly = lift_wpn && (liftflags & LIFTFL_DIS_ITEMS);
 	if(liftonly)
 	{
-		if(replay_version_check(38) && btnwpn > -1)
+		if(!replay_compat_lift_only_gloves_no_throw_bug() && btnwpn > -1)
 		{
 			no_jinx = checkitem_jinx(itmid);
 			if(no_jinx)
@@ -25085,7 +25085,7 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 	if (!get_qr(qr_SCRIPTDRAWSINWARPS))
 		script_drawing_commands.RemoveDraws(/*offscreen=*/false);
 
-	if (replay_version_check(35))
+	if (!replay_compat_ladder_kept_during_warp_bug())
 	{
 		// TODO: Would be better to remove a bit later, after fading out the current screen. For now, do this here.
 		// https://github.com/ZQuestClassic/ZQuestClassic/pull/1017#discussion_r1828880117
@@ -25775,7 +25775,7 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		
 		// Old replays sampled these with screen-local coords, which reads the wrong
 		// screen in a region (cave exit animations only played on the origin screen).
-		bool cave_check_world_coords = replay_version_check(64);
+		bool cave_check_world_coords = !replay_compat_cave_exit_region_coords_bug();
 		if (!cave_check_world_coords)
 		{
 			type1 = combobuf[MAPCOMBO(x,y-16)].type;
@@ -25957,7 +25957,7 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 				
 			// Old replays sampled these with screen-local coords, which reads the wrong
 			// screen in a region (cave exit animations only played on the origin screen).
-			bool cave_check_world_coords = replay_version_check(64);
+			bool cave_check_world_coords = !replay_compat_cave_exit_region_coords_bug();
 			if (!cave_check_world_coords)
 			{
 				type1 = combobuf[MAPCOMBO(x,y-16)].type;
@@ -31348,14 +31348,8 @@ void HeroClass::Start250Refill(int32_t refillWhat)
 		sfx(WAV_REFILL,128,true);
 		refilling=refillWhat;
 
-		// For ~2 years <2.55 quests were broken, never restoring anything on fairies.
-		// https://discord.com/channels/876899628556091432/1275805052006563861
-		if (replay_is_active() && replay_version_check(0, 35))
-		{
-			std::string qst = replay_get_meta_str("qst");
-			if (qst == "first_quest_layered.qst" || qst == "nes_remastered.qst" || qst == "demosp253.qst")
-				return;
-		}
+		if (replay_compat_fairy_restored_nothing_bug())
+			return;
 
 		if(valid_item_id(refill_why)) // Item index
 		{
@@ -32374,7 +32368,7 @@ newcombo const* HeroClass::check_conveyor()
 			is_conveyor_stunned = 0;
 			return nullptr;
 	}
-	if(inlikelike || pull_hero || is_autowalking() || (walk_through_walls && replay_version_check(53)))
+	if(inlikelike || pull_hero || is_autowalking() || (walk_through_walls && !replay_compat_walk_through_walls_conveyor_bug()))
 	{
 		is_conveyor_stunned = 0;
 		return nullptr;

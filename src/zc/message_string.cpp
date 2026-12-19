@@ -15,6 +15,7 @@
 #include "items.h"
 #include "drawing.h"
 #include "zc/scripting/script_object.h"
+#include "zc/replay_compat.h"
 
 using namespace msgstr;
 
@@ -1375,7 +1376,7 @@ msg_tick_result msg_tick(bool play_sfx, bool burst_mode)
 	{
 		while (cur_iterator->state == MsgStr::iterator::COMMAND && !do_run_menu)
 		{
-			bool one_frame_command_delay = !replay_version_check(41);
+			bool one_frame_command_delay = replay_compat_scc_one_frame_delay();
 			std::string text = parsemsgcode2(cur_iterator->command);
 			// A command can dismiss the message (ex: a warp). Then the iterator is
 			// gone, and all that is left is the end-of-string work.
@@ -1432,7 +1433,7 @@ msg_tick_result msg_tick(bool play_sfx, bool burst_mode)
 			return msg_tick_break;
 		scroll.target_scroll_pos = scroll.max_scroll();
 		do_run_menu = false;
-		if (!burst_mode && replay_version_check(0, 62))
+		if (!burst_mode && replay_compat_menu_scc_end_of_string_bug())
 		{
 			cur_iterator->next();
 			return msg_tick(play_sfx, burst_mode);
@@ -1639,7 +1640,7 @@ void tick_message()
 		// early-out above will deactivate the message next frame without running the usual
 		// end-of-string code (unfreezing the hero, charging repairs, etc.).
 		// Replay note: only know replay needing this check is terror_of_necromancy_demo6_02_of_54.zplay
-		if (cur_iterator->done() && replay_version_check(63))
+		if (cur_iterator->done() && !replay_compat_blank_string_softlock_bug())
 		{
 			msg_tick_end();
 			return;
@@ -1781,7 +1782,7 @@ void dummy_animate_icon(message_icon const& icon, int type)
 }
 void reset_hint_icons()
 {
-	if (replay_version_check(62))
+	if (!replay_compat_message_more_icon_not_reset())
 		reset_hint_sprite(wPhantom, pMESSAGEMORE);
 	reset_hint_sprite(wPhantom, pMESSAGESCROLLUP);
 	reset_hint_sprite(wPhantom, pMESSAGESCROLLDOWN);

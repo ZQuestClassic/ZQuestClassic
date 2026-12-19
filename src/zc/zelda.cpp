@@ -1749,7 +1749,7 @@ int32_t init_game()
 
 	zasm_pipeline_init();
 
-	if (replay_version_check(0, 39))
+	if (replay_compat_hidden_bottom_8_pixels())
 		set_qr(qr_HIDE_BOTTOM_8_PIXELS, 1);
 	updateShowBottomPixels();
 
