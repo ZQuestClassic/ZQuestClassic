@@ -2765,6 +2765,7 @@ static int normal_fclose(void *_f)
 {
    PACKFILE *f = _f;
    int ret;
+   int error = 0; /* local edit */
 
    if (f->normal.flags & PACKFILE_FLAG_WRITE) {
       if (f->normal.flags & PACKFILE_FLAG_CHUNK) {
@@ -2775,16 +2776,26 @@ static int normal_fclose(void *_f)
 	 return pack_fclose(f);
       }
 
-      normal_flush_buffer(f, TRUE);
+      /* local edit: the last write used to fail silently, so a file cut short
+       * (ex: on a full disk) looked like it was written in full. */
+      /* normal_flush_buffer(f, TRUE); */
+      if (normal_flush_buffer(f, TRUE))
+	 error = *allegro_errno;
    }
 
    if (f->normal.parent) {
       ret = pack_fclose(f->normal.parent);
+      if (ret != 0 && !error) /* local edit */
+	 error = *allegro_errno;
    }
    else {
       ret = close(f->normal.hndl);
-      if (ret != 0)
-	 *allegro_errno = errno;
+      /* local edit: keep why close failed in error, so the frees below can't
+       * overwrite errno before pack_fclose() copies it. */
+      /* if (ret != 0)
+	 *allegro_errno = errno; */
+      if (ret != 0 && !error)
+	 error = errno;
    }
 
    if (f->normal.pack_data) {
@@ -2801,6 +2812,14 @@ static int normal_fclose(void *_f)
       _AL_FREE(f->normal.passdata);
       f->normal.passdata = NULL;
       f->normal.passpos = NULL;
+   }
+
+   /* local edit: pack_fclose() copies errno into allegro_errno on failure, so set
+    * both to why the write or close failed. */
+   if (error) {
+      errno = error;
+      *allegro_errno = error;
+      ret = EOF;
    }
 
    return ret;

@@ -1844,7 +1844,13 @@ bool _write_save(save_t* save, std::string& err)
 		return false;
 	}
 
-	pack_fclose(f);
+	// The last of the file is written when it is closed.
+	if (pack_fclose(f))
+	{
+		util::delete_file(tmp_filename);
+		err = "Failed to finish writing the save file";
+		return false;
+	}
 
 	// Move existing save to backup folder.
 	auto backup_folder_path = get_backup_folder_path() / save->path.stem();

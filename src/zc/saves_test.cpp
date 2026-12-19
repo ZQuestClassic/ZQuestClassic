@@ -4,6 +4,12 @@
 #include "zc/saves.h"
 #include <cstring>
 #include <fstream>
+#include <iterator>
+
+#ifndef _WIN32
+#include <csignal>
+#include <sys/resource.h>
+#endif
 
 template<std::size_t N, class T>
 constexpr std::size_t countof(T(&)[N]) { return N; }
@@ -399,6 +405,67 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 			tr.failed++;
 		}
 	}
+
+// The web build's file system ignores the file size limit, so writes can't be made to fail.
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
+	// When the disk refuses a write (here a file size limit stands in for a full disk),
+	// saving should fail and leave the existing save alone. Once with a small
+	// save, which only reaches the disk when the file is closed, and once with big global
+	// arrays, which reach it while they are written.
+	for (bool big : {false, true})
+	{
+		tr.total++;
+
+		auto old_cwd = fs::current_path();
+		auto dir = fs::temp_directory_path() / "zc_saves_test_write_error";
+		fs::remove_all(dir);
+		fs::create_directories(dir / "saves");
+		fs::current_path(dir);
+		std::ofstream("saves/save.sav", std::ios::binary) << "old save";
+
+		gamedata* g = new gamedata();
+		if (big)
+		{
+			g->globalRAM.resize(1);
+			g->globalRAM[0].Resize(100000);
+			for (int i = 0; i < 100000; i++)
+				g->globalRAM[0][i] = i * 7919;
+		}
+
+		save_t s;
+		s.game = g;
+		s.header = &g->header;
+		s.path = "saves/save.sav";
+		s.write_to_disk = true;
+
+		struct rlimit old_limit;
+		getrlimit(RLIMIT_FSIZE, &old_limit);
+		struct rlimit limit = old_limit;
+		limit.rlim_cur = 64;
+		auto old_handler = signal(SIGXFSZ, SIG_IGN);
+		setrlimit(RLIMIT_FSIZE, &limit);
+		std::string write_err;
+		bool wrote = _write_save(&s, write_err);
+		setrlimit(RLIMIT_FSIZE, &old_limit);
+		signal(SIGXFSZ, old_handler);
+
+		std::ifstream in("saves/save.sav", std::ios::binary);
+		std::string contents((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+		in.close();
+
+		s.game = nullptr;
+		s.header = nullptr;
+		delete g;
+		fs::current_path(old_cwd);
+		fs::remove_all(dir);
+
+		if (wrote || contents != "old save")
+		{
+			printf("failed write error test (big: %d): wrote %d, err: %s, old save kept: %d\n", big, wrote, write_err.c_str(), contents == "old save");
+			tr.failed++;
+		}
+	}
+#endif
 
 	return tr;
 }
