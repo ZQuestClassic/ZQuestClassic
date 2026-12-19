@@ -261,21 +261,21 @@ bool replay_compat_place_on_axis_region_bug()
 // da97aa2992.
 bool replay_compat_newer_movement_partial_bug()
 {
-	return !replay_version_check(52);
+	return has_bug_fixed_in(15, 52);
 }
 
 // Solid FFCs pushing the player checked 1 pixel past the player's hitbox, so the push stopped
 // too soon. Fixed in f086959228, and put behind a replay version in da97aa2992.
 bool replay_compat_ffc_push_stops_early_bug()
 {
-	return !replay_version_check(52);
+	return has_bug_fixed_in(15, 52);
 }
 
 // A player already drowning in sideview water could start drowning again, which sometimes
 // soft-locked them. Fixed in 379a0d4d2d, and put behind a replay version in da97aa2992.
 bool replay_compat_sideview_drown_softlock_bug()
 {
-	return !replay_version_check(52);
+	return has_bug_fixed_in(15, 52);
 }
 
 // Converting a weapon between lweapon and eweapon did nothing when it was the other type, so
