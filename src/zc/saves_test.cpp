@@ -5,6 +5,7 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <system_error>
 
 #ifndef _WIN32
 #include <csignal>
@@ -409,7 +410,7 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 // The web build's file system ignores the file size limit, so writes can't be made to fail.
 #if !defined(_WIN32) && !defined(__EMSCRIPTEN__)
 	// When the disk refuses a write (here a file size limit stands in for a full disk),
-	// saving should fail and leave the existing save alone. Once with a small
+	// saving should fail and say why, and leave the existing save alone. Once with a small
 	// save, which only reaches the disk when the file is closed, and once with big global
 	// arrays, which reach it while they are written.
 	for (bool big : {false, true})
@@ -459,7 +460,8 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 		fs::current_path(old_cwd);
 		fs::remove_all(dir);
 
-		if (wrote || contents != "old save")
+		std::string reason = std::generic_category().message(EFBIG);
+		if (wrote || !write_err.contains(reason) || contents != "old save")
 		{
 			printf("failed write error test (big: %d): wrote %d, err: %s, old save kept: %d\n", big, wrote, write_err.c_str(), contents == "old save");
 			tr.failed++;

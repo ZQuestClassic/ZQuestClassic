@@ -1836,19 +1836,28 @@ bool _write_save(save_t* save, std::string& err)
 		return false;
 	}
 
+	// Say why the disk refused a write (ex: it is full), when it did.
+	auto reason = [](int error) {
+		return error ? fmt::format(" ({})", std::generic_category().message(error)) : "";
+	};
+
+	*allegro_errno = 0;
 	if (int ret = write_save(f, save); ret)
 	{
+		int write_errno = pack_ferror(f) ? *allegro_errno : 0;
 		pack_fclose(f);
 		util::delete_file(tmp_filename);
-		err = fmt::format("Failed to save file in write_save, code: {}", ret);
+		err = fmt::format("Failed to save file in write_save, code: {}{}", ret, reason(write_errno));
 		return false;
 	}
 
 	// The last of the file is written when it is closed.
+	*allegro_errno = 0;
 	if (pack_fclose(f))
 	{
+		int close_errno = *allegro_errno;
 		util::delete_file(tmp_filename);
-		err = "Failed to finish writing the save file";
+		err = fmt::format("Failed to finish writing the save file{}", reason(close_errno));
 		return false;
 	}
 
@@ -1860,7 +1869,7 @@ bool _write_save(save_t* save, std::string& err)
 	fs::rename(tmp_filename.c_str(), save->path, ec);
 	if (ec)
 	{
-		err = fmt::format("Error saving: %s\n", ec.message());
+		err = fmt::format("Error saving: {}", ec.message());
 		return false;
 	}
 
@@ -2439,6 +2448,7 @@ bool saves_write()
 
 	if (!success)
 	{
+		Z_error("Error writing saves: %s\n", err.c_str());
 		enter_sys_pal();
 		InfoDialog("Error writing saves", fmt::format("Error: {}", err)).show();
 		exit_sys_pal();

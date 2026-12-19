@@ -3120,11 +3120,16 @@ static int normal_refill_buffer(PACKFILE *f)
 static int normal_flush_buffer(PACKFILE *f, int last)
 {
    int i, sz, done, offset;
+   int error = EFAULT; /* local edit */
 
    if (f->normal.buf_size > 0) {
       if (f->normal.flags & PACKFILE_FLAG_PACK) {
-	 if (lzss_write(f->normal.parent, f->normal.pack_data, f->normal.buf_size, f->normal.buf, last))
+	 if (lzss_write(f->normal.parent, f->normal.pack_data, f->normal.buf_size, f->normal.buf, last)) {
+	    /* local edit: the parent's flush already stored why its write failed. */
+	    if (*allegro_errno)
+	       error = *allegro_errno;
 	    goto Error;
+	 }
       }
       else {
 	 if ((f->normal.passpos) && (!(f->normal.flags & PACKFILE_FLAG_OLD_CRYPT))) {
@@ -3142,8 +3147,10 @@ static int normal_flush_buffer(PACKFILE *f, int last)
 	 sz = write(f->normal.hndl, f->normal.buf, f->normal.buf_size);
 
 	 while (sz+done < f->normal.buf_size) {
-	    if ((sz < 0) && ((errno != EINTR) && (errno != EAGAIN)))
+	    if ((sz < 0) && ((errno != EINTR) && (errno != EAGAIN))) {
+	       error = errno; /* local edit */
 	       goto Error;
+	    }
 
 	    if (sz > 0)
 	       done += sz;
@@ -3161,7 +3168,10 @@ static int normal_flush_buffer(PACKFILE *f, int last)
    return 0;
 
  Error:
-   *allegro_errno = EFAULT;
+   /* local edit: keep why the write failed (ex: the disk is full), so the
+    * caller can report it. */
+   /* *allegro_errno = EFAULT; */
+   *allegro_errno = error;
    f->normal.flags |= PACKFILE_FLAG_ERROR;
    return EOF;
 }
