@@ -51,15 +51,28 @@ class ZScriptDirective(SphinxDirective):
     option_spec: dict = {
         'url': unchanged,
         'fname': unchanged,
+        'file': unchanged,
         'height': int,
         'style': code_style_options,
         'inline': flag,
     }
 
     def run(self) -> list[nodes.Node]:
+        data = '\n'.join(self.content)
+        # :file: shows a file as highlighted code. A path starting with '/' is relative
+        # to the docs source folder, else to the current document.
+        if 'file' in self.options:
+            rel_path, path = self.env.relfn2path(self.options['file'].strip())
+            self.env.note_dependency(rel_path)
+            with open(path, encoding='utf-8') as f:
+                data = f.read().rstrip('\n').expandtabs(4)
+            # Other output formats skip ZScriptNode, so give them a plain code block.
+            if self.env.app.builder.format != 'html':
+                return [nodes.literal_block(data, data)]
+
         return [ZScriptNode(
             url=self.options.get('url', '').strip(),
-            data='\n'.join(self.content),
+            data=data,
             fname=self.options.get('fname', '').strip(),
             height=self.options.get('height', 800),
             style=self.options.get('style', 'file'),
