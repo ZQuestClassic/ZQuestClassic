@@ -38,6 +38,8 @@ It may mark all script variables and functions as `static` depending on the sett
 While static global variables in a script can be accessed using `ScriptName.var_name`,
 instance variables cannot be accessed except by the script they belong to.
 
+.. _script_exports:
+
 Exported Variables
 ^^^^^^^^^^^^^^^^^^
 .. versionadded:: 3.0

@@ -15,6 +15,7 @@ To update the expected output files, you can run `uv run pytest tests/test_zscri
 - `newbie_boss`: similar to `alucard`, these scripts are recompiled and the `newbie_boss.zplay` replay is run against the new qst.
 - `playground`: these scripts are used to implement all the replays in `tests/replays/playground`. See the next section for more.
 - `script_instance_vars`: tests related to `static` / `nonstatic` and script variables
+- `tutorial`: the example scripts of the "Learn ZScript" pages of the docs site (`docs-www/source/zscript/learn`). Keep them simple and well commented: they are written for people new to ZScript.
 - `z3`: tests related to regions
 
 ## Playground

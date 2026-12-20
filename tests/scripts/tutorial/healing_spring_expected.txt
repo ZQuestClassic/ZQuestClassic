@@ -1,0 +1,133 @@
+stderr:
+
+Compiling 'healing_spring.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 7,
+    "symbols": 23,
+    "identifiers": 49,
+    "elided": true
+  }
+}
+
+zasm:
+
+QUIT; void run() Body
+PUSHARGSV 0 0.0002; void run() Body Start
+SETR D4 SP2
+STOREV 0 0.0001
+SETV D2 0.0001; InlineFunc[int Abs(int)] Params Start AND while(true) Body [Opt:AlwaysOn] Start
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_X
+PUSHR D2
+SETR D2 SCR0
+PUSHR D2
+POP REFCOMBODATA
+SETR D2 COMBOXR
+POP D3
+SUBR D3 D2
+SETR D2 D3; InlineFunc[int Abs(int)] Params End
+ABS D2; InlineFunc[int Abs(int)] Body
+COMPAREV D2 8
+GOTOCMP 37 >=
+SETV D2 0.0001; InlineFunc[int Abs(int)] Params Start
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+PUSHR D2
+SETR D2 SCR0
+PUSHR D2
+POP REFCOMBODATA
+SETR D2 COMBOYR
+POP D3
+SUBR D3 D2
+SETR D2 D3; InlineFunc[int Abs(int)] Params End
+ABS D2; InlineFunc[int Abs(int)] Body
+COMPAREV D2 8
+GOTOCMP 37 >=
+SETV D2 1
+GOTO 38
+SETV D2 0
+STORE D2 0
+LOAD D2 0; if() Test
+COMPAREV D2 0
+GOTOCMP 50 ==
+SETR D2 LINKHP
+PUSHR D2
+SETR D2 LINKMAXHP
+POP D3
+COMPARER D3 D2
+GOTOCMP 50 >=
+SETV D2 1
+GOTO 51
+SETV D2 0
+COMPAREV D2 0
+GOTOCMP 68 ==; Test 'if'
+LOAD D2 0.0001; if() Body Start
+ADDV D2 1
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 16
+SETCMP D2 I>=
+COMPAREV D2 0
+GOTOCMP 66 ==; Test 'if'
+SETV D2 0; if() Body Start
+STORE D2 0.0001
+PUSHR D4
+CALLFUNC 0.0073; UsrFunc[void Heal()] Call
+POP D4; if() Body End
+NOP
+GOTO 70; if() Body End
+SETV D2 0; if() Else Start
+STORE D2 0.0001; if() Else End
+NOP
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
+GOTO 5; while() End AND [Opt:NeverRet] AND void run() Body End
+PUSHV 0; Func[void Heal()] Body Start
+SETR D4 SP2
+SETV D2 7
+PUSHR D2
+POP D0
+SETR D2 GAMEGENERICD
+STORE D2 0
+SETR D2 LINKHP
+PUSHR D2
+LOAD D2 0
+DIVV D2 4
+POP D3
+ADDR D2 D3
+PUSHR D2
+POP D2
+SETR LINKHP D2
+SETR D2 LINKHP; if() Test
+PUSHR D2
+SETR D2 LINKMAXHP
+POP D3
+COMPARER D3 D2
+SETCMP D2 I>
+COMPAREV D2 0
+GOTOCMP 101 ==; Test 'if'
+SETR D2 LINKMAXHP; if() Body Start
+PUSHR D2
+POP D2
+SETR LINKHP D2; if() Body End
+NOP
+SETV D2 23; InlineFunc[void Audio::PlaySound(int)] Params
+PLAYSOUNDR D2; InlineFunc[void Audio::PlaySound(int)] Body
+POP D5
+RETURNFUNC; Func[void Heal()] Body End

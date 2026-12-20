@@ -47,6 +47,14 @@ Primitive Types
 	This means two functions that differ only by `int` vs `float` in their parameters have the same
 	signature, and declaring both is an error (``Error S004: Function ... was already declared with that type signature``).
 
+.. _types_long_arithmetic:
+
+.. note::
+	Most operators still treat a `long` as a fixed-point number, like an `int`. So `6L / 2L` is
+	`30000L`, and `2L * 3L` is `0L`. Mixing a `long` with an `int` uses the `int`'s raw
+	fixed-point value, so `5L + 1` is `10005L`, and `5L == 5` is false. A `long` times or divided
+	by an `int` (`5L * 3`) gives the expected result.
+
 .. note::
 	:ref:`Character literals<zslang_literals>` (ex. `'a'`) have the type `char32`, and
 	:ref:`string literals<string_literals>` have the type `char32[]`. When several overloads of a

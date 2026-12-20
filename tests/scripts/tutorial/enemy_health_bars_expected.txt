@@ -1,0 +1,197 @@
+stderr:
+
+Compiling 'enemy_health_bars.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 17,
+    "symbols": 43,
+    "identifiers": 85,
+    "elided": true
+  }
+}
+
+zasm:
+
+QUIT; void run() Body
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+NOP
+WAITDRAW; InlineFunc[void Waitdraw()] Body AND while(true) Body [Opt:AlwaysOn] Start
+LOAD_INTERNAL_ARRAY_REF D2 @SCREEN_NPCS REFSCREEN; for(each) ArrDecl
+STORE_OBJECT D2 0.0001
+STOREV 0 0.0002; for(each) IndxDecl
+STOREV 0 0; for(each) ValDecl
+LOAD D0 0.0001; for(each) EndArrayCheck
+ARRAYSIZE D0
+LOAD D3 0.0002
+COMPARER D3 D2
+GOTOCMP 33 >=; for(each) to Else
+READPODARRAYR D2 D3; for(each) Next Index
+STORE D2 0
+ADDV D3 1
+STORE D3 0.0002
+PUSHR D4; if() Test AND for(each) Body Start
+LOAD D2 0; UsrFunc[bool HasHealthBar(npc)] Params Start
+PUSHR D2; UsrFunc[bool HasHealthBar(npc)] Params End
+CALLFUNC 0.0036; UsrFunc[bool HasHealthBar(npc)] Call
+POP D4
+COMPAREV D2 0
+GOTOCMP 31 ==; Test 'if'
+PUSHR D4; if() Body Start
+LOAD D2 0; UsrFunc[void DrawHealthBar(npc)] Params Start
+PUSHR D2; UsrFunc[void DrawHealthBar(npc)] Params End
+CALLFUNC 0.0053; UsrFunc[void DrawHealthBar(npc)] Call
+POP D4; if() Body End
+NOP; for(each) Body End
+GOTO 10; for(each) End
+REF_REMOVE 0.0001
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
+GOTO 4; while() End AND [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; Func[bool HasHealthBar(npc)] Body Start
+LOAD D2 0; switch() Key
+PUSHR D2
+POP REFNPC
+SETR D2 NPCTYPE
+SETR SWITCHKEY D2; Store key
+GOTORANGES SWITCHKEY {0.0045,0,0,0.0043,7,7,0.0043,15,15,0.0043,32,32,0.0043,37,37,0.0043,38,38,0.0043,39,39,0.0043}; switch() range search (7 ranges)
+SETV D2 0; Case block AND return Start
+GOTO 51; return End
+LOAD D2 0; return Start
+PUSHR D2
+POP REFNPC
+SETR D2 NPCHP
+COMPAREV D2 0
+SETCMP D2 I>
+POP D5; return End
+RETURNFUNC; Func[bool HasHealthBar(npc)] Body End
+PUSHARGSV 0 0.0006; Func[void DrawHealthBar(npc)] Body Start
+SETR D4 SP2
+LOAD D2 0.0006; InlineFunc[npcdata Game::LoadNPCData(int)] Params Start
+PUSHR D2
+POP REFNPC
+SETR D2 NPCID; InlineFunc[npcdata Game::LoadNPCData(int)] Params End
+LOADNPCDATAR D2; InlineFunc[npcdata Game::LoadNPCData(int)] Body Start
+SETR D2 REFNPCDATA; InlineFunc[npcdata Game::LoadNPCData(int)] Body End
+STORE D2 0.0005
+LOAD D2 0.0005
+PUSHR D2
+POP REFNPCDATA
+SETR D2 NPCDATAHP
+STORE D2 0.0004
+LOAD D2 0.0004; if() Test
+COMPAREV D2 0
+SETCMP D2 I<=
+COMPAREV D2 0
+GOTOCMP 168 !=; Test 'if' AND return (Void) AND if() Body
+NOP
+LOAD D2 0.0006
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_TILE_W
+MULTV D2 16
+STORE D2 0.0003
+LOAD D2 0.0006
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_X
+STORE D2 0.0002
+LOAD D2 0.0006
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+SUBV D2 2
+SUBV D2 2
+STORE D2 0.0001
+LOAD D2 0.0003
+PUSHR D2
+LOAD D2 0.0006
+PUSHR D2
+POP REFNPC
+SETR D2 NPCHP
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+DIVR D3 D2
+SETR D2 D3
+POP D3
+MULTR D2 D3
+STORE D2 0
+LOAD D2 0; if() Test
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+COMPARER D3 D2
+SETCMP D2 I>
+COMPAREV D2 0
+GOTOCMP 115 ==; Test 'if'
+LOAD D2 0.0003; if() Body Start
+STORE D2 0; if() Body End
+NOP
+PUSHV 6; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Params Start
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0.0001
+PUSHR D2
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+ADDR D2 D3
+SUBV D2 1
+PUSHR D2
+LOAD D2 0.0001
+ADDV D2 2
+SUBV D2 1
+PUSHR D2
+PUSHV 2
+PUSHV 1
+PUSHARGSV 0 0.0003
+PUSHV 1
+PUSHV 128; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Params End
+RECTR; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start
+POPARGS D5 0.0012; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 1
+SETCMP D2 I>=
+COMPAREV D2 0
+GOTOCMP 167 ==; Test 'if'
+PUSHV 6; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Params Start AND if() Body Start
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0.0001
+PUSHR D2
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0
+POP D3
+ADDR D2 D3
+SUBV D2 1
+PUSHR D2
+LOAD D2 0.0001
+ADDV D2 2
+SUBV D2 1
+PUSHR D2
+PUSHV 82
+PUSHV 1
+PUSHARGSV 0 0.0003
+PUSHV 1
+PUSHV 128; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Params End
+RECTR; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body Start
+POPARGS D5 0.0012; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Body End AND if() Body End
+NOP
+POPARGS D5 0.0007
+RETURNFUNC; Func[void DrawHealthBar(npc)] Body End

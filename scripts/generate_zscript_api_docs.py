@@ -793,11 +793,11 @@ for lib, files in lib_files.items():
 # zscript/index.rst
 rst_title('ZScript')
 
+rst_toc('', ['zscript/learn/index'])
+
 rst_toc(
     'Language',
     [
-        'zscript/lang/introduction',
-        'zscript/lang/examples/index',
         'zscript/lang/debugger',
         'zscript/lang/comments',
         'zscript/lang/literals',

@@ -1,0 +1,226 @@
+stderr:
+
+Compiling 'simple_enemy.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 10,
+    "symbols": 31,
+    "identifiers": 67,
+    "elided": true
+  }
+}
+
+zasm:
+
+QUIT; void run() Body
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+SETV D3 4; InlineFunc[int Rand(int)] Params
+RNDR D2 D3; InlineFunc[int Rand(int)] Body
+STORE D2 0.0002
+STOREV 0 0.0001
+STOREV 120 0
+LOAD D2 0.0001; if() Test AND while(true) Body [Opt:AlwaysOn] Start
+COMPAREV D2 0
+GOTOCMP 26 <=
+SETR D2 SCR0; InlineFunc[bool npc::CanMove(int, int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0002
+PUSHR D2
+PUSHV 0.5000
+SETV D2 0; InlineFunc[bool npc::CanMove(int, int, int)] Params End
+POP D3; InlineFunc[bool npc::CanMove(int, int, int)] Body Start
+POP D0
+POP REFNPC
+NPCCANMOVEDIR; InlineFunc[bool npc::CanMove(int, int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 26 ==
+SETV D2 0
+GOTO 27
+SETV D2 1
+COMPAREV D2 0
+GOTOCMP 38 ==; Test 'if'
+SETV D3 4; InlineFunc[int Rand(int)] Params AND if() Body Start
+RNDR D2 D3; InlineFunc[int Rand(int)] Body
+STORE D2 0.0002
+PUSHR D4
+PUSHV 30; UsrFunc[int Rand(int, int)] Params Start
+PUSHV 90; UsrFunc[int Rand(int, int)] Params End
+CALLFUNC 0.0097; UsrFunc[int Rand(int, int)] Call
+POP D4
+STORE D2 0.0001; if() Body End
+NOP
+LOAD D2 0.0002
+PUSHR D2
+SETR D2 SCR0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_DIR D2
+SETR D2 SCR0; InlineFunc[bool npc::Move(int, int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0002
+PUSHR D2
+PUSHV 0.5000
+SETV D2 0; InlineFunc[bool npc::Move(int, int, int)] Params End
+POP D3; InlineFunc[bool npc::Move(int, int, int)] Body Start
+POP D0
+POP REFNPC
+NPCMOVE; InlineFunc[bool npc::Move(int, int, int)] Body End
+LOAD D2 0.0001
+SUBV D2 1
+STORE D2 0.0001
+LOAD D2 0
+SUBV D2 1
+STORE D2 0
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I<=
+COMPAREV D2 0
+GOTOCMP 75 ==; Test 'if'
+PUSHR D4; if() Body Start
+PUSHR SCR0; UsrFunc[void Shoot(npc)] Params
+CALLFUNC 0.0109; UsrFunc[void Shoot(npc)] Call
+POP D4
+SETV D2 120
+STORE D2 0; if() Body End
+NOP
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
+GOTO 9; while() End AND [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; Func[int Angle(int, int, int, int)] Body Start
+LOAD D2 0.0001; InlineFunc[int ArcTan(int, int)] Params Start AND InlineFunc[int RadtoDeg(int)] Params Start AND return Start
+PUSHR D2
+LOAD D2 0.0003
+POP D3
+SUBR D3 D2
+PUSHR D3
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+SUBR D3 D2
+SETR D1 D3; InlineFunc[int ArcTan(int, int)] Params End
+POP D0; InlineFunc[int ArcTan(int, int)] Body Start
+ARCTANR D2; InlineFunc[int ArcTan(int, int)] Body End
+SETR D3 D2; InlineFunc[int RadtoDeg(int)] Params End
+RADTODEG D2 D3; InlineFunc[int RadtoDeg(int)] Body
+POPARGS D5 0.0004; return End
+RETURNFUNC; Func[int Angle(int, int, int, int)] Body End
+SETR D4 SP2; Func[int Rand(int, int)] Body Start
+SETV D2 0; InlineFunc[int randgen::Rand(int, int)] Params Start AND return Start
+PUSHR D2
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0001
+SETR D3 D2; InlineFunc[int randgen::Rand(int, int)] Params End
+POP D2; InlineFunc[int randgen::Rand(int, int)] Body Start
+POP REFRNG
+RNGRAND3 D2 D3; InlineFunc[int randgen::Rand(int, int)] Body End
+POPARGS D5 0.0002; return End
+RETURNFUNC; Func[int Rand(int, int)] Body End
+PUSHV 0; Func[void Shoot(npc)] Body Start
+SETR D4 SP2
+SETV D2 129; InlineFunc[eweapon screendata::CreateEWeapon(int)] Params
+CREATEEWEAPONR D2; InlineFunc[eweapon screendata::CreateEWeapon(int)] Body Start
+SETR D2 REFEWPN; InlineFunc[eweapon screendata::CreateEWeapon(int)] Body End
+STORE D2 0
+LOAD D2 0.0001
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_X
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+LOAD D2 0.0001
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+LOAD D2 0.0001
+PUSHR D2
+POP REFNPC
+SETR D2 NPCWDP
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFEWPN
+SETR EWPNPOWER D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFEWPN
+SETR EWPNANGULAR D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[int Angle(int, int, int, int)] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+LOAD D2 0.0001
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y; UsrFunc[int Angle(int, int, int, int)] Params End
+CALLFUNC 0.0078; UsrFunc[int Angle(int, int, int, int)] Call
+POP D4
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFEWPN
+SETR EWPNDEGANGLE D2
+SETV D2 150
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFEWPN
+SETR EWPNSTEP D2
+POPARGS D5 0.0002
+RETURNFUNC; Func[void Shoot(npc)] Body End

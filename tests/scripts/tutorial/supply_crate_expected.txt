@@ -1,0 +1,102 @@
+stderr:
+
+Compiling 'supply_crate.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 3,
+    "symbols": 12,
+    "identifiers": 36,
+    "elided": true
+  }
+}
+
+zasm:
+
+QUIT; void run() Body
+PUSHV 0; void run() Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 5; UsrFunc[int Rand(int, int)] Params Start
+PUSHV 20; UsrFunc[int Rand(int, int)] Params End
+CALLFUNC 0.0063; UsrFunc[int Rand(int, int)] Call
+POP D4
+STORE D2 0
+SETV D2 1
+PUSHR D2
+POP D0
+SETR D2 GAMEDCOUNTERD
+PUSHR D2
+LOAD D2 0
+POP D3
+ADDR D2 D3
+PUSHR D2
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+SETR GAMEDCOUNTERD D2
+SETV D2 5; if() Test
+PUSHR D2
+POP D0
+SETR D2 GAMECOUNTERD
+PUSHR D2
+SETV D2 5
+PUSHR D2
+POP D0
+SETR D2 GAMEMCOUNTERD
+POP D3
+COMPARER D3 D2
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 49 ==; Test 'if'
+SETV D2 5; if() Body Start
+PUSHR D2
+POP D0
+SETR D2 GAMECOUNTERD
+ADDV D2 1
+PUSHR D2
+SETV D2 5
+PUSHR D2
+POP D0
+POP D2
+SETR GAMECOUNTERD D2; if() Body End
+NOP
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "Supply crate: %d rupees. Keys: %d\n"
+PUSHR D2
+LOAD D2 0
+PUSHVARGR D2
+SETV D2 5
+PUSHR D2
+POP D0
+PUSHVARGR GAMECOUNTERD; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+POP D5
+RETURNFUNC; void run() Body End
+SETR D4 SP2; Func[int Rand(int, int)] Body Start
+SETV D2 0; InlineFunc[int randgen::Rand(int, int)] Params Start AND return Start
+PUSHR D2
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0001
+SETR D3 D2; InlineFunc[int randgen::Rand(int, int)] Params End
+POP D2; InlineFunc[int randgen::Rand(int, int)] Body Start
+POP REFRNG
+RNGRAND3 D2 D3; InlineFunc[int randgen::Rand(int, int)] Body End
+POPARGS D5 0.0002; return End
+RETURNFUNC; Func[int Rand(int, int)] Body End

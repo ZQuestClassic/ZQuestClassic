@@ -27,7 +27,7 @@ Editor
 ZScript
 -------
 
-Start learning ZScript :doc:`here </zscript/lang/introduction>`.
+New to ZScript? Start with :doc:`Learn ZScript </zscript/learn/index>`.
 
 .. toctree::
    :maxdepth: 1

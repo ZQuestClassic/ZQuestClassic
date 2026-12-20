@@ -1,0 +1,528 @@
+stderr:
+
+Compiling 'dash.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 11,
+    "symbols": 33,
+    "identifiers": 86,
+    "elided": true
+  }
+}
+
+zasm:
+
+QUIT; void run() Body
+PUSHARGSV 0 0.0002; void run() Body Start
+SETR D4 SP2
+STOREV 0 0.0001
+LOAD D2 0.0001; if() Test AND while(true) Body [Opt:AlwaysOn] Start
+COMPAREV D2 0
+SETCMP D2 I>
+COMPAREV D2 0
+GOTOCMP 13 ==; Test 'if'
+LOAD D2 0.0001; if() Body Start
+SUBV D2 1
+STORE D2 0.0001; if() Body End
+NOP
+SETR D2 LINKACTION
+COMPAREV D2 0
+GOTOCMP 22 ==
+SETR D2 LINKACTION
+COMPAREV D2 1
+GOTOCMP 22 ==
+SETV D2 0
+GOTO 23
+SETV D2 1
+STORE D2 0
+SETV D2 11; if() Test
+PUSHR D2
+POP D0
+SETR D2 BUTTONPRESS
+COMPAREV D2 0
+GOTOCMP 38 ==
+LOAD D2 0.0001
+COMPAREV D2 0
+GOTOCMP 38 !=
+LOAD D2 0
+COMPAREV D2 0
+GOTOCMP 38 ==
+SETV D2 1
+GOTO 39
+SETV D2 0
+COMPAREV D2 0
+GOTOCMP 46 ==; Test 'if'
+PUSHR D4; if() Body Start
+CALLFUNC 0.0344; UsrFunc[void Dash()] Call
+POP D4
+SETV D2 30
+STORE D2 0.0001; if() Body End
+NOP
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
+GOTO 5; while() End AND [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0003; Func[bool CanWalk(int, int, int, int, bool)] Body Start
+SETR D4 SP2
+STOREV 8 0.0002
+LOAD D2 0.0007
+ADDV D2 15
+STORE D2 0.0001
+LOAD D2 0.0006
+ADDV D2 15
+STORE D2 0
+LOAD D2 0.0003; if() Test
+COMPAREV D2 0
+GOTOCMP 63 ==; Test 'if'
+SETV D2 0; if() Body Start
+STORE D2 0.0002; if() Body End
+NOP
+PUSHR D4; switch() Key
+LOAD D2 0.0005; UsrFunc[int DirNormal(int)] Params Start
+PUSHR D2; UsrFunc[int DirNormal(int)] Params End
+CALLFUNC 0.0319; UsrFunc[int DirNormal(int)] Call
+POP D4
+SETR SWITCHKEY D2; Store key
+GOTOTABLE SWITCHKEY {0,0.0307,0.0071,0.0134,0.0187,0.0246}; switch() jump table [0..3]
+LOAD D2 0.0006; Case block AND return Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+SETR D2 D3
+COMPAREV D2 0
+GOTOCMP 130 <
+LOAD D2 0.0007; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0006
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+SETR D1 D3; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 130 !=
+LOAD D2 0.0007; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+ADDV D2 8
+PUSHR D2
+LOAD D2 0.0006
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+SETR D1 D3; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 130 !=
+LOAD D2 0.0001; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0006
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+SETR D1 D3; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 130 !=
+SETV D2 0
+GOTO 131
+SETV D2 1
+COMPAREV D2 0
+SETCMP D2 I==
+GOTO 317; return End
+LOAD D2 0; Case block AND return Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+PUSHR D2
+SETR D2 REGION_HEIGHT
+POP D3
+COMPARER D3 D2
+GOTOCMP 183 >=
+LOAD D2 0.0007; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 183 !=
+LOAD D2 0.0007; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+ADDV D2 8
+PUSHR D2
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 183 !=
+LOAD D2 0.0001; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 183 !=
+SETV D2 0
+GOTO 184
+SETV D2 1
+COMPAREV D2 0
+SETCMP D2 I==
+GOTO 317; return End
+LOAD D2 0.0007; Case block AND return Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+SETR D2 D3
+COMPAREV D2 0
+GOTOCMP 242 <
+LOAD D2 0.0007; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+PUSHR D3
+LOAD D2 0.0006
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 242 !=
+LOAD D2 0.0007; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+PUSHR D3
+LOAD D2 0.0006
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+ADDV D2 7
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 242 !=
+LOAD D2 0.0007; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+SUBR D3 D2
+PUSHR D3
+LOAD D2 0
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 242 !=
+SETV D2 0
+GOTO 243
+SETV D2 1
+COMPAREV D2 0
+SETCMP D2 I==
+GOTO 317; return End
+LOAD D2 0.0001; Case block AND return Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+PUSHR D2
+SETR D2 REGION_WIDTH
+POP D3
+COMPARER D3 D2
+GOTOCMP 303 >=
+LOAD D2 0.0001; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+PUSHR D2
+LOAD D2 0.0006
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 303 !=
+LOAD D2 0.0001; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+PUSHR D2
+LOAD D2 0.0006
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+ADDV D2 7
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 303 !=
+LOAD D2 0.0001; InlineFunc[bool screendata::isSolid(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+ADDR D2 D3
+PUSHR D2
+LOAD D2 0
+SETR D1 D2; InlineFunc[bool screendata::isSolid(int, int)] Params End
+POP D0; InlineFunc[bool screendata::isSolid(int, int)] Body Start
+ISSOLID D2; InlineFunc[bool screendata::isSolid(int, int)] Body End
+COMPAREV D2 0
+GOTOCMP 303 !=
+SETV D2 0
+GOTO 304
+SETV D2 1
+COMPAREV D2 0
+SETCMP D2 I==
+GOTO 317; return End
+ALLOCATEMEMV D2 60 0; Case block AND InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "Invalid direction %d passed to CanWalk(x,y,dir,step,bool) \n"
+PUSHR D2
+LOAD D2 0.0005
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+SETV D2 0; return Start
+GOTO 317; return End
+NOP
+POPARGS D5 0.0008
+RETURNFUNC; Func[bool CanWalk(int, int, int, int, bool)] Body End
+SETR D4 SP2; Func[int DirNormal(int)] Body Start
+LOAD D2 0; switch() Key
+SETR SWITCHKEY D2; Store key
+GOTOTABLE SWITCHKEY {8,0.0339,0.0323,0.0325,0.0327,0.0329,0.0331,0.0333,0.0335,0.0337}; switch() jump table [8..15]
+SETV D2 0; Case block AND return Start
+GOTO 342; return End
+SETV D2 5; Case block AND return Start
+GOTO 342; return End
+SETV D2 3; Case block AND return Start
+GOTO 342; return End
+SETV D2 7; Case block AND return Start
+GOTO 342; return End
+SETV D2 1; Case block AND return Start
+GOTO 342; return End
+SETV D2 6; Case block AND return Start
+GOTO 342; return End
+SETV D2 2; Case block AND return Start
+GOTO 342; return End
+SETV D2 4; Case block AND return Start
+GOTO 342; return End
+LOAD D2 0; Case block AND return Start
+GOTO 342; return End
+NOP
+POP D5
+RETURNFUNC; Func[int DirNormal(int)] Body End
+PUSHARGSV 0 0.0003; Func[void Dash()] Body Start
+SETR D4 SP2
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_DIR
+STORE D2 0.0002
+STOREV 0 0.0001; for() setup
+LOAD D2 0.0001; for() LoopTest
+COMPAREV D2 10
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 498 ==; for() TestFail?
+STOREV 0 0; for() setup AND for() Body Start
+LOAD D2 0; for() LoopTest
+COMPAREV D2 4
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 464 ==; for() TestFail?
+PUSHR D4; unless() Test AND for() Body Start
+SETV D2 0.0001; UsrFunc[bool CanWalk(int, int, int, int, bool)] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+LOAD D2 0.0002
+PUSHR D2
+PUSHV 1
+PUSHV 0; UsrFunc[bool CanWalk(int, int, int, int, bool)] Params End
+CALLFUNC 0.0049; UsrFunc[bool CanWalk(int, int, int, int, bool)] Call
+POP D4
+COMPAREV D2 0
+GOTOCMP 464 ==; Test 'unless' AND break 1; AND unless() Body
+NOP
+LOAD D2 0.0002; if() Test
+COMPAREV D2 0
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 400 ==; Test 'if'
+SETV D2 0.0001; if() Body Start
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+SUBV D2 1
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+GOTO 459; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 419 ==; Test 'if'
+SETV D2 0.0001; if() Body Start
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+ADDV D2 1
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+GOTO 458; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 2
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 438 ==; Test 'if'
+SETV D2 0.0001; if() Body Start
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_X
+SUBV D2 1
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+GOTO 457; if() Body End
+LOAD D2 0.0002; if() Test AND if() Else Start
+COMPAREV D2 3
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 456 ==; Test 'if'
+SETV D2 0.0001; if() Body Start
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_X
+ADDV D2 1
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2; if() Body End
+NOP; if() Else End
+NOP; if() Else End
+NOP; if() Else End
+NOP; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 358; for() End
+NOP
+SETV D2 0
+PUSHR D2
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+SETR BUTTONINPUT D2
+SETV D2 0
+PUSHR D2
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+SETR BUTTONINPUT D2
+SETV D2 0
+PUSHR D2
+SETV D2 2
+PUSHR D2
+POP D0
+POP D2
+SETR BUTTONINPUT D2
+SETV D2 0
+PUSHR D2
+SETV D2 3
+PUSHR D2
+POP D0
+POP D2
+SETR BUTTONINPUT D2
+WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
+LOAD D2 0.0001; for() LoopIncrement
+ADDV D2 1
+STORE D2 0.0001
+GOTO 352; for() End
+NOP
+POPARGS D5 0.0003
+RETURNFUNC; Func[void Dash()] Body End
