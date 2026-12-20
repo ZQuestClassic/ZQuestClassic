@@ -707,6 +707,24 @@ def _run_replay_test(
     else:
         player_interface = CLIPlayerInterface()
 
+    # Defined before the loop: the exception handler below calls it, even when an error
+    # happens before a replay starts.
+    def on_result_updated(w: ReplayResultReader):
+        if not w:
+            return
+
+        w.update_result()
+        if not w.result:
+            return
+
+        result.duration = w.result['duration']
+        result.fps = int(w.result['fps'])
+        result.frame = int(w.result['frame'])
+        result.num_frames = int(w.result['replay_log_frames'])
+        result.stopped = w.result['stopped']
+        result.success = w.result['stopped'] and w.result['success']
+        result.rng_desync = w.result.get('rng_desync', False)
+
     max_start_attempts = 5
     for _ in range(0, max_start_attempts):
         watcher = None
@@ -717,22 +735,6 @@ def _run_replay_test(
                 roundtrip_path.unlink()
             if allegro_log_path.exists():
                 allegro_log_path.unlink()
-
-            def on_result_updated(w: ReplayResultReader):
-                if not w:
-                    return
-
-                w.update_result()
-                if not w.result:
-                    return
-
-                result.duration = w.result['duration']
-                result.fps = int(w.result['fps'])
-                result.frame = int(w.result['frame'])
-                result.num_frames = int(w.result['replay_log_frames'])
-                result.stopped = w.result['stopped']
-                result.success = w.result['stopped'] and w.result['success']
-                result.rng_desync = w.result.get('rng_desync', False)
 
             watcher = ReplayResultReader(result_path)
 
