@@ -1030,7 +1030,9 @@ def _run_replays(
         while pending_replays and len(active_tests) < concurrency:
             replay = pending_replays.pop(0)
             test_index = replays.index(replay)
-            run_dir = runs_dir / replay.path.with_suffix('').name
+            # Named after the replay's path, not just its file name: two replays in different
+            # folders can share a file name, and must not write to the same folder.
+            run_dir = runs_dir / Path(replay.name).with_suffix('')
             run_dir.mkdir(parents=True, exist_ok=True)
             started_at[replay.name] = timer()
             active_tests.append(_run_replay_test(ctx, test_index, replay, run_dir))
