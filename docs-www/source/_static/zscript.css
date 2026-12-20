@@ -147,3 +147,10 @@ html[data-theme="light"] .hljs-alert.error_,
 html[data-theme="light"] .hljs-alert.error_::after {
 	border-color: #FF7777;
 }
+
+/* "Open in Playground" link, just above a zscript code block */
+.zscript-playground-link {
+	display: table;
+	margin: 0 0 .2rem auto;
+	font-size: .8em;
+}

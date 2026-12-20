@@ -6,6 +6,7 @@ moving and shooting itself.
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/simple_enemy.zs
+	:playground:
 
 Try it
 ------

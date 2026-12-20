@@ -6,6 +6,7 @@ whole game.
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/enemy_health_bars.zs
+	:playground:
 
 Try it
 ------

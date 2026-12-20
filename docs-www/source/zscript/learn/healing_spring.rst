@@ -5,6 +5,7 @@ A combo that heals the Hero while they stand on it, a little at a time.
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/healing_spring.zs
+	:playground:
 
 Try it
 ------

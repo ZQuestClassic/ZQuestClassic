@@ -6,6 +6,7 @@ makers can change in the editor.
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/follow_hero.zs
+	:playground:
 
 Try it
 ------

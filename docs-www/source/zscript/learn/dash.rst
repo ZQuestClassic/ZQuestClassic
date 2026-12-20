@@ -5,6 +5,7 @@ Press a button to dash forward a short way. The Hero stops early if a wall is in
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/dash.zs
+	:playground:
 
 Try it
 ------

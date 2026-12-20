@@ -6,6 +6,7 @@ script runs in the background and wakes up only when an enemy dies.
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/enemy_bounty.zs
+	:playground:
 
 Try it
 ------

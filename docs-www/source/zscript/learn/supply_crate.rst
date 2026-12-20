@@ -5,6 +5,7 @@ An item that gives some rupees and a key when the Hero picks it up.
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/supply_crate.zs
+	:playground:
 
 Try it
 ------

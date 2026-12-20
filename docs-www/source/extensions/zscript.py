@@ -1,5 +1,6 @@
 import html
-import urllib
+import os
+import urllib.parse
 
 from docutils import nodes
 from docutils.parsers.rst import Directive
@@ -35,8 +36,9 @@ class ZScriptNode(nodes.General, nodes.Element):
     height: int = 800
     style: str = 'file'
     inline: bool = False
+    playground: bool = False
     def __init__(self, url: str = '', data: str = '', fname: str = '',
-        height: int = 800, style: str = 'file', inline: bool = False):
+        height: int = 800, style: str = 'file', inline: bool = False, playground: bool = False):
         super().__init__()
         self.url = url
         self.data = data
@@ -44,6 +46,7 @@ class ZScriptNode(nodes.General, nodes.Element):
         self.height = height
         self.style = style
         self.inline = inline
+        self.playground = playground
 
 
 class ZScriptDirective(SphinxDirective):
@@ -55,10 +58,12 @@ class ZScriptDirective(SphinxDirective):
         'height': int,
         'style': code_style_options,
         'inline': flag,
+        'playground': flag,
     }
 
     def run(self) -> list[nodes.Node]:
         data = '\n'.join(self.content)
+        fname = self.options.get('fname', '').strip()
         # :file: shows a file as highlighted code. A path starting with '/' is relative
         # to the docs source folder, else to the current document.
         if 'file' in self.options:
@@ -66,6 +71,7 @@ class ZScriptDirective(SphinxDirective):
             self.env.note_dependency(rel_path)
             with open(path, encoding='utf-8') as f:
                 data = f.read().rstrip('\n').expandtabs(4)
+            fname = fname or os.path.basename(path)
             # Other output formats skip ZScriptNode, so give them a plain code block.
             if self.env.app.builder.format != 'html':
                 return [nodes.literal_block(data, data)]
@@ -73,10 +79,11 @@ class ZScriptDirective(SphinxDirective):
         return [ZScriptNode(
             url=self.options.get('url', '').strip(),
             data=data,
-            fname=self.options.get('fname', '').strip(),
+            fname=fname,
             height=self.options.get('height', 800),
             style=self.options.get('style', 'file'),
             inline='inline' in self.options,
+            playground='playground' in self.options,
             )]
 
 
@@ -85,14 +92,30 @@ body_to_cls = {
     'body': 'language-zs-body',
     'file': 'language-zs',
 }
+PLAYGROUND_URL = 'https://web.zquestclassic.com/zscript/'
+
+def playground_link(node: ZScriptNode) -> str:
+    query = {'data': node.data}
+    if node.fname:
+        query['fname'] = node.fname
+    href = PLAYGROUND_URL + '?' + urllib.parse.urlencode(query, quote_via=urllib.parse.quote)
+    return (f'<a class="zscript-playground-link" href="{html.escape(href)}" target="_blank"'
+        ' rel="noopener">Open in Playground</a>')
+
 def visit_zscript_node_html(translator: SphinxTranslator, node: ZScriptNode) -> None:
     if node.data:
         cls = body_to_cls.get(node.style, 'language-zs')
         all_classes = ' '.join(['hljs', cls] + node.get('classes', []))
+        # :playground: adds a link that opens the code in the web playground. Use it only
+        # for whole scripts that compile on their own.
+        with_link = node.playground and not node.inline
         if node.inline:
             html_str = f'<code class="inlinezs pre literal {all_classes}">{html.escape(node.data)}</code>'
         else:
             html_str = f'<pre class="{all_classes}"><code>{html.escape(node.data)}</code></pre>'
+        if with_link:
+            html_str = playground_link(node) + html_str
+        # The script must directly follow the code element it highlights.
         html_str += f'''
         <script>
             {{
@@ -460,7 +483,7 @@ def setup(app: Sphinx) -> ExtensionMetadata:
 
     return {
         'version': '0.1',
-        'env_version': 1,
+        'env_version': 2,
         'parallel_read_safe': True,
         'parallel_write_safe': True,
     }

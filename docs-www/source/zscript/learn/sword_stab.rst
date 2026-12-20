@@ -6,6 +6,7 @@ simple. It shows how a script can create a weapon that hurts enemies.
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/sword_stab.zs
+	:playground:
 
 Try it
 ------

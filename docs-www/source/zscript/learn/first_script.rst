@@ -9,6 +9,7 @@ The script
 
 .. zscript::
 	:file: /../../tests/scripts/tutorial/hello_world.zs
+	:playground:
 
 This is an ``ffc script``. It runs on an FFC (a "freeform combo"), an object you can place
 anywhere on a screen. The engine runs it when the Hero enters the screen. It prints a line to
