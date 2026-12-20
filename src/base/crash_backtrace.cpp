@@ -14,6 +14,7 @@
 static char backtrace_file_path[MAX_PATH];
 static wchar_t symbol_search_path[MAX_PATH];
 static LPTOP_LEVEL_EXCEPTION_FILTER previous_filter;
+static _invalid_parameter_handler previous_invalid_parameter_handler;
 static volatile LONG handling_crash;
 
 // DbgHelp is loaded at runtime, so the executables don't import functions from it that
@@ -169,6 +170,22 @@ static void on_abort(int)
 	print_backtrace(&context, "abort() was called");
 }
 
+// A C runtime function given a bad argument (ex: a closed FILE*, or a buffer too small for
+// strcpy_s) ends the process with a fail fast (0xC0000409), which skips the unhandled exception
+// filter and SIGABRT, so it needs its own handler.
+static void on_invalid_parameter(const wchar_t* expression, const wchar_t* function, const wchar_t* file, unsigned int line, uintptr_t reserved)
+{
+	CONTEXT context;
+	RtlCaptureContext(&context);
+	print_backtrace(&context, "a C runtime function was called with an invalid argument");
+
+	// Returning would let the function fail with EINVAL and the program carry on, so end the
+	// process the same way the default handler does.
+	if (previous_invalid_parameter_handler)
+		previous_invalid_parameter_handler(expression, function, file, line, reserved);
+	_invoke_watson(expression, function, file, line, reserved);
+}
+
 void install_crash_backtrace_handler()
 {
 	if (!load_dbghelp())
@@ -192,6 +209,7 @@ void install_crash_backtrace_handler()
 
 	previous_filter = SetUnhandledExceptionFilter(on_unhandled_exception);
 	signal(SIGABRT, on_abort);
+	previous_invalid_parameter_handler = _set_invalid_parameter_handler(on_invalid_parameter);
 }
 
 #else
