@@ -43,7 +43,8 @@ html {
 	text-decoration: line-through;
 }
 
-a.reference[href^="https://github.com"]:not(.github) {
+/* Small "Source" links to code on GitHub, next to API entries. */
+a.reference[href^="https://github.com"][href*="/blob/"]:not(.github) {
 	font-size: 11px;
 }
 
