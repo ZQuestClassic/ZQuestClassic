@@ -12,9 +12,9 @@ from pathlib import Path
 
 from ci_common import (
     CiContext,
-    find_pr_comment,
     argument,
     command,
+    find_pr_comment,
     github_from_env,
     logger,
     root_dir,
@@ -22,6 +22,7 @@ from ci_common import (
     tmp_dir,
     upsert_pr_comment,
 )
+
 sys.path.append(str(root_dir / 'scripts'))
 import replay_uploads_coverage
 
@@ -33,7 +34,6 @@ from ci_test import (
     mark_baseline_test_results,
     relabel_test_results,
 )
-
 
 KNOWN_GOOD_REL = 'scripts/replay_uploads_known_good_replays.json'
 
@@ -887,8 +887,6 @@ def _replay_uploads_update_body(
         intro,
         '',
         run_summary,
-        '',
-        'This branch belongs to the workflow: the next update replaces it.',
     ]
     # A pull request's body has a size limit (65,536 characters).
     max_listed = 100
