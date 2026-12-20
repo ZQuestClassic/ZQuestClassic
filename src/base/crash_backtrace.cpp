@@ -4,6 +4,7 @@
 
 #include <windows.h>
 #include <dbghelp.h>
+#include <tlhelp32.h>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
@@ -15,7 +16,9 @@ static char backtrace_file_path[MAX_PATH];
 static wchar_t symbol_search_path[MAX_PATH];
 static LPTOP_LEVEL_EXCEPTION_FILTER previous_filter;
 static _invalid_parameter_handler previous_invalid_parameter_handler;
-static volatile LONG handling_crash;
+// The thread that is printing a backtrace, or 0.
+static volatile LONG crash_thread_id;
+static DWORD main_thread_id;
 
 // DbgHelp is loaded at runtime, so the executables don't import functions from it that
 // Windows 7's copy may lack (see scripts/check_windows_imports.py) just for CI.
@@ -50,30 +53,12 @@ static void write_str(HANDLE out, const char* str)
 	WriteFile(out, str, (DWORD)strlen(str), &written, nullptr);
 }
 
-static void print_backtrace(const CONTEXT* crash_context, const char* reason)
+static void print_stack(HANDLE out, HANDLE process, HANDLE thread, const CONTEXT* start_context)
 {
-	// An abort() from inside the exception filter (or a second crashing thread) would print again.
-	if (InterlockedExchange(&handling_crash, 1))
-		return;
-
-	HANDLE out = INVALID_HANDLE_VALUE;
-	if (backtrace_file_path[0])
-		out = CreateFileA(backtrace_file_path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-	if (out == INVALID_HANDLE_VALUE)
-		out = GetStdHandle(STD_ERROR_HANDLE);
-
 	char line[2048];
-	snprintf(line, sizeof(line), "crashed: %s\n", reason);
-	write_str(out, line);
-
-	HANDLE process = GetCurrentProcess();
-	HANDLE thread = GetCurrentThread();
-	pSymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES);
-	if (!pSymInitializeW(process, symbol_search_path[0] ? symbol_search_path : nullptr, TRUE))
-		write_str(out, "(could not load symbols)\n");
 
 	// StackWalk64 updates the context as it unwinds.
-	CONTEXT context = *crash_context;
+	CONTEXT context = *start_context;
 	STACKFRAME64 frame = {};
 	DWORD machine;
 #if defined(_M_X64)
@@ -141,6 +126,98 @@ static void print_backtrace(const CONTEXT* crash_context, const char* reason)
 		}
 		write_str(out, line);
 	}
+}
+
+// Capped so the handler needs no allocation.
+static constexpr int max_other_threads = 64;
+static CONTEXT other_thread_contexts[max_other_threads];
+static DWORD other_thread_ids[max_other_threads];
+
+static void print_other_threads(HANDLE out, HANDLE process)
+{
+	HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+	if (snapshot == INVALID_HANDLE_VALUE)
+		return;
+
+	// Each thread is paused only long enough to read its registers, and walked after it's let
+	// go again: walking a paused thread could hang the handler, if that thread holds a lock
+	// (ex: the heap's) that DbgHelp needs. A thread that kept running may show a garbled stack,
+	// but one blocked at the time (as the main thread usually is, when a worker crashes while
+	// it waits) shows where it's blocked.
+	DWORD pid = GetCurrentProcessId();
+	DWORD current_thread_id = GetCurrentThreadId();
+	int count = 0;
+	THREADENTRY32 entry = {};
+	entry.dwSize = sizeof(entry);
+	for (BOOL ok = Thread32First(snapshot, &entry); ok && count < max_other_threads; ok = Thread32Next(snapshot, &entry))
+	{
+		if (entry.th32OwnerProcessID != pid || entry.th32ThreadID == current_thread_id)
+			continue;
+
+		HANDLE thread = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, entry.th32ThreadID);
+		if (!thread)
+			continue;
+
+		if (SuspendThread(thread) != (DWORD)-1)
+		{
+			CONTEXT* context = &other_thread_contexts[count];
+			memset(context, 0, sizeof(*context));
+			context->ContextFlags = CONTEXT_FULL;
+			if (GetThreadContext(thread, context))
+				other_thread_ids[count++] = entry.th32ThreadID;
+			ResumeThread(thread);
+		}
+		CloseHandle(thread);
+	}
+	CloseHandle(snapshot);
+
+	char line[128];
+	for (int i = 0; i < count; i++)
+	{
+		HANDLE thread = OpenThread(THREAD_QUERY_INFORMATION | THREAD_GET_CONTEXT, FALSE, other_thread_ids[i]);
+		if (!thread)
+			continue;
+
+		snprintf(line, sizeof(line), "\nthread %lu%s:\n", other_thread_ids[i], other_thread_ids[i] == main_thread_id ? " (main)" : "");
+		write_str(out, line);
+		print_stack(out, process, thread, &other_thread_contexts[i]);
+		CloseHandle(thread);
+	}
+}
+
+static void print_backtrace(const CONTEXT* crash_context, const char* reason)
+{
+	LONG thread_id = (LONG)GetCurrentThreadId();
+	if (LONG first = InterlockedCompareExchange(&crash_thread_id, thread_id, 0))
+	{
+		// An abort() from inside the exception filter would print again. If it's a second thread
+		// crashing, returning would end the process while the first is still printing, so give
+		// that time to finish. Not forever: the first may be stuck on a lock this one holds.
+		if (first != thread_id)
+			Sleep(30000);
+		return;
+	}
+
+	HANDLE out = INVALID_HANDLE_VALUE;
+	if (backtrace_file_path[0])
+		out = CreateFileA(backtrace_file_path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (out == INVALID_HANDLE_VALUE)
+		out = GetStdHandle(STD_ERROR_HANDLE);
+
+	char line[2048];
+	snprintf(line, sizeof(line), "crashed: %s\nthread %lu%s:\n", reason, GetCurrentThreadId(), GetCurrentThreadId() == main_thread_id ? " (main)" : "");
+	write_str(out, line);
+
+	HANDLE process = GetCurrentProcess();
+	pSymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES);
+	if (!pSymInitializeW(process, symbol_search_path[0] ? symbol_search_path : nullptr, TRUE))
+		write_str(out, "(could not load symbols)\n");
+
+	print_stack(out, process, GetCurrentThread(), crash_context);
+
+	// What the other threads were doing at the time often explains the crash (ex: the main
+	// thread freeing something a worker thread is still using).
+	print_other_threads(out, process);
 
 	if (out != GetStdHandle(STD_ERROR_HANDLE))
 		CloseHandle(out);
@@ -190,6 +267,8 @@ void install_crash_backtrace_handler()
 {
 	if (!load_dbghelp())
 		return;
+
+	main_thread_id = GetCurrentThreadId();
 
 	if (const char* path = std::getenv("ZC_CRASH_BACKTRACE_FILE"))
 		strncpy(backtrace_file_path, path, sizeof(backtrace_file_path) - 1);

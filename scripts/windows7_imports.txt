@@ -352,6 +352,8 @@ kernel32.dll SwitchToThread
 kernel32.dll SystemTimeToFileTime
 kernel32.dll TerminateProcess
 kernel32.dll TerminateThread
+kernel32.dll Thread32First
+kernel32.dll Thread32Next
 kernel32.dll TlsAlloc
 kernel32.dll TlsFree
 kernel32.dll TlsGetValue
