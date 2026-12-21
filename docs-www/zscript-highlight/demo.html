@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZScript highlighting demo</title>
+<link rel="stylesheet" href="zscript-highlight.css">
+<style>
+	body {
+		font-family: system-ui, sans-serif;
+		max-width: 50rem;
+		margin: 2rem auto;
+		padding: 0 1rem;
+	}
+	body.zscript-dark {
+		background: #14181E;
+		color: #E6EDF3;
+	}
+	button {
+		font: inherit;
+		margin-right: .5rem;
+	}
+	.popup {
+		margin-top: 1rem;
+		border: 1px solid #8884;
+		border-radius: .5rem;
+		overflow: hidden;
+	}
+	.popup h2 {
+		margin: 0;
+		padding: .5rem 1rem;
+		font-size: 1rem;
+	}
+	.popup pre {
+		margin: 0;
+	}
+	.popup code {
+		padding: 1rem;
+		tab-size: 4;
+	}
+	h2 {
+		margin-top: 2.5rem;
+	}
+	.how-to pre {
+		background: #8881;
+		border: 1px solid #8884;
+		border-radius: .5rem;
+		padding: .75rem 1rem;
+		overflow-x: auto;
+		tab-size: 4;
+	}
+	.how-to code {
+		font-size: .9em;
+	}
+	.how-to table {
+		border-collapse: collapse;
+	}
+	.how-to td {
+		padding: .25rem 1rem .25rem 0;
+		vertical-align: top;
+	}
+	.zscript-dark a {
+		color: #79C0FF;
+	}
+</style>
+</head>
+<body>
+<h1>ZScript highlighting demo</h1>
+<p>
+	<button onclick="viewScript('Step Switch (2.53)', 'old-script')">View Script: Step Switch</button>
+	<button onclick="viewScript('Follow the Hero (3.0)', 'new-script')">View Script: Follow the Hero</button>
+	<button onclick="document.body.classList.toggle('zscript-dark')">Toggle dark mode</button>
+</p>
+
+<!-- The popup. One <code> element shows whichever script was picked. -->
+<div class="popup">
+	<h2 id="popup-title">Step Switch (2.53)</h2>
+	<pre><code id="popup-code" class="language-zscript"></code></pre>
+</div>
+
+<div class="how-to">
+<h2>How to use it</h2>
+
+<table>
+	<tr><td><a href="zscript-highlight.js">zscript-highlight.js</a></td><td>Adds ZScript to highlight.js.</td></tr>
+	<tr><td><a href="zscript-highlight.css">zscript-highlight.css</a></td><td>The colors, light and dark.</td></tr>
+	<tr><td><a href="highlight.min.js">highlight.min.js</a></td><td>highlight.js 11.12. Skip it if your site already loads highlight.js 11.</td></tr>
+	<tr><td><a href="README.md">README.md</a></td><td>These instructions, with more detail.</td></tr>
+</table>
+
+<p>1. Copy the files to your site and add them to the page. Load <code>zscript-highlight.js</code> after highlight.js:</p>
+<pre><code>&lt;link rel="stylesheet" href="zscript-highlight.css"&gt;
+&lt;script src="highlight.min.js"&gt;&lt;/script&gt;
+&lt;script src="zscript-highlight.js"&gt;&lt;/script&gt;</code></pre>
+
+<p>2. Put the script's code in a <code>&lt;code&gt;</code> element with the <code>language-zscript</code> class.
+The code has to be the element's text, so escape it like any text in HTML (<code>&lt;</code> becomes <code>&amp;lt;</code>), or set it with <code>textContent</code>:</p>
+<pre><code>&lt;pre&gt;&lt;code class="language-zscript"&gt;ffc script Example
+{
+	void run()
+	{
+		Waitframe();
+	}
+}&lt;/code&gt;&lt;/pre&gt;</code></pre>
+
+<p>3. Highlight it once the code is on the page. If it's there when the page loads,
+<code>hljs.highlightAll()</code> highlights every <code>language-zscript</code> element at once instead.</p>
+<pre><code>hljs.highlightElement(codeElement);</code></pre>
+
+<p>If a popup reuses one <code>&lt;code&gt;</code> element for every script, like the one above,
+clear the mark highlight.js leaves on it each time, or it won't highlight the element again:</p>
+<pre><code>function showZScript(codeElement, source) {
+	codeElement.textContent = source;
+	delete codeElement.dataset.highlighted;
+	hljs.highlightElement(codeElement);
+}</code></pre>
+
+<p>The colors are light by default. For dark colors, add the <code>zscript-dark</code> class to
+the <code>&lt;code&gt;</code> element or to anything around it, such as <code>&lt;body&gt;</code>.
+To change a color, set its variable (they're at the top of the CSS file):</p>
+<pre><code>.language-zscript {
+	--zs-background: transparent;
+	--zs-keyword: #c00;
+}</code></pre>
+</div>
+
+<!-- Example scripts. On a real site this text would come from the submission. -->
+<script type="text/plain" id="old-script">
+import "std.zh"
+
+// Triggers the screen's secrets when Link steps on the FFC.
+ffc script StepSwitch
+{
+	void run(int sfx)
+	{
+		while (true)
+		{
+			if (Abs(Link->X - this->X) < 8 && Abs(Link->Y - this->Y) < 8)
+			{
+				Game->PlaySound(sfx);
+				Screen->TriggerSecrets();
+				Quit();
+			}
+			Waitframe();
+		}
+	}
+}
+</script>
+<script type="text/plain" id="new-script">
+#include "std.zh"
+
+// An FFC that drifts toward the Hero, like a slow ghost.
+@Author("ZQuest Classic")
+ffc script FollowHero
+{
+	@Export("Speed", "How many pixels the FFC moves each frame.")
+	nonstatic int speed = 0.5;
+
+	void run()
+	{
+		while (true)
+		{
+			if (this->X < Hero->X - speed)
+				this->X += speed;
+			else if (this->X > Hero->X + speed)
+				this->X -= speed;
+
+			Direction dir = Hero->Dir;
+			unless (dir == DIR_UP)
+				printf("Hero is facing %d\n", dir);
+			Waitframe();
+		}
+	}
+}
+</script>
+
+<script src="highlight.min.js"></script>
+<script src="zscript-highlight.js"></script>
+<script>
+	// The same code element is reused for every script, so clear the mark highlight.js
+	// leaves on it before highlighting the next one.
+	function showZScript(codeElement, source) {
+		codeElement.textContent = source;
+		delete codeElement.dataset.highlighted;
+		hljs.highlightElement(codeElement);
+	}
+
+	function viewScript(title, id) {
+		document.getElementById('popup-title').textContent = title;
+		const source = document.getElementById(id).textContent.trim();
+		showZScript(document.getElementById('popup-code'), source);
+	}
+
+	viewScript('Step Switch (2.53)', 'old-script');
+</script>
+</body>
+</html>

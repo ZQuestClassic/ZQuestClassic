@@ -1,0 +1,91 @@
+/*
+ * Colors for ZScript code highlighted by zscript-highlight.js. Part of ZQuest Classic:
+ * https://github.com/ZQuestClassic/ZQuestClassic
+ *
+ * Only code with the language-zscript class is styled, so other highlight.js themes on the
+ * same page are left alone. Light by default. For dark colors, add the zscript-dark class to
+ * the code element or to anything around it, such as <body>.
+ *
+ * To change a color, set its variable, e.g. `.language-zscript { --zs-keyword: #c00; }`.
+ */
+
+.language-zscript {
+	--zs-text: #1F2328;
+	--zs-background: #F6F8FA;
+	--zs-comment: #6E7781;
+	--zs-keyword: #CF222E;
+	--zs-type: #953800;
+	--zs-title: #8250DF;
+	--zs-string: #0A3069;
+	--zs-constant: #0550AE;
+}
+
+/* :where() keeps this as easy to override as the rule above, so setting a variable on
+   .language-zscript works for dark colors too. */
+:where(.zscript-dark) .language-zscript,
+.language-zscript:where(.zscript-dark) {
+	--zs-text: #E6EDF3;
+	--zs-background: #1B2028;
+	--zs-comment: #8B949E;
+	--zs-keyword: #FF7B72;
+	--zs-type: #FFA657;
+	--zs-title: #D2A8FF;
+	--zs-string: #A5D6FF;
+	--zs-constant: #79C0FF;
+}
+
+.language-zscript {
+	color: var(--zs-text);
+	background: var(--zs-background);
+}
+
+/* Otherwise the background only covers each line's text. */
+pre code.language-zscript {
+	display: block;
+	overflow-x: auto;
+}
+
+.language-zscript .hljs-comment {
+	color: var(--zs-comment);
+	font-style: italic;
+}
+
+.language-zscript .hljs-keyword,
+.language-zscript .hljs-meta .hljs-keyword {
+	color: var(--zs-keyword);
+}
+
+.language-zscript .hljs-type,
+.language-zscript .hljs-templating {
+	color: var(--zs-type);
+}
+
+.language-zscript .hljs-title {
+	color: var(--zs-title);
+}
+
+/* Parameter names and the operators, like +=, stay plain text. */
+.language-zscript .hljs-title.param_,
+.language-zscript .hljs-operator {
+	color: inherit;
+}
+
+.language-zscript .hljs-string,
+.language-zscript .hljs-meta .hljs-string {
+	color: var(--zs-string);
+}
+
+/* Numbers, true / false / NULL, global objects like Hero and Screen, #include lines,
+   and annotations like @Author. */
+.language-zscript .hljs-number,
+.language-zscript .hljs-keyword.literal_,
+.language-zscript .hljs-keyword.global_,
+.language-zscript .hljs-meta {
+	color: var(--zs-constant);
+}
+
+/* Waitframe() and the like: where a script gives up the rest of its frame. */
+.language-zscript .hljs-keyword.wait_ {
+	color: var(--zs-keyword);
+	font-weight: bold;
+}

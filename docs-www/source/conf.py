@@ -26,7 +26,7 @@ html_static_path = ["_static"]
 html_logo = "_static/ZC_Logo.png"
 html_favicon = "_static/favicon.png"
 html_css_files = ["main.css", "zscript.css"]
-html_js_files = ["main.js", "highlight-11.12.0.min.js", "zscript.js"]
+html_js_files = ["main.js", "highlight-11.12.0.min.js", "zscript_grammar.js", "zscript.js"]
 
 html_theme_options = {
     # Collapse navigation (False makes it tree-like)
