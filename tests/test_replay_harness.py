@@ -34,6 +34,7 @@ from replays import (
     group_arg,
     load_replays,
     make_replay_batches,
+    read_log_tail,
     time_format,
 )
 
@@ -927,3 +928,14 @@ def test_batch_honors_per_replay_frame_limit(tmp_path, build_folder):
     result = _batch_result(out, 'auto_init_scripts')
     assert result['success']
     assert result['frame'] <= 20
+
+
+def test_read_log_tail(tmp_path):
+    log = tmp_path / 'stderr.txt'
+    log.write_bytes(b'1\n2\n3\n')
+    assert read_log_tail(log, 3) == b'1\n2\n3\n'
+    assert read_log_tail(log, 2) == b'[...]\n2\n3\n'
+    # All of a crash backtrace, however long.
+    log.write_bytes(b'1\n2\ncrashed: x\n#0\n#1\n')
+    assert read_log_tail(log, 1) == b'[...]\ncrashed: x\n#0\n#1\n'
+    assert read_log_tail(log, 4) == b'[...]\n2\ncrashed: x\n#0\n#1\n'

@@ -130,6 +130,18 @@ class RunResult:
     rng_diff_command: str = None
 
 
+def read_log_tail(path: Path, num_lines: int) -> bytes:
+    """The last `num_lines` lines of a log, or more if needed to fit all of a crash backtrace
+    (see src/base/crash_backtrace.cpp), which lists every thread."""
+    lines = path.read_bytes().splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if line.startswith(b'crashed: '):
+            num_lines = max(num_lines, len(lines) - i)
+            break
+    prefix = b'[...]\n' if len(lines) > num_lines else b''
+    return prefix + b''.join(lines[-num_lines:])
+
+
 @dataclass
 class ReplayTestResults:
     runs_on: Literal[
@@ -200,16 +212,13 @@ class ReplayTestResults:
                     run.exit_code not in (0, ASSERT_FAILED_EXIT_CODE)
                     and stderr_path.exists()
                 ):
-                    lines = stderr_path.read_text(
-                        'utf-8', errors='backslashreplace'
-                    ).splitlines()
-                    if lines:
-                        # Fits a whole backtrace (up to 64 frames).
-                        num_lines = 80
+                    # Fits a whole backtrace (up to 64 frames) from a debugger.
+                    tail = read_log_tail(stderr_path, 80)
+                    if tail:
                         failing_str += '\nstderr:\n'
-                        if len(lines) > num_lines:
-                            failing_str += '[...]\n'
-                        failing_str += '\n'.join(lines[-num_lines:])
+                        failing_str += tail.decode(
+                            'utf-8', errors='backslashreplace'
+                        ).rstrip('\n')
                 failing_str += '\n'
                 failing_strs.append(failing_str)
 

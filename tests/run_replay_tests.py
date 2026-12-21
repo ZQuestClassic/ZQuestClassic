@@ -83,6 +83,7 @@ from replays import (
     group_arg,
     load_replays,
     make_replay_batches,
+    read_log_tail,
     run_replay_batches,
     run_replays,
 )
@@ -1184,12 +1185,7 @@ for result in test_results.runs[-1]:
             print(title.center(length, '='))
             print('=' * length)
             print()
-            # Print just the last few lines.
-            num_lines = 50
-            lines = path.read_bytes().splitlines(keepends=True)
-            if len(lines) > num_lines:
-                sys.stdout.buffer.write(b'[...]\n')
-            sys.stdout.buffer.write(b''.join(lines[-num_lines:]))
+            sys.stdout.buffer.write(read_log_tail(path, 50))
 
         print_nicely('STDERR', run_dir / 'stderr.txt')
         print_nicely('STDOUT', run_dir / 'stdout.txt')
