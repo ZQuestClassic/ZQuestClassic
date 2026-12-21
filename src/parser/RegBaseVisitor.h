@@ -24,6 +24,9 @@ namespace ZScript
 		// names a class that is not defined (yet), and also logs an error if
 		// `report_error` is set. `base_class` is null if there is no @extends tag.
 		bool resolve_extends(ASTClass& host, UserClass*& base_class, bool report_error);
+		// Creates the data type for a class and adds it to the current scope. If the
+		// class's name is already a type there, the scope keeps that one.
+		void create_class_type(ASTClass& host, UserClass& user_class);
 		
 		// Annotation Helpers
 		map<string, ASTAnnotation*> validate_annotation_keys(ASTAnnotationList& annot_list,

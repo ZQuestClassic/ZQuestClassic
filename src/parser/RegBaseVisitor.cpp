@@ -36,6 +36,27 @@ bool RegBaseVisitor::resolve_extends(ASTClass& host, UserClass*& base_class, boo
 	return false;
 }
 
+void RegBaseVisitor::create_class_type(ASTClass& host, UserClass& user_class)
+{
+	//Construct a new constant type
+	DataTypeCustomConst* newConstType = new DataTypeCustomConst("const " + host.getName(), &user_class);
+	newConstType->setSource(&host);
+	//Construct the base type
+	DataTypeCustom* newBaseType = new DataTypeCustom(host.getName(), newConstType, &user_class, newConstType->getCustomId());
+	newBaseType->setSource(&host);
+
+	//Set the type to the base type
+	host.type.reset(new ASTDataType(newBaseType, host.location));
+
+	DataType::addCustom(newBaseType);
+	user_class.setType(newBaseType);
+
+	scope->addDataType(host.getName(), newBaseType, &host);
+
+	for (ASTFuncDecl* func : host.constructors)
+		func->returnType.reset(new ASTDataType(newBaseType, func->location));
+}
+
 static string var_custom_export_type_name(var_custom_export_type val)
 {
 	switch (val)

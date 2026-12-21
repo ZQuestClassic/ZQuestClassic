@@ -927,41 +927,32 @@ void SemanticAnalyzer::caseScript(ASTScript& host, void* param)
 
 void SemanticAnalyzer::caseClass(ASTClass& host, void* param)
 {
+	// If registration couldn't find this class's @extends parent, the class was
+	// left unregistered for this pass. Register it now so that it has a type, and
+	// then report the missing parent.
+	bool missing_parent = false;
 	if (!host.user_class)
 	{
 		UserClass* base_class = nullptr;
-		resolve_extends(host, base_class, true);
+		missing_parent = !resolve_extends(host, base_class, false);
 		host.user_class = program.addClass(host, *scope, base_class, this);
+		if (!host.user_class) return;
 	}
 	UserClass& user_class = *host.user_class;
 	if (breakRecursion(host)) return;
 	string name = user_class.getName();
-	
+
 	if(!host.type)
 	{
-		//Construct a new constant type
-		DataTypeCustomConst* newConstType = new DataTypeCustomConst("const " + host.getName(), &user_class);
-		newConstType->setSource(&host);
-		//Construct the base type
-		DataTypeCustom* newBaseType = new DataTypeCustom(host.getName(), newConstType, &user_class, newConstType->getCustomId());
-		newBaseType->setSource(&host);
-		
-		//Set the type to the base type
-		host.type.reset(new ASTDataType(newBaseType, host.location));
-		
-		DataType::addCustom(newBaseType);
-		user_class.setType(newBaseType);
-		
-		//This call should never fail, because of the error check above.
-		scope->addDataType(host.getName(), newBaseType, &host);
+		create_class_type(host, user_class);
 		if (breakRecursion(*host.type.get())) return;
-		
-		for (auto it = host.constructors.begin();
-			 it != host.constructors.end(); ++it)
-		{
-			ASTFuncDecl* func = *it;
-			func->returnType.reset(new ASTDataType(newBaseType, func->location));
-		}
+	}
+
+	if (missing_parent)
+	{
+		UserClass* base_class = nullptr;
+		resolve_extends(host, base_class, true);
+		return;
 	}
 	
 	// Register class template parameters, if registration didn't already.

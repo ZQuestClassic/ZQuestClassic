@@ -256,43 +256,20 @@ void RegistrationVisitor::caseClass(ASTClass& host, void* param)
 		doRegister(host);
 		return;
 	}
-	string name = user_class.getName();
-	
 	if(!host.type)
 	{
-		//Don't allow use of a name that already exists
-		unique_ptr<ASTExprIdentifier> temp(new ASTExprIdentifier(name, host.location));
-		if(lookupDataType(*scope, *temp, this, true))
+		// The name may already be a type, such as an enum. That's only a warning, so
+		// SemanticAnalyzer::caseClass still creates the class's type.
+		ASTExprIdentifier temp(user_class.getName(), host.location);
+		if (lookupDataType(*scope, temp, this, true))
 		{
-			handleError(
-				CompileError::RedefDataType(&host, host.getName()));
+			handleError(CompileError::RedefDataType(&host, host.getName()));
 			doRegister(host);
 			return;
 		}
-		
-		//Construct a new constant type
-		DataTypeCustomConst* newConstType = new DataTypeCustomConst("const " + host.getName(), &user_class);
-		newConstType->setSource(&host);
-		//Construct the base type
-		DataTypeCustom* newBaseType = new DataTypeCustom(host.getName(), newConstType, &user_class, newConstType->getCustomId());
-		newBaseType->setSource(&host);
-		
-		//Set the type to the base type
-		host.type.reset(new ASTDataType(newBaseType, host.location));
-		
-		DataType::addCustom(newBaseType);
-		user_class.setType(newBaseType);
-		
-		//This call should never fail, because of the error check above.
-		scope->addDataType(host.getName(), newBaseType, &host);
+
+		create_class_type(host, user_class);
 		if (breakRecursion(*host.type.get())) return;
-		
-		for (auto it = host.constructors.begin();
-			 it != host.constructors.end(); ++it)
-		{
-			ASTFuncDecl* func = *it;
-			func->returnType.reset(new ASTDataType(newBaseType, func->location));
-		}
 	}
 
 	// Register class template parameters (ex: `class stack<T>`), so that

@@ -1,0 +1,82 @@
+stderr:
+
+Compiling 'errors_class_type_name.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+errors_class_type_name.zs Line 9 @ Columns 7-10 - Warning T068: Data Type Foo has already been defined
+
+ 7    };
+ 8    
+ 9    class Foo
+            ^~~
+
+
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 6
+        },
+        "end": {
+          "line": 8,
+          "character": 9
+        }
+      },
+      "severity": 2,
+      "message": "T068: Data Type Foo has already been defined"
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 9,
+    "symbols": 10,
+    "identifiers": 15,
+    "elided": true
+  }
+}
+
+zasm:
+
+QUIT; void run() Body
+PUSHV 0; void run() Body Start
+SETR D4 SP2
+PUSHR CLASS_THISKEY
+PUSHR D4
+CALLFUNC 0.0019; ClassFunc[Foo Foo::Foo()] Constructor Call
+POP D4
+POP CLASS_THISKEY
+STORE_OBJECT D2 0
+SETV D2 2
+PUSHR D2
+LOAD D2 0
+SETR D3 D2
+POP D2
+ZCLASS_WRITE D3 0
+REF_REMOVE 0
+POP D5
+RETURNFUNC; void run() Body End
+SETV D2 0; Func[Foo Foo::Foo()] Body Start
+SETR CLASS_THISKEY2 CLASS_THISKEY
+ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}
+REF_INC -0.0001
+SETR D4 SP2
+PUSHR CLASS_THISKEY2
+SETV D2 1
+ZCLASS_WRITE CLASS_THISKEY 0
+REF_AUTORELEASE CLASS_THISKEY
+REF_DEC -0.0001
+SETR D2 CLASS_THISKEY
+POP CLASS_THISKEY
+RETURNFUNC; Func[Foo Foo::Foo()] Body End
