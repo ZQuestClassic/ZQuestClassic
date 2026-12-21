@@ -417,6 +417,9 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 		excludeEnd: true,
 		keywords: ZSCRIPT_KEYWORDS,
 		contains: [
+			// Comments between the ')' and the body.
+			COMMENT_LINE,
+			COMMENT_BLOCK,
 			{ // Prototype w/ default
 				match: [
 					':',
@@ -593,6 +596,9 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 		excludeEnd: true,
 		keywords: ZSCRIPT_KEYWORDS,
 		contains: [
+			// Comments between the class name and the body.
+			COMMENT_LINE,
+			COMMENT_BLOCK,
 			{
 				begin: /{/,
 				end: /}/,
