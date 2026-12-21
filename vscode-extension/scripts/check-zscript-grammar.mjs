@@ -1,6 +1,6 @@
 // Tokenizes syntaxes/zscript-grammar-test.zs with the grammar and checks
-// each `//! valid` / `//! invalid` marker against what the real TextMate
-// engine produces. Run from vscode-extension/: npm run check-zscript-grammar
+// each `//! valid` / `//! invalid` / `//! scope` marker against what the real
+// TextMate engine produces. Run from vscode-extension/: npm run check-zscript-grammar
 import fs from 'fs';
 import { createHighlighter } from 'shiki';
 
@@ -30,17 +30,45 @@ const isInvalid = (t) => (t.explanation ?? [])
 let checked = 0;
 const failures = [];
 
+// The line a marker on line i describes: the next non-blank, non-marker line.
+function markerTarget(i) {
+	let target = i + 1;
+	while (target < lines.length &&
+		(!lines[target].trim() || /^\s*\/\/!/.test(lines[target]))) target++;
+	return target < lines.length ? target : null;
+}
+
 for (const [i, line] of lines.entries()) {
+	// `//! scope WORD SCOPE` asserts that WORD on the next line gets a scope
+	// starting with SCOPE, e.g. `//! scope nonstatic storage.modifier`.
+	const scopeMarker = line.match(/^\s*\/\/!\s*scope\s+(\S+)\s+(\S+)\s*$/);
+	if (scopeMarker) {
+		const [, word, wantScope] = scopeMarker;
+		const target = markerTarget(i);
+		if (target === null) continue;
+		const parts = (tokens[target] ?? []).flatMap(t => t.explanation ?? []);
+		const part = parts.find(e => e.content.trim() === word);
+		const scopes = part ? part.scopes.map(s => s.scopeName) : [];
+		checked++;
+		if (!scopes.some(s => s.startsWith(wantScope))) {
+			failures.push({
+				line: target + 1,
+				text: lines[target].trim(),
+				expected: `${word} to have scope ${wantScope}`,
+				actual: part ? scopes.join(' ') : `no token ${JSON.stringify(word)}`,
+				tokens: parts.filter(e => e.content.trim()).map(e => e.content.trim()).join(' '),
+			});
+		}
+		continue;
+	}
+
 	// `invalid-single` additionally asserts the whole construct flagged as ONE
 	// token. Plain `invalid` can't tell `[@Flag16]` from `@Flag1` + `[6]`.
 	const marker = line.match(/^\s*\/\/!\s*(valid|invalid|invalid-single)\s*$/);
 	if (!marker) continue;
 
-	// The marker describes the next non-blank, non-marker line.
-	let target = i + 1;
-	while (target < lines.length &&
-		(!lines[target].trim() || /^\s*\/\/!/.test(lines[target]))) target++;
-	if (target >= lines.length) continue;
+	const target = markerTarget(i);
+	if (target === null) continue;
 
 	const wantInvalid = marker[1] !== 'valid';
 	const wantSingle = marker[1] === 'invalid-single';

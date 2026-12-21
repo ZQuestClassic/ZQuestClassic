@@ -87,7 +87,7 @@
 				},
 				{
 					"name": "keyword.other.zscript",
-					"match": "\\b(enum|typedef|using|always|CONST_ASSERT)\\b"
+					"match": "\\b(enum|typedef|using|always|import|CONST_ASSERT)\\b"
 				},
 				{
 					"name": "invalid.deprecated.zscript",
@@ -154,7 +154,7 @@
 				},
 				{
 					"name": "keyword.operator.bitwise.zscript",
-					"match": "\\b(bitnot|compl|bitand|bitor)\\b"
+					"match": "\\b(bitnot|compl|bitand|bitor|bitxor)\\b"
 				},
 				{
 					"name": "keyword.operator.assignment.zscript",
@@ -178,11 +178,11 @@
 				},
 				{
 					"name": "storage.type.primitive.zscript",
-					"match": "\\b(auto|void|untyped|bool|float|int|char32|long|rgb|bitmap|cheatdata|combodata|doorsetdat|dropsetdata|dmapdata|eweapon|ffc|gamedata|itemdata|lweapon|mapdata|messagedata|misccolordata|misccolourdata|npc|npcdata|palcycledata|ponddata|shopdata|spritedata|musicdata|screendata|player|link|hero|itemsprite|sprite|file|directory|stack|randgen|paldata|bottledata|bottleshopdata|subscreendata|subscreenpage|subscreenwidget|generic|genericdata|portal|savedportal|particlesprite|decorationsprite|global)\\b"
+					"match": "\\b(auto|void|untyped|bool|float|int|char32|long|rgb|bitmap|bottledata|bottleshopdata|combodata|combotrigger|directory|dmapdata|dropsetdata|eweapon|ffc|file|genericdata|itemdata|itemsprite|lweapon|mapdata|messagedata|musicdata|npc|npcdata|paldata|portal|randgen|save_menu|savedportal|screendata|shopdata|sprite|spritedata|stack|subscreendata|subscreenpage|subscreenwidget|weapondata|websocket|player|link|hero|item|generic|global)\\b"
 				},
 				{
 					"name": "storage.modifier.zscript",
-					"match": "\\b(const|inline|internal|constexpr|static|nonstatic|readonly)\\b"
+					"match": "\\b(const|inline|internal|constexpr|static|nonstatic)\\b"
 				},
 				{
 					"name": "support.function.zscript",
@@ -194,7 +194,7 @@
 				},
 				{
 					"name": "support.class.zscript",
-					"match": "\\b(Link|Hero|Player|Screen|Game|Audio|Debug|NPCData|Text|ComboData|SpriteData|Input|Graphics|MapData|DMapData|MessageData|ShopData|DropData|PondData|WarpRing|DoorSet|MiscColors|MusicTrack|PalCycle|GameData|Cheats|FileSystem|Module|ZInfo|RandGen)\\b"
+					"match": "\\b(Audio|Debug|FileSystem|Game|Graphics|Hero|Input|Link|Module|Player|RandGen|Region|Screen|Text|Viewport|ZInfo)\\b"
 				},
 				{
 					"name": "meta.identifier.zscript",

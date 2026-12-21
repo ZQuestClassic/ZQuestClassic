@@ -213,6 +213,40 @@ ffc script GrammarCoverage
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Scopes: `//! scope WORD SCOPE` checks that WORD on the next line gets a
+// scope starting with SCOPE. Several markers can describe the same line.
+// ---------------------------------------------------------------------------
+
+//! scope import keyword.other
+import "std.zh"
+
+//! scope nonstatic storage.modifier
+nonstatic int perInstance;
+
+//! scope bitxor keyword.operator.bitwise
+//! scope bitnot_eq keyword.operator.assignment
+x = a bitxor b; x bitnot_eq y;
+
+// Classes the engine declares, and the script types.
+//! scope combotrigger storage.type
+//! scope weapondata storage.type
+//! scope websocket storage.type
+//! scope save_menu storage.type
+//! scope item storage.type
+combotrigger t; weapondata w; websocket s; save_menu m; item script Foo;
+
+// Global objects.
+//! scope Viewport support.class
+//! scope Region support.class
+//! scope Hero support.class
+Viewport->X = Region->Width + Hero->X;
+
+// Member names that share a name with no class stay plain identifiers.
+//! scope ComboData meta.identifier
+//! scope MusicTrack meta.identifier
+Screen->ComboData[0]; dmap->MusicTrack;
+
 // Deprecated and illegal constructs the grammar flags on purpose.
 //! invalid
 zstruct Deprecated;
