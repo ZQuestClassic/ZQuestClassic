@@ -229,9 +229,18 @@ static void print_backtrace(const CONTEXT* crash_context, const char* reason)
 
 static LONG WINAPI on_unhandled_exception(EXCEPTION_POINTERS* info)
 {
-	char reason[128];
-	snprintf(reason, sizeof(reason), "unhandled exception 0x%08lX at %p",
-		info->ExceptionRecord->ExceptionCode, info->ExceptionRecord->ExceptionAddress);
+	char reason[192];
+	const EXCEPTION_RECORD* record = info->ExceptionRecord;
+	int len = snprintf(reason, sizeof(reason), "unhandled exception 0x%08lX at %p",
+		record->ExceptionCode, record->ExceptionAddress);
+	// For an access violation, the address that couldn't be read or written. Says which object
+	// was bad, even when the crash is in code with no symbols (ex: a JIT-compiled script).
+	if (record->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && record->NumberParameters >= 2 && len > 0)
+	{
+		ULONG_PTR access = record->ExceptionInformation[0];
+		const char* verb = access == 0 ? "reading" : access == 1 ? "writing" : "executing";
+		snprintf(reason + len, sizeof(reason) - len, ", %s %p", verb, (void*)record->ExceptionInformation[1]);
+	}
 	print_backtrace(info->ContextRecord, reason);
 
 	// Let the C runtime's filter carry on as usual (for a C++ exception, it calls std::terminate).
