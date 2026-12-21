@@ -137,13 +137,18 @@ code.literal.customzs {
 }
 
 /* Make sure inline blocks match our hljs... */
+/* Roles like :zs_kw: get their color from their hljs-* class (see zscript.css). */
 code.literal {
-	color: #F0F0F0;
 	background: #1B2028;
 }
+code.literal:not(.customzs) {
+	color: #E6EDF3;
+}
 html[data-theme="light"] code.literal {
-	color: #101010;
-	background: #F8F8F8;
+	background: #F6F8FA;
+}
+html[data-theme="light"] code.literal:not(.customzs) {
+	color: #1F2328;
 }
 
 /* Used for making a normal :ref: the size of a .toctree link */
