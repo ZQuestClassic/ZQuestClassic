@@ -23587,6 +23587,23 @@ static std::map<rpos_t, int> getRposes(int32_t x1, int32_t y1, int32_t x2, int32
 	return rposes;
 }
 
+// Like getRposes, for the row of pixels from x1 to x2 at y, but only the positions where
+// is_ground(x, y) is true for some of that row.
+static std::map<rpos_t, int> getGroundRposesInRow(int32_t x1, int32_t x2, int32_t y, auto is_ground)
+{
+	std::set<rpos_t> ground;
+	// Solidity is per 8x8 quarter of a combo, so check x1 and then the start of each quarter.
+	for (int32_t x = x1; x <= x2; x = (x & ~7) + 8)
+	{
+		if (is_ground(x, y))
+			ground.insert(COMBOPOS_REGION_B(x, y));
+	}
+
+	auto rposes = getRposes(x1, y, x2, y);
+	std::erase_if(rposes, [&](auto const& kv){ return !ground.contains(kv.first); });
+	return rposes;
+}
+
 void HeroClass::checkspecial2(int32_t *ls)
 {
 	if(get_qr(qr_OLDSTYLEWARP) && !(diagonalMovement||NO_GRIDLOCK))
@@ -24160,27 +24177,77 @@ void HeroClass::checkspecial2(int32_t *ls)
 				break;
 			}
 		}
-		for (auto [rpos, lyrbits] : stepRposes)
+
+		// Triggers the 'Step->' combos in `steps` (if `on_steps`), then the sensitive ones in `sens`.
+		auto trigger_steps = [&](std::map<rpos_t, int> const& steps, std::map<rpos_t, int> sens, bool on_steps)
 		{
-			for (auto lyr = 6; lyr >= 0; --lyr)
+			auto& nonsens_trigger = swim_triggers ? nonsens_step_or_swim_trigger : nonsens_step_trigger;
+			auto& sens_trigger = swim_triggers ? sens_step_or_swim_trigger : sens_step_trigger;
+			if (on_steps)
 			{
-				if (!(lyrbits & (1 << lyr)))
-					continue;
-				auto rpos_handle = get_rpos_handle(rpos, lyr);
-				bool did_trig = !foundNonStep && (swim_triggers ? nonsens_step_or_swim_trigger : nonsens_step_trigger).execute(rpos_handle);
-				if (did_trig && sensRposes.contains(rpos))
-					sensRposes[rpos] &= ~(1 << lyr); // don't trigger this layer/pos again
+				for (auto [rpos, lyrbits] : steps)
+				{
+					for (auto lyr = 6; lyr >= 0; --lyr)
+					{
+						if (!(lyrbits & (1 << lyr)))
+							continue;
+						bool did_trig = nonsens_trigger.execute(get_rpos_handle(rpos, lyr));
+						if (did_trig && sens.contains(rpos))
+							sens[rpos] &= ~(1 << lyr); // don't trigger this layer/pos again
+					}
+				}
 			}
-		}
-		for (auto [rpos, lyrbits] : sensRposes)
+			for (auto [rpos, lyrbits] : sens)
+			{
+				for (auto lyr = 6; lyr >= 0; --lyr)
+				{
+					if (!(lyrbits & (1 << lyr)))
+						continue;
+					sens_trigger.execute(get_rpos_handle(rpos, lyr));
+				}
+			}
+		};
+		trigger_steps(stepRposes, sensRposes, !foundNonStep);
+
+		// In sideview, the Hero stands on top of the ground instead of in it, so also step on the
+		// ground just below their feet: solid combos, sideview platforms, and the tops of sideview
+		// ladders.
+		bool sideview_ground = isSideViewHero() && !swim_triggers && !getOnSideviewLadder();
+		int32_t feet_y = ty + 16;
+		// If not lined up with the combo grid, the Hero is standing inside of a combo (such as one
+		// that is only solid in its bottom half), which was handled above.
+		if (sideview_ground && ty % 16 == 0)
 		{
-			for (auto lyr = 6; lyr >= 0; --lyr)
-			{
-				if (!(lyrbits & (1 << lyr)))
-					continue;
-				auto rpos_handle = get_rpos_handle(rpos, lyr);
-				(swim_triggers ? sens_step_or_swim_trigger : sens_step_trigger).execute(rpos_handle);
-			}
+			// The Hero only stands on platforms from above, see on_sideview_solid_oldpos.
+			bool on_platforms = fall >= 0 && !platform_fallthrough();
+			auto is_ground = [&](int32_t gx, int32_t gy) {
+				// The Hero stands on the solid object (such as a solid FFC), not the combo behind it.
+				// Solid FFCs with step triggers are handled below.
+				if (collide_object(gx, gy, 0.0001_zf, 0.0001_zf))
+					return false;
+				return _walkflag(gx, gy, 1) || (on_platforms && checkSVLadderPlatform(gx, gy));
+			};
+			auto feetStepRposes = getGroundRposesInRow(tx + 4, tx + 11, feet_y, is_ground);
+			auto feetSensRposes = getGroundRposesInRow(tx, tx + 15, feet_y, is_ground);
+			auto feetRposes = getRposes(tx + 4, feet_y, tx + 11, feet_y);
+			// As above, 'Step->' needs the Hero to be fully on step combos.
+			auto has_step = [&](auto const& kv) {
+				auto [rpos, lyrbits] = kv;
+				for (auto lyr = 6; lyr >= 0; --lyr)
+				{
+					if (!(lyrbits & (1 << lyr)))
+						continue;
+					for (auto& trig : get_rpos_handle(rpos, lyr).combo().triggers)
+					{
+						if (trig.trigger_flags.any({TRIGFLAG_STEP,TRIGFLAG_STEPSENS}))
+							return true;
+					}
+				}
+				return false;
+			};
+			bool feet_on_steps = feetStepRposes.size() == feetRposes.size()
+				&& std::ranges::all_of(feetStepRposes, has_step);
+			trigger_steps(feetStepRposes, feetSensRposes, feet_on_steps);
 		}
 
 		for_every_ffc([&](const ffc_handle_t& ffc_handle) {
@@ -24194,6 +24261,8 @@ void HeroClass::checkspecial2(int32_t *ls)
 						found = true;
 					}
 				}
+				if (sideview_ground && ffc_handle.ffc->checkSolid() && ffcIsAt(ffc_handle, xPoses[xch], feet_y))
+					found = true;
 			}
 			if (found)
 			{
