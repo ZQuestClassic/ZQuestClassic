@@ -3,34 +3,54 @@
  * Author: EmilyV <https://github.com/EmilyV99>
  */
 
-.hljs {
-	color: #E6EDF3;
-	background: #1B2028;
+/* The palette, based on GitHub's colors. main.css uses it too. The colors for other
+   websites (docs-www/zscript-highlight/zscript-highlight.css) match these. */
+html {
+	--zs-text: #E6EDF3;
+	--zs-background: #1B2028;
+	--zs-comment: #8B949E;
+	--zs-keyword: #FF7B72;
+	--zs-type: #FFA657;
+	--zs-title: #D2A8FF;
+	--zs-string: #A5D6FF;
+	--zs-constant: #79C0FF;
+	--zs-warn: #F2EA0C;
+	--zs-error: #FF0000;
 }
-html[data-theme="light"] .hljs {
-	color: #1F2328;
-	background: #F6F8FA;
+html[data-theme="light"] {
+	--zs-text: #1F2328;
+	--zs-background: #F6F8FA;
+	--zs-comment: #6E7781;
+	--zs-keyword: #CF222E;
+	--zs-type: #953800;
+	--zs-title: #8250DF;
+	--zs-string: #0A3069;
+	--zs-constant: #0550AE;
+	--zs-warn: #CBC742;
+	--zs-error: #FF7777;
 }
 
-/* Dark theme. Based on GitHub's colors. */
+.hljs {
+	color: var(--zs-text);
+	background: var(--zs-background);
+}
 
 .hljs-comment {
-	color: #8B949E;
+	color: var(--zs-comment);
 	font-style: italic;
 }
 
-.hljs-keyword,
-.hljs-meta .hljs-keyword {
-	color: #FF7B72;
+.hljs-keyword {
+	color: var(--zs-keyword);
 }
 
 .hljs-type,
 .hljs-templating {
-	color: #FFA657;
+	color: var(--zs-type);
 }
 
 .hljs-title {
-	color: #D2A8FF;
+	color: var(--zs-title);
 }
 
 /* Parameter names and the operators, like +=, stay plain text. */
@@ -39,62 +59,22 @@ html[data-theme="light"] .hljs {
 	color: inherit;
 }
 
-.hljs-string,
-.hljs-meta .hljs-string {
-	color: #A5D6FF;
+.hljs-string {
+	color: var(--zs-string);
 }
 
+/* Numbers, true / false / NULL, global objects like Hero and Screen, #include lines,
+   and annotations like @Author. */
 .hljs-number,
 .hljs-keyword.literal_,
 .hljs-keyword.global_,
-.hljs-meta,
-.hljs-meta.annotation_ {
-	color: #79C0FF;
+.hljs-meta {
+	color: var(--zs-constant);
 }
 
 /* Waitframe() and the like: where a script gives up the rest of its frame. */
 .hljs-keyword.wait_ {
-	color: #FF7B72;
 	font-weight: bold;
-}
-
-/* Light theme */
-
-html[data-theme="light"] .hljs-comment {
-	color: #6E7781;
-}
-
-html[data-theme="light"] .hljs-keyword,
-html[data-theme="light"] .hljs-meta .hljs-keyword,
-html[data-theme="light"] .hljs-keyword.wait_ {
-	color: #CF222E;
-}
-
-html[data-theme="light"] .hljs-type,
-html[data-theme="light"] .hljs-templating {
-	color: #953800;
-}
-
-html[data-theme="light"] .hljs-title {
-	color: #8250DF;
-}
-
-html[data-theme="light"] .hljs-title.param_,
-html[data-theme="light"] .hljs-operator {
-	color: inherit;
-}
-
-html[data-theme="light"] .hljs-string,
-html[data-theme="light"] .hljs-meta .hljs-string {
-	color: #0A3069;
-}
-
-html[data-theme="light"] .hljs-number,
-html[data-theme="light"] .hljs-keyword.literal_,
-html[data-theme="light"] .hljs-keyword.global_,
-html[data-theme="light"] .hljs-meta,
-html[data-theme="light"] .hljs-meta.annotation_ {
-	color: #0550AE;
 }
 
 .hljs-hidden {
@@ -119,20 +99,11 @@ html[data-theme="light"] .hljs-meta.annotation_ {
 
 .hljs-alert.warn_,
 .hljs-alert.warn_::after {
-	border-color: #F2EA0C;
+	border-color: var(--zs-warn);
 }
 .hljs-alert.error_,
 .hljs-alert.error_::after {
-	border-color: #FF0000;
-}
-
-html[data-theme="light"] .hljs-alert.warn_,
-html[data-theme="light"] .hljs-alert.warn_::after {
-	border-color: #CBC742;
-}
-html[data-theme="light"] .hljs-alert.error_,
-html[data-theme="light"] .hljs-alert.error_::after {
-	border-color: #FF7777;
+	border-color: var(--zs-error);
 }
 
 /* "Open in Playground" link, just above a zscript code block */

@@ -44,9 +44,13 @@ js = f'''/*!
 const SYMBOLS = {symbols};
 
 function register(hljs) {{
-	hljs.registerLanguage('zscript', hljs => Object.assign(
-		zscriptLanguage(hljs, 'zs', {{ symbols: SYMBOLS }}),
-		{{ name: 'ZScript', aliases: ['zs', 'zh'] }}));
+	// The 'zs' grammar is named ZScript, and has the aliases 'zs' and 'zh'.
+	// Without disableAutodetect, highlight.js would take code in other languages for ZScript,
+	// if the page doesn't say what language it is.
+	hljs.registerLanguage('zscript', hljs => ({{
+		...zscriptLanguage(hljs, 'zs', {{ symbols: SYMBOLS }}),
+		disableAutodetect: true
+	}}));
 }}
 
 // For a highlight.js that isn't the global one: zscriptHighlight.register(myHljs).

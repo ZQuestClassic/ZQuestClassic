@@ -20,8 +20,6 @@ function regex_escape(value) {
  */
 function zscriptLanguage(hljs, langtype, options = {}) {
 	
-	const regex = hljs.regex;
-	
 	const MATCH_NOTHING_RE = /\b\B/;
 	const OPT_WHITESPACE_RE = '\\s*';
 	const SOME_WHITESPACE_RE = '\\s+';
@@ -30,7 +28,6 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 	const IDENTIFIER_LIST_RE = '(?:(?:' + IDENTIFIER_RE + ')?' + IDENTIFIER_DELIMITER_RE + ')?'
 		+ '(?:' + IDENTIFIER_RE + IDENTIFIER_DELIMITER_RE + ')*'
 		+ IDENTIFIER_RE;
-	const TEMPLATE_ARGUMENT_RE = '<[^<>]+>';
 	
 	const FUNCTION_KEYWORDS = [
 		'static', 'nonstatic', 'inline', 'constexpr', 'internal'
@@ -212,14 +209,12 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 	};
 	
 	// The types and global objects (Hero, Screen, ...) declared in the ZScript headers.
-	const ZSCRIPT_SYMBOLS = options.symbols || { types: [], globals: [] };
+	const { types = [], globals = [] } = options.symbols || {};
 	
 	// Script types that no header declares.
 	const SCRIPT_TYPES = ['global', 'generic', 'player'];
 	
-	const GLOBAL_POINTERS = ZSCRIPT_SYMBOLS.globals;
-	
-	const EXPECTED_TYPES = RESERVED_TYPES.concat(SCRIPT_TYPES, ZSCRIPT_SYMBOLS.types);
+	const EXPECTED_TYPES = RESERVED_TYPES.concat(SCRIPT_TYPES, types);
 	
 	const WAIT_FUNCTIONS = [
 		'Waitframe', 'Waitframes', 'Waitdraw', 'WaitTo', 'WaitEvent'
@@ -276,7 +271,7 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 	const ZSCRIPT_KEYWORDS = {
 		type: EXPECTED_TYPES,
 		'keyword.literal': LITERALS,
-		'keyword.global': GLOBAL_POINTERS,
+		'keyword.global': globals,
 		'keyword.wait': WAIT_FUNCTIONS,
 		keyword: RESERVED_KEYWORDS
 	};
@@ -304,44 +299,7 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 			+ '(?=\\s*\\()'
 	};
 	
-	const EXPR_ERROR_MARKER = {
-		begin: '<error>',
-		end: '</error>',
-		beginScope: 'hidden',
-		endScope: 'hidden',
-		scope: 'alert.error',
-		contains: [
-			'self',
-			COMMENT_LINE,
-			COMMENT_BLOCK,
-			NEW_EXPR,
-			FUNCTION_CALL,
-			KEYWORD_OPERATORS_SCOPE,
-			SYMBOL_OPERATORS_SCOPE,
-			NUMBERS,
-			STRINGS
-		]
-	};
-	const EXPR_WARN_MARKER = {
-		begin: '<warn>',
-		end: '</warn>',
-		beginScope: 'hidden',
-		endScope: 'hidden',
-		scope: 'alert.warn',
-		contains: [
-			'self',
-			COMMENT_LINE,
-			COMMENT_BLOCK,
-			NEW_EXPR,
-			FUNCTION_CALL,
-			KEYWORD_OPERATORS_SCOPE,
-			SYMBOL_OPERATORS_SCOPE,
-			NUMBERS,
-			STRINGS
-		]
-	};
-	const EXPRESSION_CONTAINS = [
-		...(options.markers ? [EXPR_ERROR_MARKER, EXPR_WARN_MARKER] : []),
+	const EXPRESSION_BASE = [
 		COMMENT_LINE,
 		COMMENT_BLOCK,
 		NEW_EXPR,
@@ -350,6 +308,19 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 		SYMBOL_OPERATORS_SCOPE,
 		NUMBERS,
 		STRINGS
+	];
+	// <error>...</error> or <warn>...</warn>: see options.markers.
+	const marker = kind => ({
+		begin: `<${kind}>`,
+		end: `</${kind}>`,
+		beginScope: 'hidden',
+		endScope: 'hidden',
+		scope: `alert.${kind}`,
+		contains: ['self', ...EXPRESSION_BASE]
+	});
+	const EXPRESSION_CONTAINS = [
+		...(options.markers ? [marker('error'), marker('warn')] : []),
+		...EXPRESSION_BASE
 	];
 	
 	const USING_STATEMENT = {
@@ -527,26 +498,13 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 		starts: FUNC_POSTHEADER
 	};
 	
-	const RUN_FUNC_DECLARATION = {
-		match: [
-			'(?:' + FUNCTION_KEYWORDS_RE + SOME_WHITESPACE_RE + ')*', // keywords
-			'void',
-			SOME_WHITESPACE_RE,
-			'run',
-			'(?=\\s*(?:<[^>]*>)?\\s*\\([^\\)]*\\))'
-		],
-		scope: {
-			2: 'type.return',
-			4: 'title.function.run'
-		},
-		keywords: ZSCRIPT_KEYWORDS,
-		starts: FUNC_HEADER
-	};
-	const VOID_RUN_KW = { // For arbitrary mentions of 'void run'
+	// 'void run' with no parameters after it, as in prose. Must come after
+	// FUNCTION_DECLARATION, which handles 'void run(...)'.
+	const VOID_RUN_KW = {
 		match: ['void', SOME_WHITESPACE_RE, 'run\\b'],
 		scope: {
 			1: 'type.return',
-			3: 'title.function.run'
+			3: 'title.function'
 		}
 	};
 	
@@ -706,9 +664,8 @@ function zscriptLanguage(hljs, langtype, options = {}) {
 				ANNOTATION,
 				USING_STATEMENT,
 				TYPEDEF_STATEMENT,
-				RUN_FUNC_DECLARATION,
-				VOID_RUN_KW,
 				FUNCTION_DECLARATION,
+				VOID_RUN_KW,
 				EXPRESSION_CONTAINS, // list
 				NAMESPACE_DECLARATION,
 				CLASS_DECLARATION,

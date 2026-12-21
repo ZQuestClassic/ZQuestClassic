@@ -136,19 +136,13 @@ code.literal.customzs {
 	display: inline-block;
 }
 
-/* Make sure inline blocks match our hljs... */
-/* Roles like :zs_kw: get their color from their hljs-* class (see zscript.css). */
+/* Make sure inline blocks match our hljs (the colors are in zscript.css). Roles like
+   :zs_kw: get their color from their hljs-* class. */
 code.literal {
-	background: #1B2028;
+	background: var(--zs-background);
 }
 code.literal:not(.customzs) {
-	color: #E6EDF3;
-}
-html[data-theme="light"] code.literal {
-	background: #F6F8FA;
-}
-html[data-theme="light"] code.literal:not(.customzs) {
-	color: #1F2328;
+	color: var(--zs-text);
 }
 
 /* Used for making a normal :ref: the size of a .toctree link */
