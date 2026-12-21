@@ -23,7 +23,7 @@ function zs_builder(hljs, langtype) {
 	const TEMPLATE_ARGUMENT_RE = '<[^<>]+>';
 	
 	const FUNCTION_KEYWORDS = [
-		'static', 'inline', 'constexpr', 'internal'
+		'static', 'nonstatic', 'inline', 'constexpr', 'internal'
 	];
 	const FUNCTION_KEYWORDS_RE = '(?:' + FUNCTION_KEYWORDS.join('|') + ')';
 	
@@ -122,7 +122,6 @@ function zs_builder(hljs, langtype) {
 		'else',
 		'enum',
 		'equals',
-		'false',
 		'for',
 		'if',
 		'in',
@@ -131,6 +130,7 @@ function zs_builder(hljs, langtype) {
 		'internal',
 		'loop',
 		'namespace',
+		'nonstatic',
 		'not',
 		'not_eq',
 		'not_equal',
@@ -143,7 +143,6 @@ function zs_builder(hljs, langtype) {
 		'static',
 		'switch',
 		'this',
-		'true',
 		'try',
 		'typedef',
 		'unless',
@@ -190,11 +189,11 @@ function zs_builder(hljs, langtype) {
 		'not', 'bitnot', 'compl', 'equals', 'not_eq', 'not_equal',
 		'appx_eq', 'appx_equal', 'xor', 'bitand', 'bitxor',
 		'bitor', 'and', 'or', 'delete', 'and_eq', 'and_equal',
-		'or_eq', 'or_equal', 'xor_eq', 'xor_equal', 'new'
+		'or_eq', 'or_equal', 'xor_eq', 'xor_equal', 'bitnot_eq', 'bitnot_equal', 'new'
 	];
 	
 	const KEYWORD_OPERATORS_SCOPE = {
-		scope: 'operator',
+		scope: 'keyword.operator',
 		match: '\\b(?:' + KEYWORD_OPERATORS.join('|') + ')\\b'
 	};
 	const SYMBOL_OPERATORS_SCOPE = {
@@ -202,252 +201,19 @@ function zs_builder(hljs, langtype) {
 		match: '(?!</?(?:error|warn)>)(?:' + STANDARD_OPERATORS.map(regex_escape).join('|') + ')'
 	};
 	
-	const BINDING_TYPES = [
-		// bindings types for instance classes
-		'bitmap',
-		'bottledata',
-		'bottleshopdata',
-		'combodata',
-		'directory',
-		'dmapdata',
-		'dropsetdata',
-		'eweapon',
-		'ffc',
-		'file',
-		'genericdata',
-		'itemdata',
-		'itemsprite',
-		'lweapon',
-		'messagedata',
-		'mapdata',
-		'npc',
-		'npcdata',
-		'paldata',
-		'portal',
-		'randgen',
-		'savedportal',
-		'shopdata',
-		'sprite',
-		'spritedata',
-		'stack',
-		'subscreendata',
-		'subscreenpage',
-		'subscreenwidget',
-		'websocket',
-		// binding types for global classes
-		// 'Audio',
-		// 'Debug',
-		// 'FileSystem',
-		// 'Game',
-		// 'Graphics',
-		// 'hero',
-		// 'Input',
-		// 'Region',
-		// 'screendata',
-		// 'Text',
-		// 'ZInfo',
-		// binding enum types
-		'Direction',
-		'EnemyPattern',
-		'CounterIndex',
-		'SwitchEffect',
-		'WarpType',
-		'WeaponFlagIndex',
-		'WeaponSpriteIndex',
-		'ShadowType',
-		'DrawStyle',
-		'TransformationType',
-		'ComboType',
-		'TileWarpIndex',
-		'SideWarpIndex',
-		'WarpIndex',
-		//
-		'GravityIndex',
-		'ScrollingIndex',
-		'MiscSpriteIndex',
-		'MiscSfx',
-		'GenericIndex',
-		'MouseCursor',
-		//
-		'HeroSliding',
-		//
-		'ItemClass',
-		//
-		'NpcType',
-		'NpcDefenseIndex',
-		'NpcDefenseType',
-		'NpcWeapon',
-		'ItemSet',
-		'BossPal',
-		'NpcMoveFlagIndex',
-		'NpcShieldIndex',
-		'NpcFade',
-		//
-		'QR',
-		//
-		'WipeEffect',
-		//
-		'WebsocketState',
-		'WebsocketType',
-		// Script types
-		'hero',
-		'generic',
-		'screendata',
-		'global'
-	];
+	// The types and global objects (Hero, Screen, ...) declared in the ZScript headers.
+	// The docs extension (extensions/zscript.py) finds them when the docs are built.
+	const ZSCRIPT_SYMBOLS = window.ZSCRIPT_SYMBOLS || { types: [], globals: [] };
 	
-	const GLOBAL_POINTERS = [
-		'Audio', 'Debug', 'FileSystem', 'Game', 'Graphics', 'Hero',
-		'Input', 'Link', 'Module', 'Player', 'RandGen', 'Region',
-		'Screen', 'Text', 'ZInfo'
-	];
+	// Script types that no header declares.
+	const SCRIPT_TYPES = ['global', 'generic', 'player'];
 	
-	const STD_TYPES = [
-		// std.zh typedefs
-		'define',
-		'DEFINE',
-		'DEFINEF',
-		'DEFINEL',
-		'DEFINEB',
-		'DEFINEU',
-		'CONFIG',
-		'CONFIGF',
-		'CONFIGL',
-		'CONFIGB',
-		'CONFIGU',
-		// std.zh enums
-		'WeaponDeadState',
-		'roomtypes',
-		'catchalltypes',
-		'ScreenState',
-		'HeroAction',
-		'itemslots',
-		'DmapType',
-		'dmapgridpositions',
-		'linkspritetype',
-		'mapscreenflags',
-		'HeroMoveFlag',
-		'ItemspriteMoveFlag',
-		'WeaponMoveFlag',
-		'MoveFlag',
-		'NPCWalkType',
-		'NPCMoveStatus',
-		'ditherType',
-		'BottleFlag',
-		'ComboGenFlag',
-		'InteractButton',
-		'ItemButton',
-		'ComboTrigFlag',
-		'scr_timing',
-		'SubscreenWidgetType',
-		'SubscreenPageMode'
-	];
+	const GLOBAL_POINTERS = ZSCRIPT_SYMBOLS.globals;
 	
-	const EXPECTED_TYPES = RESERVED_TYPES.concat(BINDING_TYPES, STD_TYPES);
+	const EXPECTED_TYPES = RESERVED_TYPES.concat(SCRIPT_TYPES, ZSCRIPT_SYMBOLS.types);
 	
 	const WAIT_FUNCTIONS = [
 		'Waitframe', 'Waitframes', 'Waitdraw', 'WaitTo', 'WaitEvent'
-	];
-	
-	const FUNCTION_HINTS = [
-		'Quit',
-		'QuitNoKill',
-		'Waitframe',
-		'Waitframes',
-		'Waitdraw',
-		'WaitTo',
-		'WaitEvent',
-		'Trace',
-		'TraceB',
-		'TraceS',
-		'TraceNL',
-		'ClearTrace',
-		'TraceToBase',
-		'Sin',
-		'Cos',
-		'Tan',
-		'ArcTan',
-		'ArcSin',
-		'ArcCos',
-		'RadianSin',
-		'RadianCos',
-		'RadianTan',
-		'Pow',
-		'LPow',
-		'InvPow',
-		'Factorial',
-		'Abs',
-		'Log10',
-		'Ln',
-		'Sqrt',
-		'CopyTile',
-		'SwapTile',
-		'ClearTile',
-		'SizeOfArray',
-		'ResizeArray',
-		'OwnArray',
-		'DestroyArray',
-		'OwnObject',
-		'GlobalObject',
-		'OverlayTile',
-		'Floor',
-		'Ceiling',
-		'Truncate',
-		'Round',
-		'RoundAway',
-		'GetSystemTime',
-		'Distance',
-		'LongDistance',
-		'strcmp',
-		'strncmp',
-		'stricmp',
-		'strnicmp',
-		'strcpy',
-		'itoacat',
-		'ArrayCopy',
-		'strlen',
-		'atoi',
-		'atol',
-		'ilen',
-		'utol',
-		'ltou',
-		'convcase',
-		'itoa',
-		'xtoa',
-		'xtoi',
-		'SaveSRAM',
-		'LoadSRAM',
-		'strcat',
-		'strchr',
-		'strcspn',
-		'strspn',
-		'strstr',
-		'strrchr',
-		'IsValidArray',
-		'DegtoRad',
-		'RadtoDeg',
-		'DegToRad',
-		'RadToDeg',
-		'WrapRadians',
-		'WrapDegrees',
-		'printf',
-		'sprintf',
-		'printfa',
-		'sprintfa',
-		'Max',
-		'Min',
-		'Choose',
-		'ArrayPushBack',
-		'ArrayPushBack',
-		'ArrayPushAt',
-		'ArrayPopBack',
-		'ArrayPopFront',
-		'ArrayPopAt',
-		'Rand',
-		'SRand',
-		'ComboAt',
-		'RefCount',
-		'GC',
 	];
 	
 	const HASHMODE = {
@@ -458,6 +224,8 @@ function zs_builder(hljs, langtype) {
 			['option', 'define', 'include', 'includepath',
 			'includeif', 'inherit', 'on', 'off', 'error', 'warn'] },
 		contains: [
+			COMMENT_LINE,
+			COMMENT_BLOCK,
 			{ // String without escape characters
 				scope: 'string',
 					variants: [
@@ -517,6 +285,16 @@ function zs_builder(hljs, langtype) {
 		keywords: ZSCRIPT_KEYWORDS
 	};
 	
+	// A call, like Trace(x) or Screen->CreateNPC(id). Words that can come before a '('
+	// without being a function name, like 'if' or 'int', are left out.
+	const NOT_FUNCTION_NAMES = RESERVED_KEYWORDS.concat(
+		KEYWORD_OPERATORS, RESERVED_TYPES, WAIT_FUNCTIONS);
+	const FUNCTION_CALL = {
+		scope: 'title.function.invoke',
+		match: '\\b(?!(?:' + NOT_FUNCTION_NAMES.join('|') + ')\\b)' + IDENTIFIER_RE
+			+ '(?=\\s*\\()'
+	};
+	
 	const EXPR_ERROR_MARKER = {
 		begin: '<error>',
 		end: '</error>',
@@ -528,6 +306,7 @@ function zs_builder(hljs, langtype) {
 			COMMENT_LINE,
 			COMMENT_BLOCK,
 			NEW_EXPR,
+			FUNCTION_CALL,
 			KEYWORD_OPERATORS_SCOPE,
 			SYMBOL_OPERATORS_SCOPE,
 			NUMBERS,
@@ -545,6 +324,7 @@ function zs_builder(hljs, langtype) {
 			COMMENT_LINE,
 			COMMENT_BLOCK,
 			NEW_EXPR,
+			FUNCTION_CALL,
 			KEYWORD_OPERATORS_SCOPE,
 			SYMBOL_OPERATORS_SCOPE,
 			NUMBERS,
@@ -557,6 +337,7 @@ function zs_builder(hljs, langtype) {
 		COMMENT_LINE,
 		COMMENT_BLOCK,
 		NEW_EXPR,
+		FUNCTION_CALL,
 		KEYWORD_OPERATORS_SCOPE,
 		SYMBOL_OPERATORS_SCOPE,
 		NUMBERS,
@@ -726,7 +507,7 @@ function zs_builder(hljs, langtype) {
 		keywords: ZSCRIPT_KEYWORDS,
 		contains: [
 			{
-				match: '\\(' + SOME_WHITESPACE_RE + '\\)',
+				match: '\\(' + OPT_WHITESPACE_RE + '\\)',
 				endsParent: true
 			},
 			COMMENT_LINE,
@@ -738,18 +519,24 @@ function zs_builder(hljs, langtype) {
 	const RUN_FUNC_DECLARATION = {
 		match: [
 			'(?:' + FUNCTION_KEYWORDS_RE + SOME_WHITESPACE_RE + ')*', // keywords
-			'void' + SOME_WHITESPACE_RE + 'run',
+			'void',
+			SOME_WHITESPACE_RE,
+			'run',
 			'(?=\\s*(?:<[^>]*>)?\\s*\\([^\\)]*\\))'
 		],
 		scope: {
-			2: 'keyword.runfunc'
+			2: 'type.return',
+			4: 'title.function.run'
 		},
 		keywords: ZSCRIPT_KEYWORDS,
 		starts: FUNC_HEADER
 	};
 	const VOID_RUN_KW = { // For arbitrary mentions of 'void run'
-		match: 'void run',
-		scope: 'keyword.runfunc'
+		match: ['void', SOME_WHITESPACE_RE, 'run\\b'],
+		scope: {
+			1: 'type.return',
+			3: 'title.function.run'
+		}
 	};
 	
 	const FUNCTION_DECLARATION = {
@@ -804,11 +591,12 @@ function zs_builder(hljs, langtype) {
 				scope: 'class.body',
 				keywords: ZSCRIPT_KEYWORDS,
 				endsParent: true,
-				contains: FUNC_BODY_CONTAINS.concat(
+				// Before FUNC_BODY_CONTAINS, so a constructor isn't taken for a call.
+				contains: [
 					CONSTRUCTOR_FUNC_DECLARATION,
 					DESTRUCTOR_FUNC_DECLARATION,
 					FUNCTION_DECLARATION,
-				)
+				].concat(FUNC_BODY_CONTAINS)
 			}
 		]
 	};
