@@ -89,7 +89,7 @@ pre.hljs {
 
 /* Without this, some elements in footers don't
    actually look like part of the footer. */
-.footnote > pre.hljs,
+.footnote > .zscript-block,
 .footnote > details.sd-dropdown,
 .footnote > .admonition {
 	margin: 0 0 0 2em;

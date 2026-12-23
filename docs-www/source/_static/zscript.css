@@ -112,3 +112,42 @@ html[data-theme="light"] {
 	margin: 0 0 .2rem auto;
 	font-size: .8em;
 }
+
+/* The copy button in the corner of a zscript code block, see zscript.js. It shows when the
+   mouse is over the block, or always on a touch screen. */
+.zscript-block {
+	position: relative;
+}
+.zscript-copy {
+	position: absolute;
+	top: .6rem;
+	right: .6rem;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 1px solid var(--pst-color-border);
+	border-radius: .25rem;
+	color: var(--zs-comment);
+	background: var(--zs-background);
+	opacity: 0;
+	transition: opacity .15s;
+}
+.zscript-block:hover .zscript-copy,
+.zscript-copy:focus-visible,
+.zscript-copy.copied {
+	opacity: 1;
+}
+.zscript-copy:hover,
+.zscript-copy.copied {
+	color: var(--zs-text);
+}
+@media (hover: none) {
+	.zscript-copy {
+		opacity: 1;
+	}
+}
+@media print {
+	.zscript-copy {
+		display: none;
+	}
+}

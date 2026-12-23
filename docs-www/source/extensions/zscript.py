@@ -119,8 +119,6 @@ def visit_zscript_node_html(translator: SphinxTranslator, node: ZScriptNode) -> 
             html_str = f'<code class="inlinezs pre literal {all_classes}">{html.escape(node.data)}</code>'
         else:
             html_str = f'<pre class="{all_classes}"><code>{html.escape(node.data)}</code></pre>'
-        if with_link:
-            html_str = playground_link(node) + html_str
         # The script must directly follow the code element it highlights.
         html_str += f'''
         <script>
@@ -130,6 +128,11 @@ def visit_zscript_node_html(translator: SphinxTranslator, node: ZScriptNode) -> 
             }}
         </script>
         '''
+        # zscript.js puts the copy button in this div.
+        if not node.inline:
+            html_str = f'<div class="zscript-block">{html_str}</div>'
+        if with_link:
+            html_str = playground_link(node) + html_str
         translator.body.append(html_str)
     else:
         html_str = f'<iframe width=100%% height={node.height} src=https://web.zquestclassic.com/zscript/'
@@ -493,7 +496,7 @@ def setup(app: Sphinx) -> ExtensionMetadata:
 
     return {
         'version': '0.1',
-        'env_version': 2,
+        'env_version': 3,
         'parallel_read_safe': True,
         'parallel_write_safe': True,
     }
