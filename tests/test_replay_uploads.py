@@ -7,7 +7,9 @@
 #   uv run pytest tests/test_replay_uploads.py
 
 import argparse
+import contextlib
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -50,9 +52,14 @@ class TestReplayUploads(unittest.TestCase):
         args = argparse.Namespace(
             update=False,
             assertmode=False,
+            replay=False,
             ci=None,
+            only=None,
+            only_known_good=False,
             refresh_known_good=False,
-            use_pinned_baselines=False,
+            update_known_good=False,
+            update_assert_frames=False,
+            use_local_recordings=False,
             known_good_file=self.work_dir / 'known_good.json',
         )
         vars(args).update(kwargs)
@@ -161,7 +168,7 @@ class TestReplayUploads(unittest.TestCase):
             f'D {21 + gap} B',
         ]
         self.write_original(steps)
-        replay_uploads.init_updated_replay(KEY, None)
+        replay_uploads.init_updated_replay(KEY, None, self.updated_path())
 
         meta, copied = replay_uploads.read_replay(self.updated_path())
         self.assertEqual(copied, ['K 0 1 2', 'D 10 A', 'U 20 A'])
@@ -184,36 +191,13 @@ class TestReplayUploads(unittest.TestCase):
     def test_updated_copy_follows_a_given_pin(self):
         steps = ['K 0 1 2', 'D 10 A', 'U 20 A', 'D 30 B', 'U 40 B']
         self.write_original(steps)
-        self.set_args(update=True)
-        replay_uploads.init_updated_replay(KEY, {'length': 3, 'frames': 20})
-        _, copied = replay_uploads.read_replay(self.updated_path())
+        path = self.updated_path()
+        replay_uploads.init_updated_replay(KEY, {'length': 3, 'frames': 20}, path)
+        _, copied = replay_uploads.read_replay(path)
         self.assertEqual(copied, steps[:3])
 
         with self.assertRaisesRegex(Exception, 'fewer steps'):
-            replay_uploads.init_updated_replay(KEY, {'length': 6, 'frames': 50})
-
-    def test_updated_copy_is_only_recreated_when_updating(self):
-        steps = ['K 0 1 2', 'D 10 A', 'U 20 A', 'D 30 B', 'U 40 B']
-        self.write_original(steps)
-        self.set_args(update=True)
-        replay_uploads.init_updated_replay(KEY, {'length': 3, 'frames': 20})
-        path = self.updated_path()
-
-        # What an update recorded is kept while the pin is the same.
-        recorded = path.read_text('utf-8') + '\nC 20 recorded'
-        path.write_text(recorded, 'utf-8')
-        replay_uploads.init_updated_replay(KEY, {'length': 3, 'frames': 20})
-        self.assertEqual(path.read_text('utf-8'), recorded)
-
-        # Asserting never throws it away.
-        self.set_args(assertmode=True)
-        replay_uploads.init_updated_replay(KEY, None)
-        self.assertEqual(path.read_text('utf-8'), recorded)
-
-        self.set_args(update=True)
-        replay_uploads.init_updated_replay(KEY, None)
-        _, copied = replay_uploads.read_replay(path)
-        self.assertEqual(copied, steps)
+            replay_uploads.init_updated_replay(KEY, {'length': 6, 'frames': 50}, path)
 
     def test_get_shard(self):
         costs = {
@@ -241,8 +225,7 @@ class TestReplayUploads(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay_uploads.get_shard(keys, costs, shard)
 
-    def prepare_known_good(self, known_good: dict) -> tuple[list[str], list[str]]:
-        """Returns the keys that are ready to run, and the baselines downloaded."""
+    def test_prepare_skips_replays_without_their_quest(self):
         qst_path = self.work_dir / 'database.qst'
         qst_path.write_bytes(b'a quest')
         db = SimpleNamespace(
@@ -252,69 +235,226 @@ class TestReplayUploads(unittest.TestCase):
             },
             download=lambda qst_key: qst_path,
         )
-        downloaded = []
-        with (
-            mock.patch.object(replay_uploads, 'db', db),
-            mock.patch.object(
-                replay_uploads, 'download_baseline', lambda sha, path: downloaded.append(sha)
-            ),
-        ):
-            keys = replay_uploads.prepare_known_good_replays(list(known_good), known_good)
-        return keys, downloaded
-
-    def test_prepare_skips_replays_without_their_quest(self):
-        known_good = {
-            f'{QST_IN_DATABASE}/1.zplay': {'baseline': 'sha1'},
+        wanted_keys = [
+            f'{QST_IN_DATABASE}/1.zplay',
             # Not in the database, or no longer the file the replay was made with.
-            'MISSING/1.zplay': {'baseline': 'sha2'},
-            'CHANGED/1.zplay': {'baseline': 'sha3'},
-        }
-        keys, downloaded = self.prepare_known_good(known_good)
+            'MISSING/1.zplay',
+            'CHANGED/1.zplay',
+        ]
+        with mock.patch.object(replay_uploads, 'db', db):
+            keys = replay_uploads.prepare_known_good_replays(wanted_keys)
         self.assertEqual(keys, [f'{QST_IN_DATABASE}/1.zplay'])
-        self.assertEqual(downloaded, ['sha1'])
         copied_qst_path = self.work_dir / QST_IN_DATABASE / f'{QST_IN_DATABASE}.qst'
         self.assertEqual(copied_qst_path.read_bytes(), b'a quest')
 
-    def test_prepare_downloads_the_pinned_baseline(self):
-        key = f'{QST_IN_DATABASE}/1.zplay'
-        known_good = {key: {'baseline': hashlib.sha256(b'the baseline').hexdigest()}}
-        path = self.updated_path(key)
-        path.parent.mkdir(parents=True)
+    # What the bucket has for the known good replay KEY in the tests below, which has
+    # STEPS as its original.
+    BASELINE = 'the baseline'
+    KNOWN_GOOD = {
+        KEY: {
+            'length': 4,
+            'frames': 30,
+            'baseline': hashlib.sha256(BASELINE.encode()).hexdigest(),
+        }
+    }
+    STEPS = ['K 0 1 2', 'D 10 A', 'D 15 k A', 'U 30 A']
 
-        # Already here.
-        path.write_bytes(b'the baseline')
-        self.set_args(ci='ubuntu-22.04_x64')
-        self.assertEqual(self.prepare_known_good(known_good), ([key], []))
+    # Returns the name of the file each replay gets, and the replays whose baseline was
+    # downloaded.
+    def prepare_paths(self, keys=(KEY,), old_pins=(), **kwargs):
+        self.set_args(**kwargs)
+        downloaded = []
 
-        # A local copy that differs is a local update: only replaced when the
-        # run must start from exactly the pinned baseline, or when asked to.
-        path.write_bytes(b'a local update')
-        for kwargs, expect_download in [
-            ({'assertmode': True}, False),
-            ({'update': True}, False),
-            ({'assertmode': True, 'use_pinned_baselines': True}, True),
-            ({'ci': 'ubuntu-22.04_x64'}, True),
-            ({'update': True, 'refresh_known_good': True}, True),
-        ]:
+        def download_baseline(sha, path):
+            self.assertEqual(sha, self.KNOWN_GOOD[KEY]['baseline'])
+            downloaded.append(path.name)
+            path.write_text(self.BASELINE)
+
+        with (
+            mock.patch.object(replay_uploads, 'download_baseline', download_baseline),
+            mock.patch.object(
+                replay_uploads, 'was_pinned_baseline', lambda sha: sha in old_pins
+            ),
+        ):
+            paths = replay_uploads.prepare_replay_paths(list(keys), self.KNOWN_GOOD)
+        return {k: p.name for k, p in paths.items()}, downloaded
+
+    def write_recording(self, path: Path, step: str) -> str:
+        replay_uploads.init_updated_replay(KEY, None, path)
+        path.write_text(path.read_text('utf-8') + f'\n{step}', 'utf-8')
+        return path.read_text('utf-8')
+
+    def test_known_good_replays_use_their_pinned_baseline(self):
+        self.write_original(self.STEPS)
+        path = self.updated_path()
+        local_path = replay_uploads.get_local_path(KEY)
+        old_baseline_sha = hashlib.sha256(b'an old baseline').hexdigest()
+        modes = [
+            {'assertmode': True},
+            {'assertmode': True, 'only_known_good': True},
+            {'assertmode': True, 'use_local_recordings': True},
+            {'assertmode': True, 'only_known_good': True, 'update_assert_frames': True},
+            {'replay': True},
+            {'ci': 'ubuntu-22.04_x64', 'only_known_good': True},
+            {'update': True, 'only_known_good': True, 'refresh_known_good': True},
+            {'update': True, 'update_known_good': True},
+        ]
+        for kwargs in modes:
             with self.subTest(kwargs):
-                self.set_args(**kwargs)
-                _, downloaded = self.prepare_known_good(known_good)
-                self.assertEqual(bool(downloaded), expect_download)
+                expected = {KEY: path.name}
+                path.unlink(missing_ok=True)
+                self.assertEqual(self.prepare_paths(**kwargs), (expected, [path.name]))
+                # Already here.
+                self.assertEqual(self.prepare_paths(**kwargs), (expected, []))
 
-        # Unless that copy is an older baseline (the pin changed since it was
-        # downloaded), which is replaced without being asked to.
-        self.set_args(assertmode=True)
-        with mock.patch.object(replay_uploads, 'was_pinned_baseline', lambda sha: True):
-            _, downloaded = self.prepare_known_good(known_good)
-        self.assertEqual(downloaded, [known_good[key]['baseline']])
+                # A copy made before the replay was known good, or an older baseline.
+                replay_uploads.init_updated_replay(KEY, None, path)
+                self.assertEqual(self.prepare_paths(**kwargs), (expected, [path.name]))
+                path.write_text('an old baseline')
+                self.assertEqual(
+                    self.prepare_paths(old_pins=[old_baseline_sha], **kwargs),
+                    (expected, [path.name]),
+                )
+                self.assertEqual(path.read_text(), self.BASELINE)
+                self.assertFalse(local_path.exists())
+
+    def test_local_recordings_are_used_when_asked_for(self):
+        self.write_original(self.STEPS)
+        path = self.updated_path()
+        local_path = replay_uploads.get_local_path(KEY)
+        recording = self.write_recording(local_path, 'C 30 recorded')
+
+        names, _ = self.prepare_paths(assertmode=True)
+        self.assertEqual(names, {KEY: path.name})
+        names, _ = self.prepare_paths(assertmode=True, use_local_recordings=True)
+        self.assertEqual(names, {KEY: local_path.name})
+        self.assertEqual(local_path.read_text('utf-8'), recording)
+
+    def test_replays_that_are_not_known_good(self):
+        key = f'{QST}/other.zplay'
+        self.write_original(self.STEPS, key=key)
+        local_path = replay_uploads.get_local_path(key)
+        work_path = replay_uploads.get_work_path(key)
+
+        # There is nothing to assert against without a recording.
+        self.assertEqual(self.prepare_paths([key], assertmode=True), ({}, []))
+        self.assertEqual(list(local_path.parent.glob('other-*')), [])
+        self.assertEqual(
+            self.prepare_paths([key], replay=True), ({key: work_path.name}, [])
+        )
+        local_path.write_text('recorded')
+        self.assertEqual(
+            self.prepare_paths([key], assertmode=True), ({key: local_path.name}, [])
+        )
+
+    def test_update_records_into_a_work_file(self):
+        self.write_original(self.STEPS)
+        path = self.updated_path()
+        local_path = replay_uploads.get_local_path(KEY)
+        work_path = replay_uploads.get_work_path(KEY)
+        recording = self.write_recording(local_path, 'C 30 recorded')
+
+        # It starts from the pinned baseline, not from the earlier recording.
+        names, _ = self.prepare_paths(update=True)
+        self.assertEqual(names, {KEY: work_path.name})
+        self.assertEqual(work_path.read_text(), self.BASELINE)
+        self.assertEqual(path.read_text(), self.BASELINE)
+        self.assertEqual(local_path.read_text('utf-8'), recording)
+
+    def test_update_known_good_never_starts_from_a_recording(self):
+        self.write_original(self.STEPS)
+        path = self.updated_path()
+        self.write_recording(path, 'C 30 recorded')
+        self.prepare_paths(update=True, update_known_good=True)
+        self.assertEqual(path.read_text(), self.BASELINE)
+
+        # More of it was uploaded, so it is made anew.
+        steps = [*self.STEPS, 'D 40 B']
+        self.write_original(steps)
+        self.write_recording(path, 'C 40 recorded')
+        _, downloaded = self.prepare_paths(update=True, update_known_good=True)
+        self.assertEqual(downloaded, [])
+        _, copied = replay_uploads.read_replay(path)
+        self.assertEqual(copied, replay_uploads.strip_raw_key_steps(steps))
+
+    def test_old_local_recording_is_moved(self):
+        self.write_original(self.STEPS)
+        path = self.updated_path()
+        local_path = replay_uploads.get_local_path(KEY)
+        recording = self.write_recording(path, 'C 30 recorded')
+        names, _ = self.prepare_paths(assertmode=True)
+        self.assertEqual(names, {KEY: path.name})
+        self.assertEqual(path.read_text(), self.BASELINE)
+        self.assertEqual(local_path.read_text('utf-8'), recording)
+
+        # Without the original there is no telling, so it is kept too.
+        local_path.unlink()
+        replay_uploads.init_updated_replay(KEY, None, path)
+        replay_uploads.get_replay_path(KEY).unlink()
+        self.prepare_paths(assertmode=True, only_known_good=True)
+        self.assertTrue(local_path.exists())
+
+    def test_run_replays(self):
+        good, bad = KEY, f'{QST}/bad.zplay'
+        for key in (good, bad):
+            self.write_original(self.STEPS, key=key)
+        replay_uploads.args.known_good_file.write_text('{}')
+        good_local, bad_local = (replay_uploads.get_local_path(k) for k in (good, bad))
+        bad_local.write_text('recorded before')
+
+        def run(run_args, *_):
+            paths = [a for a in run_args if isinstance(a, Path)]
+            runs = [
+                SimpleNamespace(path=str(p), success=not p.name.startswith('bad'))
+                for p in paths
+            ]
+            return SimpleNamespace(runs=[runs])
+
+        self.set_args(
+            update=True,
+            jit=None,
+            optimize_zasm=None,
+            build_folder=None,
+            extra_args=None,
+            shard=None,
+        )
+        output = io.StringIO()
+        with (
+            mock.patch.object(
+                replay_uploads, 'replays_dir', self.work_dir.resolve()
+            ),
+            mock.patch.object(
+                replay_uploads, 'prepare_and_get_replay_keys', lambda: [good, bad]
+            ),
+            mock.patch.object(replay_uploads, 'run_replays_process', run),
+            mock.patch.object(
+                replay_uploads, 'print_failing_replays', lambda header, paths: None
+            ),
+            contextlib.redirect_stdout(output),
+        ):
+            replay_uploads.run_replays()
+            # Only an update that passes replaces a recording.
+            self.assertEqual(
+                replay_uploads.read_replay(good_local)[1], ['K 0 1 2', 'D 10 A', 'U 30 A']
+            )
+            self.assertFalse(replay_uploads.get_work_path(good).exists())
+            self.assertEqual(bad_local.read_text(), 'recorded before')
+
+            # What was asserted against is said again after the run.
+            vars(replay_uploads.args).update(update=False, assertmode=True)
+            with self.assertRaises(SystemExit):
+                replay_uploads.run_replays()
+        self.assertEqual(
+            output.getvalue().count('Using 0 pinned baselines and 2 local recordings'), 2
+        )
 
     def test_restore_previous_pin(self):
         steps = ['K 0 1 2', 'D 10 A', 'U 20 A', 'D 30 B']
         self.write_original(steps)
         self.set_args(update=True)
         # The whole replay was tried, and failed to update.
-        replay_uploads.init_updated_replay(KEY, None)
         path = self.updated_path()
+        replay_uploads.init_updated_replay(KEY, None, path)
 
         def download_baseline(sha, path):
             path.write_text(f'baseline {sha}')
@@ -341,7 +481,7 @@ class TestReplayUploads(unittest.TestCase):
         paths = []
         for key in keys:
             self.write_original(['K 0 1 2', 'D 10 A'], key=key)
-            replay_uploads.init_updated_replay(key, None)
+            replay_uploads.init_updated_replay(key, None, self.updated_path(key))
             paths.append(self.updated_path(key))
         good_paths = {self.updated_path(key) for key in good_keys}
 

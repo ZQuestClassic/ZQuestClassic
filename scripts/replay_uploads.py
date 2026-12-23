@@ -1,12 +1,19 @@
 # Runs the replays that players uploaded via the replay upload service, as extra
 # validation on top of the test suite's own replays.
 #
-# The originals are never modified: each is copied to
-# `.tmp/replay_uploads/<qst hash>/<id>-updated-main.zplay`, and that copy is what gets
-# updated and asserted. The copies known to update and assert cleanly are the "known
-# good" replays, which CI asserts. scripts/replay_uploads_known_good_replays.json lists
-# them, and pins each one to its baseline: the updated copy it was validated with, by
-# sha256. The baselines are in a bucket of their own, as `<sha256>.zplay.xz`.
+# The originals are never modified, only copies of them. The replays known to update and
+# assert cleanly are the "known good" replays, which CI asserts.
+# scripts/replay_uploads_known_good_replays.json lists them, and pins each one to its
+# baseline: the updated copy it was validated with, by sha256. The baselines are in a
+# bucket of their own, as `<sha256>.zplay.xz`.
+#
+# In `.tmp/replay_uploads/<qst hash>/`:
+#   <id>.zplay               the original
+#   <id>-updated-main.zplay  the pinned baseline of a known good replay. A file here that
+#                            isn't the pinned baseline is replaced with it before it is used
+#   <id>-local-main.zplay    your own recording, made by --update
+#   <id>-work-main.zplay     what --update records into. It replaces your recording only if
+#                            the update passes
 #
 # Credentials go in `~/.aws/credentials` (ask Connor for a personal key):
 #   [zc-replays]                 reads the originals. Needed to list them, and for
@@ -26,19 +33,21 @@
 #   uv run python scripts/replay_uploads.py --assert --only_known_good
 #
 # The baselines are recorded on Linux x64, and a few replays draw slightly differently
-# elsewhere. To rule that out, record your own on the commit before your change with
-# the command below, then build your change and assert as above. Your recorded copies
-# are asserted in place of the baselines (with a warning), and --use_pinned_baselines
-# switches back. A local copy that is merely an older baseline, left from before
-# it was re-pinned, is replaced with the pinned one without asking:
+# elsewhere. To rule that out, record your own on the commit before your change, then
+# build your change and assert against your recordings:
 #
 #   uv run python scripts/replay_uploads.py --update --only_known_good
+#   uv run python scripts/replay_uploads.py --assert --only_known_good --use_local_recordings
 #
-# Update the local copy of every uploaded replay, known good or not. Many fail, for
-# reasons nobody has looked into. --update accepts any graphical change, and fails
-# only on a change of behavior (ex: an rng desync). The copies of replays that aren't
-# known good are made anew from the originals each time, so each one is checked
-# against what the player recorded:
+# Without --use_local_recordings, known good replays are always asserted against their
+# pinned baselines. The other replays only have your recordings, so a plain --assert
+# uses those, and skips the replays without one.
+#
+# Update every uploaded replay, known good or not. Many fail, for reasons nobody has
+# looked into. --update accepts any graphical change, and fails only on a change of
+# behavior (ex: an rng desync). It starts from the pinned baseline of a known good
+# replay, and from the original of any other, so each one is checked against what the
+# player recorded:
 #
 #   uv run python scripts/replay_uploads.py --update
 #
@@ -48,7 +57,7 @@
 # scripts/replay_rng_diff.py command to compare a 2.55 build against yours instead:
 #
 #   uv run python scripts/replay_uploads.py --debug <qst hash>/<id>.zplay
-#   uv run python tests/run_replay_tests.py $PWD/.tmp/replay_uploads/<qst hash>/<id>-updated-main.zplay --show
+#   uv run python tests/run_replay_tests.py $PWD/.tmp/replay_uploads/<qst hash>/<id>-work-main.zplay --show
 #
 # The exit code is non-zero if any replay fails under --assert, or under --update with
 # --only_known_good. A plain --update over every replay expects failures and exits 0.
@@ -148,17 +157,19 @@ from replays import ReplayTestResults
 channel = 'main'
 updated_suffx = f'-updated-{channel}.zplay'
 updated_suffix_no_ext = f'-updated-{channel}'
+local_suffix = f'-local-{channel}.zplay'
+work_suffix = f'-work-{channel}.zplay'
 # What code each replay covers, as last measured with --coverage_build_folder.
 coverage_file = root_dir / '.tmp/replay_uploads_coverage.zip'
 
 parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 parser.add_argument(
-    '--update', action='store_true', help='Update all the local replay copies'
+    '--update', action='store_true', help='Record all the replays with your build'
 )
 parser.add_argument(
     '--assert',
     action='store_true',
-    help='Assert all the local replay copies',
+    help='Assert the known good replays against their pinned baselines, and the others against your own recordings',
     dest='assertmode',
 )
 parser.add_argument(
@@ -197,9 +208,9 @@ parser.add_argument(
     help='Only this replay (ex: <qst hash>/<id>.zplay); repeat for several. With --refresh_known_good, the other known good replays keep their pins',
 )
 parser.add_argument(
-    '--use_pinned_baselines',
+    '--use_local_recordings',
     action='store_true',
-    help='Replace any local copy of a known good replay that differs from its pinned baseline, even one recorded locally with --update (a stale download of an older baseline is always replaced)',
+    help='Use your own recording (made by --update) of each known good replay that has one, instead of its pinned baseline',
 )
 parser.add_argument(
     '--known_good_file',
@@ -340,25 +351,6 @@ def prepare_and_get_replay_keys():
         if not copied_qst_path.exists():
             shutil.copyfile(qst_path, copied_qst_path)
 
-    # A known good replay starts from its pinned baseline, unless more of it
-    # was uploaded since. Made anew from the original it would differ from the
-    # baseline in when and with what version it was updated, if in nothing
-    # else, and so get a new baseline with every update of the list.
-    known_good = get_known_good_replays()
-    for key in original_keys:
-        pin = known_good.get(key)
-        updated_path = get_replay_path(get_updated_key(key))
-        if pin and not updated_path.exists():
-            if get_replay_pin(key) == {'length': pin['length'], 'frames': pin['frames']}:
-                print(f'downloading baseline: {key}')
-                download_baseline(pin['baseline'], updated_path)
-        # Any other replay is made anew from the original for every update, as it is in
-        # CI. Updating the copy left by an earlier update would check it against
-        # whatever build last updated it, which may have played it differently than
-        # the player did. With --only, the copies of the other replays are left alone.
-        recreate = args.update and not pin and (not args.only or key in args.only)
-        init_updated_replay(key, None, recreate=bool(recreate))
-
     return original_keys
 
 
@@ -498,6 +490,18 @@ def get_updated_key(key: str):
     return key.replace('.zplay', updated_suffx)
 
 
+def get_updated_path(key: str) -> Path:
+    return get_replay_path(get_updated_key(key))
+
+
+def get_local_path(key: str) -> Path:
+    return get_replay_path(key.replace('.zplay', local_suffix))
+
+
+def get_work_path(key: str) -> Path:
+    return get_replay_path(key.replace('.zplay', work_suffix))
+
+
 def read_updated_replay_pin(path: Path) -> dict | None:
     meta = read_replay_meta(path)
     if 'replay_upload_length' not in meta:
@@ -609,46 +613,16 @@ def download_baseline(sha: str, path: Path):
     path.write_bytes(data)
 
 
-# Creates the local copy of an uploaded replay that gets updated / asserted.
+# Makes a copy of an uploaded replay from the original, to update.
 #
 # If `pin` is given, only that much of the uploaded replay is used. Replays are
 # append-only (the api server rejects any re-upload that changes existing steps),
 # so a pin always recreates exactly the replay that was previously validated, no
 # matter how much has been uploaded since. Without a pin, the whole replay is used.
-#
-# Otherwise the copy is only recreated (discarding local update results) when what
-# it was made from changes, and only in --update mode. Recreating it otherwise would
-# make --assert fail for reasons unrelated to the build being tested. --update passes
-# `recreate` for replays that aren't known good, which are always made anew.
-def init_updated_replay(
-    key: str, pin: dict | None, recreate=False, updated_replay_path: Path = None
-):
-    """Makes the local copy of an uploaded replay from the original, unless it is already
-    made from the same part of it. With recreate, makes it anew regardless."""
+def init_updated_replay(key: str, pin: dict | None, updated_replay_path: Path):
     original_replay_path = get_replay_path(key)
-    if updated_replay_path is None:
-        updated_replay_path = original_replay_path.with_name(
-            original_replay_path.name.replace('.zplay', updated_suffx)
-        )
-
     if not pin:
         pin = get_replay_pin(key)
-    expected_pin = {'length': pin['length'], 'frames': pin['frames']}
-    rel_path = updated_replay_path.relative_to(replays_dir)
-
-    if updated_replay_path.exists() and not recreate:
-        current_pin = read_updated_replay_pin(updated_replay_path)
-        if current_pin == expected_pin:
-            return
-
-        if not args.update:
-            if args.assertmode:
-                print(
-                    f'warning: {rel_path} was made from {current_pin}, not {expected_pin} (run with --update to recreate)'
-                )
-            return
-
-        print(f'recreating: {rel_path} ({current_pin} -> {expected_pin})')
 
     meta, steps = read_replay(original_replay_path)
     if len(steps) < pin['length']:
@@ -674,6 +648,98 @@ def init_updated_replay(
     updated_replay_path.write_text('\n'.join(new_lines), 'utf-8')
 
 
+# Whether the file is just what init_updated_replay makes: a copy of the original that
+# no update has recorded anything into.
+def is_unrecorded_copy(key: str, path: Path) -> bool:
+    original_path = get_replay_path(key)
+    pin = read_updated_replay_pin(path)
+    if not pin or not original_path.exists():
+        return False
+    _, steps = read_replay(path)
+    _, original_steps = read_replay(original_path)
+    return strip_raw_key_steps(steps) == strip_raw_key_steps(
+        original_steps[: pin['length']]
+    )
+
+
+# --update used to record into the file that is now only for the pinned baseline. Moves
+# such a recording to where they go now, unless there is a newer one there.
+def move_old_local_recording(key: str):
+    path = get_updated_path(key)
+    local_path = get_local_path(key)
+    if not path.exists() or local_path.exists():
+        return
+    if is_unrecorded_copy(key, path) or was_pinned_baseline(baseline_sha(path)):
+        return
+    path.rename(local_path)
+    print(
+        f'{path.relative_to(replays_dir)} is not a pinned baseline, so it was moved to {local_path.name} (use it with --use_local_recordings)'
+    )
+
+
+def ensure_pinned_baseline(key: str, pin: dict):
+    path = get_updated_path(key)
+    if path.exists():
+        if baseline_sha(path) == pin['baseline']:
+            return
+        move_old_local_recording(key)
+    print(f'downloading baseline: {key}')
+    download_baseline(pin['baseline'], path)
+
+
+# Gets the file to run for each replay (see the header for what the files are). A
+# replay with nothing to assert against is left out.
+def prepare_replay_paths(keys: list[str], known_good: dict) -> dict[str, Path]:
+    paths = {}
+    for key in keys:
+        pin = known_good.get(key)
+
+        if args.update_known_good or args.refresh_known_good:
+            # These make the baselines, so they record right into them. Made anew from
+            # the original, a replay would differ from its baseline in when and with
+            # what version it was updated, if in nothing else, and so get a new baseline
+            # with every update of the list. So that is only for a new replay, or one
+            # that more was uploaded of.
+            if pin and (
+                args.only_known_good
+                or get_replay_pin(key)
+                == {'length': pin['length'], 'frames': pin['frames']}
+            ):
+                ensure_pinned_baseline(key, pin)
+            else:
+                move_old_local_recording(key)
+                init_updated_replay(key, None, get_updated_path(key))
+            paths[key] = get_updated_path(key)
+            continue
+
+        if pin:
+            ensure_pinned_baseline(key, pin)
+        else:
+            move_old_local_recording(key)
+
+        if args.update:
+            # Never from an earlier recording: that would check the replay against
+            # whatever build made it, which may have played it differently than the
+            # player did.
+            paths[key] = get_work_path(key)
+            if pin:
+                shutil.copyfile(get_updated_path(key), paths[key])
+            else:
+                init_updated_replay(key, None, paths[key])
+        elif pin and not args.use_local_recordings:
+            paths[key] = get_updated_path(key)
+        elif get_local_path(key).exists():
+            paths[key] = get_local_path(key)
+        elif pin:
+            paths[key] = get_updated_path(key)
+        elif args.replay:
+            # Nothing is asserted, so a copy of the original will do.
+            paths[key] = get_work_path(key)
+            init_updated_replay(key, None, paths[key])
+
+    return paths
+
+
 # Puts back the copy of a known good replay that was validated before, after the
 # rest of what was uploaded failed to update. That is its pinned baseline, not a
 # new copy of that much of the original: a new copy differs from the baseline in
@@ -687,7 +753,7 @@ def restore_previous_pin(key: str, pin: dict, updated_replay_path: Path):
         init_updated_replay(
             key,
             {'length': pin['length'], 'frames': pin['frames']},
-            updated_replay_path=updated_replay_path,
+            updated_replay_path,
         )
 
 
@@ -803,9 +869,9 @@ def run_replays():
     else:
         mode = 'assert'
 
-    known_good = get_known_good_replays() if args.only_known_good else {}
+    known_good = get_known_good_replays()
     assert_frames = {}
-    if known_good and args.only:
+    if args.only_known_good and args.only:
         unknown = [k for k in args.only if k not in known_good]
         if unknown:
             print(f'Not known good replays: {", ".join(unknown)}')
@@ -828,7 +894,7 @@ def run_replays():
                 for key in wanted_keys
             }
             wanted_keys = get_shard(wanted_keys, costs, args.shard)
-        original_keys = prepare_known_good_replays(wanted_keys, known_good)
+        original_keys = prepare_known_good_replays(wanted_keys)
         # A known good replay whose quest went missing from the database would
         # otherwise drop out of CI, or of a refresh, without anyone noticing.
         if (args.ci or args.refresh_known_good) and len(original_keys) < len(
@@ -848,8 +914,20 @@ def run_replays():
         original_keys = [key for key in original_keys if key not in exclude_keys]
         if args.only:
             original_keys = [k for k in original_keys if k in args.only]
-    updated_keys = [get_updated_key(key) for key in original_keys]
-    updated_paths = [get_replay_path(key) for key in updated_keys]
+
+    num_wanted = len(original_keys)
+    paths_by_key = prepare_replay_paths(original_keys, known_good)
+    original_keys = list(paths_by_key)
+    updated_paths = list(paths_by_key.values())
+    summary = None
+    if mode != 'update':
+        num_local = sum(1 for p in updated_paths if p.name.endswith(local_suffix))
+        num_pinned = sum(1 for p in updated_paths if p.name.endswith(updated_suffx))
+        summary = f'Using {num_pinned} pinned baselines and {num_local} local recordings'
+        num_skipped = num_wanted - len(original_keys)
+        if num_skipped:
+            summary += f' (skipped {num_skipped} replays that have neither)'
+        print(summary, flush=True)
 
     if args.update_assert_frames:
         write_assert_frames(measure_coverage(original_keys, updated_paths), known_good)
@@ -873,9 +951,10 @@ def run_replays():
     if args.extra_args:
         run_args.append(f'--extra_args={args.extra_args}')
     # No effect on a replay that runs in full.
-    for key, updated_key in zip(original_keys, updated_keys):
+    for key, path in paths_by_key.items():
         if assert_frames.get(key):
-            run_args.append(f'--frame={updated_key}={assert_frames[key]}')
+            name = path.relative_to(replays_dir).as_posix()
+            run_args.append(f'--frame={name}={assert_frames[key]}')
     # With no paths, run_replay_tests.py would run every replay in replays_dir instead.
     if not updated_paths:
         print('No replays to run')
@@ -925,10 +1004,22 @@ def run_replays():
 
     # A replay that did not run at all is a failure too.
     failing_paths = [p for p in updated_paths if not outcomes.get(p)]
+    if args.update and not (args.update_known_good or args.refresh_known_good):
+        num_recorded = 0
+        for key, path in paths_by_key.items():
+            if outcomes.get(path):
+                path.replace(get_local_path(key))
+                num_recorded += 1
+        print(
+            f'Saved {num_recorded} local recordings (to assert against them, use `--assert --use_local_recordings`)'
+        )
     print_failing_replays(
         'These replays failed (to debug, use `--debug replay/path.zplay`):',
         failing_paths,
     )
+    # Again, as the output of the run is long.
+    if summary:
+        print(summary)
 
     if args.update_known_good or args.refresh_known_good:
         passed_paths = [p for p in updated_paths if outcomes.get(p)]
@@ -1060,19 +1151,16 @@ def get_passed_paths(test_results: ReplayTestResults) -> set[Path]:
     return {p for p, success in get_run_outcomes(test_results).items() if success}
 
 
-# Gets just what asserting the known good replays needs: each one's pinned
-# baseline, and its qst. Unlike prepare_and_get_replay_keys, this never lists
-# or downloads the originals (there is nothing to assert in them), and takes
-# only the qst from the quest's release (not its music etc). Returns the keys
-# of the replays that are ready to run.
-def prepare_known_good_replays(wanted_keys: list[str], known_good: dict) -> list[str]:
+# Gets the qst of each of these known good replays. Unlike prepare_and_get_replay_keys,
+# this never lists or downloads the originals (there is nothing to assert in them),
+# and takes only the qst from the quest's release (not its music etc). Returns the
+# keys of the replays that have their qst.
+def prepare_known_good_replays(wanted_keys: list[str]) -> list[str]:
     qst_keys_by_hash = db.get_qst_keys_by_hash()
 
     keys = []
     unavailable_qst_hashes = set()
     for key in wanted_keys:
-        pin = known_good[key]
-
         qst_hash = key.split('/')[0]
         if qst_hash in unavailable_qst_hashes:
             continue
@@ -1092,35 +1180,6 @@ def prepare_known_good_replays(wanted_keys: list[str], known_good: dict) -> list
             copied_qst_path.parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(qst_path, copied_qst_path)
 
-        updated_path = get_replay_path(get_updated_key(key))
-        if not updated_path.exists():
-            download = True
-        elif baseline_sha(updated_path) == pin['baseline']:
-            download = False
-        elif args.ci or args.refresh_known_good:
-            # Both must start from exactly the pinned baseline, whatever a local
-            # --update left here.
-            download = True
-        elif args.update:
-            # About to be re-recorded anyway.
-            download = False
-        elif was_pinned_baseline(baseline_sha(updated_path)):
-            # Just a download of a different pin (the pin changed since, or
-            # another commit is checked out). Nothing is lost by replacing
-            # it: every baseline stays in the bucket.
-            download = True
-        else:
-            # A local copy that was never a baseline is probably a local
-            # --update, kept for the --assert that follows it (see the top
-            # of this file).
-            download = args.use_pinned_baselines
-            if not download and args.assertmode:
-                print(
-                    f'warning: {key} is not the pinned baseline, probably from a local --update (run with --use_pinned_baselines to restore it)'
-                )
-        if download:
-            print(f'downloading baseline: {key}')
-            download_baseline(pin['baseline'], updated_path)
         keys.append(key)
 
     return keys
@@ -1349,7 +1408,9 @@ def debug_replay(replay_path: Path):
         except ValueError:
             print(f'{replay_path} is not in {replays_dir}')
             sys.exit(1)
-    key = replay_path.as_posix().replace(updated_suffx, '.zplay')
+    key = replay_path.as_posix()
+    for suffix in (updated_suffx, local_suffix, work_suffix):
+        key = key.replace(suffix, '.zplay')
     original_path = get_replay_path(key)
     if not original_path.exists():
         print(
@@ -1369,7 +1430,7 @@ def debug_replay(replay_path: Path):
 
     def reset_tmp():
         # Made from the original, as an update is (see init_updated_replay).
-        init_updated_replay(key, None, recreate=True, updated_replay_path=tmp_path)
+        init_updated_replay(key, None, tmp_path)
 
     # Same as --update: the baseline is made without the JIT or optimizer.
     update_args = ['--update', '--no-jit', '--no-optimize-zasm']
@@ -1540,6 +1601,10 @@ def main():
         parser.error(
             '--coverage_build_folder goes with --update_assert_frames or --update_known_good'
         )
+    if args.use_local_recordings and (
+        args.update or args.ci or args.update_assert_frames
+    ):
+        parser.error('--use_local_recordings goes with --assert or --replay')
     db = database.Database()
 
     if args.coverage:

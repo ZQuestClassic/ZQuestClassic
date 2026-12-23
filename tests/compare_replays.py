@@ -345,7 +345,9 @@ def add_rng_diff_commands(test_runs: list[ReplayTestResults]):
                 continue
             if graphical and not run.rng_desync:
                 continue
-            if run.name.endswith('-updated-main.zplay'):
+            if run.name.endswith(
+                ('-updated-main.zplay', '-local-main.zplay', '-work-main.zplay')
+            ):
                 replay_path = f'.tmp/replay_uploads/{run.name}'
             else:
                 replay_path = f'tests/replays/{run.name}'
