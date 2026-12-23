@@ -65,13 +65,13 @@ if(WANT_VENDORED_LIBPNG)
 		libpng/src/pngwtran.c
 		libpng/src/pngwutil.c
 	)
-	if(CMAKE_SYSTEM_PROCESSOR MATCHES "(x86)|(X86)|(amd64)|(AMD64)")
+	if(ZC_TARGET_PROCESSOR MATCHES "(x86)|(X86)|(amd64)|(AMD64)")
 		target_sources(png PRIVATE
 			libpng/src/intel/intel_init.c
 			libpng/src/intel/filter_sse2_intrinsics.c
 		)
 		target_compile_definitions(png PUBLIC PNG_INTEL_SSE)
-	elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|ARM|aarch64|AARCH64)")
+	elseif(ZC_TARGET_PROCESSOR MATCHES "^(arm|ARM|aarch64|AARCH64)")
 		target_sources(png PRIVATE
 			libpng/src/arm/arm_init.c
 			libpng/src/arm/filter_neon_intrinsics.c
@@ -79,7 +79,7 @@ if(WANT_VENDORED_LIBPNG)
 		)
 		target_compile_definitions(png PRIVATE PNG_ARM_NEON)
 	else()
-		message(FATAL_ERROR "Unsupported processor: ${CMAKE_SYSTEM_PROCESSOR}")
+		message(FATAL_ERROR "Unsupported processor: ${ZC_TARGET_PROCESSOR}")
 	endif()
 	target_include_directories(png PUBLIC
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/libpng/src>

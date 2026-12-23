@@ -376,6 +376,15 @@ if(CMAKE_C_COMPILER_ID MATCHES "Clang" OR CMAKE_C_COMPILER_ID STREQUAL "GNU")
 	add_compile_options("$<$<COMPILE_LANGUAGE:C>:-ffp-contract=off>")
 endif()
 
+# The processor being targeted. CMAKE_SYSTEM_PROCESSOR reports the host when
+# CMAKE_OSX_ARCHITECTURES is used to cross-compile on macs (e.g. building for
+# x86_64 from an arm64 mac to run under Rosetta), so prefer that when set.
+if(APPLE AND CMAKE_OSX_ARCHITECTURES)
+	set(ZC_TARGET_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}")
+else()
+	set(ZC_TARGET_PROCESSOR "${CMAKE_SYSTEM_PROCESSOR}")
+endif()
+
 add_subdirectory(third_party)
 
 # These are primarily for allegro, to ensure it prefers vendored library headers over system headers.
@@ -542,7 +551,13 @@ set(WANT_DUMB ON CACHE BOOL "" FORCE)
 set(WANT_FLAC OFF CACHE BOOL "" FORCE)
 set(WANT_VIDEO OFF CACHE BOOL "" FORCE)
 set(WANT_MEMFILE ON CACHE BOOL "" FORCE)
-set(WANT_ALLOW_SSE "sse3" CACHE STRING "" FORCE)
+# Allegro only checks the host processor before adding this flag, which is wrong
+# when building for arm64 on an Intel mac.
+if(ZC_TARGET_PROCESSOR MATCHES "^(arm|ARM|aarch64|AARCH64)")
+	set(WANT_ALLOW_SSE "off" CACHE STRING "" FORCE)
+else()
+	set(WANT_ALLOW_SSE "sse3" CACHE STRING "" FORCE)
+endif()
 FetchContent_MakeAvailable(allegro5)
 # Allegro 5 CMakeLists sets CMAKE_CONFIGURATION_TYPES in a way that doesn't work for us,
 # so set it back to our value.
@@ -744,15 +759,6 @@ if(MSVC)
 	add_compile_options("$<$<COMPILE_LANGUAGE:C,CXX>:/d1trimfile:$(SolutionDir)>")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 	add_compile_options(-fmacro-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.)
-endif()
-
-# The processor being targeted. CMAKE_SYSTEM_PROCESSOR reports the host when
-# CMAKE_OSX_ARCHITECTURES is used to cross-compile on macs (e.g. building for
-# x86_64 from an arm64 mac to run under Rosetta), so prefer that when set.
-if(APPLE AND CMAKE_OSX_ARCHITECTURES)
-	set(ZC_TARGET_PROCESSOR "${CMAKE_OSX_ARCHITECTURES}")
-else()
-	set(ZC_TARGET_PROCESSOR "${CMAKE_SYSTEM_PROCESSOR}")
 endif()
 
 # Universal (multi-arch) mac binaries are not supported: every decision below
