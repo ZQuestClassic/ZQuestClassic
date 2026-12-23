@@ -7679,9 +7679,6 @@ void FFScript::do_adjustsfxvolume(const bool v)
 		FFCore.usr_sfx_volume = vbound(perc, 0, 10000 * 100);
 	}
 }
-	
-
-
 
 bool FFScript::can_change_music_within_region()
 {

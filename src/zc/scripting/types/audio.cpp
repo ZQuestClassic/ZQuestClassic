@@ -222,6 +222,28 @@ void do_sfx(const bool v)
 	sfx(ID);
 }
 
+static void do_sound_op(const bool v, void (*op)(int32_t))
+{
+	int32_t ID = SH::get_arg(sarg1, v) / 10000;
+	if (BC::checkSFXID(ID) == SH::_NoError)
+		op(ID);
+}
+
+void do_end_sound(const bool v)
+{
+	do_sound_op(v, stop_sfx);
+}
+
+void do_pause_sound(const bool v)
+{
+	do_sound_op(v, pause_sfx);
+}
+
+void do_resume_sound(const bool v)
+{
+	do_sound_op(v, resume_sfx);
+}
+
 void do_sfx_ex(const bool restart)
 {
 	int32_t ID = SH::read_stack(ri->sp + 4) / 10000;
@@ -361,27 +383,27 @@ std::optional<int32_t> audio_run_command(word command)
 			break;
 
 		case ENDSOUNDR:
-			stop_sfx(false);
+			do_end_sound(false);
 			break;
 
 		case ENDSOUNDV:
-			stop_sfx(true);
+			do_end_sound(true);
 			break;
 
 		case PAUSESOUNDR:
-			pause_sfx(false);
+			do_pause_sound(false);
 			break;
 
 		case PAUSESOUNDV:
-			pause_sfx(true);
+			do_pause_sound(true);
 			break;
 
 		case RESUMESOUNDR:
-			resume_sfx(false);
+			do_resume_sound(false);
 			break;
 
 		case RESUMESOUNDV:
-			resume_sfx(true);
+			do_resume_sound(true);
 			break;
 
 		case PAUSESFX:
