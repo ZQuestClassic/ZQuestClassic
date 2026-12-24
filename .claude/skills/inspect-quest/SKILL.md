@@ -1,6 +1,6 @@
 ---
 name: inspect-quest
-description: Inspecting the data inside a quest file (.qst) with zplayer's dump and render commands - -dump-screen, -dump-region, -dump-dmaps, -dump-strings, -dump-qrs, -render-screen. Use to answer questions about a quest's screens (combos, flags, FFCs, warps, walkability, secrets, combo triggers), to find where a script is placed, to draw a screen, to check a route with a test-mode replay, or to diff the quest rules of two quest files for a compat bug report.
+description: Inspecting the data inside a quest file (.qst) with zplayer's dump and render commands - -dump-screen, -dump-region, -dump-dmaps, -dump-items, -dump-strings, -dump-qrs, -render-screen. Use to answer questions about a quest's screens (combos, flags, FFCs, warps, walkability, secrets, combo triggers), to find where a script is placed, to draw a screen, to check a route with a test-mode replay, or to diff the quest rules of two quest files for a compat bug report.
 ---
 
 # Inspecting quest data
@@ -77,6 +77,20 @@ which is how to find the dmap to start a test-mode replay on for a given map.
 
 `-dump-strings <qst>` prints every string as a line of JSON (`index`, `next`, `text` with
 its SCCs), for finding what a sign or NPC says from the string number in its script's InitD.
+
+`-dump-items <qst>` prints every item as a line of JSON: its type, level, power, flags,
+attributes, costs, what picking it up gives, and its action, pickup, sprite and weapon
+scripts by name with their InitD. Fields that are unset are left out. It is long (often
+over 60 KB), so filter it, by number or by name:
+
+```bash
+zplayer -headless -dump-items quest.qst | jq -c 'select(.index == 61)'
+zplayer -headless -dump-items quest.qst | jq -c 'select(.name | test("frost"; "i"))'
+```
+
+InitD values are as stored, so times 10000 for a number. `flag1` to `flag15` and the
+attributes mean something different for each item type; they are `Flags[]` and
+`Attributes[]` in ZScript, which count from 0 (`flag1` is `Flags[0]`).
 
 `-render-screen <qst> <map> <screen> <out.png>` draws the screen's layers and FFCs as the
 game would on entry (dungeon doors in place, nothing that only the Lens of Truth shows),

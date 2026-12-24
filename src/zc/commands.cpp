@@ -231,6 +231,13 @@ void zplayer_handle_commands()
 		do_dump_region_command(path.c_str(), map, screen);
 	}
 
+	int dump_items_arg = zapp_check_switch("-dump-items", {"qst"});
+	if (dump_items_arg > 0)
+	{
+		std::string path = zapp_get_arg_string(dump_items_arg + 1);
+		do_dump_items_command(path.c_str());
+	}
+
 	int dump_strings_arg = zapp_check_switch("-dump-strings", {"qst"});
 	if (dump_strings_arg > 0)
 	{

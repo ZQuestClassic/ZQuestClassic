@@ -113,7 +113,7 @@ so that old quests and replays keep working.
 ## Inspecting quest data
 
 `zplayer` has commands that dump quest data as text (`-dump-screen`, `-dump-region`,
-`-dump-dmaps`, `-dump-strings`, `-dump-qrs`), and one that draws a screen
+`-dump-dmaps`, `-dump-items`, `-dump-strings`, `-dump-qrs`), and one that draws a screen
 (`-render-screen`). Before using them, or when a question is about what is in a quest
 (a screen's combos, warps, walkability, secrets, triggers, strings, quest rules), read
 `.claude/skills/inspect-quest/SKILL.md`.

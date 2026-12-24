@@ -9,6 +9,7 @@
 #include "core/qst.h"
 #include "core/trigger_graph.h"
 #include "ffc.h"
+#include "items.h"
 #include "core/misctypes.h"
 #include "zc/zc_sys.h"
 #include "zc/zasm_utils.h"
@@ -1365,6 +1366,111 @@ void do_dump_region_command(const char* quest_path, int map, int screen)
 	j["trigger_graph"] = trigger_graph_json(build_trigger_graph(region));
 
 	printf("%s\n", j.dump(2).c_str());
+	zapp_exit(0);
+}
+
+static json item_flag_names(uint32_t flags)
+{
+	// The numbered ones mean something different for each item type; they are Flags[] in ZScript,
+	// which counts from 0.
+	static const char* names[] = {
+		"gamedata", "edible", "combine", "downgrade", "flag1", "flag2", "keep_old", "rupee_magic",
+		"unused", "gain_old", "flag3", "flag4", "flag5", "flag6", "flag7", "flag8", "flag9",
+		"flag10", "flag11", "flag12", "flag13", "flag14", "flag15", "passive_script",
+		"validate_only", "sideswim_disabled", "bunny_enabled", "validate_only_2", "jinx_immune",
+		"flip_jinx", "burning_sprites",
+	};
+
+	json j = json::array();
+	for (size_t i = 0; i < std::size(names); i++)
+		if (flags & (1u << i))
+			j.push_back(names[i]);
+	return j;
+}
+
+void do_dump_items_command(const char* quest_path)
+{
+	load_quest_for_inspection(quest_path);
+
+	// One line per item, as JSON. Fields that are unset are left out, to keep the lines short.
+	for (int i = 0; i < MAXITEMS; i++)
+	{
+		const itemdata& itm = itemsbuf[i];
+		nlohmann::ordered_json j = {{"index", i}, {"name", itm.name}};
+		size_t identity_fields = j.size();
+
+		auto add = [&](const char* key, int value, int unset = 0)
+		{
+			if (value != unset)
+				j[key] = value;
+		};
+		auto add_script = [&](const char* key, const script_config& config, std::string name)
+		{
+			if (config.script)
+				j[key] = {{"script", config.script}, {"script_name", name}, {"initd", config.run_args}};
+		};
+
+		if (!itm.display_name.empty())
+			j["display_name"] = itm.display_name;
+		if (itm.type != itype_misc)
+		{
+			j["type"] = itm.type;
+			j["type_name"] = ZI.getItemClassName(itm.type);
+			j["level"] = itm.level;
+		}
+		add("power", itm.power);
+		if (itm.flags)
+			j["flags"] = item_flag_names(itm.flags);
+
+		// Attributes, by number as in the item editor (and in ZScript's Attributes[], which counts from 0).
+		json attributes = json::object();
+		for (int q = 0; q < 10; q++)
+			if (int value = itm.misc(q))
+				attributes[std::to_string(q + 1)] = value;
+		if (!attributes.empty())
+			j["attributes"] = attributes;
+
+		json costs = json::array();
+		for (int q = 0; q < 2; q++)
+		{
+			if (itm.cost_amount[q] && itm.cost_counter[q] != crNONE)
+				costs.push_back({{"counter", itm.cost_counter[q]},
+					{"counter_name", ZI.getCtrName(itm.cost_counter[q])},
+					{"amount", itm.cost_amount[q]}, {"timer", itm.magiccosttimer[q]}});
+		}
+		if (!costs.empty())
+			j["costs"] = costs;
+		add("cooldown", itm.cooldown);
+
+		// What picking the item up gives.
+		// The top two bits of the amount are flags: 0x4000 is negative, 0x8000 is gradual.
+		int amount = itm.amount & 0x3FFF;
+		if (itm.count != crNONE && (amount || itm.setmax))
+		{
+			j["pickup_counter"] = {{"counter", itm.count}, {"counter_name", ZI.getCtrName(itm.count)},
+				{"amount", itm.amount & 0x4000 ? -amount : amount}, {"gradual", (itm.amount & 0x8000) != 0},
+				{"max_increase", itm.setmax}, {"max_limit", itm.max}};
+		}
+		add("pickup_string", itm.pstring);
+
+		add("tile", itm.tile);
+		add("cset", itm.csets & 15);
+		json sprites = json::object();
+		for (size_t q = 0; q < std::size(itm.wpn_sprites); q++)
+			if (int sprite = itm.wpn_sprites[q])
+				sprites[std::to_string(q + 1)] = sprite;
+		if (!sprites.empty())
+			j["weapon_sprites"] = sprites;
+
+		add_script("action_script", itm.scrconfig, script_name(itemmap, itemscripts, itm.scrconfig.script));
+		add_script("pickup_script", itm.collect_scrconfig, script_name(itemmap, itemscripts, itm.collect_scrconfig.script));
+		add_script("sprite_script", itm.sprite_scrconfig, script_name(itemspritemap, itemspritescripts, itm.sprite_scrconfig.script));
+		add_script("weapon_script", itm.weap_data.scrconfig, script_name(lwpnmap, lwpnscripts, itm.weap_data.scrconfig.script));
+
+		if (j.size() > identity_fields)
+			printf("%s\n", j.dump(-1, ' ', false, json::error_handler_t::replace).c_str());
+	}
+
 	zapp_exit(0);
 }
 

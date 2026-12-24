@@ -302,6 +302,28 @@ class TestZPlayer(unittest.TestCase):
             {'index': 1, 'next': 0, 'text': "  IT'S DANGEROUS TO GO      ALONE! TAKE THIS."},
         )
 
+    def test_dump_items(self):
+        if 'emscripten' in str(run_target.get_build_folder()):
+            raise unittest.SkipTest('skipping test because emscripten')
+        if platform.system() == 'Windows':
+            raise unittest.SkipTest('zplayer does not print to stdout on Windows')
+
+        qst = root_dir / 'tests/replays/classic_1st/classic_1st.qst'
+        p = run_target.check_run('zplayer', ['-headless', '-dump-items', str(qst)])
+        items = {item['index']: item for item in map(json.loads, p.stdout.splitlines())}
+
+        bomb = items[3]
+        self.assertEqual(bomb['name'], 'Bomb (Normal)')
+        self.assertEqual(bomb['type_name'], 'Bombs')
+        self.assertEqual(bomb['flags'], ['gamedata'])
+        self.assertEqual(
+            bomb['costs'], [{'amount': 1, 'counter': 2, 'counter_name': 'Bombs', 'timer': 0}]
+        )
+
+        # Rupees are added to the counter gradually, which is packed into the amount.
+        self.assertEqual(items[1]['pickup_counter']['amount'], 5)
+        self.assertTrue(items[1]['pickup_counter']['gradual'])
+
     def test_render_screen(self):
         if 'emscripten' in str(run_target.get_build_folder()):
             raise unittest.SkipTest('skipping test because emscripten')
