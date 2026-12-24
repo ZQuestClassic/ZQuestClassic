@@ -268,6 +268,15 @@ void do_file_readstring()
 			if(c == '\n')
 				break;
 		}
+		// Look one character ahead when the array is full, so that the end of the file is noticed
+		// now and not by the next read. Like a null in the middle of a string, one right after it is
+		// skipped.
+		if (!growable && line.size() == limit && (line.empty() || line.back() != '\n'))
+		{
+			int32_t c = fgetc(f->file);
+			if (c > 0)
+				ungetc(c, f->file);
+		}
 		if (growable)
 			am.resize_min(line.size() + 1);
 		if (am.size() <= 0)
