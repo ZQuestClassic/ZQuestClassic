@@ -43,6 +43,11 @@
 # pinned baselines. The other replays only have your recordings, so a plain --assert
 # uses those, and skips the replays without one.
 #
+# Just download what an --assert would use, without running anything (ex: for
+# scripts/measure_performance.py):
+#
+#   uv run python scripts/replay_uploads.py --download --only_known_good [--only <key> ...]
+#
 # Update every uploaded replay, known good or not. Many fail, for reasons nobody has
 # looked into. --update accepts any graphical change, and fails only on a change of
 # behavior (ex: an rng desync). It starts from the pinned baseline of a known good
@@ -171,6 +176,11 @@ parser.add_argument(
     action='store_true',
     help='Assert the known good replays against their pinned baselines, and the others against your own recordings',
     dest='assertmode',
+)
+parser.add_argument(
+    '--download',
+    action='store_true',
+    help='Only download what an --assert would use, without running anything',
 )
 parser.add_argument(
     '--only_known_good',
@@ -500,6 +510,21 @@ def get_local_path(key: str) -> Path:
 
 def get_work_path(key: str) -> Path:
     return get_replay_path(key.replace('.zplay', work_suffix))
+
+
+# For scripts that use a few of these replays, to say how to get one that is missing.
+def get_download_hint(path: Path) -> str | None:
+    """How to get this file, or None if it is not one of an uploaded replay."""
+    path = path.resolve()
+    if not path.is_relative_to(replays_dir):
+        return None
+
+    command = 'uv run python scripts/replay_uploads.py'
+    name = path.relative_to(replays_dir).as_posix()
+    if name.endswith(updated_suffx):
+        key = name.replace(updated_suffx, '.zplay')
+        command += f' --download --only_known_good --only {key}'
+    return f'to download it, run: {command}'
 
 
 def read_updated_replay_pin(path: Path) -> dict | None:
@@ -928,6 +953,13 @@ def run_replays():
         if num_skipped:
             summary += f' (skipped {num_skipped} replays that have neither)'
         print(summary, flush=True)
+
+    if args.download:
+        for path in updated_paths:
+            print(path)
+        if not updated_paths:
+            sys.exit(1)
+        return
 
     if args.update_assert_frames:
         write_assert_frames(measure_coverage(original_keys, updated_paths), known_good)
@@ -1605,11 +1637,19 @@ def main():
         args.update or args.ci or args.update_assert_frames
     ):
         parser.error('--use_local_recordings goes with --assert or --replay')
+    if args.download and (
+        args.update
+        or args.assertmode
+        or args.replay
+        or args.ci
+        or args.update_known_good
+    ):
+        parser.error('--download does not run any replays, so it goes without the other modes')
     db = database.Database()
 
     if args.coverage:
         make_coverage_csv()
-    elif args.update or args.assertmode or args.replay or args.ci:
+    elif args.update or args.assertmode or args.replay or args.ci or args.download:
         run_replays()
     elif args.debug:
         debug_replay(Path(args.debug))

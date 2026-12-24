@@ -52,6 +52,7 @@ class TestReplayUploads(unittest.TestCase):
         args = argparse.Namespace(
             update=False,
             assertmode=False,
+            download=False,
             replay=False,
             ci=None,
             only=None,
@@ -447,6 +448,42 @@ class TestReplayUploads(unittest.TestCase):
         self.assertEqual(
             output.getvalue().count('Using 0 pinned baselines and 2 local recordings'), 2
         )
+
+    def test_download_runs_nothing(self):
+        replay_uploads.args.known_good_file.write_text(json.dumps(self.KNOWN_GOOD))
+
+        def download_baseline(sha, path):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(self.BASELINE)
+
+        self.set_args(
+            download=True, only_known_good=True, only=[KEY], full_length=False, shard=None
+        )
+        output = io.StringIO()
+        with (
+            mock.patch.object(
+                replay_uploads, 'prepare_known_good_replays', lambda keys: keys
+            ),
+            mock.patch.object(replay_uploads, 'download_baseline', download_baseline),
+            mock.patch.object(replay_uploads, 'run_replays_process') as run,
+            contextlib.redirect_stdout(output),
+        ):
+            replay_uploads.run_replays()
+        run.assert_not_called()
+        self.assertEqual(self.updated_path().read_text(), self.BASELINE)
+        self.assertIn(str(self.updated_path()), output.getvalue())
+
+    def test_download_hint(self):
+        hint = replay_uploads.get_download_hint
+        replays_dir = self.work_dir.resolve()
+        with mock.patch.object(replay_uploads, 'replays_dir', replays_dir):
+            self.assertIn(
+                f'--download --only_known_good --only {KEY}',
+                hint(replays_dir / replay_uploads.get_updated_key(KEY)),
+            )
+            # An original comes with the listing.
+            self.assertTrue(hint(replays_dir / KEY).endswith('replay_uploads.py'))
+            self.assertIsNone(hint(replay_uploads.root_dir / 'tests/replays/a.zplay'))
 
     def test_restore_previous_pin(self):
         steps = ['K 0 1 2', 'D 10 A', 'U 20 A', 'D 30 B']

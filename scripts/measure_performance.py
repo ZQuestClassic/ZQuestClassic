@@ -57,6 +57,8 @@ root_dir = script_dir.parent
 replays_dir = root_dir / 'tests' / 'replays'
 
 sys.path.append(str(root_dir / 'tests'))
+import replay_uploads
+
 from lib import auto_tests_qst
 
 # name -> (jit, precompile, optimize_zasm)
@@ -157,6 +159,9 @@ def resolve_replays(args) -> list[Path]:
             existing.append(p)
         else:
             print(f'warning: replay not found, skipping: {p}', file=sys.stderr)
+            hint = replay_uploads.get_download_hint(p)
+            if hint:
+                print(f'         {hint}', file=sys.stderr)
     return existing
 
 

@@ -44,6 +44,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import replay_uploads
+
 script_dir = Path(__file__).resolve().parent
 root_dir = script_dir.parent
 
@@ -384,6 +386,9 @@ def main():
         for path in (q['qst'], q['replay']):
             if not (root_dir / path).exists():
                 print(f'skipping {q["name"]}: {path} not found', file=sys.stderr)
+                hint = replay_uploads.get_download_hint(root_dir / q['replay'])
+                if hint:
+                    print(f'  {hint}', file=sys.stderr)
                 missing.append(q)
                 break
     quests = [q for q in quests if q not in missing]
