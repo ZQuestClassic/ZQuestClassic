@@ -145,14 +145,14 @@ static int get_backup_limit()
 
 // Finds the backups of a save in its backup folder, and the number each one was given
 // (ex: "my-save-backup-007.sav" is 7), sorted from oldest to newest.
-static std::vector<std::pair<int, fs::path>> find_backups(const fs::path& dir, const std::string& prefix)
+static std::vector<std::pair<int, fs::path>> find_backups(const fs::path& dir, const std::string& prefix, const fs::path& extension)
 {
 	std::vector<std::pair<int, fs::path>> backups;
 	std::error_code ec;
 	for (auto it = fs::directory_iterator(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 	{
 		auto& path = it->path();
-		if (path.extension() != ".sav")
+		if (path.extension() != extension)
 			continue;
 
 		std::string stem = path.stem().string();
@@ -160,7 +160,7 @@ static std::vector<std::pair<int, fs::path>> find_backups(const fs::path& dir, c
 			continue;
 
 		std::string number = stem.substr(prefix.size());
-		if (number.size() > 9 || !std::all_of(number.begin(), number.end(), ::isdigit))
+		if (number.size() > 9 || !std::all_of(number.begin(), number.end(), [](char c){ return c >= '0' && c <= '9'; }))
 			continue;
 
 		backups.emplace_back(std::stoi(number), path);
@@ -185,7 +185,7 @@ static void backup_save(const fs::path& save_path)
 		return;
 	}
 
-	auto backups = find_backups(dir, prefix);
+	auto backups = find_backups(dir, prefix, save_path.extension());
 	int number = backups.empty() ? 1 : backups.back().first + 1;
 	auto dest = dir / fmt::format("{}{:03}{}", prefix, number, save_path.extension().string());
 	fs::rename(save_path, dest, ec);
@@ -201,7 +201,7 @@ static void prune_backups(const fs::path& save_path, int limit)
 
 	auto dir = get_backup_folder_path() / save_path.stem();
 	std::string prefix = save_path.stem().string() + "-backup-";
-	auto backups = find_backups(dir, prefix);
+	auto backups = find_backups(dir, prefix, save_path.extension());
 	for (size_t i = 0; i + limit < backups.size(); i++)
 	{
 		std::error_code ec;

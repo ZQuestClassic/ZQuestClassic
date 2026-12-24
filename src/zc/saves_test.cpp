@@ -447,6 +447,12 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 		wrote = wrote && _write_save(&s, write_err, 0);
 		auto after_second = list_backups();
 		bool save_exists = fs::exists("saves/save.sav");
+
+		// A standalone game's save can have any extension.
+		std::ofstream("saves/other.dat", std::ios::binary) << "old save";
+		s.path = "saves/other.dat";
+		wrote = wrote && _write_save(&s, write_err, 3) && _write_save(&s, write_err, 3);
+		bool kept_both = fs::exists("saves/backup/other/other-backup-001.dat") && fs::exists("saves/backup/other/other-backup-002.dat");
 		s.game = nullptr;
 		s.header = nullptr;
 
@@ -455,10 +461,10 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 
 		std::vector<std::string> expected_first = {"save-backup-011.sav", "save-backup-012.sav", "save-backup-013.sav", "unrelated.txt"};
 		std::vector<std::string> expected_second = {"unrelated.txt"};
-		if (!wrote || after_first != expected_first || newest != "old save" || after_second != expected_second || !save_exists)
+		if (!wrote || after_first != expected_first || newest != "old save" || after_second != expected_second || !save_exists || !kept_both)
 		{
-			printf("failed save backup test: wrote %d, err: %s, first: %s, second: %s, newest: %s\n",
-				wrote, write_err.c_str(), fmt::format("{}", fmt::join(after_first, ",")).c_str(),
+			printf("failed save backup test: wrote %d, kept both: %d, err: %s, first: %s, second: %s, newest: %s\n",
+				wrote, kept_both, write_err.c_str(), fmt::format("{}", fmt::join(after_first, ",")).c_str(),
 				fmt::format("{}", fmt::join(after_second, ",")).c_str(), newest.c_str());
 			tr.failed++;
 		}
