@@ -11,6 +11,7 @@ generic script newer_movement_water_hops
 	const int CMB_WALL = 3302;
 	const int CMB_SHALLOW = 3303;
 	const int CMB_WALKABLE_WATER = 3304;
+	const int CMB_HALF_WATER = 3305;
 	// Open water from the quest's tileset, to draw the water with.
 	const int CMB_WATER_LOOK = 190;
 
@@ -146,6 +147,33 @@ generic script newer_movement_water_hops
 				scr->ComboD[Test::pos(col, row)] = combo;
 	}
 
+	// Holds a direction for a number of frames.
+	void holdFor(int button, int frames)
+	{
+		for (int i = 0; i < frames; i++)
+			hold(button);
+	}
+
+	// Checks that the Hero never hopped away from where they should be.
+	void checkOnLand(char32[] what, int min_x, int min_y)
+	{
+		printf("%s: x=%d y=%d action=%d\n", what, Hero->X, Hero->Y, Hero->Action);
+		Test::Assert(onLand(), "the Hero is on land, not hopping");
+		Test::Assert(Hero->X >= min_x && Hero->Y >= min_y, "the Hero didn't go through the wall");
+	}
+
+	// Under each movement rule, hops from (x, y) into the water in a direction.
+	void quickHop(int x, int y, int button)
+	{
+		for (int mode = 0; mode < 3; mode++)
+		{
+			useMovement(mode);
+			placeHero(x, y);
+			checkPush(swimTo(button, true), PUSH_NONE);
+			Hero->Action = LA_NONE;
+		}
+	}
+
 	void run()
 	{
 		Test::Init();
@@ -221,6 +249,68 @@ generic script newer_movement_water_hops
 		Game->FFRules[qr_NO_HOPPING] = true;
 		hopInAndOut(80, 80, PUSH_NONE, PUSH_NONE);
 
+		Test::Label("quick hops in each direction, lined up with the water or not");
+		// The pool is from (96, 48) to (159, 127).
+		for (int offset = 0; offset <= 8; offset += 4)
+		{
+			quickHop(80, 72 + offset, CB_RIGHT);
+			quickHop(160, 72 + offset, CB_LEFT);
+			quickHop(112 + offset, 128, CB_UP);
+			quickHop(112 + offset, 32, CB_DOWN);
+		}
+
+		Test::Label("quick hops: touching water, then turning into a wall");
+		// A shore with a wall above it, and water to the left of both.
+		fillScreen(scr, CMB_LAND);
+		fillRect(scr, CMB_WALL, 5, 0, 9, 4);
+		fillRect(scr, CMB_WATER, 4, 0, 4, 7);
+		for (int mode = 0; mode < 3; mode++)
+		{
+			useMovement(mode);
+			for (int frames = 8; frames <= 13; frames++)
+			{
+				placeHero(96, 72);
+				holdFor(CB_LEFT, frames);
+				holdFor(CB_UP, 60);
+				if (!swimming())
+					checkOnLand("up into the wall", 80, 72);
+				Hero->Action = LA_NONE;
+			}
+		}
+
+		Test::Label("quick hops: touching water, then walking along the shore");
+		fillScreen(scr, CMB_LAND);
+		fillRect(scr, CMB_WATER, 0, 3, 7, 4);
+		for (int mode = 0; mode < 3; mode++)
+		{
+			useMovement(mode);
+			placeHero(80, 72);
+			hold(CB_UP);
+			holdFor(CB_RIGHT, 60);
+			checkOnLand("right along the shore", 144, 72);
+		}
+
+		Test::Label("quick hops: wading into a wall");
+		// The left half of the combo is a wall, and the right half is walkable water.
+		Game->FFRules[qr_DROWN] = true;
+		combodata half = setupWater(CMB_HALF_WATER, 0011b);
+		half->Effect = 1100b;
+		fillScreen(scr, CMB_LAND);
+		fillRect(scr, CMB_WALL, 0, 0, 4, 10);
+		fillRect(scr, CMB_HALF_WATER, 5, 0, 5, 10);
+		for (int mode = 0; mode < 3; mode++)
+		{
+			useMovement(mode);
+			placeHero(112, 72);
+			holdFor(CB_LEFT, 50);
+			checkOnLand("left into the wall", 88, 72);
+			Hero->Action = LA_NONE;
+		}
+		Game->FFRules[qr_DROWN] = false;
+		fillScreen(scr, CMB_LAND);
+		fillRect(scr, CMB_WATER, 6, 3, 9, 7);
+		scr->ComboD[Test::pos(6, 2)] = CMB_WALL;
+
 		Test::Label("quick hops follow the walking speed");
 		int step = Hero->Step;
 		Hero->Step = step * 2;
@@ -261,6 +351,9 @@ generic script newer_movement_water_hops
 		Test::Label("4-way movement");
 		Hero->Diagonal = false;
 		hopInAndOut(80, 80, PUSH_ANY, PUSH_ANY);
+		Game->FFRules[qr_NO_HOPPING] = true;
+		hopInAndOut(80, 80, PUSH_NONE, PUSH_ANY);
+		Game->FFRules[qr_NO_HOPPING] = false;
 		Hero->Diagonal = true;
 
 		Test::Label("sideview, with sideview swimming");

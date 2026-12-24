@@ -20775,7 +20775,10 @@ HeroClass::WalkflagInfo HeroClass::walkflag(int32_t wx,int32_t wy,int32_t cnt,by
 		    unwalkablex = unwalkablex && (!wtrx);
 		    unwalkablex8 = unwalkablex8 && (!wtrx8);
 		    
-		    if(landswim >= (wf ? hop_in_delay() : 22))
+		    // Only water in front of the Hero is quick to hop into. This also runs for other solid
+		    // things (ex: a wall touched right after water), and hopping isn't stopped by those.
+		    bool facing_water = dir==d2 && ((d2>=left && wtrx) || (d2<=down && wtrx && wtrx8));
+		    if(landswim >= (wf && facing_water ? hop_in_delay() : 22))
 		    {
 			ret.setHopClk(2);
 			ret.setUnwalkable(false);
