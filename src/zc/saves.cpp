@@ -188,9 +188,20 @@ static void backup_save(const fs::path& save_path)
 	auto backups = find_backups(dir, prefix, save_path.extension());
 	int number = backups.empty() ? 1 : backups.back().first + 1;
 	auto dest = dir / fmt::format("{}{:03}{}", prefix, number, save_path.extension().string());
-	fs::rename(save_path, dest, ec);
+	// Copy instead of moving if the backup folder is on another drive, or if the save is a link
+	// (moving would only move the link).
+	bool is_link = fs::is_symlink(save_path, ec);
+	if (!is_link)
+		fs::rename(save_path, dest, ec);
+	if (is_link || ec)
+		fs::copy_file(save_path, dest, ec);
 	if (ec)
+	{
 		Z_error("Error backing up save: %s\n", ec.message().c_str());
+		// Don't leave part of a copy behind, as it would count as the newest backup.
+		std::error_code remove_ec;
+		fs::remove(dest, remove_ec);
+	}
 }
 
 // Deletes the oldest backups of a save, until no more than `limit` are left.
