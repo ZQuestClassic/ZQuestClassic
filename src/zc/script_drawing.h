@@ -317,6 +317,9 @@ public:
 	// True once the command has run. Lets a warp run the draws to offscreen bitmaps that haven't
 	// yet (see run_pending_offscreen_script_draws), and not the ones that have.
 	bool ran;
+	// True if the command must not run again once it has, even if the queue is drawn many times. Set
+	// when a warp throws away the draws to the screen but keeps this.
+	bool run_once;
 
 	// Script metadata captured at queue time so deferred draw errors
 	// log the originating script rather than whatever ran last.

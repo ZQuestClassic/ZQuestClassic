@@ -17,36 +17,42 @@ stdout:
   "success": true,
   "diagnostics": [],
   "metadata": {
-    "currentFileSymbols": 24,
-    "symbols": 91,
-    "identifiers": 239,
+    "currentFileSymbols": 58,
+    "symbols": 143,
+    "identifiers": 456,
     "elided": true
   }
 }
 
 zasm:
 
-SETV GD11 0; void run() Body Start
-MARK_TYPE_REG GD10 0.0001
-SETV GD10 0
-MARK_TYPE_REG GD9 0.0001
-SETV GD9 0
+SETV GD16 0; void run() Body Start
+MARK_TYPE_REG GD14 0.0001
+SETV GD14 0
+MARK_TYPE_REG GD13 0.0001
+SETV GD13 0
+MARK_TYPE_REG GD11 0.0001
+SETV GD11 0
+MARK_TYPE_REG GD12 0.0001
+SETV GD12 0
 MARK_TYPE_REG GD7 0.0001
 SETV GD7 0
 MARK_TYPE_REG GD8 0.0001
 SETV GD8 0
-MARK_TYPE_REG GD3 0.0001
-SETV GD3 0
-MARK_TYPE_REG GD4 0.0001
-SETV GD4 0
-MARK_TYPE_REG GD5 0.0001
-SETV GD5 0
-MARK_TYPE_REG GD6 0.0001
-SETV GD6 0
+MARK_TYPE_REG GD15 0.0001
+SETV GD15 0
+MARK_TYPE_REG GD9 0.0001
+SETV GD9 0
+MARK_TYPE_REG GD10 0.0001
+SETV GD10 0
 MARK_TYPE_REG GD1 0.0009
 SETV GD1 0
 MARK_TYPE_REG GD2 0.0009
 SETV GD2 0
+SETV GD3 0
+SETV GD6 0
+SETV GD4 0
+SETV GD5 0
 QUIT; void run() Body End
 PUSHARGSV 0 0.0003; void run() Body Start
 SETR D4 SP2
@@ -69,7 +75,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 51 ==; Test 'if'
+GOTOCMP 57 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -96,40 +102,20 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 77 ==; Test 'while'
+GOTOCMP 83 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0775; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.1238; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 66; while() End
-CALLFUNC 0.0701; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 72; while() End
+CALLFUNC 0.1164; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
-PUSHV 0; void run() Body Start
+PUSHARGSV 0 0.0002; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0679; UsrFunc[void Init(int)] Call
+CALLFUNC 0.1142; UsrFunc[void Init(int)] Call
 POP D4
-PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
-SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
-POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
-SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
-SET_OBJECT GD3 D2 0.0001
-PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
-SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
-POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
-SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
-SET_OBJECT GD4 D2 0.0001
-PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
-SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
-POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
-SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
-SET_OBJECT GD5 D2 0.0001
-PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
-SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
-POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
-SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
-SET_OBJECT GD6 D2 0.0001
 PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
 SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
 POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
@@ -150,19 +136,44 @@ SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
 POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
 SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
 SET_OBJECT GD10 D2 0.0001
+PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
+SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
+SET_OBJECT GD11 D2 0.0001
+PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
+SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
+SET_OBJECT GD12 D2 0.0001
+PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
+SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
+SET_OBJECT GD13 D2 0.0001
+PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
+SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
+SET_OBJECT GD14 D2 0.0001
 SETV D2 0.0001
 PUSHR D2
 POP D2
 SETR GRAPHICS_SPRITE_LAYER_TARGET D2
+PUSHV 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
+SETV D1 16; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
+SET_OBJECT GD15 D2 0.0001
 SETV D2 32
-SETR GD11 D2
-STOREV 0 0; for() setup
-LOAD D2 0; for() LoopTest
+SETR GD16 D2
+STOREV 0 0.0001; for() setup
+LOAD D2 0.0001; for() LoopTest
 COMPAREV D2 2
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 231 ==; for() TestFail?
-LOAD D2 0; for() Body Start
+GOTOCMP 242 ==; for() TestFail?
+LOAD D2 0.0001; for() Body Start
 PUSHR D2
 SETV D2 165
 PUSHR D2
@@ -175,97 +186,208 @@ ALLOCATEMEMV D2 11 0
 WRITEPODSTRING D2 "insta-warp"
 PUSHR D2
 PUSHV -1; UsrFunc[void check(WarpType, char32[], int)] Params End
-CALLFUNC 0.0581; UsrFunc[void check(WarpType, char32[], int)] Call
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
 PEEK D4
 PUSHV 5; UsrFunc[void check(WarpType, char32[], int)] Params Start
 ALLOCATEMEMV D2 21 0
 WRITEPODSTRING D2 "insta-warp, blackout"
 PUSHR D2
 PUSHV -1; UsrFunc[void check(WarpType, char32[], int)] Params End
-CALLFUNC 0.0581; UsrFunc[void check(WarpType, char32[], int)] Call
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
 PEEK D4
 PUSHV 6; UsrFunc[void check(WarpType, char32[], int)] Params Start
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "insta-warp, open wipe"
 PUSHR D2
 PUSHV -1; UsrFunc[void check(WarpType, char32[], int)] Params End
-CALLFUNC 0.0581; UsrFunc[void check(WarpType, char32[], int)] Call
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
 PEEK D4
 PUSHV 7; UsrFunc[void check(WarpType, char32[], int)] Params Start
 ALLOCATEMEMV D2 16 0
 WRITEPODSTRING D2 "insta-warp, zap"
 PUSHR D2
 PUSHV -1; UsrFunc[void check(WarpType, char32[], int)] Params End
-CALLFUNC 0.0581; UsrFunc[void check(WarpType, char32[], int)] Call
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
 PEEK D4
 PUSHV 8; UsrFunc[void check(WarpType, char32[], int)] Params Start
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "insta-warp, wave"
 PUSHR D2
 PUSHV -1; UsrFunc[void check(WarpType, char32[], int)] Params End
-CALLFUNC 0.0581; UsrFunc[void check(WarpType, char32[], int)] Call
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
 PEEK D4
 PUSHV 3; UsrFunc[void check(WarpType, char32[], int)] Params Start
 ALLOCATEMEMV D2 15 0
 WRITEPODSTRING D2 "scrolling warp"
 PUSHR D2
 PUSHV -1; UsrFunc[void check(WarpType, char32[], int)] Params End
-CALLFUNC 0.0581; UsrFunc[void check(WarpType, char32[], int)] Call
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
 PEEK D4
 PUSHV 0; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params Start
 ALLOCATEMEMV D2 12 0
 WRITEPODSTRING D2 "script warp"
 PUSHR D2
-LOAD D2 0
+LOAD D2 0.0001
 PUSHR D2; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params End
-CALLFUNC 0.0634; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
+CALLFUNC 0.0756; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
 PEEK D4
 PUSHV 3; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params Start
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "script warp, blackout"
 PUSHR D2
-LOAD D2 0
+LOAD D2 0.0001
 PUSHR D2; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params End
-CALLFUNC 0.0634; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
+CALLFUNC 0.0756; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
 PEEK D4
 PUSHV 4; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params Start
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "script warp, open wipe"
 PUSHR D2
-LOAD D2 0
+LOAD D2 0.0001
 PUSHR D2; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params End
-CALLFUNC 0.0634; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
+CALLFUNC 0.0756; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
 PEEK D4
 PUSHV 1; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params Start
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "script warp, zap"
 PUSHR D2
-LOAD D2 0
+LOAD D2 0.0001
 PUSHR D2; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params End
-CALLFUNC 0.0634; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
+CALLFUNC 0.0756; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
 PEEK D4
 PUSHV 2; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params Start
 ALLOCATEMEMV D2 18 0
 WRITEPODSTRING D2 "script warp, wave"
 PUSHR D2
-LOAD D2 0
+LOAD D2 0.0001
 PUSHR D2; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params End
-CALLFUNC 0.0634; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
+CALLFUNC 0.0756; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
 POP D4; for() Body End
-LOAD D2 0; for() LoopIncrement
+LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
-STORE D2 0
-GOTO 132; for() End
+STORE D2 0.0001
+GOTO 143; for() End
 NOP
+SETV D2 0
+PUSHR D2
+SETV D2 165
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+STORE D2 0.0001
+LOAD D2 0.0001
+PUSHR D2
+POP REFDMAPDATA
+SETR D2 DMAPDATAPSUBSCRIPT
+STORE D2 0
+ALLOCATEMEMV D2 33 0; InlineFunc[int Game::GetDMapScript(char32[])] Params Start
+WRITEPODSTRING D2 "bug_warp_clears_bitmap_draws_hud"; InlineFunc[int Game::GetDMapScript(char32[])] Params End
+GETDMAPSCRIPT D2; InlineFunc[int Game::GetDMapScript(char32[])] Body
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFDMAPDATA
+SETR DMAPDATAPSUBSCRIPT D2
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+CALLFUNC 0.0906; UsrFunc[void check_reused_bitmaps()] Call
+PEEK D4
+CALLFUNC 0.1013; UsrFunc[void check_kept_draws_run_once()] Call
+POP D4
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFDMAPDATA
+SETR DMAPDATAPSUBSCRIPT D2
 PUSHR D4
 PUSHV 1; UsrFunc[void check(WarpType, char32[], int)] Params Start
 ALLOCATEMEMV D2 11 0
 WRITEPODSTRING D2 "passageway"
 PUSHR D2
 PUSHV 129; UsrFunc[void check(WarpType, char32[], int)] Params End
-CALLFUNC 0.0581; UsrFunc[void check(WarpType, char32[], int)] Call
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
 POP D4
-CALLFUNC 0.0701; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.1164; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0002; void run() Body Start
+SETR D4 SP2
+SETV D2 -1; InlineFunc[bitmap Game::LoadBitmapID(int)] Params
+LOADBITMAPDATAR D2; InlineFunc[bitmap Game::LoadBitmapID(int)] Body Start
+SETR D2 REFBITMAP; InlineFunc[bitmap Game::LoadBitmapID(int)] Body End
+STORE_OBJECT D2 0.0001
+PUSHV 256; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
+SETV D1 176; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
+POP D0; InlineFunc[bitmap bitmap::bitmap(int, int)] Body Start
+SETR D2 CREATEBITMAP; InlineFunc[bitmap bitmap::bitmap(int, int)] Body End
+STORE_OBJECT D2 0
+SETR D2 GD3; if() Test AND while(true) Body [Opt:AlwaysOn] Start
+COMPAREV D2 0
+GOTOCMP 350 ==; Test 'if'
+LOAD D2 0.0001; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params Start AND if() Body Start
+PUSHR D2
+PUSHV 7
+LOAD D2 0
+PUSHR D2
+PUSHARGSV 0 0.0002
+PUSHV 256
+PUSHV 176
+PUSHARGSV 0 0.0002
+PUSHV 256
+PUSHV 176
+PUSHARGSV 0 0.0005
+PUSHV 1; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params End
+BMPBLIT; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start
+POPARGS D5 0.0017; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End
+ZAPOUT; InlineFunc[void screendata::ZapOut()] Body
+LOAD D2 0; InlineFunc[int bitmap::GetPixel(int, int)] Params Start
+PUSHR D2
+PUSHV 88
+SETV D0 88; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+SETR GD4 D2
+LOAD D2 0; InlineFunc[int bitmap::GetPixel(int, int)] Params Start
+PUSHR D2
+PUSHV 152
+SETV D0 88; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+SETR GD5 D2
+LOAD D2 0; InlineFunc[int bitmap::GetPixel(int, int)] Params Start
+PUSHR D2
+PUSHV 200
+SETV D0 8; InlineFunc[int bitmap::GetPixel(int, int)] Params End
+POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
+POP D2
+GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
+SETR GD6 D2
+SETV D2 0
+SETR GD3 D2; if() Body End
+NOP
+PUSHV 7; InlineFunc[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Params Start
+PUSHV 200
+PUSHV 8
+PUSHV 15
+PUSHARGSV 0 0.0003
+PUSHV 128; InlineFunc[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Params End
+PUTPIXELR; InlineFunc[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Body Start
+POPARGS D5 0.0008; InlineFunc[void screendata::PutPixel(int, int, int, int, int, int, int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
+GOTO 305; while() End
+REF_REMOVE 0
+REF_REMOVE 0.0001; [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[void queue_draws(bitmap, bitmap, int)] Body Start
 MARK_TYPE_STACK 0.0001 0.0002
 REF_INC 0.0002
@@ -276,7 +398,7 @@ PUSHR D2
 LOAD D2 0
 PUSHR D2
 PUSHARGSV 0 0.0004
-PUSHR GD11
+PUSHR GD16
 PUSHV 1
 PUSHARGSV 0 0.0003
 PUSHV 1
@@ -338,11 +460,11 @@ POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
 POP D2
 GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
 PUSHR D2
-PUSHR GD11
+PUSHR GD16
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "draw to a bitmap"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0.0001; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -352,11 +474,11 @@ POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
 POP D2
 GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
 PUSHR D2
-PUSHR GD11
+PUSHR GD16
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "blit to another bitmap"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 LOAD D2 0.0001; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -370,35 +492,35 @@ PUSHV 0
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "draws must run once"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 REF_REMOVE 0.0001
 REF_REMOVE 0
 POPARGS D5 0.0002
 RETURNFUNC; Func[void check_draws(bitmap, char32[])] Body End
 SETR D4 SP2; Func[void clear_bitmaps()] Body Start
-SETR D2 GD3; InlineFunc[void bitmap::Clear(int)] Params Start
-PUSHR D2
-PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
-CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
-POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
-SETR D2 GD5; InlineFunc[void bitmap::Clear(int)] Params Start
-PUSHR D2
-PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
-CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
-POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
 SETR D2 GD7; InlineFunc[void bitmap::Clear(int)] Params Start
 PUSHR D2
 PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
 CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
 POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
-SETR D2 GD9; InlineFunc[void bitmap::ClearToColor(int, int)] Params Start
+SETR D2 GD9; InlineFunc[void bitmap::Clear(int)] Params Start
+PUSHR D2
+PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
+CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
+POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
+SETR D2 GD11; InlineFunc[void bitmap::Clear(int)] Params Start
+PUSHR D2
+PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
+CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
+POPARGS D5 0.0002; InlineFunc[void bitmap::Clear(int)] Body End
+SETR D2 GD13; InlineFunc[void bitmap::ClearToColor(int, int)] Params Start
 PUSHR D2
 PUSHV 0
 PUSHV 238; InlineFunc[void bitmap::ClearToColor(int, int)] Params End
 BITMAPCLEARTOCOLOR; InlineFunc[void bitmap::ClearToColor(int, int)] Body Start
 POPARGS D5 0.0003; InlineFunc[void bitmap::ClearToColor(int, int)] Body End
-SETR D2 GD10; InlineFunc[void bitmap::Clear(int)] Params Start
+SETR D2 GD14; InlineFunc[void bitmap::Clear(int)] Params Start
 PUSHR D2
 PUSHV 0; InlineFunc[void bitmap::Clear(int)] Params End
 CLEARBITMAP; InlineFunc[void bitmap::Clear(int)] Body Start
@@ -407,30 +529,30 @@ WAITFRAME; InlineFunc[void Waitframe()] Body
 RETURNFUNC; Func[void clear_bitmaps()] Body End
 PUSHV 0; Func[void queue_all_draws()] Body Start
 SETR D4 SP2
-SETR D2 GD11
+SETR D2 GD16
 ADDV D2 1
-SETR GD11 D2
+SETR GD16 D2
 PUSHR D4
-PUSHR GD3; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params Start
-PUSHR GD4
-PUSHV 0; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params End
-CALLFUNC 0.0241; UsrFunc[void queue_draws(bitmap, bitmap, int)] Call
-PEEK D4
-PUSHR GD5; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params Start
-PUSHR GD6
-PUSHV -199978; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params End
-CALLFUNC 0.0241; UsrFunc[void queue_draws(bitmap, bitmap, int)] Call
-PEEK D4
 PUSHR GD7; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params Start
 PUSHR GD8
+PUSHV 0; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params End
+CALLFUNC 0.0363; UsrFunc[void queue_draws(bitmap, bitmap, int)] Call
+PEEK D4
+PUSHR GD9; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params Start
+PUSHR GD10
+PUSHV -199978; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params End
+CALLFUNC 0.0363; UsrFunc[void queue_draws(bitmap, bitmap, int)] Call
+PEEK D4
+PUSHR GD11; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params Start
+PUSHR GD12
 PUSHV -199975; UsrFunc[void queue_draws(bitmap, bitmap, int)] Params End
-CALLFUNC 0.0241; UsrFunc[void queue_draws(bitmap, bitmap, int)] Call
+CALLFUNC 0.0363; UsrFunc[void queue_draws(bitmap, bitmap, int)] Call
 POP D4
 PUSHV 0; InlineFunc[void screendata::SetRenderTarget(int)] Params
 SETRENDERTARGET; InlineFunc[void screendata::SetRenderTarget(int)] Body Start
 POP D3; InlineFunc[void screendata::SetRenderTarget(int)] Body End
 PUSHARGSV 0 0.0005; InlineFunc[void screendata::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Params Start
-PUSHR GD11
+PUSHR GD16
 PUSHV 1
 PUSHARGSV 0 0.0003
 PUSHV 1
@@ -440,7 +562,7 @@ POPARGS D5 0.0012; InlineFunc[void screendata::Rectangle(int, int, int, int, int
 PUSHV -1; InlineFunc[void screendata::SetRenderTarget(int)] Params
 SETRENDERTARGET; InlineFunc[void screendata::SetRenderTarget(int)] Body Start
 POP D3; InlineFunc[void screendata::SetRenderTarget(int)] Body End
-SETR D2 GD9; InlineFunc[void bitmap::BlitTo(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params Start
+SETR D2 GD13; InlineFunc[void bitmap::BlitTo(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params Start
 PUSHR D2
 PUSHV 0
 PUSHV -1
@@ -459,7 +581,7 @@ STORE_OBJECT D2 0
 LOAD D2 0; InlineFunc[void bitmap::Rectangle(int, int, int, int, int, int, int, int, int, int, bool, int)] Params Start
 PUSHR D2
 PUSHARGSV 0 0.0005
-PUSHR GD11
+PUSHR GD16
 PUSHV 1
 PUSHARGSV 0 0.0003
 PUSHV 1
@@ -469,7 +591,7 @@ POPARGS D5 0.0013; InlineFunc[void bitmap::Rectangle(int, int, int, int, int, in
 LOAD D2 0; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params Start
 PUSHR D2
 PUSHV 0
-PUSHR GD10
+PUSHR GD14
 PUSHARGSV 0 0.0002
 PUSHARGSV 1 0.0002
 PUSHARGSV 0 0.0002
@@ -490,23 +612,23 @@ REF_INC 0.0002
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 300
-GOTOCMP 474 >=
+GOTOCMP 596 >=
 SETR D2 CURSCR
 PUSHR D2
 LOAD D2 0.0001
 POP D3
 COMPARER D3 D2
-GOTOCMP 474 ==
+GOTOCMP 596 ==
 SETV D2 1
-GOTO 475
+GOTO 597
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 482 ==; for() TestFail?
+GOTOCMP 604 ==; for() TestFail?
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 463; for() End
+GOTO 585; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -528,25 +650,25 @@ PUSHR D2
 ALLOCATEMEMV D2 9 0
 WRITEPODSTRING D2 "the warp"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-PUSHR GD3; UsrFunc[void check_draws(bitmap, char32[])] Params Start
+PUSHR GD7; UsrFunc[void check_draws(bitmap, char32[])] Params Start
 ALLOCATEMEMV D2 2 0
 WRITEPODSTRING D2 "0"
 PUSHR D2; UsrFunc[void check_draws(bitmap, char32[])] Params End
-CALLFUNC 0.0291; UsrFunc[void check_draws(bitmap, char32[])] Call
+CALLFUNC 0.0413; UsrFunc[void check_draws(bitmap, char32[])] Call
 PEEK D4
-PUSHR GD5; UsrFunc[void check_draws(bitmap, char32[])] Params Start
+PUSHR GD9; UsrFunc[void check_draws(bitmap, char32[])] Params Start
 ALLOCATEMEMV D2 26 0
 WRITEPODSTRING D2 "SPLAYER_UNDER_PLAYER_DRAW"
 PUSHR D2; UsrFunc[void check_draws(bitmap, char32[])] Params End
-CALLFUNC 0.0291; UsrFunc[void check_draws(bitmap, char32[])] Call
+CALLFUNC 0.0413; UsrFunc[void check_draws(bitmap, char32[])] Call
 PEEK D4
-PUSHR GD7; UsrFunc[void check_draws(bitmap, char32[])] Params Start
+PUSHR GD11; UsrFunc[void check_draws(bitmap, char32[])] Params Start
 ALLOCATEMEMV D2 28 0
 WRITEPODSTRING D2 "SPLAYER_SPRITE_TARGET_UNDER"
 PUSHR D2; UsrFunc[void check_draws(bitmap, char32[])] Params End
-CALLFUNC 0.0291; UsrFunc[void check_draws(bitmap, char32[])] Call
+CALLFUNC 0.0413; UsrFunc[void check_draws(bitmap, char32[])] Call
 PEEK D4
 SETV D2 0; InlineFunc[bitmap Game::LoadBitmapID(int)] Params AND InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 LOADBITMAPDATAR D2; InlineFunc[bitmap Game::LoadBitmapID(int)] Body Start
@@ -558,13 +680,13 @@ POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
 POP D2
 GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
 PUSHR D2
-PUSHR GD11
+PUSHR GD16
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "draw to RT_BITMAP0"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-SETR D2 GD9; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
+SETR D2 GD13; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
 PUSHV 0
 SETV D0 0; InlineFunc[int bitmap::GetPixel(int, int)] Params End
@@ -577,9 +699,9 @@ PUSHR D2
 ALLOCATEMEMV D2 23 0
 WRITEPODSTRING D2 "BlitTo from the screen"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0736; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.1199; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
-SETR D2 GD10; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SETR D2 GD14; InlineFunc[int bitmap::GetPixel(int, int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
 PUSHV 0
 SETV D0 0; InlineFunc[int bitmap::GetPixel(int, int)] Params End
@@ -587,11 +709,11 @@ POP D1; InlineFunc[int bitmap::GetPixel(int, int)] Body Start
 POP D2
 GRAPHICSGETPIXEL D2; InlineFunc[int bitmap::GetPixel(int, int)] Body End
 PUSHR D2
-PUSHR GD11
+PUSHR GD16
 ALLOCATEMEMV D2 27 0
 WRITEPODSTRING D2 "blit from a deleted bitmap"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0708; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 REF_REMOVE 0.0002
 POPARGS D5 0.0003
@@ -601,24 +723,24 @@ SETR D2 CURSCR; return Start
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 579 ==
+GOTOCMP 701 ==
 SETV D2 1
-GOTO 580
+GOTO 702
 SETV D2 0
 RETURNFUNC; return End AND Func[int other_screen()] Body End
 SETR D4 SP2; Func[void check(WarpType, char32[], int)] Body Start
 MARK_TYPE_STACK 0.0009 0.0001
 REF_INC 0.0001
 PUSHR D4
-CALLFUNC 0.0351; UsrFunc[void clear_bitmaps()] Call
+CALLFUNC 0.0473; UsrFunc[void clear_bitmaps()] Call
 POP D4
 LOAD D2 0; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 596 ==; Test 'if'
+GOTOCMP 718 ==; Test 'if'
 PUSHR D4; if() Body Start
-CALLFUNC 0.0571; UsrFunc[int other_screen()] Call
+CALLFUNC 0.0693; UsrFunc[int other_screen()] Call
 POP D4
 STORE D2 0; if() Body End
 NOP
@@ -648,13 +770,13 @@ PUSHR D2
 POP D2
 SETR SCREENDATATIMEDWARPTICS D2
 PUSHR D4
-CALLFUNC 0.0380; UsrFunc[void queue_all_draws()] Call
+CALLFUNC 0.0502; UsrFunc[void queue_all_draws()] Call
 PEEK D4
 LOAD D2 0.0001; UsrFunc[void check_all_draws(char32[], int)] Params Start
 PUSHR D2
 LOAD D2 0
 PUSHR D2; UsrFunc[void check_all_draws(char32[], int)] Params End
-CALLFUNC 0.0458; UsrFunc[void check_all_draws(char32[], int)] Call
+CALLFUNC 0.0580; UsrFunc[void check_all_draws(char32[], int)] Call
 POP D4
 REF_REMOVE 0.0001
 POPARGS D5 0.0003
@@ -664,18 +786,18 @@ SETR D4 SP2
 MARK_TYPE_STACK 0.0009 0.0003
 REF_INC 0.0003
 PUSHR D4
-CALLFUNC 0.0351; UsrFunc[void clear_bitmaps()] Call
+CALLFUNC 0.0473; UsrFunc[void clear_bitmaps()] Call
 PEEK D4
-CALLFUNC 0.0571; UsrFunc[int other_screen()] Call
+CALLFUNC 0.0693; UsrFunc[int other_screen()] Call
 POP D4
 STORE D2 0.0001
 PUSHR D4
-CALLFUNC 0.0380; UsrFunc[void queue_all_draws()] Call
+CALLFUNC 0.0502; UsrFunc[void queue_all_draws()] Call
 POP D4
 STOREV 128 0
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
-GOTOCMP 654 ==; Test 'if'
+GOTOCMP 776 ==; Test 'if'
 LOAD D2 0; if() Body Start
 ORV D2 1
 STORE D2 0; if() Body End
@@ -699,11 +821,352 @@ LOAD D2 0.0003; UsrFunc[void check_all_draws(char32[], int)] Params Start
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[void check_all_draws(char32[], int)] Params End
-CALLFUNC 0.0458; UsrFunc[void check_all_draws(char32[], int)] Call
+CALLFUNC 0.0580; UsrFunc[void check_all_draws(char32[], int)] Call
 POP D4
 REF_REMOVE 0.0003
 POPARGS D5 0.0005
 RETURNFUNC; Func[void check_script_warp(WarpEffect, char32[], bool)] Body End
+SETR D4 SP2; Func[void queue_reused_bitmap()] Body Start
+SETR D2 GD15; InlineFunc[void bitmap::ClearToColor(int, int)] Params Start
+PUSHR D2
+PUSHV 7
+PUSHV 33; InlineFunc[void bitmap::ClearToColor(int, int)] Params End
+BITMAPCLEARTOCOLOR; InlineFunc[void bitmap::ClearToColor(int, int)] Body Start
+POPARGS D5 0.0003; InlineFunc[void bitmap::ClearToColor(int, int)] Body End
+SETR D2 GD15; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params Start
+PUSHR D2
+PUSHV 7
+PUSHV -1
+PUSHARGSV 0 0.0002
+PUSHARGSV 16 0.0002
+PUSHARGSV 80 0.0002
+PUSHARGSV 16 0.0002
+PUSHARGSV 0 0.0005
+PUSHV 1; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params End
+BMPBLIT; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start
+POPARGS D5 0.0017; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End
+SETR D2 GD15; InlineFunc[void bitmap::ClearToColor(int, int)] Params Start
+PUSHR D2
+PUSHV 7
+PUSHV 87; InlineFunc[void bitmap::ClearToColor(int, int)] Params End
+BITMAPCLEARTOCOLOR; InlineFunc[void bitmap::ClearToColor(int, int)] Body Start
+POPARGS D5 0.0003; InlineFunc[void bitmap::ClearToColor(int, int)] Body End
+SETR D2 GD15; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params Start
+PUSHR D2
+PUSHV 7
+PUSHV -1
+PUSHARGSV 0 0.0002
+PUSHARGSV 16 0.0002
+PUSHV 144
+PUSHV 80
+PUSHARGSV 16 0.0002
+PUSHARGSV 0 0.0005
+PUSHV 1; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Params End
+BMPBLIT; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body Start
+POPARGS D5 0.0017; InlineFunc[void bitmap::Blit(int, untyped, int, int, int, int, int, int, int, int, int, int, int, int, int, bool)] Body End
+RETURNFUNC; Func[void queue_reused_bitmap()] Body End
+PUSHV 0; Func[void check_reused_bitmap(char32[])] Body Start
+SETR D4 SP2
+MARK_TYPE_STACK 0.0009 0.0001
+REF_INC 0.0001
+SETV D2 1
+SETR GD3 D2
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 5
+GOTOCMP 855 >=
+SETR D2 GD3
+COMPAREV D2 0
+GOTOCMP 855 ==
+SETV D2 1
+GOTO 856
+SETV D2 0
+COMPAREV D2 0
+GOTOCMP 863 ==; for() TestFail?
+WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 847; for() End
+NOP
+ALLOCATEMEMV D2 4 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "%s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+SETR D2 GD3; UsrFunc[void Assert(bool, char32[])] Params Start
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2
+ALLOCATEMEMV D2 38 0
+WRITEPODSTRING D2 "the passive subscreen script must run"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.1199; UsrFunc[void Assert(bool, char32[])] Call
+PEEK D4
+PUSHR GD4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 33
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "first blit"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR GD5; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 87
+ALLOCATEMEMV D2 12 0
+WRITEPODSTRING D2 "second blit"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR GD6; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 15
+ALLOCATEMEMV D2 37 0
+WRITEPODSTRING D2 "draw of the passive subscreen script"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+REF_REMOVE 0.0001
+POPARGS D5 0.0002
+RETURNFUNC; Func[void check_reused_bitmap(char32[])] Body End
+PUSHV 0; Func[void check_reused_bitmaps()] Body Start
+SETR D4 SP2
+PUSHR D4
+CALLFUNC 0.0801; UsrFunc[void queue_reused_bitmap()] Call
+POP D4
+SETV D2 4; InlineFunc[void screendata::ClosingWipe(int)] Params
+CLOSEWIPESHAPE D2; InlineFunc[void screendata::ClosingWipe(int)] Body
+PUSHR D4
+ALLOCATEMEMV D2 28 0; UsrFunc[void check_reused_bitmap(char32[])] Params Start
+WRITEPODSTRING D2 "closing wipe, reused bitmap"
+PUSHR D2; UsrFunc[void check_reused_bitmap(char32[])] Params End
+CALLFUNC 0.0840; UsrFunc[void check_reused_bitmap(char32[])] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+CALLFUNC 0.0801; UsrFunc[void queue_reused_bitmap()] Call
+POP D4
+PUSHV 4; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Params Start
+PUSHV 5
+PUSHR D4
+CALLFUNC 0.0693; UsrFunc[int other_screen()] Call
+POP D4
+PUSHR D2
+PUSHV 120
+PUSHV 80
+PUSHV 4
+PUSHV 0
+PUSHV 129
+PUSHV -1; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Params End
+WARPEX 9; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+ALLOCATEMEMV D2 38 0; UsrFunc[void check_reused_bitmap(char32[])] Params Start
+WRITEPODSTRING D2 "script warp, open wipe, reused bitmap"
+PUSHR D2; UsrFunc[void check_reused_bitmap(char32[])] Params End
+CALLFUNC 0.0840; UsrFunc[void check_reused_bitmap(char32[])] Call
+POP D4
+SETV D2 1
+PUSHR D2
+SETV D2 165
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+PUSHR D4
+CALLFUNC 0.0693; UsrFunc[int other_screen()] Call
+POP D4
+STORE D2 0
+SETV D2 8
+PUSHR D2
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+SETR SCREENDATASIDEWARPTYPE D2
+SETV D2 5
+PUSHR D2
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+SETR SCREENDATASIDEWARPDMAP D2
+LOAD D2 0
+PUSHR D2
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+SETR SCREENDATASIDEWARPSC D2
+SETV D2 1
+PUSHR D2
+POP D2
+SETR SCREENDATATIMEDWARPTICS D2
+PUSHR D4
+CALLFUNC 0.0801; UsrFunc[void queue_reused_bitmap()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+PUSHR D4
+PUSHR CURSCR; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0
+PUSHR D2
+ALLOCATEMEMV D2 9 0
+WRITEPODSTRING D2 "the warp"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.1171; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 0
+PUSHR D2
+POP D2
+SETR SCREENDATATIMEDWARPTICS D2
+PUSHR D4
+ALLOCATEMEMV D2 32 0; UsrFunc[void check_reused_bitmap(char32[])] Params Start
+WRITEPODSTRING D2 "insta-warp, wave, reused bitmap"
+PUSHR D2; UsrFunc[void check_reused_bitmap(char32[])] Params End
+CALLFUNC 0.0840; UsrFunc[void check_reused_bitmap(char32[])] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body
+SETV D2 0
+PUSHR D2
+SETV D2 165
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+POP D5
+RETURNFUNC; Func[void check_reused_bitmaps()] Body End
+PUSHARGSV 0 0.0006; Func[void check_kept_draws_run_once()] Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 4; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params Start
+ALLOCATEMEMV D2 44 0
+WRITEPODSTRING D2 "script warp, open wipe, draws to the screen"
+PUSHR D2
+PUSHV 0; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params End
+CALLFUNC 0.0756; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
+PEEK D4
+PUSHV 2; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params Start
+ALLOCATEMEMV D2 39 0
+WRITEPODSTRING D2 "script warp, wave, draws to the screen"
+PUSHR D2
+PUSHV 0; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Params End
+CALLFUNC 0.0756; UsrFunc[void check_script_warp(WarpEffect, char32[], bool)] Call
+PEEK D4
+CALLFUNC 0.0693; UsrFunc[int other_screen()] Call
+POP D4
+STORE D2 0.0005
+SETV D2 1000; InlineFunc[combodata Game::LoadComboData(int)] Params
+LOADCOMBODATAR D2; InlineFunc[combodata Game::LoadComboData(int)] Body Start
+SETR D2 REFCOMBODATA; InlineFunc[combodata Game::LoadComboData(int)] Body End
+STORE D2 0.0004
+LOAD D2 0.0004
+PUSHR D2
+POP REFCOMBODATA
+SETR D2 COMBODTYPE
+STORE D2 0.0003
+SETV D2 2
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODTYPE D2
+SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params AND InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+PUSHR D2
+POP REFDMAPDATA
+PUSHR DMAPDATAMAP
+LOAD D2 0.0005
+SETR D1 D2; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+SETR D2 LOADMAPDATA; InlineFunc[mapdata Game::LoadMapData(int, int)] Body End
+STORE D2 0.0002
+PUSHV 112; InlineFunc[int ComboAt(int, int)] Params Start
+SETV D3 80; InlineFunc[int ComboAt(int, int)] Params End
+POP D2; InlineFunc[int ComboAt(int, int)] Body Start
+COMBO_AT D2 D3; InlineFunc[int ComboAt(int, int)] Body End
+STORE D2 0.0001
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0.0001
+PUSHR D2
+POP D0
+POP REFMAPDATA
+SETR D2 MAPDATACOMBODD
+STORE D2 0
+SETV D2 1000
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+LOAD D2 0.0001
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATACOMBODD D2
+SETV D2 112
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAWARPRETX D2
+SETV D2 80
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAWARPRETY D2
+PUSHR D4
+PUSHV 4; UsrFunc[void check(WarpType, char32[], int)] Params Start
+ALLOCATEMEMV D2 30 0
+WRITEPODSTRING D2 "insta-warp to a cave entrance"
+PUSHR D2
+PUSHV -1; UsrFunc[void check(WarpType, char32[], int)] Params End
+CALLFUNC 0.0703; UsrFunc[void check(WarpType, char32[], int)] Call
+POP D4
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+LOAD D2 0.0001
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATACOMBODD D2
+LOAD D2 0.0003
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODTYPE D2
+POPARGS D5 0.0006
+RETURNFUNC; Func[void check_kept_draws_run_once()] Body End
 SETR D4 SP2; Func[void Init(int)] Body Start
 ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
@@ -717,7 +1180,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 698 ==; Test 'if'
+GOTOCMP 1161 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -743,7 +1206,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 732 ==; Test 'if'
+GOTOCMP 1195 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -766,10 +1229,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 745 !=; Test 'unless'
+GOTOCMP 1208 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0749; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.1212; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -783,7 +1246,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 768 ==; Test 'if'
+GOTOCMP 1231 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -792,7 +1255,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 773; if() Body End
+GOTO 1236; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -803,7 +1266,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fa
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 808 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 1271 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -820,7 +1283,7 @@ DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
 SETR D2 GD2; if() Test
 COMPAREV D2 0
-GOTOCMP 807 ==; Test 'if'
+GOTOCMP 1270 ==; Test 'if'
 PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
 PUSHV 2
 PUSHV 10

@@ -1408,7 +1408,8 @@ void close_black_opening(int32_t x, int32_t y, bool wait, int32_t shape)
 		for(int32_t i=0; i<66; i++)
 		{
 			draw_screen();
-			// The draws to bitmaps must run once, not on every frame of this.
+			// The draws to bitmaps must run once, not on every frame of this (unless there are
+			// draws to the screen too, which may need them).
 			run_pending_offscreen_script_draws();
 			advanceframe(true);
 			
@@ -4400,8 +4401,9 @@ void closescreen(int32_t shape)
 	for(int32_t i=79; i>=0; --i)
 	{
 		draw_screen();
-		// The draws to bitmaps must run once, not on every frame of this. The Hero isn't drawn
-		// (see above), so this also runs those on its special layers.
+		// The draws to bitmaps must run once, not on every frame of this (unless there are draws
+		// to the screen too, which may need them). The Hero isn't drawn (see above), so this also
+		// runs those on its special layers.
 		run_pending_offscreen_script_draws();
 		x=128-(((i*128/80)/8)*8);
 		

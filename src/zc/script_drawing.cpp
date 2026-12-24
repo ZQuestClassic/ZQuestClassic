@@ -12064,6 +12064,8 @@ void do_primitives(BITMAP *targetBitmap, int32_t type, int32_t xoff, int32_t yof
 			continue;
 		if (run_only_pending_offscreen && (command.ran || !command.writes_offscreen_bitmap))
 			continue;
+		if (command.run_once && command.ran)
+			continue;
 		command.ran = true;
 
 		DrawOrigin draw_origin = command.draw_origin;
@@ -12482,7 +12484,13 @@ void CScriptDrawingCommands::RemoveDraws(bool offscreen)
 
 	dirty_layers.clear();
 	for (int32_t i = 0; i < count; i++)
+	{
 		mark_dirty(commands[i][1] / 10000, commands[i].sprite_draw_target_ref);
+		// The draws to the screen that these were queued with are gone, so nothing needs these to
+		// run again. Scripts may still queue more draws to the screen during the warp.
+		if (!offscreen)
+			commands[i].run_once = true;
+	}
 
 	// The kept commands may point into the draw container (strings, vectors), so only
 	// reset it if nothing was kept.
@@ -12593,6 +12601,15 @@ void run_pending_offscreen_script_draws()
 			do_primitives(framebuf, layer, sprite_uid);
 		}
 		run_only_pending_offscreen = false;
+	}
+
+	// Draws to the screen that are still queued run again if the queue is drawn again (as the
+	// closing wipes do every frame), and may read a bitmap that was drawn to more than once. So
+	// they need the draws to bitmaps to run again too.
+	for (int32_t i = 0; i < script_drawing_commands.Count(); i++)
+	{
+		if (!script_drawing_commands[i].writes_offscreen_bitmap)
+			return;
 	}
 	script_drawing_commands.RemoveDraws(/*offscreen=*/true);
 }
