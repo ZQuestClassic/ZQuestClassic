@@ -9274,7 +9274,7 @@ void box_out(const char *msg)
 		remainder = temp.substr(i,temp.size()-i);
 	}
 	
-	if(box_log)
+	if(box_log && box_msg_pos < (int32_t)sizeof(box_log_msg))
 	{
 		snprintf(box_log_msg+box_msg_pos, sizeof(box_log_msg)-box_msg_pos, "%s", msg);
 	}
