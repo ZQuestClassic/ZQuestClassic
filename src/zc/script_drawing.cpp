@@ -125,20 +125,40 @@ static BITMAP* resolveScriptingBitmap(int scripting_bitmap_id)
 	}
 }
 
-inline double sd_log2( double n )  
-{  
-    // log(n)/log(2) is log2.  
-	double v = log( (double)n ) / log( (double)2 );  
-    return v;
-}  
+// Allegro's texture mapping mixes up the rows of a texture whose width or height isn't a power of two,
+// and reads outside of it if the width isn't. For such a size, returns a copy padded with transparent
+// pixels, which the caller must destroy.
+static BITMAP* pad_texture(BITMAP* tex)
+{
+	int w = 1, h = 1;
+	while (w < tex->w)
+		w *= 2;
+	while (h < tex->h)
+		h *= 2;
+	if (w == tex->w && h == tex->h)
+		return nullptr;
 
-inline bool isPowerOfTwo(int32_t n) 
-{ 
-   if(n==0) 
-   return false; 
-  
-   return (ceil(sd_log2(n)) == floor(sd_log2(n))); 
-} 
+	BITMAP* padded = create_bitmap_ex(8, w, h);
+	clear_bitmap(padded);
+	blit(tex, padded, 0, 0, 0, 0, tex->w, tex->h);
+	return padded;
+}
+
+static void quad3d_f_bitmap_texture(BITMAP* dest, int type, BITMAP* tex, V3D_f* v1, V3D_f* v2, V3D_f* v3, V3D_f* v4)
+{
+	BITMAP* padded = pad_texture(tex);
+	quad3d_f(dest, type, padded ? padded : tex, v1, v2, v3, v4);
+	if (padded)
+		destroy_bitmap(padded);
+}
+
+static void triangle3d_f_bitmap_texture(BITMAP* dest, int type, BITMAP* tex, V3D_f* v1, V3D_f* v2, V3D_f* v3)
+{
+	BITMAP* padded = pad_texture(tex);
+	triangle3d_f(dest, type, padded ? padded : tex, v1, v2, v3);
+	if (padded)
+		destroy_bitmap(padded);
+}
 
 BITMAP* ScriptDrawingBitmapPool::_parent_bmp = 0;
 
@@ -6112,18 +6132,12 @@ void bmp_do_drawquadr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
     
 	if ( tex_is_bitmap ) 
 	{
-		
-		if ( !isPowerOfTwo(bmptexture->h) ) Z_scripterrlog("HEIGHT of Bitmap ( pointer %d ) provided as a render source for bitmap->Quad is not a POWER OF TWO.\nTextels may render improperly!\n", quad_render_source);
-		if ( !isPowerOfTwo(bmptexture->w) ) Z_scripterrlog("WIDTH of Bitmap ( pointer %d ) provided as a render source for bitmap->Quad is not a POWER OF TWO.\nTextels may render improperly!\n", quad_render_source);
-		if ( !isPowerOfTwo(w) ) Z_scripterrlog("WIDTH ARG (%d) provided as a render source for bitmap->Quad is not a POWER OF TWO.\nTextels may render improperly!\n", w);
-		if ( !isPowerOfTwo(h) ) Z_scripterrlog("HEIGHT ARG (%d) provided as a render source for bitmap->Quad is not a POWER OF TWO.\nTextels may render improperly!\n", h);
-		
 		V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
 		V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(h), col[1] };
 		V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(w), static_cast<float>(h), col[2] };
 		V3D_f V4 = { static_cast<float>(x4+xoffset), static_cast<float>(y4+yoffset), 0, static_cast<float>(w), 0,                              col[3] };
 	    
-		quad3d_f(refbmp, polytype, bmptexture, &V1, &V2, &V3, &V4);
+		quad3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3, &V4);
 	}
 	else
 	{
@@ -6312,17 +6326,12 @@ void bmp_do_drawtriangler(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffs
     
     else
     {
-	if ( !isPowerOfTwo(bmptexture->h) ) Z_scripterrlog("HEIGHT of Bitmap ( pointer %d ) provided as a render source for bitmap->Triangle is not a POWER OF TWO.\nTextels may render improperly!\n", render_source);
-		if ( !isPowerOfTwo(bmptexture->w) ) Z_scripterrlog("WIDTH of Bitmap ( pointer %d ) provided as a render source for bitmap->Triangle is not a POWER OF TWO.\nTextels may render improperly!\n", render_source);
-		if ( !isPowerOfTwo(utex_h) ) Z_scripterrlog("WIDTH ARG (%d) provided as a render source for bitmap->Triangle is not a POWER OF TWO.\nTextels may render improperly!\n", utex_w);
-		if ( !isPowerOfTwo(utex_w) ) Z_scripterrlog("HEIGHT ARG (%d) provided as a render source for bitmap->Triangle is not a POWER OF TWO.\nTextels may render improperly!\n", utex_h);
-		
 	V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
 	V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(utex_h), col[1] };
 	V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(utex_w), static_cast<float>(utex_h), col[2] };
     
     
-	triangle3d_f(refbmp, polytype, bmptexture, &V1, &V2, &V3);    
+	triangle3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3);    
 	    
     }
     
@@ -10622,17 +10631,13 @@ void bmp_do_drawquad3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, int3
 			tex_is_bitmap = 0;
 			return;
 		}
-	if ( !isPowerOfTwo(bmptexture->h) ) Z_scripterrlog("HEIGHT of Bitmap ( pointer %d ) provided as a render source for bitmap->Quad3D is not a POWER OF TWO.\nTextels may render improperly!\n", quad_render_source);
-		if ( !isPowerOfTwo(bmptexture->w) ) Z_scripterrlog("WIDTH of Bitmap ( pointer %d ) provided as a render source for bitmap->Quad3D is not a POWER OF TWO.\nTextels may render improperly!\n", quad_render_source);
-		if ( !isPowerOfTwo(h) ) Z_scripterrlog("WIDTH ARG (%d) provided as a render source for bitmap->Quad3D is not a POWER OF TWO.\nTextels may render improperly!\n", h);
-		if ( !isPowerOfTwo(w) ) Z_scripterrlog("HEIGHT ARG (%d) provided as a render source for bitmap->Quad3D is not a POWER OF TWO.\nTextels may render improperly!\n", w);
 		
 	V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]),  static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
 	V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]),  static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
 	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]),  static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
 	V3D_f V4 = { static_cast<float>(pos[9]+xoffset), static_cast<float>(pos[10]+yoffset), static_cast<float>(pos[11]), static_cast<float>(uv[6]), static_cast<float>(uv[7]), col[3] };
 		
-	quad3d_f(refbmp, polytype, bmptexture, &V1, &V2, &V3, &V4); 
+	quad3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3, &V4); 
 		
 	}
 	
@@ -10688,24 +10693,8 @@ void bmp_do_drawtriangle3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, 
 	int32_t quad_render_source = sdci[9];
 	polytype = vbound(polytype, 0, 14);
 	
-	if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
-	{
-		Z_message("bitmap->Triangle3d() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-		return; //non power of two error
-	}
-	
-	int32_t tex_width = w*16;
-	int32_t tex_height = h*16;
-	
 	bool mustDestroyBmp = false;
-	BITMAP *tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-	
-	if(!tex)
-	{
-		mustDestroyBmp = true;
-		tex = create_bitmap_ex(8, tex_width, tex_height);
-		clear_bitmap(tex);
-	}
+	BITMAP *tex=NULL;
 	
 	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
 
@@ -10723,6 +10712,21 @@ void bmp_do_drawtriangle3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, 
 	
 	if ( !tex_is_bitmap )
 	{
+		// Before the texture is made from w and h, which it can't be for a bad size.
+		if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
+		{
+			Z_message("bitmap->Triangle3d() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
+			return; //non power of two error
+		}
+		
+		tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
+		if(!tex)
+		{
+			mustDestroyBmp = true;
+			tex = create_bitmap_ex(8, w*16, h*16);
+			clear_bitmap(tex);
+		}
+		
 		if(tile > 0)   // TILE
 		{
 		TileHelper::OverTile(tex, tile, 0, 0, w, h, col[0], flip);
@@ -10745,16 +10749,11 @@ void bmp_do_drawtriangle3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, 
 	}
 	else
 	{
-	if ( !isPowerOfTwo(bmptexture->h) ) Z_scripterrlog("HEIGHT of Bitmap ( pointer %d ) provided as a render source for bitmap->Triangle3D is not a POWER OF TWO.\nTextels may render improperly!\n", quad_render_source);
-		if ( !isPowerOfTwo(bmptexture->w) ) Z_scripterrlog("WIDTH of Bitmap ( pointer %d ) provided as a render source for bitmap->Triangle3D is not a POWER OF TWO.\nTextels may render improperly!\n", quad_render_source);
-		if ( !isPowerOfTwo(w) ) Z_scripterrlog("WIDTH ARG (%d) provided as a render source for bitmap->Triangle3D is not a POWER OF TWO.\nTextels may render improperly!\n", w);
-		if ( !isPowerOfTwo(h) ) Z_scripterrlog("HEIGHT ARG (%d) provided as a render source for bitmap->Triangle3D is not a POWER OF TWO.\nTextels may render improperly!\n", h);
-		
 	V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]), static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
 	V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]), static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
 	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]), static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
 		
-	triangle3d_f(refbmp, polytype, bmptexture, &V1, &V2, &V3);	
+	triangle3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3);	
 		
 		
 	}
