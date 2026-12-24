@@ -5693,8 +5693,6 @@ void updateShowBottomPixels()
 		destroy_bitmap(framebuf);
 		destroy_bitmap(framebuf_no_passive_subscreen);
 		destroy_bitmap(presentbuf);
-		destroy_bitmap(script_menu_buf);
-		destroy_bitmap(f6_menu_buf);
 		destroy_bitmap(darkscr_bmp);
 		destroy_bitmap(darkscr_bmp_trans);
 
@@ -5702,8 +5700,6 @@ void updateShowBottomPixels()
 		framebuf_no_passive_subscreen = new_framebuf_active_subscreen;
 		presentbuf = create_bitmap_ex(8, 256, target_bitmap_height);
 		clear_bitmap(presentbuf);
-		script_menu_buf = create_bitmap_ex(8, 256, target_bitmap_height);
-		f6_menu_buf = create_bitmap_ex(8, 256, target_bitmap_height);
 		darkscr_bmp = create_bitmap_ex(8, 256, target_bitmap_height);
 		darkscr_bmp_trans = create_bitmap_ex(8, 256, target_bitmap_height);
 
