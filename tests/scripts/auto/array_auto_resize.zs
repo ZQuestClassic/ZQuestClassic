@@ -184,6 +184,23 @@ generic script array_auto_resize
 		strcat(joined, "cd");
 		Test::AssertEqual(strlen(joined), 4, "compat: strcat exact fit");
 
+		// The end of the file is noticed by the read that gets its last characters.
+		file f;
+		Test::Assert(f->Create("array_auto_resize.txt"), "compat: ReadString file");
+		f->WriteString("abcdef");
+		f->Rewind();
+		char32 part[4];
+		int reads = 0;
+		while (!f->EOF && reads < 5)
+		{
+			f->ReadString(part);
+			printf("read '%s'\n", part);
+			++reads;
+		}
+		Test::AssertEqual(reads, 2, "compat: ReadString until the end of the file");
+		Test::AssertEqual(strcmp(part, "def"), 0, "compat: ReadString until the end of the file");
+		f->Remove();
+
 		int cmyk[1];
 		Graphics->ConvertFromRGB(cmyk, Graphics->CreateRGB(63, 0, 0), CSPACE_CMYK);
 		Test::AssertEqual(SizeOfArray(cmyk), 1, "compat: ConvertFromRGB");
