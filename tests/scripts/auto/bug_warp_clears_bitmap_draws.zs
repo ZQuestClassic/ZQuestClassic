@@ -15,7 +15,13 @@ generic script bug_warp_clears_bitmap_draws
 	// blitted into.
 	bitmap from_screen;
 	bitmap from_deleted;
+	// Drawn to, and blitted to the screen, more than once a frame.
+	bitmap shared;
 	int color;
+
+	const int CAVE_COMBO = 1000;
+	const int CAVE_X = 112;
+	const int CAVE_Y = 80;
 
 	// Queues a draw of 'color' to the top left pixel of 'bmp' on 'layer', then a pair of blits that
 	// copy every pixel of 'bmp' one pixel further to the right, so each run of the pair shows.
@@ -111,6 +117,84 @@ generic script bug_warp_clears_bitmap_draws
 		check_all_draws(name, dest);
 	}
 
+	// Queues two blits of 'shared' to the screen, drawing to it again between them. If these run on
+	// more than one frame, the draws to 'shared' must too, or both blits show the second color.
+	void queue_reused_bitmap()
+	{
+		shared->ClearToColor(7, WarpDraws::LEFT_COLOR);
+		shared->Blit(7, RT_SCREEN, 0, 0, 16, 16, WarpDraws::LEFT_X, 80, 16, 16);
+		shared->ClearToColor(7, WarpDraws::RIGHT_COLOR);
+		shared->Blit(7, RT_SCREEN, 0, 0, 16, 16, WarpDraws::RIGHT_X, 80, 16, 16);
+	}
+
+	// Call this before anything else is drawn, so that the last frame is the last one of the effect.
+	void check_reused_bitmap(char32[] name)
+	{
+		WarpDraws::capture = true;
+		// The script doesn't run on the frame of the warp.
+		for (int i = 0; i < 5 && WarpDraws::capture; ++i)
+			Waitframe();
+		printf("%s\n", name);
+		Test::Assert(!WarpDraws::capture, "the passive subscreen script must run");
+		Test::AssertEqual(WarpDraws::left, WarpDraws::LEFT_COLOR, "first blit");
+		Test::AssertEqual(WarpDraws::right, WarpDraws::RIGHT_COLOR, "second blit");
+		Test::AssertEqual(WarpDraws::hud, WarpDraws::HUD_COLOR, "draw of the passive subscreen script");
+	}
+
+	// Draws to the screen must look the same on every frame of a warp effect that draws the queue
+	// more than once.
+	void check_reused_bitmaps()
+	{
+		// Fade to black only changes the palette, so the last frame can still be read.
+		queue_reused_bitmap();
+		Screen->ClosingWipe(4);
+		check_reused_bitmap("closing wipe, reused bitmap");
+		Waitframe();
+
+		queue_reused_bitmap();
+		Hero->WarpEx({WT_IWARP, Test::TestingDmap, other_screen(), 120, 80, WARPEFFECT_OPENWIPE, 0,
+			WARP_FLAG_DONT_RESET_DM_SCRIPT | WARP_FLAG_SCRIPTDRAW});
+		Waitframe();
+		check_reused_bitmap("script warp, open wipe, reused bitmap");
+
+		Game->FFRules[qr_SCRIPTDRAWSINWARPS] = true;
+		int dest = other_screen();
+		Screen->SideWarpType[0] = WT_IWARPWAVE;
+		Screen->SideWarpDMap[0] = Test::TestingDmap;
+		Screen->SideWarpScreen[0] = dest;
+		Screen->TimedWarpTimer = 1;
+		queue_reused_bitmap();
+		Waitframe();
+		Test::AssertEqual(Game->CurScreen, dest, "the warp");
+		Screen->TimedWarpTimer = 0;
+		check_reused_bitmap("insta-warp, wave, reused bitmap");
+		Waitframe();
+		Game->FFRules[qr_SCRIPTDRAWSINWARPS] = false;
+	}
+
+	// The draws kept by a warp must run once even if the effect draws the queue many times, and
+	// scripts that run during the warp have queued draws to the screen.
+	void check_kept_draws_run_once()
+	{
+		check_script_warp(WARPEFFECT_OPENWIPE, "script warp, open wipe, draws to the screen", false);
+		check_script_warp(WARPEFFECT_WAVE, "script warp, wave, draws to the screen", false);
+
+		// Arriving at a cave entrance walks out of it, over many frames.
+		int dest = other_screen();
+		combodata cave = Game->LoadComboData(CAVE_COMBO);
+		int old_type = cave->Type;
+		cave->Type = CT_CAVE;
+		mapdata m = Game->LoadMapData(Game->LoadDMapData(Test::TestingDmap)->Map, dest);
+		int pos = ComboAt(CAVE_X, CAVE_Y);
+		int old_combo = m->ComboD[pos];
+		m->ComboD[pos] = CAVE_COMBO;
+		m->WarpReturnX[0] = CAVE_X;
+		m->WarpReturnY[0] = CAVE_Y;
+		check(WT_IWARP, "insta-warp to a cave entrance");
+		m->ComboD[pos] = old_combo;
+		cave->Type = old_type;
+	}
+
 	void run()
 	{
 		Test::Init();
@@ -121,6 +205,7 @@ generic script bug_warp_clears_bitmap_draws
 		hero_layer_tmp = Game->CreateBitmap(16, 16);
 		from_screen = Game->CreateBitmap(16, 16);
 		from_deleted = Game->CreateBitmap(16, 16);
+		shared = Game->CreateBitmap(16, 16);
 		color = 0x20;
 
 		for (int draws_in_warps = 0; draws_in_warps < 2; ++draws_in_warps)
@@ -139,10 +224,67 @@ generic script bug_warp_clears_bitmap_draws
 			check_script_warp(WARPEFFECT_WAVE, "script warp, wave", draws_in_warps);
 		}
 
+		Game->FFRules[qr_SCRIPTDRAWSINWARPS] = false;
+		dmapdata dmap = Game->LoadDMapData(Test::TestingDmap);
+		int old_script = dmap->PSubScript;
+		dmap->PSubScript = Game->GetDMapScript("bug_warp_clears_bitmap_draws_hud");
+		Waitframe();
+		check_reused_bitmaps();
+		check_kept_draws_run_once();
+		dmap->PSubScript = old_script;
+
 		// This leaves the player in a cave screen, so it goes last. The frame of the timed warp is
 		// drawn before this warp starts, so this checks that the warp does not run the draws again.
 		check(WT_PASSAGE, "passageway", 0x81);
 
 		Test::End();
+	}
+}
+
+// Shared by the test and its passive subscreen script.
+namespace WarpDraws
+{
+	const int LEFT_X = 80;
+	const int RIGHT_X = 144;
+	const int LEFT_COLOR = 0x21;
+	const int RIGHT_COLOR = 0x57;
+	const int HUD_X = 200;
+	const int HUD_Y = 8;
+	const int HUD_COLOR = 0x0F;
+
+	// Set to have the passive subscreen script read the colors of the last frame that was drawn.
+	bool capture;
+	int left;
+	int right;
+	int hud;
+}
+
+// Draws to the screen every frame, also during warps.
+dmapdata script bug_warp_clears_bitmap_draws_hud
+{
+	using namespace WarpDraws;
+
+	// Scripts can only read a buffer that isn't always the screen, but ZapOut starts by copying the
+	// last frame to its right half. A generic script can't use ZapOut, as that runs generic scripts.
+	int last_frame_pixel(int x, int y)
+	{
+		return Graphics->GetPixel(RT_SCREEN, x + 256, y + 56);
+	}
+
+	void run()
+	{
+		while (true)
+		{
+			if (capture)
+			{
+				Screen->ZapOut();
+				left = last_frame_pixel(LEFT_X + 8, 88);
+				right = last_frame_pixel(RIGHT_X + 8, 88);
+				hud = last_frame_pixel(HUD_X, HUD_Y);
+				capture = false;
+			}
+			Screen->PutPixel(7, HUD_X, HUD_Y, HUD_COLOR, 0, 0, 0, OP_OPAQUE);
+			Waitframe();
+		}
 	}
 }

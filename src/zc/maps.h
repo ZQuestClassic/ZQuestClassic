@@ -169,7 +169,8 @@ void do_trigger_prox_ranges(mapscr* layer,int32_t x, int32_t y, int32_t tempscre
 void do_primitives(BITMAP *bmp, int32_t type, mapscr *layer, int32_t x, int32_t y);
 void do_script_draws(BITMAP *bmp, mapscr *layer, int32_t x, int32_t y, bool hideLayer7 = false);
 // Runs the queued draws that write to an offscreen bitmap and haven't run yet, on every layer, then
-// removes every draw that writes to an offscreen bitmap from the queue. For a warp, when what
+// removes every draw that writes to an offscreen bitmap from the queue (unless draws to the screen
+// are queued too, as those may need them if they run again). For a warp, when what
 // draws the frame the draws were queued on may not run them all (ex: it doesn't draw the Hero,
 // whose special layers then don't run), or the frame is never drawn.
 void run_pending_offscreen_script_draws();

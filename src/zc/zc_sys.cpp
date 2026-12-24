@@ -1337,7 +1337,8 @@ void close_black_opening(int32_t x, int32_t y, bool wait, int32_t shape)
 		for(int32_t i=0; i<66; i++)
 		{
 			draw_screen(tmpscr);
-			// The draws to bitmaps must run once, not on every frame of this.
+			// The draws to bitmaps must run once, not on every frame of this (unless there are
+			// draws to the screen too, which may need them).
 			run_pending_offscreen_script_draws();
 			//put_passive_subscr(framebuf,0,passive_subscreen_offset,false,sspUP);
 			advanceframe(true);
@@ -4684,8 +4685,9 @@ void closescreen(int32_t shape)
 	for(int32_t i=79; i>=0; --i)
 	{
 		draw_screen(tmpscr);
-		// The draws to bitmaps must run once, not on every frame of this. The Hero isn't drawn
-		// (see above), so this also runs those on its special layers.
+		// The draws to bitmaps must run once, not on every frame of this (unless there are draws
+		// to the screen too, which may need them). The Hero isn't drawn (see above), so this also
+		// runs those on its special layers.
 		run_pending_offscreen_script_draws();
 		//? draw_screen already draws the subscreen -DD
 		//put_passive_subscr(framebuf,0,passive_subscreen_offset,false,sspUP);
