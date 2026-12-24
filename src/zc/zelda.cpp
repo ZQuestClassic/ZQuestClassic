@@ -4564,8 +4564,11 @@ int main(int argc, char **argv)
 	framebuf  = create_bitmap_ex(8,256,224);
 	presentbuf = create_bitmap_ex(8,256,224);
 	clear_bitmap(presentbuf);
-	script_menu_buf = create_bitmap_ex(8,256,224);
-	f6_menu_buf = create_bitmap_ex(8,256,224);
+
+	// These are always the largest size that framebuf can be, as a script can change that while its
+	// menu is open.
+	script_menu_buf = create_bitmap_ex(8, 256, 232);
+	f6_menu_buf = create_bitmap_ex(8, 256, 232);
 
 	menu_bmp  = create_bitmap_ex(8,640,480);
 	scrollbuf = create_bitmap_ex(8,512,406);

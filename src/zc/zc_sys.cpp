@@ -6627,14 +6627,10 @@ void updateShowBottomPixels()
 
 		destroy_bitmap(framebuf);
 		destroy_bitmap(presentbuf);
-		destroy_bitmap(script_menu_buf);
-		destroy_bitmap(f6_menu_buf);
 
 		framebuf = new_framebuf;
 		presentbuf = create_bitmap_ex(8, 256, target_bitmap_height);
 		clear_bitmap(presentbuf);
-		script_menu_buf = create_bitmap_ex(8, 256, target_bitmap_height);
-		f6_menu_buf = create_bitmap_ex(8, 256, target_bitmap_height);
 
 		rti_game.a4_bitmap = presentbuf;
 		rti_game.set_size(framebuf->w, framebuf->h);

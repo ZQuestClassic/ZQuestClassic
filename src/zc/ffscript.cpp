@@ -44106,7 +44106,7 @@ bool FFScript::runGenericFrozenEngine(const word script, const int32_t *init_dat
 	BITMAP* tmpbuf = script_menu_buf;
 	if(fl)
 	{
-		script_menu_buf = create_bitmap_ex(8, framebuf->w, framebuf->h);
+		script_menu_buf = create_bitmap_ex(8, 256, 232);
 	}
 	clear_bitmap(script_menu_buf);
 	blit(latest_screen_image(), script_menu_buf, 0, 0, 0, 0, script_menu_buf->w, script_menu_buf->h);
