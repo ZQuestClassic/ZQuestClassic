@@ -169,6 +169,18 @@ generic script array_auto_resize
 		Test::Assert(itoa(num, 12345) < 0, "compat: itoa");
 		Test::AssertEqual(strcmp(num, "12"), 0, "compat: itoa");
 
+		// A string that exactly fits is written whole, with no null terminator.
+		char32 digit[1];
+		Test::AssertEqual(itoa(digit, 7), 1, "compat: itoa exact fit");
+		Test::AssertEqual(digit[0], '7', "compat: itoa exact fit");
+		char32 exact[5];
+		strcpy(exact, "Hello");
+		Test::AssertEqual(strlen(exact), 5, "compat: strcpy exact fit");
+		Test::AssertEqual(exact[4], 'o', "compat: strcpy exact fit");
+		char32 joined[4] = "ab";
+		strcat(joined, "cd");
+		Test::AssertEqual(strlen(joined), 4, "compat: strcat exact fit");
+
 		int cmyk[1];
 		Graphics->ConvertFromRGB(cmyk, Graphics->CreateRGB(255, 0, 0), CSPACE_CMYK);
 		Test::AssertEqual(SizeOfArray(cmyk), 1, "compat: ConvertFromRGB");

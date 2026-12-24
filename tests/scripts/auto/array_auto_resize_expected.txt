@@ -64,9 +64,9 @@ stdout:
     }
   ],
   "metadata": {
-    "currentFileSymbols": 39,
-    "symbols": 89,
-    "identifiers": 313,
+    "currentFileSymbols": 42,
+    "symbols": 92,
+    "identifiers": 333,
     "elided": true
   }
 }
@@ -908,10 +908,10 @@ REF_REMOVE 0.0002
 REF_REMOVE 0
 POPARGS D5 0.0003
 RETURNFUNC; Func[void checkGrown(char32[], char32[], char32[])] Body End
-PUSHARGSV 0 0.0010; Func[void checkTruncated(char32[])] Body Start
+PUSHARGSV 0 0.0013; Func[void checkTruncated(char32[])] Body Start
 SETR D4 SP2
-MARK_TYPE_STACK 0.0009 0.0010
-REF_INC 0.0010
+MARK_TYPE_STACK 0.0009 0.0013
+REF_INC 0.0013
 SETV D2 1
 PUSHR D2
 SETV D2 492
@@ -922,16 +922,16 @@ SETR FFRULE D2
 SETV D2 20; InlineFunc[npcdata Game::LoadNPCData(int)] Params
 LOADNPCDATAR D2; InlineFunc[npcdata Game::LoadNPCData(int)] Body Start
 SETR D2 REFNPCDATA; InlineFunc[npcdata Game::LoadNPCData(int)] Body End
-STORE D2 0.0009
+STORE D2 0.0012
 ALLOCATEMEMV D2 256 0
-STORE_OBJECT D2 0.0008
-LOAD D2 0.0009; InlineFunc[void npcdata::GetName(char32[])] Params Start
+STORE_OBJECT D2 0.0011
+LOAD D2 0.0012; InlineFunc[void npcdata::GetName(char32[])] Params Start
 PUSHR D2
-LOAD D2 0.0008; InlineFunc[void npcdata::GetName(char32[])] Params End
+LOAD D2 0.0011; InlineFunc[void npcdata::GetName(char32[])] Params End
 POP REFNPCDATA; InlineFunc[void npcdata::GetName(char32[])] Body Start
 NPCDATAGETNAME D2; InlineFunc[void npcdata::GetName(char32[])] Body End
 PUSHR D4
-LOAD D2 0.0008; InlineFunc[int strlen(char32[])] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
+LOAD D2 0.0011; InlineFunc[int strlen(char32[])] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
 SETR D3 D2; InlineFunc[int strlen(char32[])] Params End
 STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 4
@@ -943,14 +943,14 @@ PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
 CALLFUNC 0.0726; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 ALLOCATEMEMV D2 5 0
-STORE_OBJECT D2 0.0007
-LOAD D2 0.0009; InlineFunc[void npcdata::GetName(char32[])] Params Start
+STORE_OBJECT D2 0.0010
+LOAD D2 0.0012; InlineFunc[void npcdata::GetName(char32[])] Params Start
 PUSHR D2
-LOAD D2 0.0007; InlineFunc[void npcdata::GetName(char32[])] Params End
+LOAD D2 0.0010; InlineFunc[void npcdata::GetName(char32[])] Params End
 POP REFNPCDATA; InlineFunc[void npcdata::GetName(char32[])] Body Start
 NPCDATAGETNAME D2; InlineFunc[void npcdata::GetName(char32[])] Body End
 PUSHR D4
-LOAD D2 0.0007; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0010; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
 PUSHR D2
 PUSHV 5
@@ -959,7 +959,7 @@ WRITEPODSTRING D2 "compat: npcdata->GetName"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-LOAD D2 0.0007; InlineFunc[int strlen(char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0010; InlineFunc[int strlen(char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 SETR D3 D2; InlineFunc[int strlen(char32[])] Params End
 STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 PUSHR D2
@@ -969,22 +969,22 @@ WRITEPODSTRING D2 "compat: npcdata->GetName"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
-STOREV 0 0.0006; for() setup
-LOAD D2 0.0006; for() LoopTest
+STOREV 0 0.0009; for() setup
+LOAD D2 0.0009; for() LoopTest
 COMPAREV D2 4
 SETCMP D2 I<
 COMPAREV D2 0
 GOTOCMP 925 ==; for() TestFail?
 PUSHR D4; for() Body Start
-LOAD D2 0.0007; UsrFunc[void AssertEqual(char32, char32, char32[])] Params Start
+LOAD D2 0.0010; UsrFunc[void AssertEqual(char32, char32, char32[])] Params Start
 PUSHR D2
-LOAD D2 0.0006
+LOAD D2 0.0009
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2
-LOAD D2 0.0008
+LOAD D2 0.0011
 PUSHR D2
-LOAD D2 0.0006
+LOAD D2 0.0009
 POP D0
 READPODARRAYR D2 D2
 PUSHR D2
@@ -993,19 +993,19 @@ WRITEPODSTRING D2 "compat: npcdata->GetName"
 PUSHR D2; UsrFunc[void AssertEqual(char32, char32, char32[])] Params End
 CALLFUNC 0.0698; UsrFunc[void AssertEqual(char32, char32, char32[])] Call
 POP D4; for() Body End
-LOAD D2 0.0006; for() LoopIncrement
+LOAD D2 0.0009; for() LoopIncrement
 ADDV D2 1
-STORE D2 0.0006
+STORE D2 0.0009
 GOTO 898; for() End
 NOP
 ALLOCATEMEMV D2 5 0
-STORE_OBJECT D2 0.0006
+STORE_OBJECT D2 0.0009
 PUSHV 5; InlineFunc[void Game::GetDMapName(int, char32[])] Params Start
-LOAD D2 0.0006; InlineFunc[void Game::GetDMapName(int, char32[])] Params End
+LOAD D2 0.0009; InlineFunc[void Game::GetDMapName(int, char32[])] Params End
 POP D3; InlineFunc[void Game::GetDMapName(int, char32[])] Body Start
 GETDMAPNAME D3 D2; InlineFunc[void Game::GetDMapName(int, char32[])] Body End
 PUSHR D4
-LOAD D2 0.0006; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0009; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
 ALLOCATEMEMV D2 5 0
 WRITEPODSTRING D2 "Resi"
@@ -1019,7 +1019,7 @@ WRITEPODSTRING D2 "compat: Game->GetDMapName"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-LOAD D2 0.0006; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0009; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
 PUSHR D2
 PUSHV 5
@@ -1030,8 +1030,8 @@ CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 ALLOCATEMEMV D2 3 0
 WRITEPODSTRING D2 "ab"
-STORE_OBJECT D2 0.0005
-LOAD D2 0.0005; InlineFunc[char32[] strcat(char32[], char32[])] Params Start
+STORE_OBJECT D2 0.0008
+LOAD D2 0.0008; InlineFunc[char32[] strcat(char32[], char32[])] Params Start
 PUSHR D2
 ALLOCATEMEMV D2 5 0
 WRITEPODSTRING D2 "cdef"
@@ -1039,7 +1039,7 @@ SETR D1 D2; InlineFunc[char32[] strcat(char32[], char32[])] Params End
 POP D0; InlineFunc[char32[] strcat(char32[], char32[])] Body Start
 STRCAT D2; InlineFunc[char32[] strcat(char32[], char32[])] Body End
 PUSHR D4
-LOAD D2 0.0005; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0008; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
 ALLOCATEMEMV D2 3 0
 WRITEPODSTRING D2 "ab"
@@ -1053,7 +1053,7 @@ WRITEPODSTRING D2 "compat: strcat"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-LOAD D2 0.0005; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0008; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
 PUSHR D2
 PUSHV 3
@@ -1063,8 +1063,8 @@ PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 ALLOCATEMEMV D2 4 0
-STORE_OBJECT D2 0.0004
-LOAD D2 0.0004; InlineFunc[void strcpy(char32[], char32[])] Params Start
+STORE_OBJECT D2 0.0007
+LOAD D2 0.0007; InlineFunc[void strcpy(char32[], char32[])] Params Start
 PUSHR D2
 ALLOCATEMEMV D2 6 0
 WRITEPODSTRING D2 "hello"
@@ -1072,7 +1072,7 @@ SETR D3 D2; InlineFunc[void strcpy(char32[], char32[])] Params End
 POP D2; InlineFunc[void strcpy(char32[], char32[])] Body Start
 STRINGCOPY D2 D3; InlineFunc[void strcpy(char32[], char32[])] Body End
 PUSHR D4
-LOAD D2 0.0004; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0007; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
 ALLOCATEMEMV D2 4 0
 WRITEPODSTRING D2 "hel"
@@ -1086,7 +1086,7 @@ WRITEPODSTRING D2 "compat: strcpy"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
-LOAD D2 0.0004; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0007; InlineFunc[int SizeOfArray(untyped[])] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
 PUSHR D2
 PUSHV 4
@@ -1096,9 +1096,9 @@ PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 ALLOCATEMEMV D2 3 0
-STORE_OBJECT D2 0.0003
+STORE_OBJECT D2 0.0006
 PUSHR D4
-LOAD D2 0.0003; InlineFunc[int itoa(char32[], int)] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
+LOAD D2 0.0006; InlineFunc[int itoa(char32[], int)] Params Start AND UsrFunc[void Assert(bool, char32[])] Params Start
 PUSHR D2
 SETV D3 12345; InlineFunc[int itoa(char32[], int)] Params End
 POP D2; InlineFunc[int itoa(char32[], int)] Body Start
@@ -1111,7 +1111,7 @@ WRITEPODSTRING D2 "compat: itoa"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
 CALLFUNC 0.0726; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
-LOAD D2 0.0003; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOAD D2 0.0006; InlineFunc[int strcmp(char32[], char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
 ALLOCATEMEMV D2 3 0
 WRITEPODSTRING D2 "12"
@@ -1122,6 +1122,84 @@ PUSHR D2
 PUSHV 0
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "compat: itoa"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+ALLOCATEMEMV D2 1 0
+STORE_OBJECT D2 0.0005
+PUSHR D4
+LOAD D2 0.0005; InlineFunc[int itoa(char32[], int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+SETV D3 7; InlineFunc[int itoa(char32[], int)] Params End
+POP D2; InlineFunc[int itoa(char32[], int)] Body Start
+ITOA D2 D3; InlineFunc[int itoa(char32[], int)] Body End
+PUSHR D2
+PUSHV 1
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "compat: itoa exact fit"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0005; UsrFunc[void AssertEqual(char32, char32, char32[])] Params Start
+PUSHR D2
+POP D0
+READPODARRAYV D2 0
+PUSHR D2
+PUSHV 55
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "compat: itoa exact fit"
+PUSHR D2; UsrFunc[void AssertEqual(char32, char32, char32[])] Params End
+CALLFUNC 0.0698; UsrFunc[void AssertEqual(char32, char32, char32[])] Call
+POP D4
+ALLOCATEMEMV D2 5 0
+STORE_OBJECT D2 0.0004
+LOAD D2 0.0004; InlineFunc[void strcpy(char32[], char32[])] Params Start
+PUSHR D2
+ALLOCATEMEMV D2 6 0
+WRITEPODSTRING D2 "Hello"
+SETR D3 D2; InlineFunc[void strcpy(char32[], char32[])] Params End
+POP D2; InlineFunc[void strcpy(char32[], char32[])] Body Start
+STRINGCOPY D2 D3; InlineFunc[void strcpy(char32[], char32[])] Body End
+PUSHR D4
+LOAD D2 0.0004; InlineFunc[int strlen(char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SETR D3 D2; InlineFunc[int strlen(char32[])] Params End
+STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
+PUSHR D2
+PUSHV 5
+ALLOCATEMEMV D2 25 0
+WRITEPODSTRING D2 "compat: strcpy exact fit"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0004; UsrFunc[void AssertEqual(char32, char32, char32[])] Params Start
+PUSHR D2
+POP D0
+READPODARRAYV D2 4
+PUSHR D2
+PUSHV 111
+ALLOCATEMEMV D2 25 0
+WRITEPODSTRING D2 "compat: strcpy exact fit"
+PUSHR D2; UsrFunc[void AssertEqual(char32, char32, char32[])] Params End
+CALLFUNC 0.0698; UsrFunc[void AssertEqual(char32, char32, char32[])] Call
+POP D4
+ALLOCATEMEMV D2 4 0
+WRITEPODSTRING D2 "ab"
+STORE_OBJECT D2 0.0003
+LOAD D2 0.0003; InlineFunc[char32[] strcat(char32[], char32[])] Params Start
+PUSHR D2
+ALLOCATEMEMV D2 3 0
+WRITEPODSTRING D2 "cd"
+SETR D1 D2; InlineFunc[char32[] strcat(char32[], char32[])] Params End
+POP D0; InlineFunc[char32[] strcat(char32[], char32[])] Body Start
+STRCAT D2; InlineFunc[char32[] strcat(char32[], char32[])] Body End
+PUSHR D4
+LOAD D2 0.0003; InlineFunc[int strlen(char32[])] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SETR D3 D2; InlineFunc[int strlen(char32[])] Params End
+STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
+PUSHR D2
+PUSHV 4
+ALLOCATEMEMV D2 25 0
+WRITEPODSTRING D2 "compat: strcat exact fit"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
 CALLFUNC 0.0670; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
@@ -1156,7 +1234,7 @@ GETMESSAGE D3 D2; InlineFunc[void Game::GetMessage(int, char32[])] Body End
 PUSHR D4
 LOAD D2 0.0001; UsrFunc[void checkGrown(char32[], char32[], char32[])] Params Start
 PUSHR D2
-LOAD D2 0.0010
+LOAD D2 0.0013
 PUSHR D2
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "compat: Game->GetMessage"
@@ -1201,15 +1279,18 @@ PUSHR D2
 POP D0
 POP D2
 SETR FFRULE D2
-REF_REMOVE 0.0005
-REF_REMOVE 0.0002
-REF_REMOVE 0.0004
-REF_REMOVE 0.0006
-REF_REMOVE 0
-REF_REMOVE 0.0001
 REF_REMOVE 0.0008
+REF_REMOVE 0.0002
 REF_REMOVE 0.0007
+REF_REMOVE 0.0005
+REF_REMOVE 0.0009
+REF_REMOVE 0.0004
+REF_REMOVE 0
 REF_REMOVE 0.0003
+REF_REMOVE 0.0001
+REF_REMOVE 0.0011
 REF_REMOVE 0.0010
-POPARGS D5 0.0011
+REF_REMOVE 0.0006
+REF_REMOVE 0.0013
+POPARGS D5 0.0014
 RETURNFUNC; Func[void checkTruncated(char32[])] Body End

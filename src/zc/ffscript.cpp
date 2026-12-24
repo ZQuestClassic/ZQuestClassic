@@ -1984,6 +1984,14 @@ int32_t ArrayH::setArray(const int32_t ptr, string const& s2, bool always_resize
 	size_t sz = am.size();
 	int32_t ret = _NoError;
 	size_t count = s2.size();
+	// Before arrays grew, a string that exactly filled the array was written whole, with
+	// no null terminator (reading a string stops at the end of the array too).
+	if (count > 0 && count == sz && get_qr(qr_OLD_SCRIPTS_TRUNCATE_TO_ARRAY_SIZE))
+	{
+		for (size_t i = 0; i < count; i++)
+			am.set(i, byte(s2[i]) * 10000);
+		return _NoError;
+	}
 	if (needed > sz)
 	{
 		logArrayTooSmall(sz, needed);
