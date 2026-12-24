@@ -1674,8 +1674,18 @@ void throwGenScriptEvent(int32_t event)
 			data.ref.d[rEXP1] = event*10000;
 			scr.waitevent = false;
 			
+			// This can be in the middle of a frame, and the script may move the timing by calling a
+			// command that runs the generic scripts. Put it back, or the engine would run this
+			// frame's earlier timings again. If a generic script caused the event, whatever ran that
+			// script does this.
+			int32_t timing = genscript_timing;
+			bool restore = !(script_run_depth > 0 && curScriptType == ScriptType::Generic);
+			
 			//Run the script!
 			ZScriptVersion::RunScript(ScriptType::Generic, q, q);
+			
+			if (restore)
+				genscript_timing = timing;
 		}
 	}
 }
@@ -1758,15 +1768,20 @@ void FFScript::runGenericPassiveEngine(int32_t scrtm)
 		if(!scr.doscript()) continue;
 		if(!genericscripts[q]->valid()) continue;
 		if(scr.waitevent) continue;
+		// Suspended in a command that runs the generic scripts, like Screen->ZapOut(). Running it
+		// again would start that command again, without end.
+		if(scr.run_depth > 0) continue;
 		if(!init && (scr.waituntil > scrtm || (!scr.wait_atleast && scr.waituntil != scrtm)))
 			continue;
 		
 		//Run the script!
 		ZScriptVersion::RunScript(ScriptType::Generic, q, q);
 	}
-	if(init || genscript_timing >= SCR_TIMING_END_FRAME)
+	// Go on from the timing that just ran. A script may have changed genscript_timing by calling a
+	// command that runs the generic scripts, and the rest of this frame's timings would run again.
+	if(init || scrtm >= SCR_TIMING_END_FRAME)
 		genscript_timing = SCR_TIMING_START_FRAME;
-	else ++genscript_timing;
+	else genscript_timing = scrtm + 1;
 }
 
 void FFScript::initZScriptDMapScripts()
@@ -8457,6 +8472,10 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 		replay_step_comment(line);
 	}
 
+	user_genscript* genscr = type == ScriptType::Generic ? &user_genscript::get(script) : nullptr;
+	if (genscr)
+		genscr->run_depth++;
+
 	int32_t result;
 	if (j_instance)
 	{
@@ -8528,6 +8547,9 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 	{
 		result = run_script_int();
 	}
+
+	if (genscr)
+		genscr->run_depth--;
 
 	if (ZScriptVersion::gc())
 	{
@@ -10682,12 +10704,22 @@ bool FFScript::set_screen_d(int32_t index1, int32_t index2, int32_t val)
 	return engine_object_slot_set({engine_object_storage::screen_d, (uint32_t)index1, (uint32_t)index2}, val);
 }
 
-void FFScript::do_zapout()
+// Runs a screen effect that runs the generic scripts up to the end of the frame, then puts their
+// timing back, or the engine would run this frame's earlier timings again. Not for generic scripts:
+// after an effect, waiting for the current timing must wait for the next frame. Whatever ran them
+// (runGenericPassiveEngine or throwGenScriptEvent) sets the timing when they are done.
+template <typename T>
+static void run_script_screen_effect(T effect)
 {
-	zapout();
+	int32_t timing = genscript_timing;
+	bool restore = curScriptType != ScriptType::Generic;
+	effect();
+	if (restore)
+		genscript_timing = timing;
 }
 
-void FFScript::do_zapin(){ zapin(); }
+void FFScript::do_zapout() { run_script_screen_effect(zapout); }
+void FFScript::do_zapin() { run_script_screen_effect(zapin); }
 
 void FFScript::do_openscreen() { openscreen(); }
 void FFScript::do_closescreen() { closescreen(); }
@@ -10711,8 +10743,8 @@ void FFScript::do_closescreenshape()
 	}
 	closescreen(shape);
 }
-void FFScript::do_wavyin() { wavyin(); }
-void FFScript::do_wavyout() { wavyout(false); }
+void FFScript::do_wavyin() { run_script_screen_effect(wavyin); }
+void FFScript::do_wavyout() { run_script_screen_effect([]{ wavyout(false); }); }
 
 
 void FFScript::do_triggersecret(const bool v)

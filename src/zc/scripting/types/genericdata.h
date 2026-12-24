@@ -53,6 +53,8 @@ struct user_genscript
 	bool wait_atleast = true;
 	bool waitevent;
 	scr_timing waituntil = SCR_TIMING_START_FRAME;
+	// How many runs of this script are on the call stack.
+	int run_depth = 0;
 	
 	void clear();
 	void launch();
