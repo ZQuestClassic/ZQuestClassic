@@ -730,6 +730,8 @@ struct user_genscript
 	bool wait_atleast;
 	bool waitevent;
 	scr_timing waituntil;
+	// How many runs of this script are on the call stack.
+	int run_depth = 0;
 	int32_t indx;
 	
 	user_genscript(){indx = -1; clear();}
