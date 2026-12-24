@@ -152,14 +152,14 @@ static int get_backup_limit()
 
 // Finds the backups of a save in its backup folder, and the number each one was given
 // (ex: "my-save-backup-007.sav" is 7), sorted from oldest to newest.
-static std::vector<std::pair<int, fs::path>> find_backups(const fs::path& dir, const std::string& prefix)
+static std::vector<std::pair<int, fs::path>> find_backups(const fs::path& dir, const std::string& prefix, const fs::path& extension)
 {
 	std::vector<std::pair<int, fs::path>> backups;
 	std::error_code ec;
 	for (auto it = fs::directory_iterator(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec))
 	{
 		auto& path = it->path();
-		if (path.extension() != ".sav")
+		if (path.extension() != extension)
 			continue;
 
 		std::string stem = path.stem().string();
@@ -167,7 +167,7 @@ static std::vector<std::pair<int, fs::path>> find_backups(const fs::path& dir, c
 			continue;
 
 		std::string number = stem.substr(prefix.size());
-		if (number.size() > 9 || !std::all_of(number.begin(), number.end(), ::isdigit))
+		if (number.size() > 9 || !std::all_of(number.begin(), number.end(), [](char c){ return c >= '0' && c <= '9'; }))
 			continue;
 
 		backups.emplace_back(std::stoi(number), path);
@@ -192,7 +192,7 @@ static void backup_save(const fs::path& save_path)
 		return;
 	}
 
-	auto backups = find_backups(dir, prefix);
+	auto backups = find_backups(dir, prefix, save_path.extension());
 	int number = backups.empty() ? 1 : backups.back().first + 1;
 	auto dest = dir / fmt::format("{}{:03}{}", prefix, number, save_path.extension().string());
 	fs::rename(save_path, dest, ec);
@@ -208,7 +208,7 @@ static void prune_backups(const fs::path& save_path, int limit)
 
 	auto dir = get_backup_folder_path() / save_path.stem();
 	std::string prefix = save_path.stem().string() + "-backup-";
-	auto backups = find_backups(dir, prefix);
+	auto backups = find_backups(dir, prefix, save_path.extension());
 	for (size_t i = 0; i + limit < backups.size(); i++)
 	{
 		std::error_code ec;
@@ -2938,6 +2938,12 @@ bool saves_test()
 		wrote = wrote && write_save(&s, write_err, 0);
 		auto after_second = list_backups();
 		bool save_exists = fs::exists("saves/save.sav");
+
+		// A standalone game's save can have any extension.
+		std::ofstream("saves/other.dat", std::ios::binary) << "old save";
+		s.path = "saves/other.dat";
+		wrote = wrote && write_save(&s, write_err, 3) && write_save(&s, write_err, 3);
+		bool kept_both = fs::exists("saves/backup/other/other-backup-001.dat") && fs::exists("saves/backup/other/other-backup-002.dat");
 		s.game = nullptr;
 		s.header = nullptr;
 
@@ -2946,10 +2952,10 @@ bool saves_test()
 
 		std::vector<std::string> expected_first = {"save-backup-011.sav", "save-backup-012.sav", "save-backup-013.sav", "unrelated.txt"};
 		std::vector<std::string> expected_second = {"unrelated.txt"};
-		if (!wrote || after_first != expected_first || newest != "old save" || after_second != expected_second || !save_exists)
+		if (!wrote || after_first != expected_first || newest != "old save" || after_second != expected_second || !save_exists || !kept_both)
 		{
-			printf("failed save backup test: wrote %d, err: %s, first: %s, second: %s, newest: %s\n",
-				wrote, write_err.c_str(), fmt::format("{}", fmt::join(after_first, ",")).c_str(),
+			printf("failed save backup test: wrote %d, kept both: %d, err: %s, first: %s, second: %s, newest: %s\n",
+				wrote, kept_both, write_err.c_str(), fmt::format("{}", fmt::join(after_first, ",")).c_str(),
 				fmt::format("{}", fmt::join(after_second, ",")).c_str(), newest.c_str());
 			return false;
 		}
