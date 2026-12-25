@@ -18,7 +18,7 @@ extern refInfo *ri;
 user_websocket::~user_websocket()
 {
 	if (connection_id != -1)
-		websocket_pool_close(connection_id);
+		websocket_pool_release(connection_id);
 	// With GC arrays, whatever deletes this object releases its reference to the array (see
 	// get_retained_ids).
 	if (message_array_id && !ZScriptVersion::gc_arrays())
@@ -53,6 +53,12 @@ void user_websocket::send(WebSocketMessageType type, std::string message)
 {
 	if (connection_id == -1 || type == WebSocketMessageType::None) return;
 	websocket_pool_send(connection_id, type, message);
+}
+
+void user_websocket::close()
+{
+	if (connection_id != -1)
+		websocket_pool_close(connection_id);
 }
 
 bool user_websocket::has_message()
@@ -194,6 +200,12 @@ std::optional<int32_t> websocket_run_command(word command)
 
 			ri->websocketref() = ws->id;
 			SET_D(rEXP1, ws->id);
+			break;
+		}
+		case WEBSOCKET_CLOSE:
+		{
+			if (auto ws = user_websockets.check(GET_REF(websocketref)))
+				ws->close();
 			break;
 		}
 		case WEBSOCKET_FREE:

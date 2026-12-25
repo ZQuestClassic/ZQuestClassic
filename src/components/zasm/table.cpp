@@ -920,6 +920,7 @@ static constexpr script_command command_list[]=
 	{ "GAME_CREATE_MESSAGE", GAME_CREATE_MESSAGE, 0, {}, 0, 0 },
 	{ "MESSAGEDATA_COPY_STYLE", MESSAGEDATA_COPY_STYLE, 1, { REG_R }, 0, 0 },
 	{ "ISVALIDOBJECT", ISVALIDOBJECT, 1, { REG_RW }, 0, 0 },
+	{ "WEBSOCKET_CLOSE", WEBSOCKET_CLOSE, 0, { }, 0, 0 },
 };
 
 static constexpr script_variable variable_list[]=

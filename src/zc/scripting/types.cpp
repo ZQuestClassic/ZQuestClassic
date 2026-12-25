@@ -2176,6 +2176,7 @@ constexpr EngineSubsystem getEngineSubsystemForCommand(int command)
 		case WEAPDATA_COPY:
 			return EngineSubsystem::weapondata;
 
+		case WEBSOCKET_CLOSE:
 		case WEBSOCKET_ERROR:
 		case WEBSOCKET_FREE:
 		case WEBSOCKET_LOAD:

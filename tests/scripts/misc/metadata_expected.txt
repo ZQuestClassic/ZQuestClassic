@@ -1722,7 +1722,7 @@ stdout:
         "name": "after_typedef",
         "type": "int"
       },
-      "fn.2101": {
+      "fn.2102": {
         "loc": {
           "range": {
             "start": {
@@ -1769,7 +1769,7 @@ stdout:
           "uri": "URI"
         }
       },
-      "fn.4489": {
+      "fn.4490": {
         "loc": {
           "range": {
             "start": {
@@ -1819,7 +1819,7 @@ stdout:
         "name": "c",
         "type": "Car"
       },
-      "fn.2102": {
+      "fn.2103": {
         "loc": {
           "range": {
             "start": {
@@ -1834,7 +1834,7 @@ stdout:
           "uri": "URI"
         }
       },
-      "fn.2103": {
+      "fn.2104": {
         "loc": {
           "range": {
             "start": {
@@ -1884,7 +1884,7 @@ stdout:
         "name": "hmm",
         "type": "int"
       },
-      "fn.2104": {
+      "fn.2105": {
         "loc": {
           "range": {
             "start": {
@@ -1915,7 +1915,7 @@ stdout:
           "uri": "URI"
         }
       },
-      "fn.2105": {
+      "fn.2106": {
         "loc": {
           "range": {
             "start": {
@@ -1965,7 +1965,7 @@ stdout:
         "name": "c",
         "type": "Car"
       },
-      "fn.2108": {
+      "fn.2109": {
         "loc": {
           "range": {
             "start": {
@@ -2046,7 +2046,7 @@ stdout:
         "name": "d",
         "type": "IhaveAdefCtor"
       },
-      "fn.4490": {
+      "fn.4491": {
         "loc": {
           "range": {
             "start": {
@@ -2251,7 +2251,7 @@ stdout:
         "name": "speed",
         "type": "int"
       },
-      "fn.2106": {
+      "fn.2107": {
         "loc": {
           "range": {
             "start": {
@@ -2267,7 +2267,7 @@ stdout:
         },
         "doc": "Go fast"
       },
-      "fn.2107": {
+      "fn.2108": {
         "loc": {
           "range": {
             "start": {
@@ -2282,7 +2282,7 @@ stdout:
           "uri": "URI"
         }
       },
-      "7726": {
+      "7727": {
         "loc": {
           "range": {
             "start": {
@@ -2489,7 +2489,7 @@ stdout:
           "character": 15,
           "length": 9
         },
-        "symbol": "fn.2101"
+        "symbol": "fn.2102"
       },
       {
         "loc": {
@@ -2529,7 +2529,7 @@ stdout:
           "character": 4,
           "length": 8
         },
-        "symbol": "fn.4489"
+        "symbol": "fn.4490"
       },
       {
         "loc": {
@@ -2569,7 +2569,7 @@ stdout:
           "character": 5,
           "length": 1
         },
-        "symbol": "fn.2102"
+        "symbol": "fn.2103"
       },
       {
         "loc": {
@@ -2577,7 +2577,7 @@ stdout:
           "character": 5,
           "length": 2
         },
-        "symbol": "fn.2103"
+        "symbol": "fn.2104"
       },
       {
         "loc": {
@@ -2593,7 +2593,7 @@ stdout:
           "character": 18,
           "length": 1
         },
-        "symbol": "fn.2102"
+        "symbol": "fn.2103"
       },
       {
         "loc": {
@@ -2617,7 +2617,7 @@ stdout:
           "character": 9,
           "length": 2
         },
-        "symbol": "fn.2104"
+        "symbol": "fn.2105"
       },
       {
         "loc": {
@@ -2633,7 +2633,7 @@ stdout:
           "character": 9,
           "length": 3
         },
-        "symbol": "fn.2105"
+        "symbol": "fn.2106"
       },
       {
         "loc": {
@@ -2673,7 +2673,7 @@ stdout:
           "character": 15,
           "length": 2
         },
-        "symbol": "fn.2104"
+        "symbol": "fn.2105"
       },
       {
         "loc": {
@@ -2689,7 +2689,7 @@ stdout:
           "character": 8,
           "length": 9
         },
-        "symbol": "fn.2101"
+        "symbol": "fn.2102"
       },
       {
         "loc": {
@@ -2721,7 +2721,7 @@ stdout:
           "character": 21,
           "length": 3
         },
-        "symbol": "fn.2108"
+        "symbol": "fn.2109"
       },
       {
         "loc": {
@@ -2825,7 +2825,7 @@ stdout:
           "character": 21,
           "length": 13
         },
-        "symbol": "fn.4490"
+        "symbol": "fn.4491"
       },
       {
         "loc": {
@@ -2849,7 +2849,7 @@ stdout:
           "character": 21,
           "length": 3
         },
-        "symbol": "fn.2108"
+        "symbol": "fn.2109"
       },
       {
         "loc": {
@@ -3057,7 +3057,7 @@ stdout:
           "character": 9,
           "length": 5
         },
-        "symbol": "fn.2106"
+        "symbol": "fn.2107"
       },
       {
         "loc": {
@@ -3073,7 +3073,7 @@ stdout:
           "character": 9,
           "length": 6
         },
-        "symbol": "fn.2107"
+        "symbol": "fn.2108"
       },
       {
         "loc": {
@@ -3081,7 +3081,7 @@ stdout:
           "character": 8,
           "length": 5
         },
-        "symbol": "fn.2106"
+        "symbol": "fn.2107"
       },
       {
         "loc": {
@@ -3089,7 +3089,7 @@ stdout:
           "character": 4,
           "length": 3
         },
-        "symbol": "fn.2108"
+        "symbol": "fn.2109"
       },
       {
         "loc": {
@@ -3113,7 +3113,7 @@ stdout:
           "character": 22,
           "length": 5
         },
-        "symbol": "7726"
+        "symbol": "7727"
       },
       {
         "loc": {
@@ -3129,7 +3129,7 @@ stdout:
           "character": 6,
           "length": 13
         },
-        "symbol": "fn.4490"
+        "symbol": "fn.4491"
       },
       {
         "loc": {

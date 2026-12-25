@@ -4632,15 +4632,18 @@ POP D3                                                                          
 POP REFWEBSOCKET                                                                | 4603 resources/include/bindings/websocket.zh:62
 WEBSOCKET_SEND D2 D3                                                            | 4604 resources/include/bindings/websocket.zh:62
 RETURNFUNC; Func[void websocket::Send(char32[], WebsocketType)] Body End        | 4605 resources/include/bindings/websocket.zh:62
-POP REFWEBSOCKET; Func[untyped[] websocket::Receive()] Body Start               | 4606 resources/include/bindings/websocket.zh:72
-WEBSOCKET_RECEIVE D2                                                            | 4607 resources/include/bindings/websocket.zh:72
-RETURNFUNC; Func[untyped[] websocket::Receive()] Body End                       | 4608 resources/include/bindings/websocket.zh:72
-POP REFWEBSOCKET; Func[void websocket::Free()] Body Start                       | 4609 resources/include/bindings/websocket.zh:90
-WEBSOCKET_FREE                                                                  | 4610 resources/include/bindings/websocket.zh:90
-RETURNFUNC; Func[void websocket::Free()] Body End                               | 4611 resources/include/bindings/websocket.zh:90
-POP REFWEBSOCKET; Func[void websocket::Own()] Body Start                        | 4612 resources/include/bindings/websocket.zh:102
-WEBSOCKET_OWN                                                                   | 4613 resources/include/bindings/websocket.zh:102
-RETURNFUNC; Func[void websocket::Own()] Body End                                | 4614 resources/include/bindings/websocket.zh:102
+POP REFWEBSOCKET; Func[void websocket::Close()] Body Start                      | 4606 resources/include/bindings/websocket.zh:73
+WEBSOCKET_CLOSE                                                                 | 4607 resources/include/bindings/websocket.zh:73
+RETURNFUNC; Func[void websocket::Close()] Body End                              | 4608 resources/include/bindings/websocket.zh:73
+POP REFWEBSOCKET; Func[untyped[] websocket::Receive()] Body Start               | 4609 resources/include/bindings/websocket.zh:83
+WEBSOCKET_RECEIVE D2                                                            | 4610 resources/include/bindings/websocket.zh:83
+RETURNFUNC; Func[untyped[] websocket::Receive()] Body End                       | 4611 resources/include/bindings/websocket.zh:83
+POP REFWEBSOCKET; Func[void websocket::Free()] Body Start                       | 4612 resources/include/bindings/websocket.zh:101
+WEBSOCKET_FREE                                                                  | 4613 resources/include/bindings/websocket.zh:101
+RETURNFUNC; Func[void websocket::Free()] Body End                               | 4614 resources/include/bindings/websocket.zh:101
+POP REFWEBSOCKET; Func[void websocket::Own()] Body Start                        | 4615 resources/include/bindings/websocket.zh:113
+WEBSOCKET_OWN                                                                   | 4616 resources/include/bindings/websocket.zh:113
+RETURNFUNC; Func[void websocket::Own()] Body End                                | 4617 resources/include/bindings/websocket.zh:113
 
 debug data:
 
@@ -13331,129 +13334,131 @@ debug data:
       [FUNCTION] websocket websocket <PC:4594-4596 IDX:959> <INTERNAL>
         - const websocket this @ Stack[1] <HIDDEN>
         - char32[] url @ Stack[0]
-      [FUNCTION] Free <PC:4609-4611 IDX:960> <INTERNAL> <DEPRECATED>
+      [FUNCTION] Close <PC:4606-4608 IDX:960> <INTERNAL>
         - const websocket this @ Stack[0] <HIDDEN>
-      [FUNCTION] GetError <PC:4597-4600 IDX:961> <INTERNAL>
+      [FUNCTION] Free <PC:4612-4614 IDX:961> <INTERNAL> <DEPRECATED>
+        - const websocket this @ Stack[0] <HIDDEN>
+      [FUNCTION] GetError <PC:4597-4600 IDX:962> <INTERNAL>
         - const websocket this @ Stack[1] <HIDDEN>
         - char32[] buf @ Stack[0]
-      [FUNCTION] Own <PC:4612-4614 IDX:962> <INTERNAL>
+      [FUNCTION] Own <PC:4615-4617 IDX:963> <INTERNAL>
         - const websocket this @ Stack[0] <HIDDEN>
-      [FUNCTION] untyped[] Receive <PC:4606-4608 IDX:963> <INTERNAL>
+      [FUNCTION] untyped[] Receive <PC:4609-4611 IDX:964> <INTERNAL>
         - const websocket this @ Stack[0] <HIDDEN>
-      [FUNCTION] Send <PC:4601-4605 IDX:964> <INTERNAL>
+      [FUNCTION] Send <PC:4601-4605 IDX:965> <INTERNAL>
         - const websocket this @ Stack[2] <HIDDEN>
         - char32[] buf @ Stack[1]
         - WebsocketType type @ Stack[0]
-  [FILE] resources/include/bindings/zinfo.zh <IDX:965>
+  [FILE] resources/include/bindings/zinfo.zh <IDX:966>
     - const ZInfo Module @ Constant[0]
     - const ZInfo ZInfo @ Constant[0]
-    [CLASS] ZInfo <IDX:966>
-      [FUNCTION] GetItemType <PC:2385-2388 IDX:967> <INTERNAL>
+    [CLASS] ZInfo <IDX:967>
+      [FUNCTION] GetItemType <PC:2385-2388 IDX:968> <INTERNAL>
         - const ZInfo this @ Reg[CLASS_THISKEY] <HIDDEN>
         - char32[] buffer @ Stack[1]
         - int itemclass_id @ Stack[0]
-  [FILE] tests/scripts/auto/scopes.zs <IDX:968>
+  [FILE] tests/scripts/auto/scopes.zs <IDX:969>
     - const int CONST_GLOBAL_VAR @ Constant[10000]
     - bool GLOBAL_BOOL @ Global[9]
     - int GLOBAL_VAR @ Global[8]
     - int GLOBAL_VAR_NEVER_SHADOWED @ Global[7]
-    [ENUM] int Enum <IDX:969>
+    [ENUM] int Enum <IDX:970>
       - const Enum Enum_A @ Constant[0]
       - const Enum Enum_B @ Constant[10000]
-    [NAMESPACE] A <IDX:1026>
+    [NAMESPACE] A <IDX:1027>
       - int A_var @ Global[11]
       - int GLOBAL_VAR @ Global[10]
       - CL cl @ Global[17]
-      [NAMESPACE] B <IDX:1027>
+      [NAMESPACE] B <IDX:1028>
         - int B_var @ Global[12]
-        [FUNCTION] B_fn <PC:968-992 IDX:1028>
-          [BLOCK] <PC:978-989 IDX:1029>
+        [FUNCTION] B_fn <PC:968-992 IDX:1029>
+          [BLOCK] <PC:978-989 IDX:1030>
             - int GLOBAL_VAR @ Stack[0]
-      [CLASS] CL <IDX:1030>
+      [CLASS] CL <IDX:1031>
         - int A_var @ ClassField[0]
         - int[] arr @ ClassField[2]
         - untyped[] arr_untyped @ ClassField[3]
         - CL this_ptr @ ClassField[1]
-        [FUNCTION] CL CL <PC:1090-1171 IDX:1031>
+        [FUNCTION] CL CL <PC:1090-1171 IDX:1032>
           - const CL this @ Reg[CLASS_THISKEY] <HIDDEN>
-          [BLOCK] <PC:1098-1163 IDX:1032>
+          [BLOCK] <PC:1098-1163 IDX:1033>
             - CL ptr @ Stack[1]
             - DataBag d @ Stack[0]
-        [FUNCTION] ~CL <PC:1172-1183 IDX:1033>
+        [FUNCTION] ~CL <PC:1172-1183 IDX:1034>
           - const CL this @ Reg[CLASS_THISKEY] <HIDDEN>
-          [BLOCK] <PC:1175-1181 IDX:1034>
+          [BLOCK] <PC:1175-1181 IDX:1035>
             - int a @ Stack[0]
-        [FUNCTION] int getVar <PC:1198-1202 IDX:1035>
+        [FUNCTION] int getVar <PC:1198-1202 IDX:1036>
           - const CL this @ Reg[CLASS_THISKEY] <HIDDEN>
-        [FUNCTION] trace <PC:1184-1197 IDX:1036>
+        [FUNCTION] trace <PC:1184-1197 IDX:1037>
           - const CL this @ Reg[CLASS_THISKEY] <HIDDEN>
-      [CLASS] DataBag <IDX:1037>
+      [CLASS] DataBag <IDX:1038>
         - int var1 @ ClassField[0]
         - int var2 @ ClassField[1]
-        [FUNCTION] DataBag DataBag <PC:1007-1021 IDX:1038>
+        [FUNCTION] DataBag DataBag <PC:1007-1021 IDX:1039>
           - const DataBag this @ Reg[CLASS_THISKEY] <HIDDEN>
-        [FUNCTION] int StaticClassFunction <PC:993-998 IDX:1039>
-        [FUNCTION] int StaticGetDouble <PC:999-1006 IDX:1040>
+        [FUNCTION] int StaticClassFunction <PC:993-998 IDX:1040>
+        [FUNCTION] int StaticGetDouble <PC:999-1006 IDX:1041>
           - int x @ Stack[1]
-          [BLOCK] <PC:1001-1005 IDX:1041>
+          [BLOCK] <PC:1001-1005 IDX:1042>
             - int doubled @ Stack[0]
-        [FUNCTION] dosomething <PC:1022-1044 IDX:1042>
+        [FUNCTION] dosomething <PC:1022-1044 IDX:1043>
           - const DataBag this @ Reg[CLASS_THISKEY] <HIDDEN>
-          [BLOCK] <PC:1025-1041 IDX:1043>
+          [BLOCK] <PC:1025-1041 IDX:1044>
             - int v1 @ Stack[1]
             - int v2 @ Stack[0]
-        [FUNCTION] int sum <PC:1045-1089 IDX:1044>
+        [FUNCTION] int sum <PC:1045-1089 IDX:1045>
           - const DataBag this @ Reg[CLASS_THISKEY] <HIDDEN>
           - int a @ Stack[3]
           - int[] rest @ Stack[2] <VARARG>
-          [BLOCK] <PC:1050-1086 IDX:1045>
+          [BLOCK] <PC:1050-1086 IDX:1046>
             - int sum @ Stack[1]
-            [BLOCK] <PC:1060-1084 IDX:1046>
+            [BLOCK] <PC:1060-1084 IDX:1047>
               - int i @ Stack[0]
-      [CLASS] Deleg <IDX:1047>
+      [CLASS] Deleg <IDX:1048>
         - int v @ ClassField[0]
-        [FUNCTION] Deleg Deleg <PC:1203-1220 IDX:1048>
+        [FUNCTION] Deleg Deleg <PC:1203-1220 IDX:1049>
           - const Deleg this @ Reg[CLASS_THISKEY] <HIDDEN>
-        [FUNCTION] Deleg Deleg <PC:1239-1253 IDX:1049> <NO_NAME_LOOKUP>
-          - const Deleg this @ Reg[CLASS_THISKEY] <HIDDEN>
-          - int v @ Stack[0]
-        [FUNCTION] Deleg Deleg <PC:1221-1238 IDX:1050>
+        [FUNCTION] Deleg Deleg <PC:1239-1253 IDX:1050> <NO_NAME_LOOKUP>
           - const Deleg this @ Reg[CLASS_THISKEY] <HIDDEN>
           - int v @ Stack[0]
-      [FUNCTION] A_fn <PC:959-967 IDX:1051>
+        [FUNCTION] Deleg Deleg <PC:1221-1238 IDX:1051>
+          - const Deleg this @ Reg[CLASS_THISKEY] <HIDDEN>
+          - int v @ Stack[0]
+      [FUNCTION] A_fn <PC:959-967 IDX:1052>
         - int GLOBAL_VAR @ Stack[0]
-      [FUNCTION] int DebugAddOne <PC:954-958 IDX:1052>
+      [FUNCTION] int DebugAddOne <PC:954-958 IDX:1053>
         - int a @ Stack[0]
-      [FUNCTION] trace <PC:1254-1260 IDX:1053>
-    [NAMESPACE] D <IDX:1054>
+      [FUNCTION] trace <PC:1254-1260 IDX:1054>
+    [NAMESPACE] D <IDX:1055>
       - int D_var @ Global[13]
-    [CLASS] DebugClassDefaultCtor <IDX:1055>
+    [CLASS] DebugClassDefaultCtor <IDX:1056>
       - int data @ ClassField[0]
-      [FUNCTION] DebugClassDefaultCtor DebugClassDefaultCtor <PC:1751-1762 IDX:1056>
+      [FUNCTION] DebugClassDefaultCtor DebugClassDefaultCtor <PC:1751-1762 IDX:1057>
         - const DebugClassDefaultCtor this @ Reg[CLASS_THISKEY] <HIDDEN>
-    [SCRIPT] scopes <IDX:1057>
+    [SCRIPT] scopes <IDX:1058>
       - const genericdata this @ ScriptField[0]
       - int SCRIPT_SCOPED_GLOBAL @ Global[14]
       - int exported_int @ ScriptField[2]
       - long exported_long @ ScriptField[3]
       - rgb exported_rgb @ ScriptField[4]
       - int script_scoped_local @ ScriptField[1]
-      [FUNCTION] run <PC:636-867 IDX:1058>
-      [FUNCTION] int scriptFunction <PC:1921-1928 IDX:1059>
-    [FUNCTION] AccessScriptScopedMembers <PC:1850-1863 IDX:1060>
-    [FUNCTION] int DebugAdd <PC:1450-1454 IDX:1061>
+      [FUNCTION] run <PC:636-867 IDX:1059>
+      [FUNCTION] int scriptFunction <PC:1921-1928 IDX:1060>
+    [FUNCTION] AccessScriptScopedMembers <PC:1850-1863 IDX:1061>
+    [FUNCTION] int DebugAdd <PC:1450-1454 IDX:1062>
       - int a @ Stack[0]
-    [FUNCTION] int DebugAdd <PC:1455-1462 IDX:1062>
+    [FUNCTION] int DebugAdd <PC:1455-1462 IDX:1063>
       - int a @ Stack[1]
       - int b @ Stack[0]
-    [FUNCTION] int DebugAdd <PC:1463-1471 IDX:1063>
+    [FUNCTION] int DebugAdd <PC:1463-1471 IDX:1064>
       - int a @ Stack[1]
       - long b @ Stack[0]
-    [FUNCTION] int DebugAdd <PC:1472-1480 IDX:1064>
+    [FUNCTION] int DebugAdd <PC:1472-1480 IDX:1065>
       - long a @ Stack[1]
       - int b @ Stack[0]
-    [FUNCTION] DebugArrays <PC:1489-1577 IDX:1065>
-      [BLOCK] <PC:1491-1567 IDX:1066>
+    [FUNCTION] DebugArrays <PC:1489-1577 IDX:1066>
+      [BLOCK] <PC:1491-1567 IDX:1067>
         - const bitmap b @ Stack[7]
         - int[] arr1 @ Stack[6]
         - int[] arr2 @ Stack[5]
@@ -13462,36 +13467,36 @@ debug data:
         - CL[] arr5 @ Stack[2]
         - untyped[] arr6 @ Stack[1]
         - const int[] arr7 @ Stack[0]
-    [FUNCTION] int DebugFrames1 <PC:1690-1714 IDX:1067>
+    [FUNCTION] int DebugFrames1 <PC:1690-1714 IDX:1068>
       - int a @ Stack[3]
       - int b @ Stack[2]
-      [BLOCK] <PC:1692-1713 IDX:1068>
+      [BLOCK] <PC:1692-1713 IDX:1069>
         - int c @ Stack[1]
         - int d @ Stack[0]
-    [FUNCTION] int DebugFrames2 <PC:1715-1725 IDX:1069>
+    [FUNCTION] int DebugFrames2 <PC:1715-1725 IDX:1070>
       - int a @ Stack[2]
       - int b @ Stack[1]
-      [BLOCK] <PC:1717-1724 IDX:1070>
+      [BLOCK] <PC:1717-1724 IDX:1071>
         - int c @ Stack[0]
-    [FUNCTION] DebugFunctionCallsWaitframe1 <PC:1726-1730 IDX:1071>
-    [FUNCTION] DebugFunctionCallsWaitframe2 <PC:1731-1737 IDX:1072>
-    [FUNCTION] DebugFunctionDefaultCtor1 <PC:1763-1799 IDX:1073>
-      [BLOCK] <PC:1765-1795 IDX:1074>
+    [FUNCTION] DebugFunctionCallsWaitframe1 <PC:1726-1730 IDX:1072>
+    [FUNCTION] DebugFunctionCallsWaitframe2 <PC:1731-1737 IDX:1073>
+    [FUNCTION] DebugFunctionDefaultCtor1 <PC:1763-1799 IDX:1074>
+      [BLOCK] <PC:1765-1795 IDX:1075>
         - DebugClassDefaultCtor c @ Stack[1]
         - untyped[] a @ Stack[0]
-    [FUNCTION] DebugFunctionDefaultCtor2 <PC:1800-1814 IDX:1075>
+    [FUNCTION] DebugFunctionDefaultCtor2 <PC:1800-1814 IDX:1076>
       - untyped[] c @ Stack[0]
-    [FUNCTION] DebugFunctionInfiniteLoop <PC:1738-1750 IDX:1076>
+    [FUNCTION] DebugFunctionInfiniteLoop <PC:1738-1750 IDX:1077>
       - bool forever @ Stack[0]
-    [FUNCTION] int DebugFunctionVarargs <PC:1815-1849 IDX:1077>
+    [FUNCTION] int DebugFunctionVarargs <PC:1815-1849 IDX:1078>
       - int first @ Stack[3]
       - int[] rest @ Stack[2] <VARARG>
-      [BLOCK] <PC:1819-1847 IDX:1078>
+      [BLOCK] <PC:1819-1847 IDX:1079>
         - int sum @ Stack[1]
-        [BLOCK] <PC:1821-1845 IDX:1079>
+        [BLOCK] <PC:1821-1845 IDX:1080>
           - int i @ Stack[0]
-    [FUNCTION] DebugInternalObjects <PC:1578-1689 IDX:1080>
-      [BLOCK] <PC:1580-1681 IDX:1081>
+    [FUNCTION] DebugInternalObjects <PC:1578-1689 IDX:1081>
+      [BLOCK] <PC:1580-1681 IDX:1082>
         - const ffc f @ Stack[7]
         - const npc n @ Stack[6]
         - const bitmap b @ Stack[5]
@@ -13500,69 +13505,69 @@ debug data:
         - stack stk_i @ Stack[2]
         - const stack stk_b @ Stack[1]
         - stack stk_u @ Stack[0]
-    [FUNCTION] DebugPrintCL <PC:1481-1488 IDX:1082>
+    [FUNCTION] DebugPrintCL <PC:1481-1488 IDX:1083>
       - const CL cl @ Stack[0]
-    [FUNCTION] DebugStaticClassFunction <PC:1875-1920 IDX:1083>
-      [BLOCK] <PC:1877-1917 IDX:1084>
+    [FUNCTION] DebugStaticClassFunction <PC:1875-1920 IDX:1084>
+      [BLOCK] <PC:1877-1917 IDX:1085>
         - DataBag bag @ Stack[0]
-    [FUNCTION] int addOne <PC:1870-1874 IDX:1085>
+    [FUNCTION] int addOne <PC:1870-1874 IDX:1086>
       - int x @ Stack[0]
-    [FUNCTION] do_fn <PC:1388-1406 IDX:1086>
-      [BLOCK] <PC:1390-1404 IDX:1087>
+    [FUNCTION] do_fn <PC:1388-1406 IDX:1087>
+      [BLOCK] <PC:1390-1404 IDX:1088>
         - int i @ Stack[1]
-        [BLOCK] <PC:1391-1397 IDX:1088>
+        [BLOCK] <PC:1391-1397 IDX:1089>
           - int j @ Stack[0]
-    [FUNCTION] Enum enum_fn <PC:1364-1367 IDX:1089>
+    [FUNCTION] Enum enum_fn <PC:1364-1367 IDX:1090>
       - const Enum e @ Stack[0]
-    [FUNCTION] has_constant <PC:1268-1272 IDX:1090>
-      [BLOCK] <PC:1270-1270 IDX:1091>
+    [FUNCTION] has_constant <PC:1268-1272 IDX:1091>
+      [BLOCK] <PC:1270-1270 IDX:1092>
         - const int constant_int @ Constant[10000]
-    [FUNCTION] long_fn <PC:1359-1363 IDX:1092>
+    [FUNCTION] long_fn <PC:1359-1363 IDX:1093>
       - long a @ Stack[0]
-    [FUNCTION] loop_fn <PC:1368-1387 IDX:1093>
-      [BLOCK] <PC:1370-1382 IDX:1094>
+    [FUNCTION] loop_fn <PC:1368-1387 IDX:1094>
+      [BLOCK] <PC:1370-1382 IDX:1095>
         - int i @ Stack[0]
-      [BLOCK] <PC:1383-1385 IDX:1095>
+      [BLOCK] <PC:1383-1385 IDX:1096>
         - int x @ Stack[0]
-      [BLOCK] <PC:0-0 IDX:1096>
-        - int y @ Stack[0]
       [BLOCK] <PC:0-0 IDX:1097>
+        - int y @ Stack[0]
+      [BLOCK] <PC:0-0 IDX:1098>
         - int z @ Stack[0]
-    [FUNCTION] num_fn <PC:1354-1358 IDX:1098>
+    [FUNCTION] num_fn <PC:1354-1358 IDX:1099>
       - int a @ Stack[0]
-    [FUNCTION] num_fn <PC:1349-1353 IDX:1099>
+    [FUNCTION] num_fn <PC:1349-1353 IDX:1100>
       - long a @ Stack[0]
-    [FUNCTION] range_loop_fn <PC:1407-1449 IDX:1100>
-      [BLOCK] <PC:1409-1446 IDX:1101>
+    [FUNCTION] range_loop_fn <PC:1407-1449 IDX:1101>
+      [BLOCK] <PC:1409-1446 IDX:1102>
         - int[] arr @ Stack[4]
-        [BLOCK] <PC:1414-1446 IDX:1102>
+        [BLOCK] <PC:1414-1446 IDX:1103>
           - int __LOOP_ITER @ Stack[3] <HIDDEN>
           - int[] __LOOP_ARR @ Stack[2] <HIDDEN>
           - int x @ Stack[1]
-          [BLOCK] <PC:1427-1437 IDX:1103>
+          [BLOCK] <PC:1427-1437 IDX:1104>
             - int y @ Stack[0]
-        [BLOCK] <PC:1439-1445 IDX:1104>
+        [BLOCK] <PC:1439-1445 IDX:1105>
           - int z @ Stack[0]
-    [FUNCTION] int returnOne <PC:1864-1869 IDX:1105>
-    [FUNCTION] template_fn <PC:1300-1330 IDX:1106>
+    [FUNCTION] int returnOne <PC:1864-1869 IDX:1106>
+    [FUNCTION] template_fn <PC:1300-1330 IDX:1107>
       - char32[] val1 @ Stack[2]
       - int val2 @ Stack[1]
-      [BLOCK] <PC:1304-1326 IDX:1107>
+      [BLOCK] <PC:1304-1326 IDX:1108>
         - char32[][][] double_arr @ Stack[0]
-    [FUNCTION] template_fn <PC:1273-1299 IDX:1108>
+    [FUNCTION] template_fn <PC:1273-1299 IDX:1109>
       - int val1 @ Stack[2]
       - int val2 @ Stack[1]
-      [BLOCK] <PC:1275-1296 IDX:1109>
+      [BLOCK] <PC:1275-1296 IDX:1110>
         - int[][] double_arr @ Stack[0]
-    [FUNCTION] trace_all <PC:1331-1340 IDX:1110>
+    [FUNCTION] trace_all <PC:1331-1340 IDX:1111>
       - int a @ Stack[1]
       - int[] b @ Stack[0] <VARARG>
-    [FUNCTION] trace_all_2 <PC:1341-1348 IDX:1111>
+    [FUNCTION] trace_all_2 <PC:1341-1348 IDX:1112>
       - int[] a @ Stack[0] <VARARG>
-    [FUNCTION] using_namespace_statement <PC:1261-1267 IDX:1112>
-      [BLOCK] <PC:1262-1266 IDX:1113>
-  [FILE] resources/include/std.zh <IDX:970>
-  [FILE] resources/include/std_zh/std.cfg <IDX:971>
+    [FUNCTION] using_namespace_statement <PC:1261-1267 IDX:1113>
+      [BLOCK] <PC:1262-1266 IDX:1114>
+  [FILE] resources/include/std.zh <IDX:971>
+  [FILE] resources/include/std_zh/std.cfg <IDX:972>
     - const int MAX_HIGHEST_LEVEL_ITEM_CHECK @ Constant[2550000]
     - const int MAX_NOACTION_INPUT @ Constant[140000]
     - const int NOACTION_SKIP_MAP @ Constant[0]
@@ -13576,12 +13581,12 @@ debug data:
     - const int STD_EMULATE_ENGINE_COLLISION @ Constant[0]
     - const int STD_FORCE_OLD_DISTANCE @ Constant[10000]
     - const int STD_NEVER_USE_SAFESQRT @ Constant[10000]
-  [FILE] resources/include/std_zh/std_extension.zh <IDX:972>
-  [FILE] resources/include/std_zh/std_functions.zh <IDX:973>
-    [NAMESPACE] std <IDX:984>
-    [FUNCTION] bool Above <PC:3096-3110 IDX:985>
+  [FILE] resources/include/std_zh/std_extension.zh <IDX:973>
+  [FILE] resources/include/std_zh/std_functions.zh <IDX:974>
+    [NAMESPACE] std <IDX:985>
+    [FUNCTION] bool Above <PC:3096-3110 IDX:986>
       - sprite s @ Stack[0]
-  [FILE] resources/include/std_zh/std_constants.zh <IDX:974>
+  [FILE] resources/include/std_zh/std_constants.zh <IDX:975>
     - const int BIT_INTBTN_A @ Constant[10000]
     - const int BIT_INTBTN_B @ Constant[20000]
     - const int BIT_INTBTN_EX1 @ Constant[160000]
@@ -13892,7 +13897,7 @@ debug data:
     - const int SUBSCREEN_BOTTOM @ Constant[-10000]
     - const int SUBSCREEN_TOP @ Constant[-560000]
     - const int TERMINAL_VELOCITY @ Constant[32000]
-    [ENUM] int AimType <IDX:975>
+    [ENUM] int AimType <IDX:976>
       - const AimType AT_NONE @ Constant[0]
       - const AimType AT_4DIR @ Constant[10000]
       - const AimType AT_8DIR @ Constant[20000]
@@ -13900,7 +13905,7 @@ debug data:
       - const AimType AT_RAND4DIR @ Constant[40000]
       - const AimType AT_RAND8DIR @ Constant[50000]
       - const AimType AT_RANDANGULAR @ Constant[60000]
-    [ENUM] int Dir2 <IDX:976>
+    [ENUM] int Dir2 <IDX:977>
       - const Dir2 DIR2_UP @ Constant[80000]
       - const Dir2 DIR2_RIGHTUP @ Constant[90000]
       - const Dir2 DIR2_RIGHT @ Constant[100000]
@@ -13913,7 +13918,7 @@ debug data:
       - const Dir2 DIR2_DOWNRIGHT @ Constant[110000]
       - const Dir2 DIR2_DOWNLEFT @ Constant[130000]
       - const Dir2 DIR2_UPLEFT @ Constant[150000]
-    [ENUM] int DitherType <IDX:977>
+    [ENUM] int DitherType <IDX:978>
       - const DitherType DITH_CHECKER @ Constant[0]
       - const DitherType DITH_CHECKER_INV @ Constant[10000]
       - const DitherType DITH_CRISS_CROSS @ Constant[20000]
@@ -13943,17 +13948,17 @@ debug data:
       - const DitherType DITH_DOTS4 @ Constant[260000]
       - const DitherType DITH_DOTS4_INV @ Constant[270000]
       - const DitherType DITH_MAX @ Constant[280000]
-    [ENUM] int HeroMoveFlag <IDX:978>
+    [ENUM] int HeroMoveFlag <IDX:979>
       - const HeroMoveFlag HEROMV_OBEYS_GRAVITY @ Constant[0]
       - const HeroMoveFlag HEROMV_CAN_PITFALL @ Constant[10000]
       - const HeroMoveFlag HEROMV_NO_FAKE_Z @ Constant[80000]
       - const HeroMoveFlag HEROMV_NO_REAL_Z @ Constant[90000]
-    [ENUM] int ItemspriteMoveFlag <IDX:979>
+    [ENUM] int ItemspriteMoveFlag <IDX:980>
       - const ItemspriteMoveFlag ITEMMV_OBEYS_GRAVITY @ Constant[0]
       - const ItemspriteMoveFlag ITEMMV_CAN_PITFALL @ Constant[10000]
       - const ItemspriteMoveFlag ITEMMV_NO_FAKE_Z @ Constant[80000]
       - const ItemspriteMoveFlag ITEMMV_NO_REAL_Z @ Constant[90000]
-    [ENUM] int NPCMoveFlag <IDX:980>
+    [ENUM] int NPCMoveFlag <IDX:981>
       - const NPCMoveFlag NPCMV_OBEYS_GRAVITY @ Constant[0]
       - const NPCMoveFlag NPCMV_CAN_PITFALL @ Constant[10000]
       - const NPCMoveFlag NPCMV_CAN_PIT_WALK @ Constant[20000]
@@ -13970,12 +13975,12 @@ debug data:
       - const NPCMoveFlag NPCMV_IGNORE_SCREENEDGE @ Constant[130000]
       - const NPCMoveFlag NPCMV_USE_SCRIPTED_MOVEMENT_ENGINE @ Constant[140000]
       - const NPCMoveFlag NPCMV_NOT_PUSHABLE_BY_SOLIDS @ Constant[150000]
-    [ENUM] int WeaponMoveFlag <IDX:981>
+    [ENUM] int WeaponMoveFlag <IDX:982>
       - const WeaponMoveFlag WPNMV_OBEYS_GRAVITY @ Constant[0]
       - const WeaponMoveFlag WPNMV_CAN_PITFALL @ Constant[10000]
       - const WeaponMoveFlag WPNMV_NO_FAKE_Z @ Constant[80000]
       - const WeaponMoveFlag WPNMV_NO_REAL_Z @ Constant[90000]
-  [FILE] resources/include/std_zh/limits.zh <IDX:982>
+  [FILE] resources/include/std_zh/limits.zh <IDX:983>
     - const int BYTE_MAX @ Constant[2550000]
     - const int BYTE_MIN @ Constant[0]
     - const int CHAR_MAX @ Constant[1270000]
@@ -14002,7 +14007,7 @@ debug data:
     - const int USHRT_MIN @ Constant[0]
     - const int WORD_MAX @ Constant[655350000]
     - const int WORD_MIN @ Constant[0]
-  [FILE] resources/include/std_zh/script_runners.zh <IDX:983>
+  [FILE] resources/include/std_zh/script_runners.zh <IDX:984>
     - const int FFCS_INVISIBLE_COMBO @ Constant[10000]
     - const int FFCS_MAX_FFC @ Reg[MAX_FFC_ID]
     - const int FFCS_MIN_FFC @ Constant[10000]
@@ -14018,18 +14023,18 @@ debug data:
     - const int MIN_ITEMSPRITESCRIPT @ Constant[10000]
     - const int MIN_LWEAPONSCRIPT @ Constant[10000]
     - const int MIN_NPCSCRIPT @ Constant[10000]
-  [FILE] resources/include/std_zh/std_time.zh <IDX:986>
-    [NAMESPACE] time <IDX:987>
+  [FILE] resources/include/std_zh/std_time.zh <IDX:987>
+    [NAMESPACE] time <IDX:988>
       - const int FRAMES_PER_SECOND @ Constant[600000]
       - const int MINUTES_PER_HOUR @ Constant[600000]
       - const int SECONDS_PER_MINUTE @ Constant[600000]
       - const long TIME_FRAME @ Constant[1]
-  [FILE] resources/include/std_zh/ghostBasedMovement.zh <IDX:988>
-    [NAMESPACE] GhostBasedMovement <IDX:989>
-  [FILE] resources/include/std_zh/std_sideview.zh <IDX:990>
+  [FILE] resources/include/std_zh/ghostBasedMovement.zh <IDX:989>
+    [NAMESPACE] GhostBasedMovement <IDX:990>
+  [FILE] resources/include/std_zh/std_sideview.zh <IDX:991>
     - const bool ONSIDEVIEWPLATFORM_CHECK_OBJ_WIDTH @ Constant[10000]
     - const int ONSIDEVIEWPLATFORM_OVERHANG_DEPTH @ Constant[40000]
-  [FILE] resources/include/std_zh/string/string_constants.zh <IDX:991>
+  [FILE] resources/include/std_zh/string/string_constants.zh <IDX:992>
     - const char32 CHAR_0 @ Constant[480000]
     - const char32 CHAR_0_SUPER @ Constant[1860000]
     - const char32 CHAR_1 @ Constant[490000]
@@ -14320,8 +14325,8 @@ debug data:
     - const int MF_PTR @ Constant[50000]
     - const int MF_STRING @ Constant[10000]
     - const char32 MSGC_LINEFEED @ Constant[100000]
-  [FILE] resources/include/std_zh/string/string_functions.zh <IDX:992>
-  [FILE] resources/include/std_zh/std_keyboard.zh <IDX:993>
+  [FILE] resources/include/std_zh/string/string_functions.zh <IDX:993>
+  [FILE] resources/include/std_zh/std_keyboard.zh <IDX:994>
     - const char32 CHAR_ARROW_D @ Constant[-5120000]
     - const char32 CHAR_ARROW_L @ Constant[-2560000]
     - const char32 CHAR_ARROW_R @ Constant[-10240000]
@@ -14342,67 +14347,67 @@ debug data:
     - const int KEYBOARD_REPEAT_RATE @ Constant[60000]
     - const int KEYBOARD_TYPE @ Constant[0]
     - const int ___KEY_TIMER @ Constant[2550000]
-  [FILE] tests/scripts/auto/test_runner.zs <IDX:994>
-    [NAMESPACE] Test <IDX:995>
+  [FILE] tests/scripts/auto/test_runner.zs <IDX:995>
+    [NAMESPACE] Test <IDX:996>
       - const int TestingDmap @ Constant[50000]
       - char32[] labelText @ Global[1]
       - char32[] sublabelText @ Global[2]
-      [FUNCTION] Assert <PC:2980-2993 IDX:996>
+      [FUNCTION] Assert <PC:2980-2993 IDX:997>
         - CL actual @ Stack[0]
-      [FUNCTION] Assert <PC:2966-2979 IDX:997>
+      [FUNCTION] Assert <PC:2966-2979 IDX:998>
         - Thing[] actual @ Stack[0]
-      [FUNCTION] Assert <PC:2952-2965 IDX:998>
+      [FUNCTION] Assert <PC:2952-2965 IDX:999>
         - bitmap actual @ Stack[0]
-      [FUNCTION] Assert <PC:2941-2951 IDX:999>
+      [FUNCTION] Assert <PC:2941-2951 IDX:1000>
         - npc actual @ Stack[0]
-      [FUNCTION] Assert <PC:2930-2940 IDX:1000>
+      [FUNCTION] Assert <PC:2930-2940 IDX:1001>
         - ffc actual @ Stack[0]
-      [FUNCTION] Assert <PC:2919-2929 IDX:1001>
+      [FUNCTION] Assert <PC:2919-2929 IDX:1002>
         - int actual @ Stack[0]
-      [FUNCTION] Assert <PC:2908-2918 IDX:1002>
+      [FUNCTION] Assert <PC:2908-2918 IDX:1003>
         - bool actual @ Stack[0]
-      [FUNCTION] Assert <PC:3023-3035 IDX:1003>
+      [FUNCTION] Assert <PC:3023-3035 IDX:1004>
         - untyped actual @ Stack[1]
         - char32[] error @ Stack[0]
-      [FUNCTION] Assert <PC:3007-3022 IDX:1004>
+      [FUNCTION] Assert <PC:3007-3022 IDX:1005>
         - Thing actual @ Stack[1]
         - char32[] error @ Stack[0]
-      [FUNCTION] Assert <PC:2994-3006 IDX:1005>
+      [FUNCTION] Assert <PC:2994-3006 IDX:1006>
         - bool actual @ Stack[1]
         - char32[] error @ Stack[0]
-      [FUNCTION] AssertEqual <PC:2774-2795 IDX:1006>
+      [FUNCTION] AssertEqual <PC:2774-2795 IDX:1007>
         - int actual @ Stack[1]
         - int expected @ Stack[0]
-      [FUNCTION] AssertEqual <PC:2880-2907 IDX:1007>
+      [FUNCTION] AssertEqual <PC:2880-2907 IDX:1008>
         - long actual @ Stack[2]
         - long expected @ Stack[1]
         - char32[] error @ Stack[0]
-      [FUNCTION] AssertEqual <PC:2852-2879 IDX:1008>
+      [FUNCTION] AssertEqual <PC:2852-2879 IDX:1009>
         - untyped actual @ Stack[2]
         - untyped expected @ Stack[1]
         - char32[] error @ Stack[0]
-      [FUNCTION] AssertEqual <PC:2824-2851 IDX:1009>
+      [FUNCTION] AssertEqual <PC:2824-2851 IDX:1010>
         - bool actual @ Stack[2]
         - bool expected @ Stack[1]
         - char32[] error @ Stack[0]
-      [FUNCTION] AssertEqual <PC:2796-2823 IDX:1010>
+      [FUNCTION] AssertEqual <PC:2796-2823 IDX:1011>
         - int actual @ Stack[2]
         - int expected @ Stack[1]
         - char32[] error @ Stack[0]
-      [FUNCTION] DrawLabel <PC:3062-3095 IDX:1011>
-      [FUNCTION] End <PC:2767-2773 IDX:1012>
-      [FUNCTION] Fail <PC:3036-3061 IDX:1013>
+      [FUNCTION] DrawLabel <PC:3062-3095 IDX:1012>
+      [FUNCTION] End <PC:2767-2773 IDX:1013>
+      [FUNCTION] Fail <PC:3036-3061 IDX:1014>
         - char32[] error @ Stack[0]
-      [FUNCTION] Init <PC:2745-2766 IDX:1014>
+      [FUNCTION] Init <PC:2745-2766 IDX:1015>
         - int screen @ Stack[0]
-    [SCRIPT] TestRunner <IDX:1015>
+    [SCRIPT] TestRunner <IDX:1016>
       - const dmapdata this @ ScriptField[0]
-      [FUNCTION] run <PC:42-97 IDX:1016>
-        [BLOCK] <PC:44-96 IDX:1017>
+      [FUNCTION] run <PC:42-97 IDX:1017>
+        [BLOCK] <PC:44-96 IDX:1018>
           - char32[] name @ Stack[2]
           - int script_id @ Stack[1]
           - genericdata gd @ Stack[0]
-  [FILE] tests/scripts/auto/global_objects.zs <IDX:1018>
+  [FILE] tests/scripts/auto/global_objects.zs <IDX:1019>
     - Thing globalThing @ Global[15]
     - Thing[] globalThings @ Global[18]
     - untyped[] globalUntypedThings @ Global[19]
@@ -14412,25 +14417,25 @@ debug data:
     - Thing[] thingsNotGlobalized @ Global[20]
     - int untypedThingGlobalized @ Global[4]
     - int untypedThingNotGlobalized @ Global[5]
-    [CLASS] Counter <IDX:1019>
+    [CLASS] Counter <IDX:1020>
       - int field @ ClassField[0]
-      [FUNCTION] Counter Counter <PC:2733-2744 IDX:1020>
+      [FUNCTION] Counter Counter <PC:2733-2744 IDX:1021>
         - const Counter this @ Reg[CLASS_THISKEY] <HIDDEN>
-    [CLASS] Thing <IDX:1021>
+    [CLASS] Thing <IDX:1022>
       - bitmap a_bitmap @ ClassField[1]
       - Counter not_globalized @ ClassField[2]
       - Thing otherThing @ ClassField[0]
       - Counter[] someCounters @ ClassField[3]
-      [FUNCTION] Thing Thing <PC:2720-2732 IDX:1022>
+      [FUNCTION] Thing Thing <PC:2720-2732 IDX:1023>
         - const Thing this @ Reg[CLASS_THISKEY] <HIDDEN>
-    [SCRIPT] global_objects <IDX:1023>
+    [SCRIPT] global_objects <IDX:1024>
       - const genericdata this @ ScriptField[0]
-      [FUNCTION] run <PC:98-635 IDX:1024>
-        [BLOCK] <PC:100-634 IDX:1025>
+      [FUNCTION] run <PC:98-635 IDX:1025>
+        [BLOCK] <PC:100-634 IDX:1026>
           - bool firstTime @ Stack[1]
           - Thing thing @ Stack[0]
-  [SCRIPT] ~Init <IDX:1114>
-    [FUNCTION] run <PC:0-41 IDX:1115>
+  [SCRIPT] ~Init <IDX:1115>
+    [FUNCTION] run <PC:0-41 IDX:1116>
 
 Types:
 

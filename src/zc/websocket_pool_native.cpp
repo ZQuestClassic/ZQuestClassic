@@ -80,14 +80,15 @@ public:
 	void on_open(T1 * c, websocketpp::connection_hdl hdl) {
 		auto con = c->get_con_from_hdl(hdl);
 		std::lock_guard lock(m_mutex);
-		m_status = WebSocketStatus::Open;
 		m_server = con->get_response_header("Server");
-		if (m_released)
+		if (m_status == WebSocketStatus::Closing)
 		{
-			m_status = WebSocketStatus::Closing;
+			// Closed by the script while still connecting.
 			websocketpp::lib::error_code ec;
-			c->close(hdl, websocketpp::close::status::going_away, "", ec);
+			c->close(hdl, websocketpp::close::status::normal, "", ec);
 		}
+		else
+			m_status = WebSocketStatus::Open;
 	}
 
 	void on_fail(T1 * c, websocketpp::connection_hdl hdl) {
@@ -153,8 +154,7 @@ public:
 		return m_status;
 	}
 
-	// Nothing will use this connection again. If it is still being made, it can't be closed
-	// yet: on_open does that.
+	// Nothing will use this connection again.
 	void release() {
 		std::lock_guard lock(m_mutex);
 		m_released = true;
@@ -166,11 +166,12 @@ public:
 		return m_released && m_status == WebSocketStatus::Closed;
 	}
 
-	// Marks an open connection as closing. Returns the state it was in.
+	// Returns the state it was in. A connection that is still being made can't be closed yet:
+	// on_open does that.
 	WebSocketStatus start_closing() {
 		std::lock_guard lock(m_mutex);
 		auto status = m_status;
-		if (status == WebSocketStatus::Open)
+		if (status == WebSocketStatus::Open || status == WebSocketStatus::Connecting)
 			m_status = WebSocketStatus::Closing;
 		return status;
 	}
@@ -256,13 +257,8 @@ public:
 		m_thread = websocketpp::lib::make_shared<websocketpp::lib::thread>(&T1::run, &m_endpoint);
 	}
 
+	// Every connection must have been released already, which starts closing it.
 	~websocket_endpoint() {
-		for (auto& [id, connection] : m_connection_list)
-		{
-			if (connection->get_status() == WebSocketStatus::Open)
-				close(connection, websocketpp::close::status::going_away, "");
-		}
-
 		// Give servers a moment to see and answer the close. Don't wait for longer: one may
 		// never answer, and a connection that is still being made could yet open and stay open.
 		auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
@@ -337,14 +333,14 @@ public:
 		return metadata_it != m_connection_list.end() ? metadata_it->second : nullptr;
 	}
 
-	void close(connection_metadata<T1>::ptr connection, websocketpp::close::status::value code, std::string reason) {
-		connection->release();
+	void close(connection_metadata<T1>::ptr connection) {
 		if (connection->start_closing() != WebSocketStatus::Open)
 			return;
 
 		websocketpp::lib::error_code ec;
-		m_endpoint.close(connection->get_hdl(), code, reason, ec);
-		if (ec) {
+		m_endpoint.close(connection->get_hdl(), websocketpp::close::status::normal, "", ec);
+		// The server may have just started closing it too, in which case on_close is still to come.
+		if (ec && ec != websocketpp::error::make_error_code(websocketpp::error::invalid_state)) {
 			scripting_log_error_with_context("Error initiating close: {}", ec.message());
 		}
 	}
@@ -496,10 +492,28 @@ void websocket_pool_close(int connection_id)
 {
 #ifdef HAS_SSL
 	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return pool_tls->close(c, websocketpp::close::status::normal, "");
+		return pool_tls->close(c);
 #endif
 	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return pool_no_tls->close(c, websocketpp::close::status::normal, "");
+		return pool_no_tls->close(c);
+
+	scripting_log_error_with_context("No connection found with id {}", connection_id);
+}
+
+void websocket_pool_release(int connection_id)
+{
+#ifdef HAS_SSL
+	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
+	{
+		c->release();
+		return pool_tls->close(c);
+	}
+#endif
+	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
+	{
+		c->release();
+		return pool_no_tls->close(c);
+	}
 
 	scripting_log_error_with_context("No connection found with id {}", connection_id);
 }

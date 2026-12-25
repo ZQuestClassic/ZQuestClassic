@@ -2273,6 +2273,7 @@ const char* scripting_get_zasm_command_context_string(ASM_DEFINE command)
 		case WEAPDATA_APPLY: return "weapondata::ApplyTo()";
 		case WEAPDATA_COPY: return "weapondata::CopyTo()";
 		case CREATEWEAPDATA: return "weapondata::weapondata()";
+		case WEBSOCKET_CLOSE: return "websocket::Close()";
 		case WEBSOCKET_FREE: return "websocket::Free()";
 		case WEBSOCKET_ERROR: return "websocket::GetError()";
 		case WEBSOCKET_OWN: return "websocket::Own()";

@@ -13,6 +13,7 @@ struct user_websocket : public script_object_base
 	void get_retained_ids(std::vector<uint32_t>& ids);
 	bool connect(std::string url);
 	void send(WebSocketMessageType type, std::string message);
+	void close();
 	bool has_message();
 	std::string receive_message();
 	WebSocketStatus get_state() const;

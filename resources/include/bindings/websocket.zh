@@ -61,6 +61,17 @@ class websocket {
 	//   WEBSOCKET_SEND D2 D3
 	internal void Send(char32[] buf, WebsocketType type = WEBSOCKET_MESSAGE_TYPE_TEXT);
 
+	// Closes the connection. [State] is `WEBSOCKET_STATE_CLOSING` until the server
+	// answers, then `WEBSOCKET_STATE_CLOSED`. Messages that were already received
+	// can still be read.
+	//
+	// A websocket also closes when no variable refers to it anymore.
+	//
+	// @zasm
+	//   POP REFWEBSOCKET
+	//   WEBSOCKET_CLOSE
+	internal void Close();
+
 	// If [HasMessage] is true, returns a pointer to the websocket's internal data array
 	// representing the next message in the queue. If there is no message, returns NULL.
 	//

@@ -165,26 +165,39 @@ std::string websocket_pool_error(int connection_id)
 	scripting_log_error_with_context("No connection found with id {}", connection_id);
 }
 
+static bool close_endpoint(int connection_id, websocket_endpoint* endpoint)
+{
+	if (endpoint->status != WebSocketStatus::Connecting && endpoint->status != WebSocketStatus::Open)
+		return true;
+
+	endpoint->status = WebSocketStatus::Closing;
+	EMSCRIPTEN_RESULT result = emscripten_websocket_close((EMSCRIPTEN_WEBSOCKET_T)connection_id, 1000, "");
+	if (result < 0)
+		scripting_log_error_with_context("emscripten error {}", result);
+	return result >= 0;
+}
+
 void websocket_pool_close(int connection_id)
 {
 	if (auto endpoint = util::find(endpoints, connection_id))
 	{
-		endpoint->status = WebSocketStatus::Closing;
+		close_endpoint(connection_id, endpoint);
+		return;
+	}
 
-		EMSCRIPTEN_RESULT result = emscripten_websocket_close((EMSCRIPTEN_WEBSOCKET_T)connection_id, 1000, "");
-		if (result < 0)
-		{
-			scripting_log_error_with_context("emscripten error {}", result);
+	scripting_log_error_with_context("No connection found with id {}", connection_id);
+}
+
+void websocket_pool_release(int connection_id)
+{
+	if (auto endpoint = util::find(endpoints, connection_id))
+	{
+		if (!close_endpoint(connection_id, endpoint))
 			return;
-		}
 
-		result = emscripten_websocket_delete((EMSCRIPTEN_WEBSOCKET_T)connection_id);
+		EMSCRIPTEN_RESULT result = emscripten_websocket_delete((EMSCRIPTEN_WEBSOCKET_T)connection_id);
 		if (result < 0)
-		{
 			scripting_log_error_with_context("emscripten error {}", result);
-			return;
-		}
-
 		return;
 	}
 

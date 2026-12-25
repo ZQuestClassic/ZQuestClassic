@@ -36,6 +36,10 @@ void websocket_pool_close(int connection_id)
 {
 }
 
+void websocket_pool_release(int connection_id)
+{
+}
+
 void websocket_pool_destroy()
 {
 }
