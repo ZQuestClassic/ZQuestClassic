@@ -9647,10 +9647,27 @@ heroanimate_skip_liftwpn:;
 					heroDeathAnimation();
 					if(get_qr(qr_ONDEATH_RUNS_AFTER_DEATH_ANIM))
 					{
+						// 'Instant Reload/Continue On Death' end the animation by quitting, but
+						// the script only runs while not quitting. So quit after it, unless it
+						// quit some other way.
+						int instant_quit = 0;
+						if (Quit == qRELOAD || Quit == qCONT)
+						{
+							instant_quit = Quit;
+							Quit = 0;
+							skipcont = 0;
+						}
+
 						Playing = true;
 						FFCore.runOnDeathEngine();
 						FFCore.deallocateAllScriptOwned(ScriptType::Player, SCRIPT_PLAYER_DEATH);
 						Playing = false;
+
+						if (instant_quit && !Quit)
+						{
+							Quit = instant_quit;
+							skipcont = 1;
+						}
 					}
 					GameFlags &= ~GAMEFLAG_NO_F6;
 					ALLOFF(true,true);

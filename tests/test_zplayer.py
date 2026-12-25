@@ -12,6 +12,8 @@ import unittest
 
 from pathlib import Path
 
+from lib import script_quest
+
 script_dir = Path(os.path.dirname(os.path.realpath(__file__)))
 root_dir = script_dir.parent
 
@@ -30,6 +32,50 @@ class TestZPlayer(unittest.TestCase):
                 '-test-zc',
             ],
         )
+
+    def test_on_death_script_after_animation(self):
+        # 'Instant Reload/Continue On Death' used to skip an onDeath script set to run after the
+        # death animation.
+        for qr in ['qr_INSTANT_CONTINUE', 'qr_INSTANT_RESPAWN']:
+            with self.subTest(msg=qr):
+                lines = script_quest.run_script(
+                    'on_death',
+                    """
+                    global script onContGame
+                    {
+                        void run()
+                        {
+                            printf("continued\\n");
+                            Game->Exit();
+                        }
+                    }
+
+                    generic script Test
+                    {
+                        void run()
+                        {
+                            Game->FFRules[qr_ONDEATH_RUNS_AFTER_DEATH_ANIM] = true;
+                            Game->FFRules[INSTANT_QR] = true;
+                            Hero->HP = 0;
+                        }
+                    }
+
+                    hero script onDeath
+                    {
+                        void run()
+                        {
+                            Waitframes(10);
+                            printf("onDeath\\n");
+                            if (Game->FFRules[qr_INSTANT_RESPAWN])
+                                Game->Exit();
+                        }
+                    }
+                    """.replace('INSTANT_QR', qr),
+                )
+                expected = ['onDeath']
+                if qr == 'qr_INSTANT_CONTINUE':
+                    expected.append('continued')
+                self.assertEqual(lines, expected)
 
     def test_non_ascii_quest_path(self):
         # On Windows, narrow-char APIs (argv, fopen, ...) read paths in the process code
