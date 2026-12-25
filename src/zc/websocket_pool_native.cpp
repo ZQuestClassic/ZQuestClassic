@@ -180,6 +180,13 @@ public:
 		return m_error_reason;
 	}
 
+	void set_send_error(std::string error) {
+		std::lock_guard lock(m_mutex);
+		// Why it closed is more useful than that it can't send.
+		if (m_status != WebSocketStatus::Closed)
+			m_error_reason = error;
+	}
+
 	// Set from the TLS verify callback when certificate verification fails. Only used on the
 	// network thread.
 	std::string m_tls_error;
@@ -347,7 +354,15 @@ public:
 
 		m_endpoint.send(connection->get_hdl(), message, op, ec);
 		if (ec) {
-			scripting_log_error_with_context("Error sending message: {}", ec.message());
+			std::string error = "Error sending message: ";
+			if (connection->get_status() != WebSocketStatus::Open)
+				error += "the websocket is not open";
+			else if (ec == websocketpp::processor::error::make_error_code(websocketpp::processor::error::invalid_payload))
+				error += "text must be valid UTF-8";
+			else
+				error += ec.message();
+			connection->set_send_error(error);
+			scripting_log_error_with_context("{}", error);
 		}
 	}
 private:

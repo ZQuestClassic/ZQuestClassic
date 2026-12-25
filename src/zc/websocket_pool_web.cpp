@@ -117,7 +117,13 @@ void websocket_pool_send(int connection_id, WebSocketMessageType type, const std
 		result = emscripten_websocket_send_binary((EMSCRIPTEN_WEBSOCKET_T)connection_id, (void *)message.data(), message.size());
 
 	if (result < 0)
-		scripting_log_error_with_context("emscripten error {}", result);
+	{
+		std::string error = fmt::format("Error sending message: emscripten error {}", result);
+		auto endpoint = util::find(endpoints, connection_id);
+		if (endpoint && endpoint->status != WebSocketStatus::Closed)
+			endpoint->error = error;
+		scripting_log_error_with_context("{}", error);
+	}
 }
 
 bool websocket_pool_has_message(int connection_id)
