@@ -270,16 +270,10 @@ std::optional<int32_t> websocket_run_command(word command)
 				}
 
 				ArrayManager am(ws->message_array_id);
-				if (message_type == WebSocketMessageType::Text)
-				{
-					ArrayH::setArray(ws->message_array_id, message, true);
-					am.resize(message.size() + 1); // setArray only grows; shrink to fit too
-				}
-				else
-				{
-					ArrayH::setArray(ws->message_array_id, message.size(), (const byte*)message.data(), true, true);
-					am.resize(message.size()); // setArray only grows; shrink to fit too
-				}
+				// Text ends with a 0.
+				size_t size = message.size() + (message_type == WebSocketMessageType::Text ? 1 : 0);
+				ArrayH::setArray(ws->message_array_id, size, (const byte*)message.c_str(), true, true);
+				am.resize(size); // setArray only grows; shrink to fit too
 
 				if (ZScriptVersion::gc_arrays())
 					set_register(sarg1, ws->message_array_id);
