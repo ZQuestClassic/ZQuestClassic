@@ -97,10 +97,12 @@
 # Players upload more than can be run on every change, so a pin also says how much of
 # its baseline to run: `assert_frames`, the frame an --assert or a --replay stops at,
 # which is 0 for a replay that is skipped. (--full_length runs every baseline to its
-# end; so does --update.) They are chosen by what code each replay covers, to fit a set number of
-# frames in total: see scripts/replay_uploads_coverage.py. That needs a second build,
-# which counts the code that runs (cmake -DWANT_REPLAY_COVERAGE=ON, clang only). Give
-# it to the rebuild above as --coverage_build_folder, or choose again for the list as
+# end; so does --update.) They are chosen by what code each replay covers that the test
+# suite's own replays do not, to fit a set number of frames in total: see
+# scripts/replay_uploads_coverage.py. That needs a second build, which counts the code
+# that runs (cmake -DWANT_REPLAY_COVERAGE=ON, clang only), and plays both kinds of replay
+# with it. Build zeditor and zscript too, which the test suite's auto tests need. Give the
+# build to the rebuild above as --coverage_build_folder, or choose again for the list as
 # it is:
 #
 #   uv run python scripts/replay_uploads.py --update_assert_frames --coverage_build_folder <folder>
@@ -166,6 +168,8 @@ local_suffix = f'-local-{channel}.zplay'
 work_suffix = f'-work-{channel}.zplay'
 # What code each replay covers, as last measured with --coverage_build_folder.
 coverage_file = root_dir / '.tmp/replay_uploads_coverage.zip'
+# The test suite's own replays.
+test_suite_dir = (root_dir / 'tests/replays').resolve()
 
 parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 parser.add_argument(
@@ -782,7 +786,9 @@ def restore_previous_pin(key: str, pin: dict, updated_replay_path: Path):
         )
 
 
-def run_replays_process(run_args: list, test_results_folder: Path = None):
+def run_replays_process(
+    run_args: list, test_results_folder: Path = None, root_replays_folder: Path = None
+):
     if test_results_folder is None:
         test_results_folder = args.test_results_folder
     if test_results_folder.exists():
@@ -802,7 +808,7 @@ def run_replays_process(run_args: list, test_results_folder: Path = None):
             '--test_results_folder',
             test_results_folder,
             '--root_replays_folder',
-            replays_dir,
+            root_replays_folder or replays_dir,
             f'@{args_path}',
         ]
     )
@@ -828,14 +834,15 @@ def get_known_good_replays() -> dict[str, dict]:
     return json.loads(args.known_good_file.read_text())
 
 
-# Plays the given updated copies with the build that counts the code that runs, and
-# writes what each one covers at set frames to `coverage_file` (see
-# scripts/replay_uploads_coverage.py). Returns that, by replay key. A replay that does
-# not pass with that build is left out, since what it covered is then not what CI runs.
-def measure_coverage(original_keys: list[str], updated_paths: list[Path]) -> dict:
-    snapshots_dir = args.test_results_folder.with_name(
-        f'{args.test_results_folder.name}_coverage_snapshots'
-    )
+# Asserts replays with the build that counts the code that runs. Returns the snapshots of
+# what each one covers at set frames (see scripts/replay_uploads_coverage.py), by path, and
+# the paths of those with none: a replay that does not pass with that build is left out,
+# since what it covered is then not what CI runs.
+def play_with_coverage(
+    run_args: list, name: str, root_replays_folder: Path = None
+) -> tuple[dict[Path, list], list[Path]]:
+    folder = args.test_results_folder.with_name(f'{args.test_results_folder.name}_{name}')
+    snapshots_dir = folder.with_name(f'{folder.name}_snapshots')
     if snapshots_dir.exists():
         shutil.rmtree(snapshots_dir)
     snapshots_dir.mkdir(parents=True)
@@ -843,31 +850,67 @@ def measure_coverage(original_keys: list[str], updated_paths: list[Path]) -> dic
     if ' ' in str(snapshots_dir):
         raise Exception(f'needs a path without spaces: {snapshots_dir}')
 
-    coverage = {}
-    if updated_paths:
-        run_args = [
+    test_results = run_replays_process(
+        [
             '--assert',
             '--no_report_on_failure',
             '--build_folder',
             args.coverage_build_folder,
             f'--extra_args=-replay-coverage-dir {snapshots_dir}',
-        ]
-        test_results = run_replays_process(
-            [*run_args, *updated_paths],
-            args.test_results_folder.with_name(
-                f'{args.test_results_folder.name}_coverage'
-            ),
-        )
-        passed = get_passed_paths(test_results)
-        snapshots = replay_uploads_coverage.read_snapshots(snapshots_dir)
+            *run_args,
+        ],
+        folder,
+        root_replays_folder,
+    )
+    by_name = replay_uploads_coverage.read_snapshots(snapshots_dir)
+    shutil.rmtree(snapshots_dir)
+    snapshots = {}
+    missing = []
+    for path, passed in get_run_outcomes(test_results).items():
+        if passed and path.stem in by_name:
+            snapshots[path] = by_name[path.stem]
+        else:
+            missing.append(path)
+    return snapshots, missing
+
+
+# Measures what the given updated copies cover, and what the test suite's replays do (for
+# a shard, its share of them), which is how much of the uploaded ones is worth running.
+# Writes it all to `coverage_file`, and returns it by replay key.
+def measure_coverage(original_keys: list[str], updated_paths: list[Path]) -> dict:
+    coverage = {}
+    # With no paths, run_replay_tests.py would run every replay in replays_dir instead.
+    if updated_paths:
+        snapshots, _ = play_with_coverage(updated_paths, 'coverage')
         for key, path in zip(original_keys, updated_paths):
-            if path in passed and path.stem in snapshots:
-                coverage[key] = snapshots[path.stem]
+            if path in snapshots:
+                coverage[key] = snapshots[path]
         print_failing_replays(
             'These replays did not pass with the coverage build, so what they cover is not known:',
             [p for k, p in zip(original_keys, updated_paths) if k not in coverage],
         )
-    shutil.rmtree(snapshots_dir)
+
+    # Without these the choice only runs more than it has to.
+    try:
+        snapshots, missing = play_with_coverage(
+            ['--shard', args.shard] if args.shard else [],
+            'coverage_test_suite',
+            test_suite_dir,
+        )
+    except Exception:
+        print('warning: could not measure what the test suite covers:')
+        traceback.print_exc()
+    else:
+        for path, s in snapshots.items():
+            name = path.relative_to(test_suite_dir).as_posix()
+            # Only what it covers by its end matters: CI runs it in full.
+            coverage[f'{replay_uploads_coverage.test_suite_prefix}{name}'] = s[-1:]
+        if missing:
+            print(
+                'These replays of the test suite did not pass with the coverage build, so what they cover is not counted:'
+            )
+            for path in missing:
+                print(f'  {path.relative_to(test_suite_dir)}')
 
     coverage_file.parent.mkdir(parents=True, exist_ok=True)
     replay_uploads_coverage.write_coverage(coverage, coverage_file)

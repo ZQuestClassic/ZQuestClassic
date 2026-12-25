@@ -43,8 +43,9 @@ jobs:
       debug-info: true
 
   # The same build, but counting the code that a replay runs. Each shard plays
-  # its known good replays with it once more, and from what they cover `apply`
-  # chooses how much of each one CI runs (see scripts/replay_uploads_coverage.py).
+  # its known good replays with it once more, and its share of the test suite's
+  # replays. From what they cover `apply` chooses how much of each uploaded one
+  # CI runs (see scripts/replay_uploads_coverage.py).
   # The list itself is rebuilt with the build above, which is the one CI
   # asserts with.
   build-coverage:

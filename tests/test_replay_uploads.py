@@ -590,6 +590,87 @@ class TestReplayUploads(unittest.TestCase):
             'CI runs 14 of their 20 frames, in 2 of 2 replays (before: 4 of 10 frames, in 1 of 1 replays)',
             summary,
         )
+        self.assertIn('What the test suite covers was not measured', summary)
+
+        # What the test suite covers is worth nothing in an uploaded replay. It is not in
+        # the list, or in the counts.
+        coverage = {A: [(5, 0b011), (10, 0b111)], B: [(5, 0b001), (10, 0b011)]}
+        with mock.patch.object(replay_uploads_coverage, 'quest_floor_frames', 0):
+            choose = replay_uploads_coverage.choose_assert_frames
+            known_good, summary = choose({A: pin, B: pin}, coverage, {})
+            self.assertEqual(known_good, {A: pin, B: {**pin, 'assert_frames': 0}})
+            self.assertIn('covers 3 of the 3 code regions', summary)
+
+            coverage['test_suite/a.zplay'] = [(9, 0b0100)]
+            coverage['test_suite/auto/b.zplay'] = [(9, 0b1000)]
+            known_good, summary = choose({A: pin, B: pin}, coverage, {})
+            self.assertEqual(
+                known_good, {A: {**pin, 'assert_frames': 5}, B: {**pin, 'assert_frames': 0}}
+            )
+            self.assertIn('covers 2 of the 2 code regions', summary)
+            self.assertIn(
+                'leaving out the 2 regions that 2 replays of the test suite cover already',
+                summary,
+            )
+            self.assertIn('| **60M** | **0.0M** | **1** | **2 (100.00%)** |', summary)
+
+    # Both the uploaded replays and the test suite's are measured, and a replay that
+    # fails is left out.
+    def test_measure_coverage(self):
+        suite = self.work_dir / 'suite'
+        self.set_args(
+            coverage_build_folder='build',
+            test_results_folder=self.work_dir / 'results',
+            shard='2/3',
+        )
+        path = self.updated_path()
+        calls = []
+
+        def run(run_args, folder, root_replays_folder=None):
+            calls.append((run_args, root_replays_folder))
+            extra = next(a for a in run_args if str(a).startswith('--extra_args='))
+            snapshots_dir = Path(extra.split(' ', 1)[1])
+            paths = [path] if path in run_args else [suite / 'auto/x.zplay', suite / 'y.zplay']
+            for p in paths:
+                (snapshots_dir / f'{p.stem}.1.bits').write_bytes(b'\1')
+                (snapshots_dir / f'{p.stem}.2.end.bits').write_bytes(b'\3')
+            runs = [SimpleNamespace(path=str(p), success=p.stem != 'y') for p in paths]
+            return SimpleNamespace(runs=[runs])
+
+        def measure():
+            with (
+                mock.patch.object(replay_uploads, 'run_replays_process', run),
+                mock.patch.object(replay_uploads, 'test_suite_dir', suite.resolve()),
+                mock.patch.object(replay_uploads, 'coverage_file', self.work_dir / 'c.zip'),
+                contextlib.redirect_stdout(io.StringIO()) as out,
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
+                return replay_uploads.measure_coverage([KEY], [path]), out.getvalue()
+
+        path = path.resolve()
+        coverage, out = measure()
+        self.assertEqual(
+            coverage, {KEY: [(1, 1), (2, 3)], 'test_suite/auto/x.zplay': [(2, 3)]}
+        )
+        self.assertIn('y.zplay', out)
+        self.assertEqual(
+            replay_uploads_coverage.read_coverage([self.work_dir / 'c.zip']), coverage
+        )
+        self.assertNotIn('--shard', calls[0][0])
+        self.assertEqual(calls[1][0][-2:], ['--shard', '2/3'])
+        self.assertEqual(calls[1][1], suite.resolve())
+
+        # The uploaded ones are still measured if the test suite can't be.
+        works = run
+
+        def run(run_args, folder, root_replays_folder=None):
+            if root_replays_folder:
+                raise Exception('no zeditor')
+            return works(run_args, folder)
+
+        coverage, out = measure()
+        self.assertEqual(list(coverage), [KEY])
+        self.assertIn('could not measure what the test suite covers', out)
 
     def test_coverage_snapshots(self):
         folder = self.work_dir / 'snapshots'

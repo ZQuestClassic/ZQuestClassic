@@ -16,6 +16,10 @@
 # is one bit per region, set if the region has run by that frame. Those frames are the
 # only ones a replay can be stopped at.
 #
+# CI runs the test suite's own replays (tests/replays) in full on every change, so the
+# regions those cover are worth nothing in an uploaded replay. They are measured with the
+# same build, and left out before anything is chosen.
+#
 # select() then chooses, in this order:
 #
 #   1. A replay that was not measured keeps the assert_frames it had, or runs in full if
@@ -25,10 +29,10 @@
 #      not that covers anything new: the one that covers the most by then. (Unless the
 #      budget is already spent.)
 #   3. The rest of the budget goes a step at a time. A step runs one replay on to one
-#      of its later snapshots. Steps are ranked by the regions they add that nothing
-#      chosen so far covers, divided by the frames they add. The best step of any
-#      replay is taken, over and over, until no step both adds a region and fits in
-#      what is left of the budget.
+#      of its later snapshots. Steps are ranked by the regions they add that neither
+#      the test suite nor anything chosen so far covers, divided by the frames they
+#      add. The best step of any replay is taken, over and over, until no step both
+#      adds a region and fits in what is left of the budget.
 #   4. A replay that no step ran is skipped.
 #
 # When ranking the steps, a frame that the previous selection also ran counts as only
@@ -62,6 +66,10 @@ quest_floor_frames = 20_000
 # ranking steps. Without it the selection would move around from one week to the next
 # for gains too small to matter.
 kept_frame_cost = 0.5
+
+# What the test suite's replays cover is kept with the coverage of the uploaded ones, under
+# keys that start with this.
+test_suite_prefix = 'test_suite/'
 
 
 # The snapshots zplayer wrote to a folder, by replay name (its file's stem): each a
@@ -127,12 +135,13 @@ def get_cuts(snapshots: list[tuple[int, int]], total: int) -> list[tuple[int, in
 # how many frames its baseline has. How they are chosen is described at the top of
 # this file. `coverage` has the snapshots of the replays that were measured, and
 # `previous` the assert_frames each replay had before. `budget` is frame_budget unless
-# given.
+# given. `already_covered` has the regions that CI covers without any of these replays.
 def select(
     frames: dict[str, int],
     coverage: dict[str, list[tuple[int, int]]],
     previous: dict[str, int],
     budget: int = None,
+    already_covered: int = 0,
 ) -> dict[str, int]:
     if budget is None:
         budget = frame_budget
@@ -147,7 +156,7 @@ def select(
         cuts[key] = get_cuts(coverage[key], total)
     budget -= sum(assert_frames.values())
 
-    covered = 0
+    covered = already_covered
 
     def cost(key: str, frame: int) -> float:
         start = assert_frames[key]
@@ -226,20 +235,27 @@ def get_assert_frames(pin: dict) -> int:
 
 
 # Chooses the assert_frames of every replay of a known good list, from what each one
-# covers. `previous` is the known good list of the last choice, which this one stays
-# close to (see kept_frame_cost). Returns the list with them, and a summary of the
-# choice in markdown. A pin that runs in full has no assert_frames.
+# covers. `coverage` also has what the test suite's replays cover, if that was measured
+# (see test_suite_prefix). `previous` is the known good list of the last choice, which
+# this one stays close to (see kept_frame_cost). Returns the list with them, and a
+# summary of the choice in markdown. A pin that runs in full has no assert_frames.
 def choose_assert_frames(
     known_good: dict[str, dict],
     coverage: dict[str, list[tuple[int, int]]],
     previous: dict[str, dict],
 ) -> tuple[dict[str, dict], str]:
     frames = {key: pin['frames'] for key, pin in known_good.items()}
+    test_suite = {k: s for k, s in coverage.items() if k.startswith(test_suite_prefix)}
+    already_covered = 0
+    for snapshots in test_suite.values():
+        already_covered |= snapshots[-1][1]
     coverage = {key: s for key, s in coverage.items() if key in frames}
     previous_assert_frames = {
         key: get_assert_frames(pin) for key, pin in previous.items()
     }
-    assert_frames = select(frames, coverage, previous_assert_frames)
+    assert_frames = select(
+        frames, coverage, previous_assert_frames, already_covered=already_covered
+    )
 
     chosen = {}
     for key, pin in known_good.items():
@@ -247,19 +263,29 @@ def choose_assert_frames(
         if assert_frames[key] != pin['frames']:
             chosen[key]['assert_frames'] = assert_frames[key]
 
-    covered, everything = coverage_of(frames, assert_frames, coverage)
+    covered, everything = coverage_of(frames, assert_frames, coverage, already_covered)
     summary = (
         f'CI runs {sum(assert_frames.values()):,} of their {sum(frames.values()):,} frames, '
         f'in {sum(1 for f in assert_frames.values() if f)} of {len(frames)} replays '
         f'(before: {sum(previous_assert_frames.values()):,} of {sum(pin["frames"] for pin in previous.values()):,} frames, '
         f'in {sum(1 for f in previous_assert_frames.values() if f)} of {len(previous)} replays). '
-        f'That covers {covered:,} of the {everything:,} code regions that the {len(coverage)} measured replays cover in full.'
+        f'That covers {covered:,} of the {everything:,} code regions that the {len(coverage)} measured replays cover in full'
     )
+    if test_suite:
+        summary += (
+            f', leaving out the {already_covered.bit_count():,} regions that '
+            f'{len(test_suite)} replays of the test suite cover already.'
+        )
+    else:
+        summary += (
+            '. What the test suite covers was not measured, so some of that may be '
+            'covered twice.'
+        )
     if coverage:
         summary += (
             '\n\nWhat other frame budgets would run and cover '
             '(`frame_budget` in `scripts/replay_uploads_coverage.py`):\n\n'
-            + budget_table(frames, coverage, previous_assert_frames)
+            + budget_table(frames, coverage, previous_assert_frames, already_covered)
         )
     return chosen, summary
 
@@ -271,6 +297,7 @@ def budget_table(
     frames: dict[str, int],
     coverage: dict[str, list[tuple[int, int]]],
     previous: dict[str, int],
+    already_covered: int = 0,
 ) -> str:
     millions = [10, 20, 30, 40, 60, 80, 100]
     budgets = sorted({frame_budget, *(m * 1_000_000 for m in millions)})
@@ -279,8 +306,10 @@ def budget_table(
         '|---|---|---|---|',
     ]
     for budget in budgets:
-        assert_frames = select(frames, coverage, previous, budget)
-        covered, everything = coverage_of(frames, assert_frames, coverage)
+        assert_frames = select(frames, coverage, previous, budget, already_covered)
+        covered, everything = coverage_of(
+            frames, assert_frames, coverage, already_covered
+        )
         cells = [
             f'{budget / 1_000_000:g}M',
             f'{sum(assert_frames.values()) / 1_000_000:.1f}M',
@@ -294,11 +323,12 @@ def budget_table(
 
 
 # What a selection covers, as (regions it covers, regions the replays cover when run
-# in full), for reporting.
+# in full), for reporting. Neither counts the regions in `already_covered`.
 def coverage_of(
     frames: dict[str, int],
     assert_frames: dict[str, int],
     coverage: dict[str, list[tuple[int, int]]],
+    already_covered: int = 0,
 ) -> tuple[int, int]:
     covered = 0
     everything = 0
@@ -307,4 +337,7 @@ def coverage_of(
         for frame, bits in get_cuts(snapshots, frames[key]):
             if frame <= assert_frames.get(key, 0):
                 covered |= bits
-    return covered.bit_count(), everything.bit_count()
+    return (
+        (covered & ~already_covered).bit_count(),
+        (everything & ~already_covered).bit_count(),
+    )
