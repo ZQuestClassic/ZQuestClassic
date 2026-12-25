@@ -172,8 +172,8 @@ public:
 			m_error_reason = error;
 	}
 
-	// Set from the TLS verify callback when certificate verification fails. Only used on the
-	// network thread.
+	// Why TLS failed. Set by on_tls_init before the connection starts, or by the TLS verify callback
+	// on the network thread.
 	std::string m_tls_error;
 private:
 	std::mutex m_mutex;
@@ -268,6 +268,9 @@ public:
 		auto con = m_endpoint.get_connection(location, ec);
 		if (ec) {
 			err = ec.message();
+			// on_tls_init says here why it failed.
+			if (!metadata_ptr->m_tls_error.empty())
+				err += ": " + metadata_ptr->m_tls_error;
 			return -1;
 		}
 
