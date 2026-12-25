@@ -48,7 +48,7 @@ generic script WebSocketScript
                     int len = SizeOfArray(message_ptr);
                     printf("got binary message of length: %d\n", len);
                     for (int i = 0; i < len; ++i)
-                        printf("%d: %l\n", i, message_ptr[i]);
+                        printf("%d: %d\n", i, message_ptr[i]);
                 }
                 else
                     printf("got message, but with unknown type: %l\n", type);

@@ -4627,20 +4627,20 @@ POP D2; Func[void websocket::GetError(char32[])] Body Start                     
 POP REFWEBSOCKET                                                                | 4598 resources/include/bindings/websocket.zh:50
 WEBSOCKET_ERROR D2                                                              | 4599 resources/include/bindings/websocket.zh:50
 RETURNFUNC; Func[void websocket::GetError(char32[])] Body End                   | 4600 resources/include/bindings/websocket.zh:50
-POP D2; Func[void websocket::Send(char32[], WebsocketType)] Body Start          | 4601 resources/include/bindings/websocket.zh:59
-POP D3                                                                          | 4602 resources/include/bindings/websocket.zh:59
-POP REFWEBSOCKET                                                                | 4603 resources/include/bindings/websocket.zh:59
-WEBSOCKET_SEND D2 D3                                                            | 4604 resources/include/bindings/websocket.zh:59
-RETURNFUNC; Func[void websocket::Send(char32[], WebsocketType)] Body End        | 4605 resources/include/bindings/websocket.zh:59
-POP REFWEBSOCKET; Func[untyped[] websocket::Receive()] Body Start               | 4606 resources/include/bindings/websocket.zh:69
-WEBSOCKET_RECEIVE D2                                                            | 4607 resources/include/bindings/websocket.zh:69
-RETURNFUNC; Func[untyped[] websocket::Receive()] Body End                       | 4608 resources/include/bindings/websocket.zh:69
-POP REFWEBSOCKET; Func[void websocket::Free()] Body Start                       | 4609 resources/include/bindings/websocket.zh:87
-WEBSOCKET_FREE                                                                  | 4610 resources/include/bindings/websocket.zh:87
-RETURNFUNC; Func[void websocket::Free()] Body End                               | 4611 resources/include/bindings/websocket.zh:87
-POP REFWEBSOCKET; Func[void websocket::Own()] Body Start                        | 4612 resources/include/bindings/websocket.zh:99
-WEBSOCKET_OWN                                                                   | 4613 resources/include/bindings/websocket.zh:99
-RETURNFUNC; Func[void websocket::Own()] Body End                                | 4614 resources/include/bindings/websocket.zh:99
+POP D2; Func[void websocket::Send(char32[], WebsocketType)] Body Start          | 4601 resources/include/bindings/websocket.zh:62
+POP D3                                                                          | 4602 resources/include/bindings/websocket.zh:62
+POP REFWEBSOCKET                                                                | 4603 resources/include/bindings/websocket.zh:62
+WEBSOCKET_SEND D2 D3                                                            | 4604 resources/include/bindings/websocket.zh:62
+RETURNFUNC; Func[void websocket::Send(char32[], WebsocketType)] Body End        | 4605 resources/include/bindings/websocket.zh:62
+POP REFWEBSOCKET; Func[untyped[] websocket::Receive()] Body Start               | 4606 resources/include/bindings/websocket.zh:72
+WEBSOCKET_RECEIVE D2                                                            | 4607 resources/include/bindings/websocket.zh:72
+RETURNFUNC; Func[untyped[] websocket::Receive()] Body End                       | 4608 resources/include/bindings/websocket.zh:72
+POP REFWEBSOCKET; Func[void websocket::Free()] Body Start                       | 4609 resources/include/bindings/websocket.zh:90
+WEBSOCKET_FREE                                                                  | 4610 resources/include/bindings/websocket.zh:90
+RETURNFUNC; Func[void websocket::Free()] Body End                               | 4611 resources/include/bindings/websocket.zh:90
+POP REFWEBSOCKET; Func[void websocket::Own()] Body Start                        | 4612 resources/include/bindings/websocket.zh:102
+WEBSOCKET_OWN                                                                   | 4613 resources/include/bindings/websocket.zh:102
+RETURNFUNC; Func[void websocket::Own()] Body End                                | 4614 resources/include/bindings/websocket.zh:102
 
 debug data:
 

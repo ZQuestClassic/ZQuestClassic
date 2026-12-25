@@ -76,6 +76,26 @@ user_websocket* checkWebsocket(int32_t ref, bool skipError)
 	return user_websockets.check(ref, skipError);
 }
 
+// Every element of the array is a byte to send, unlike with a string, which ends at the first 0.
+static std::string get_binary_message(int32_t arrayptr)
+{
+	ArrayManager am(arrayptr);
+	if (am.invalid())
+		return "";
+
+	std::string message;
+	size_t size = am.size();
+	message.reserve(size);
+	for (size_t i = 0; i < size; i++)
+	{
+		int32_t value = am.get(i) / 10000;
+		if (byte(value) != value)
+			scripting_log_error_with_context("Invalid byte value {} at index {}. Must be 0 to 255", value, i);
+		message += byte(value);
+	}
+	return message;
+}
+
 void websocket_init()
 {
 	user_websockets.clear();
@@ -201,7 +221,10 @@ std::optional<int32_t> websocket_run_command(word command)
 			current_zasm_extra_context = "";
 
 			std::string message;
-			ArrayH::getString(arrayptr, message);
+			if ((WebSocketMessageType)type == WebSocketMessageType::Binary)
+				message = get_binary_message(arrayptr);
+			else
+				ArrayH::getString(arrayptr, message);
 			if (auto ws = user_websockets.check(GET_REF(websocketref)))
 			{
 				ws->send((WebSocketMessageType)type, message);
@@ -235,7 +258,7 @@ std::optional<int32_t> websocket_run_command(word command)
 				}
 				else
 				{
-					ArrayH::setArray(ws->message_array_id, message.size(), message.data(), false, true);
+					ArrayH::setArray(ws->message_array_id, message.size(), (const byte*)message.data(), true, true);
 					am.resize(message.size()); // setArray only grows; shrink to fit too
 				}
 

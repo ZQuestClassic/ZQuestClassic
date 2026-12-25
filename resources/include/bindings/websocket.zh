@@ -8,8 +8,8 @@ enum WebsocketState {
 
 // @versionadded 3.0
 enum WebsocketType {
-    WEBSOCKET_MESSAGE_TYPE_TEXT = 1L,  // send text data
-    WEBSOCKET_MESSAGE_TYPE_BINARY = 2L // send binary data
+    WEBSOCKET_MESSAGE_TYPE_TEXT = 1L,  // text (UTF-8)
+    WEBSOCKET_MESSAGE_TYPE_BINARY = 2L // bytes: each element of the array is 0 to 255
 };
 
 // Create a new websocket with `new websocket(url)`.
@@ -50,6 +50,9 @@ class websocket {
 	internal void GetError(char32[] buf);
 
 	// Sends a message over the websocket.
+	//
+	// A text message ends at the first `0` in `buf`. A binary message is every
+	// element of `buf`, including any `0` (such as the one that ends a string).
 	//
 	// @zasm
 	//   POP D2

@@ -186,7 +186,7 @@ SETCMP D2 I<
 COMPAREV D2 0
 GOTOCMP 177 ==; for() TestFail?
 ALLOCATEMEMV D2 8 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND for() Body Start
-WRITEPODSTRING D2 "%d: %l\n"
+WRITEPODSTRING D2 "%d: %d\n"
 PUSHR D2
 LOAD D2 0
 PUSHVARGR D2
