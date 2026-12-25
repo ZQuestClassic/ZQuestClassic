@@ -201,6 +201,11 @@ static context_ptr on_tls_init(std::string hostname, connection_metadata_tls_ptr
 		// Verify the server's certificate chain against the system CA store, and
 		// check that the certificate is actually for the host we asked for.
 		ctx->set_default_verify_paths();
+#ifdef _WIN32
+		// There, the default paths are just folders of the machine that built OpenSSL. If this fails,
+		// no certificate is trusted.
+		SSL_CTX_load_verify_store(ctx->native_handle(), "org.openssl.winstore://");
+#endif
 		ctx->set_verify_mode(ssl::verify_peer);
 		ctx->set_verify_callback([hostname, metadata](bool preverified, ssl::verify_context& vctx) {
 			bool ok = ssl::host_name_verification(hostname)(preverified, vctx);
