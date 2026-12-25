@@ -82,6 +82,12 @@ public:
 		std::lock_guard lock(m_mutex);
 		m_status = WebSocketStatus::Open;
 		m_server = con->get_response_header("Server");
+		if (m_released)
+		{
+			m_status = WebSocketStatus::Closing;
+			websocketpp::lib::error_code ec;
+			c->close(hdl, websocketpp::close::status::going_away, "", ec);
+		}
 	}
 
 	void on_fail(T1 * c, websocketpp::connection_hdl hdl) {
@@ -115,7 +121,8 @@ public:
 			type = WebSocketMessageType::Binary;
 
 		std::lock_guard lock(m_mutex);
-		m_messages.emplace(type, msg->get_payload());
+		if (!m_released)
+			m_messages.emplace(type, msg->get_payload());
 	}
 
 	bool has_message() {
@@ -146,6 +153,19 @@ public:
 		return m_status;
 	}
 
+	// Nothing will use this connection again. If it is still being made, it can't be closed
+	// yet: on_open does that.
+	void release() {
+		std::lock_guard lock(m_mutex);
+		m_released = true;
+		m_messages = {};
+	}
+
+	bool is_done() {
+		std::lock_guard lock(m_mutex);
+		return m_released && m_status == WebSocketStatus::Closed;
+	}
+
 	// Marks an open connection as closing. Returns the state it was in.
 	WebSocketStatus start_closing() {
 		std::lock_guard lock(m_mutex);
@@ -167,6 +187,7 @@ private:
 	std::mutex m_mutex;
 	std::queue<WebSocketMessage> m_messages;
 	WebSocketStatus m_status = WebSocketStatus::Connecting;
+	bool m_released = false;
 	int m_id;
 	websocketpp::connection_hdl m_hdl;
 	std::string m_uri;
@@ -268,6 +289,8 @@ public:
 			return -1;
 		}
 
+		std::erase_if(m_connection_list, [](auto& it){ return it.second->is_done(); });
+
 		metadata_ptr->set_hdl(con->get_handle());
 		m_connection_list[new_id] = metadata_ptr;
 
@@ -308,9 +331,11 @@ public:
 	}
 
 	void close(connection_metadata<T1>::ptr connection, websocketpp::close::status::value code, std::string reason) {
+		connection->release();
+		if (connection->start_closing() == WebSocketStatus::Connecting)
+			return;
+
 		websocketpp::lib::error_code ec;
-		
-		connection->start_closing();
 		m_endpoint.close(connection->get_hdl(), code, reason, ec);
 		if (ec) {
 			scripting_log_error_with_context("Error initiating close: {}", ec.message());
