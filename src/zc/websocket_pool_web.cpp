@@ -112,15 +112,6 @@ bool websocket_pool_has_message(int connection_id)
 	return false;
 }
 
-WebSocketMessageType websocket_pool_message_type(int connection_id)
-{
-	if (auto endpoint = util::find(endpoints, connection_id))
-		return endpoint->messages.front().first;
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
-	return WebSocketMessageType::None;
-}
-
 std::pair<WebSocketMessageType, std::string> websocket_pool_receive(int connection_id)
 {
 	if (auto endpoint = util::find(endpoints, connection_id))

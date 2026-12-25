@@ -17,11 +17,6 @@ bool websocket_pool_has_message(int connection_id)
     return false;
 }
 
-WebSocketMessageType websocket_pool_message_type(int connection_id)
-{
-	return WebSocketMessageType::None;
-}
-
 std::pair<WebSocketMessageType, std::string> websocket_pool_receive(int connection_id)
 {
     return {};

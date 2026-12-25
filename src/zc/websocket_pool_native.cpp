@@ -23,6 +23,7 @@
 
 #include <string>
 #include <map>
+#include <mutex>
 #include <queue>
 
 void scripting_log_error_with_context(std::string text);
@@ -54,17 +55,17 @@ using websocketpp::lib::bind;
 
 static int next_connection_id;
 
-using WebSocketMessageQueue = std::queue<std::pair<websocketpp::frame::opcode::value, std::string>>;
+using WebSocketMessage = std::pair<WebSocketMessageType, std::string>;
 
+// The handlers (on_*) run on the endpoint's network thread, and everything else on the game's
+// thread, so anything both use is guarded by m_mutex.
 template <typename T1>
 class connection_metadata {
 public:
 	using ptr = websocketpp::lib::shared_ptr<connection_metadata>;
-	using message_queue = WebSocketMessageQueue;
 
 	connection_metadata(int id, std::string uri)
-		: m_status("Connecting")
-		, m_id(id)
+		: m_id(id)
 		, m_uri(uri)
 		, m_server("N/A")
 	{}
@@ -74,16 +75,16 @@ public:
 	}
 
 	void on_open(T1 * c, websocketpp::connection_hdl hdl) {
-		m_status = "Open";
-
 		auto con = c->get_con_from_hdl(hdl);
+		std::lock_guard lock(m_mutex);
+		m_status = WebSocketStatus::Open;
 		m_server = con->get_response_header("Server");
 	}
 
 	void on_fail(T1 * c, websocketpp::connection_hdl hdl) {
-		m_status = "Failed";
-
 		auto con = c->get_con_from_hdl(hdl);
+		std::lock_guard lock(m_mutex);
+		m_status = WebSocketStatus::Closed;
 		m_server = con->get_response_header("Server");
 		m_error_reason = con->get_ec().message();
 		// websocketpp collapses every TLS handshake failure into a generic
@@ -93,17 +94,40 @@ public:
 	}
 	
 	void on_close(T1 * c, websocketpp::connection_hdl hdl) {
-		m_status = "Closed";
 		auto con = c->get_con_from_hdl(hdl);
 		std::stringstream s;
 		s << "close code: " << con->get_remote_close_code() << " (" 
 		<< websocketpp::close::status::get_string(con->get_remote_close_code()) 
 		<< "), close reason: " << con->get_remote_close_reason();
+		std::lock_guard lock(m_mutex);
+		m_status = WebSocketStatus::Closed;
 		m_error_reason = s.str();
 	}
 
 	void on_message(websocketpp::connection_hdl, T1::message_ptr msg) {
-		m_messages.emplace(msg->get_opcode(), msg->get_payload());
+		auto type = WebSocketMessageType::None;
+		if (msg->get_opcode() == websocketpp::frame::opcode::text)
+			type = WebSocketMessageType::Text;
+		else if (msg->get_opcode() == websocketpp::frame::opcode::binary)
+			type = WebSocketMessageType::Binary;
+
+		std::lock_guard lock(m_mutex);
+		m_messages.emplace(type, msg->get_payload());
+	}
+
+	bool has_message() {
+		std::lock_guard lock(m_mutex);
+		return !m_messages.empty();
+	}
+
+	WebSocketMessage pop_message() {
+		std::lock_guard lock(m_mutex);
+		if (m_messages.empty())
+			return {};
+
+		auto message = std::move(m_messages.front());
+		m_messages.pop();
+		return message;
 	}
 
 	websocketpp::connection_hdl get_hdl() const {
@@ -114,19 +138,28 @@ public:
 		return m_id;
 	}
 	
-	std::string get_status() const {
+	WebSocketStatus get_status() {
+		std::lock_guard lock(m_mutex);
 		return m_status;
 	}
 
-	std::string get_error() const {
+	void set_status(WebSocketStatus status) {
+		std::lock_guard lock(m_mutex);
+		m_status = status;
+	}
+
+	std::string get_error() {
+		std::lock_guard lock(m_mutex);
 		return m_error_reason;
 	}
 
-	message_queue m_messages;
-	std::string m_status;
-	// Set from the TLS verify callback when certificate verification fails.
+	// Set from the TLS verify callback when certificate verification fails. Only used on the
+	// network thread.
 	std::string m_tls_error;
 private:
+	std::mutex m_mutex;
+	std::queue<WebSocketMessage> m_messages;
+	WebSocketStatus m_status = WebSocketStatus::Connecting;
 	int m_id;
 	websocketpp::connection_hdl m_hdl;
 	std::string m_uri;
@@ -192,7 +225,7 @@ public:
 		m_endpoint.stop_perpetual();
 		
 		for (typename con_list::const_iterator it = m_connection_list.begin(); it != m_connection_list.end(); ++it) {
-			if (it->second->get_status() != "Open") {
+			if (it->second->get_status() != WebSocketStatus::Open) {
 				// Only close open connections
 				continue;
 			}
@@ -274,7 +307,7 @@ public:
 	void close(connection_metadata<T1>::ptr connection, websocketpp::close::status::value code, std::string reason) {
 		websocketpp::lib::error_code ec;
 		
-		connection->m_status = "Closing";
+		connection->set_status(WebSocketStatus::Closing);
 		m_endpoint.close(connection->get_hdl(), code, reason, ec);
 		if (ec) {
 			scripting_log_error_with_context("Error initiating close: {}", ec.message());
@@ -363,92 +396,38 @@ bool websocket_pool_has_message(int connection_id)
 {
 #ifdef HAS_SSL
 	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return !c->m_messages.empty();
+		return c->has_message();
 #endif
 	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return !c->m_messages.empty();
+		return c->has_message();
 
 	scripting_log_error_with_context("No connection found with id {}", connection_id);
 	return false;
 }
 
-WebSocketMessageType websocket_pool_message_type(int connection_id)
-{
-	WebSocketMessageQueue* messages = nullptr;
-
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		messages = &c->m_messages;
-	else
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		messages = &c->m_messages;
-	else
-	{
-		scripting_log_error_with_context("No connection found with id {}", connection_id);
-		return WebSocketMessageType::None;
-	}
-
-	if (!messages->empty())
-	{
-		if (messages->back().first == websocketpp::frame::opcode::text)
-			return WebSocketMessageType::Text;
-		if (messages->back().first == websocketpp::frame::opcode::binary)
-			return WebSocketMessageType::Binary;
-	}
-
-	return WebSocketMessageType::None;
-}
-
 std::pair<WebSocketMessageType, std::string> websocket_pool_receive(int connection_id)
 {
-	WebSocketMessageQueue* messages = nullptr;
 #ifdef HAS_SSL
 	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		messages = &c->m_messages;
-	else
+		return c->pop_message();
 #endif
 	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		messages = &c->m_messages;
-	else
-	{
-		scripting_log_error_with_context("No connection found with id {}", connection_id);
-		return {};
-	}
+		return c->pop_message();
 
-	auto result = messages->front();
-	messages->pop();
-
-	WebSocketMessageType type = WebSocketMessageType::None;
-	auto op = result.first;
-	if (op == websocketpp::frame::opcode::text)
-		type = WebSocketMessageType::Text;
-	if (op == websocketpp::frame::opcode::binary)
-		type = WebSocketMessageType::Binary;
-	return {type, result.second};
+	scripting_log_error_with_context("No connection found with id {}", connection_id);
+	return {};
 }
 
 WebSocketStatus websocket_pool_status(int connection_id)
 {
-	std::string status;
 #ifdef HAS_SSL
 	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		status = c->get_status();
-	else
+		return c->get_status();
 #endif
 	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		status = c->get_status();
-	else
-	{
-		scripting_log_error_with_context("No connection found with id {}", connection_id);
-		return WebSocketStatus::Connecting;
-	}
+		return c->get_status();
 
-	if (status == "Open") return WebSocketStatus::Open;
-	if (status == "Failed") return WebSocketStatus::Closed;
-	if (status == "Closing") return WebSocketStatus::Closing;
-	if (status == "Closed") return WebSocketStatus::Closed;
-	if (status == "Connecting") return WebSocketStatus::Connecting;
+	scripting_log_error_with_context("No connection found with id {}", connection_id);
 	return WebSocketStatus::Connecting;
 }
 
