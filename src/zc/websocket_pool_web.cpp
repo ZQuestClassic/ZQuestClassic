@@ -53,7 +53,11 @@ static EM_BOOL onclose(int eventType, const EmscriptenWebSocketCloseEvent *webso
 static EM_BOOL onmessage(int eventType, const EmscriptenWebSocketMessageEvent *websocketEvent, void *userData)
 {
 	auto* endpoint = (websocket_endpoint*)userData;
-	std::string str(reinterpret_cast<const char*>(websocketEvent->data), websocketEvent->numBytes);
+	size_t size = websocketEvent->numBytes;
+	// For text, this counts the null terminator.
+	if (websocketEvent->isText && size > 0)
+		size -= 1;
+	std::string str(reinterpret_cast<const char*>(websocketEvent->data), size);
 	if (websocketEvent->isText)
 		endpoint->messages.emplace(WebSocketMessageType::Text, str);
 	else
