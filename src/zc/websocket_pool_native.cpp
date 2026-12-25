@@ -21,10 +21,13 @@
 #pragma clang diagnostic pop
 #endif
 
-#include <string>
+#include <algorithm>
+#include <chrono>
 #include <map>
 #include <mutex>
 #include <queue>
+#include <string>
+#include <thread>
 
 void scripting_log_error_with_context(std::string text);
 
@@ -143,9 +146,13 @@ public:
 		return m_status;
 	}
 
-	void set_status(WebSocketStatus status) {
+	// Marks an open connection as closing. Returns the state it was in.
+	WebSocketStatus start_closing() {
 		std::lock_guard lock(m_mutex);
-		m_status = status;
+		auto status = m_status;
+		if (status == WebSocketStatus::Open)
+			m_status = WebSocketStatus::Closing;
+		return status;
 	}
 
 	std::string get_error() {
@@ -222,23 +229,19 @@ public:
 	}
 
 	~websocket_endpoint() {
-		m_endpoint.stop_perpetual();
-		
-		for (typename con_list::const_iterator it = m_connection_list.begin(); it != m_connection_list.end(); ++it) {
-			if (it->second->get_status() != WebSocketStatus::Open) {
-				// Only close open connections
-				continue;
-			}
-			
-			std::cout << "> Closing connection " << it->second->get_id() << std::endl;
-			
-			websocketpp::lib::error_code ec;
-			m_endpoint.close(it->second->get_hdl(), websocketpp::close::status::going_away, "", ec);
-			if (ec) {
-				scripting_log_error_with_context("Error closing connection: {}", ec.message());
-			}
+		for (auto& [id, connection] : m_connection_list)
+		{
+			if (connection->get_status() == WebSocketStatus::Open)
+				close(connection, websocketpp::close::status::going_away, "");
 		}
-		
+
+		// Give servers a moment to see and answer the close. Don't wait for longer: one may
+		// never answer, and a connection that is still being made could yet open and stay open.
+		auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(250);
+		while (is_closing_any() && std::chrono::steady_clock::now() < deadline)
+			std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
+		m_endpoint.stop();
 		m_thread->join();
 	}
 
@@ -307,7 +310,7 @@ public:
 	void close(connection_metadata<T1>::ptr connection, websocketpp::close::status::value code, std::string reason) {
 		websocketpp::lib::error_code ec;
 		
-		connection->set_status(WebSocketStatus::Closing);
+		connection->start_closing();
 		m_endpoint.close(connection->get_hdl(), code, reason, ec);
 		if (ec) {
 			scripting_log_error_with_context("Error initiating close: {}", ec.message());
@@ -323,6 +326,11 @@ public:
 		}
 	}
 private:
+	bool is_closing_any() {
+		return std::any_of(m_connection_list.begin(), m_connection_list.end(),
+			[](auto& it){ return it.second->get_status() == WebSocketStatus::Closing; });
+	}
+
 	using con_list = std::map<int, typename connection_metadata<T1>::ptr>;
 
 	T1 m_endpoint;
@@ -456,19 +464,20 @@ void websocket_pool_close(int connection_id)
 	scripting_log_error_with_context("No connection found with id {}", connection_id);
 }
 
+// Deletes the endpoint on another thread. That waits for connections to close, and for any host name
+// lookup in progress, which can take many seconds and can't be stopped.
+template <typename T>
+static void destroy_endpoint(T*& endpoint)
+{
+	if (endpoint)
+		std::thread([endpoint]{ delete endpoint; }).detach();
+	endpoint = nullptr;
+}
+
 void websocket_pool_destroy()
 {
 #ifdef HAS_SSL
-	if (pool_tls)
-	{
-		delete pool_tls;
-		pool_tls = nullptr;
-	}
+	destroy_endpoint(pool_tls);
 #endif
-
-	if (pool_no_tls)
-	{
-		delete pool_no_tls;
-		pool_no_tls = nullptr;
-	}
+	destroy_endpoint(pool_no_tls);
 }
