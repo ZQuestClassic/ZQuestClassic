@@ -46,6 +46,7 @@ static EM_BOOL onclose(int eventType, const EmscriptenWebSocketCloseEvent *webso
 {
 	auto* endpoint = (websocket_endpoint*)userData;
 	endpoint->status = WebSocketStatus::Closed;
+	endpoint->error = fmt::format("close code: {}, close reason: {}", websocketEvent->code, websocketEvent->reason);
 	return EM_TRUE;
 }
 
@@ -163,6 +164,7 @@ std::string websocket_pool_error(int connection_id)
 		return endpoint->error;
 
 	scripting_log_error_with_context("No connection found with id {}", connection_id);
+	return "";
 }
 
 static bool close_endpoint(int connection_id, websocket_endpoint* endpoint)
