@@ -171,16 +171,15 @@ std::string websocket_pool_error(int connection_id)
 	return "";
 }
 
-static bool close_endpoint(int connection_id, websocket_endpoint* endpoint)
+static void close_endpoint(int connection_id, websocket_endpoint* endpoint)
 {
 	if (endpoint->status != WebSocketStatus::Connecting && endpoint->status != WebSocketStatus::Open)
-		return true;
+		return;
 
 	endpoint->status = WebSocketStatus::Closing;
 	EMSCRIPTEN_RESULT result = emscripten_websocket_close((EMSCRIPTEN_WEBSOCKET_T)connection_id, 1000, "");
 	if (result < 0)
 		scripting_log_error_with_context("emscripten error {}", result);
-	return result >= 0;
 }
 
 void websocket_pool_close(int connection_id)
@@ -198,12 +197,13 @@ void websocket_pool_release(int connection_id)
 {
 	if (auto endpoint = util::find(endpoints, connection_id))
 	{
-		if (!close_endpoint(connection_id, endpoint))
-			return;
-
+		close_endpoint(connection_id, endpoint);
 		EMSCRIPTEN_RESULT result = emscripten_websocket_delete((EMSCRIPTEN_WEBSOCKET_T)connection_id);
 		if (result < 0)
 			scripting_log_error_with_context("emscripten error {}", result);
+
+		// Deleting it removed the callbacks, so nothing points to this anymore.
+		endpoints.erase(connection_id);
 		return;
 	}
 
