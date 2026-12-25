@@ -18,13 +18,10 @@ user_websocket::~user_websocket()
 {
 	if (connection_id != -1)
 		websocket_pool_close(connection_id);
-	if (message_array_id)
-	{
-		if (ZScriptVersion::gc_arrays())
-			script_object_transfer_ref_to_autorelease_pool(message_array_id);
-		else
-			FFScript::deallocateArray(message_array_id);
-	}
+	// With GC arrays, whatever deletes this object releases its reference to the array (see
+	// get_retained_ids).
+	if (message_array_id && !ZScriptVersion::gc_arrays())
+		FFScript::deallocateArray(message_array_id);
 }
 
 void user_websocket::get_retained_ids(std::vector<uint32_t>& ids)
