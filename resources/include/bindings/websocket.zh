@@ -12,7 +12,12 @@ enum WebsocketType {
     WEBSOCKET_MESSAGE_TYPE_BINARY = 2L // bytes: each element of the array is 0 to 255
 };
 
-// Create a new websocket with `new websocket(url)`.
+// Create a new websocket with `new websocket(url)`. The url must start with `ws://`
+// or `wss://`.
+//
+// Up to 3 can exist at once. If there are already 3, this gives `NULL`. For any other
+// problem, such as a bad url, [State] becomes `WEBSOCKET_STATE_CLOSED` and [GetError]
+// says why.
 //
 // @tutorial /tutorials/websockets
 // @versionadded 3.0
@@ -39,7 +44,7 @@ class websocket {
 	// @zasm_var WEBSOCKET_URL
 	internal const char32[] URL;
 
-	// Gets the current websocket error message (if any).
+	// Gets the last error, or the reason the websocket closed. Empty if there is none.
 	//
 	// If the buffer is too small, it is resized to fit.
 	//
