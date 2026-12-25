@@ -6071,7 +6071,6 @@ void bmp_do_drawquadr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffs
     //sdci[15]=polytype
 	//sdci[16] = other bitmap as texture
 	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	Z_scripterrlog("bitmap quad pointer: %d\n", sdci[DRAWCMD_BMP_TARGET]);
     if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
     {
 		Z_scripterrlog("bitmap->Quad() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
