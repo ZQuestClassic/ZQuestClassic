@@ -28,6 +28,7 @@
 #include <queue>
 #include <string>
 #include <thread>
+#include <type_traits>
 
 void scripting_log_error_with_context(std::string text);
 
@@ -45,14 +46,10 @@ static void scripting_log_error_with_context(fmt::format_string<Args...> s, Args
 #ifdef HAS_SSL
 using client_tls = websocketpp::client<websocketpp::config::asio_tls_client>;
 using context_ptr = websocketpp::lib::shared_ptr<websocketpp::lib::asio::ssl::context>;
-using connection_ptr_tls = client_tls::connection_ptr;
-using connection_type_tls = client_tls::connection_type;
 using websocketpp::lib::placeholders::_1;
 #endif
 
 using client_no_tls = websocketpp::client<websocketpp::config::asio_client>;
-using connection_ptr = client_no_tls::connection_ptr;
-using connection_type = client_no_tls::connection_type;
 
 using websocketpp::lib::bind;
 
@@ -67,20 +64,12 @@ class connection_metadata {
 public:
 	using ptr = websocketpp::lib::shared_ptr<connection_metadata>;
 
-	connection_metadata(int id, std::string uri)
-		: m_id(id)
-		, m_uri(uri)
-		, m_server("N/A")
-	{}
-
 	void set_hdl(websocketpp::connection_hdl hdl) {
 		m_hdl = hdl;
 	}
 
 	void on_open(T1 * c, websocketpp::connection_hdl hdl) {
-		auto con = c->get_con_from_hdl(hdl);
 		std::lock_guard lock(m_mutex);
-		m_server = con->get_response_header("Server");
 		if (m_status == WebSocketStatus::Closing)
 		{
 			// Closed by the script while still connecting.
@@ -95,7 +84,6 @@ public:
 		auto con = c->get_con_from_hdl(hdl);
 		std::lock_guard lock(m_mutex);
 		m_status = WebSocketStatus::Closed;
-		m_server = con->get_response_header("Server");
 		m_error_reason = con->get_ec().message();
 		// websocketpp collapses every TLS handshake failure into a generic
 		// "TLS handshake failed", so append the specific reason if we have one.
@@ -145,10 +133,6 @@ public:
 		return m_hdl;
 	}
 	
-	int get_id() const {
-		return m_id;
-	}
-	
 	WebSocketStatus get_status() {
 		std::lock_guard lock(m_mutex);
 		return m_status;
@@ -196,10 +180,7 @@ private:
 	std::queue<WebSocketMessage> m_messages;
 	WebSocketStatus m_status = WebSocketStatus::Connecting;
 	bool m_released = false;
-	int m_id;
 	websocketpp::connection_hdl m_hdl;
-	std::string m_uri;
-	std::string m_server;
 	std::string m_error_reason;
 };
 
@@ -271,19 +252,12 @@ public:
 
 	void secure_handler(connection_metadata<T1>::ptr metadata, std::string host);
 
-	int connect(std::string const & uri, int new_id, std::string& err) {
+	int connect(websocketpp::uri_ptr location, int new_id, std::string& err) {
 		websocketpp::lib::error_code ec;
-
-		websocketpp::uri_ptr location = websocketpp::lib::make_shared<websocketpp::uri>(uri);
-		if (!location->get_valid())
-		{
-			err = "Invalid uri";
-			return -1;
-		}
 
 		// The TLS init handler runs inside get_connection, so it must be registered
 		// (with the metadata it reports verification failures to) before then.
-		auto metadata_ptr = websocketpp::lib::make_shared<connection_metadata<T1>>(new_id, uri);
+		auto metadata_ptr = websocketpp::lib::make_shared<connection_metadata<T1>>();
 		secure_handler(metadata_ptr, location->get_host());
 
 		auto con = m_endpoint.get_connection(location, ec);
@@ -412,7 +386,7 @@ int websocket_pool_connect(std::string url, std::string& err)
 #ifdef HAS_SSL
 		if (!pool_tls)
 			pool_tls = new websocket_endpoint_tls();
-		return pool_tls->connect(url, next_connection_id++, err);
+		return pool_tls->connect(location, next_connection_id++, err);
 #else
 		err = "Cannot open secure connection (no SSL in this build)";
 		return -1;
@@ -421,101 +395,64 @@ int websocket_pool_connect(std::string url, std::string& err)
 
 	if (!pool_no_tls)
 		pool_no_tls = new websocket_endpoint_no_tls();
-	return pool_no_tls->connect(url, next_connection_id++, err);
+	return pool_no_tls->connect(location, next_connection_id++, err);
+}
+
+// Returns fn(endpoint, connection). If there is no such connection, logs an error and returns a
+// default value.
+template <typename Fn>
+static auto with_connection(int connection_id, Fn fn)
+{
+#ifdef HAS_SSL
+	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
+		return fn(*pool_tls, c);
+#endif
+	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
+		return fn(*pool_no_tls, c);
+
+	scripting_log_error_with_context("No connection found with id {}", connection_id);
+	using connection_ptr = connection_metadata<client_no_tls>::ptr;
+	return std::invoke_result_t<Fn, websocket_endpoint_no_tls&, connection_ptr&>();
 }
 
 void websocket_pool_send(int connection_id, WebSocketMessageType type, const std::string& message)
 {
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return pool_tls->send(c, message, (websocketpp::frame::opcode::value)type);
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return pool_no_tls->send(c, message, (websocketpp::frame::opcode::value)type);
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
+	with_connection(connection_id, [&](auto& endpoint, auto& c){
+		endpoint.send(c, message, (websocketpp::frame::opcode::value)type);
+	});
 }
 
 bool websocket_pool_has_message(int connection_id)
 {
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return c->has_message();
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return c->has_message();
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
-	return false;
+	return with_connection(connection_id, [](auto&, auto& c){ return c->has_message(); });
 }
 
 std::pair<WebSocketMessageType, std::string> websocket_pool_receive(int connection_id)
 {
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return c->pop_message();
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return c->pop_message();
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
-	return {};
+	return with_connection(connection_id, [](auto&, auto& c){ return c->pop_message(); });
 }
 
 WebSocketStatus websocket_pool_status(int connection_id)
 {
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return c->get_status();
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return c->get_status();
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
-	return WebSocketStatus::Connecting;
+	return with_connection(connection_id, [](auto&, auto& c){ return c->get_status(); });
 }
 
 std::string websocket_pool_error(int connection_id)
 {
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return c->get_error();
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return c->get_error();
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
-	return "";
+	return with_connection(connection_id, [](auto&, auto& c){ return c->get_error(); });
 }
 
 void websocket_pool_close(int connection_id)
 {
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-		return pool_tls->close(c);
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-		return pool_no_tls->close(c);
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
+	with_connection(connection_id, [](auto& endpoint, auto& c){ endpoint.close(c); });
 }
 
 void websocket_pool_release(int connection_id)
 {
-#ifdef HAS_SSL
-	if (auto c = pool_tls ? pool_tls->find_connection(connection_id) : nullptr)
-	{
+	with_connection(connection_id, [](auto& endpoint, auto& c){
 		c->release();
-		return pool_tls->close(c);
-	}
-#endif
-	if (auto c = pool_no_tls ? pool_no_tls->find_connection(connection_id) : nullptr)
-	{
-		c->release();
-		return pool_no_tls->close(c);
-	}
-
-	scripting_log_error_with_context("No connection found with id {}", connection_id);
+		endpoint.close(c);
+	});
 }
 
 // Deletes the endpoint on another thread. That waits for connections to close, and for any host name
