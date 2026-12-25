@@ -10,7 +10,7 @@ enum bug_script_zap_generic_timing_mode
 	BUG_SZGT_PASSIVE,
 	BUG_SZGT_MID_FRAME_EVENT,
 	BUG_SZGT_EVENT,
-	BUG_SZGT_LATE
+	BUG_SZGT_LATE,
 };
 
 int bug_script_zap_generic_timing_starts;

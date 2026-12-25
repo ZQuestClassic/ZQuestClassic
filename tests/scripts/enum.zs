@@ -2,7 +2,7 @@ namespace A
 {
 	enum Natural
 	{
-		A, B, C, D, E
+		A, B, C, D, E,
 	};
 	CONST_ASSERT(A == 0 && B == 1 && C == 2 && D == 3 && E == 4);
 }

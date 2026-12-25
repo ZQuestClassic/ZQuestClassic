@@ -552,7 +552,7 @@ StandardDataTypedef : TYPEDEF DataType IDENTIFIER {
 	delete name;}
 	;
 
-EnumDataTypedef : ENUM IDENTIFIER LBRACE Enum_Block RBRACE {
+EnumDataTypedef : ENUM IDENTIFIER LBRACE Enum_Block Trail_Comma_RBrace {
 	ASTDataEnum* en = (ASTDataEnum*)$4;
 	ASTString* identifier = (ASTString*)$2;
 	$$ = new ASTCustomDataTypeDef(NULL, identifier->getValue(), en, @$);
