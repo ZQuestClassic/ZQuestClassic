@@ -1,5 +1,6 @@
 #include "zc/scripting/types/websocket.h"
 #include "base/check.h"
+#include "base/util.h"
 #include "core/zdefs.h"
 #include "components/zasm/defines.h"
 #include "zc/ffscript.h"
@@ -32,8 +33,19 @@ void user_websocket::get_retained_ids(std::vector<uint32_t>& ids)
 
 bool user_websocket::connect(std::string url)
 {
-	connection_id = websocket_pool_connect(url, err);
 	this->url = url;
+
+	// The scheme is case-insensitive, but websocketpp only knows it in lowercase.
+	size_t scheme_length = url.find("://");
+	std::string scheme = url.substr(0, scheme_length);
+	util::lowerstr(scheme);
+	if (scheme_length == std::string::npos || (scheme != "ws" && scheme != "wss"))
+	{
+		err = "Invalid url: must start with ws:// or wss://";
+		return false;
+	}
+
+	connection_id = websocket_pool_connect(scheme + url.substr(scheme_length), err);
 	return connection_id != -1;
 }
 
@@ -171,11 +183,6 @@ std::optional<int32_t> websocket_run_command(word command)
 
 			ri->websocketref() = 0;
 			SET_D(rEXP1, 0);
-
-			if (url.size() == 0 || !url.starts_with("ws"))
-			{
-				break;
-			}
 
 			auto ws = user_websockets.create();
 			if (!ws)

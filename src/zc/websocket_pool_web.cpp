@@ -60,6 +60,17 @@ static EM_BOOL onmessage(int eventType, const EmscriptenWebSocketMessageEvent *w
 	return EM_TRUE;
 }
 
+// The browser throws an exception for a url it doesn't accept, which C++ can't catch. Returns 0 then.
+EM_JS_DEPS(create_websocket, "emscripten_websocket_new");
+EM_JS(EMSCRIPTEN_WEBSOCKET_T, create_websocket, (EmscriptenWebSocketCreateAttributes* attrs), {
+	try {
+		return _emscripten_websocket_new(attrs);
+	} catch (e) {
+		console.error(e);
+		return 0;
+	}
+});
+
 int websocket_pool_connect(std::string url, std::string& err)
 {
 	if (!emscripten_websocket_is_supported())
@@ -74,9 +85,15 @@ int websocket_pool_connect(std::string url, std::string& err)
 		EM_TRUE // createOnMainThread
 	};
 
-	EMSCRIPTEN_WEBSOCKET_T ws = emscripten_websocket_new(&ws_attrs);
+	EMSCRIPTEN_WEBSOCKET_T ws = create_websocket(&ws_attrs);
 
-	if (ws <= 0)
+	if (ws == 0)
+	{
+		err = "Invalid url";
+		return -1;
+	}
+
+	if (ws < 0)
 	{
 		err = fmt::format("emscripten error: {}", ws);
 		return -1;
