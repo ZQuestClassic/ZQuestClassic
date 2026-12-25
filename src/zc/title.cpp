@@ -1635,12 +1635,18 @@ static void select_game(bool skip = false)
 static std::unique_ptr<TitleScene> create_title_scene(int w, int h)
 {
 	TitleTheme theme = title_theme_from_name(zc_get_config("zeldadx", "title_screen", "seasonal"));
-	if (theme == TitleTheme::Seasonal && is_halloween_today())
-		theme = TitleTheme::Halloween;
+	if (theme == TitleTheme::Seasonal)
+	{
+		if (is_halloween_today())
+			theme = TitleTheme::Halloween;
+		else if (is_christmas_today())
+			theme = TitleTheme::Christmas;
+	}
 
 	switch (theme)
 	{
 		case TitleTheme::Halloween: return create_halloween_title_scene(w, h);
+		case TitleTheme::Christmas: return create_christmas_title_scene(w, h);
 		default: return nullptr;
 	}
 }

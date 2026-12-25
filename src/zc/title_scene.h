@@ -24,3 +24,6 @@ protected:
 
 bool is_halloween_today();
 std::unique_ptr<TitleScene> create_halloween_title_scene(int w, int h);
+
+bool is_christmas_today();
+std::unique_ptr<TitleScene> create_christmas_title_scene(int w, int h);

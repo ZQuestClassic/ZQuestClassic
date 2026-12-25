@@ -13,11 +13,12 @@ enum class TitleTheme
 	Seasonal,
 	Standard,
 	Halloween,
+	Christmas,
 	Count,
 };
 
 // What each theme is saved as in the config, in TitleTheme's order.
-inline constexpr const char* title_theme_names[] = {"seasonal", "standard", "halloween"};
+inline constexpr const char* title_theme_names[] = {"seasonal", "standard", "halloween", "christmas"};
 static_assert(std::size(title_theme_names) == (size_t)TitleTheme::Count);
 
 // The theme saved as `name` (ignoring case), or Seasonal if it isn't one.

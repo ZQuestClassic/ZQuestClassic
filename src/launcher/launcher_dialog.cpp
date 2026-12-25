@@ -133,7 +133,8 @@ namespace GUI::Lists
 	{
 		{ "Seasonal", 0 },
 		{ "Standard", 1 },
-		{ "Halloween", 2 }
+		{ "Halloween", 2 },
+		{ "Christmas", 3 }
 	};
 
 	// Values match CrtFilterMode; labels match the player's Options > CRT Filter menu.
@@ -638,7 +639,7 @@ std::shared_ptr<GUI::Widget> LauncherDialog::view()
 						Button(forceFitH = true, text = "?",
 							onPressFunc = [&]()
 							{
-								InfoDialog("Info", "The title screen's look. Seasonal dresses it up for holidays (Halloween) and is standard the rest of the year.").show();
+								InfoDialog("Info", "The title screen's look. Seasonal dresses it up for holidays (Halloween, Christmas) and is standard the rest of the year.").show();
 							}),
 						CONFIG_TEXTFIELD_I("Window Width:",App::zelda,"zeldadx","window_width", -1, -1, 3000, "The width of the ZC window, for windowed mode. If -1 the largest possible window will be made without distorting the pixel content."),
 						CONFIG_TEXTFIELD_I("Window Height:",App::zelda,"zeldadx","window_height", -1, -1, 2250, "The height of the ZC window, for windowed mode. If -1 the largest possible window will be made without distorting the pixel content."),
