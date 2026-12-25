@@ -332,7 +332,7 @@ public:
 
 	void close(connection_metadata<T1>::ptr connection, websocketpp::close::status::value code, std::string reason) {
 		connection->release();
-		if (connection->start_closing() == WebSocketStatus::Connecting)
+		if (connection->start_closing() != WebSocketStatus::Open)
 			return;
 
 		websocketpp::lib::error_code ec;
