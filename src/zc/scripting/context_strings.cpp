@@ -1797,7 +1797,7 @@ const char* scripting_get_zasm_command_context_string(ASM_DEFINE command)
 		case LOADTMPSCR: return "Game->LoadTempScreen()";
 		case LOADTMPSCR2: return "Game->LoadTempScreen()";
 		case REGION_LOAD_TMPSCR_FOR_LAYER_COMBO_POS: return "Game->LoadTempScreenForComboPos()";
-		case WEBSOCKET_LOAD: return "Game->LoadWebSocket()";
+		case WEBSOCKET_LOAD: return "new websocket()";
 		case GAMERELOAD: return "Game->Reload()";
 		case SAVE: return "Game->Save()";
 		case GAMESAVECONTINUE: return "Game->SaveAndContinue()";

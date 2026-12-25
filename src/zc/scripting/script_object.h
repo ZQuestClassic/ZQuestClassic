@@ -125,7 +125,7 @@ struct UserDataContainer
 
 		if (script_object_ids_by_type[type].size() >= Max)
 		{
-			if (!skipError) scripting_log_error_with_context("Failed to create {}: {} arrays already in use, no more can be allocated", name, Max);
+			if (!skipError) scripting_log_error_with_context("Failed to create {}: {} already in use, no more can be allocated", name, Max);
 			return nullptr;
 		}
 
