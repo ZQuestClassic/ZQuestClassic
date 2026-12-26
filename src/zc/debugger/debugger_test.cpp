@@ -1101,9 +1101,13 @@ static TestTask run_debugger_replay_coroutine()
 	co_await PlayTo(debugger, "debugger.zs", "// end of callGetValue");
 	verify_expression(debugger, "value", "41.0000");
 	verify_expression(debugger, "this->getValue()", "41.0000");
+	verify_expression(debugger, "getValue()", "41.0000");
+	verify_expression(debugger, "getZero()", "0.0000");
+	verify_expression(debugger, "new DebuggerTest::Counter(5)->getValue()", "5.0000");
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of getZero");
 	verify_expression_invalid(debugger, "value", "Unknown variable: value");
+	verify_expression_invalid(debugger, "getValue()", "Cannot call without an object: getValue");
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of locals");
 	verify_expression(debugger, "arr", "{11.0000, 22.0000}");

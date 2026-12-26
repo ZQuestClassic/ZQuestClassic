@@ -660,19 +660,36 @@ DebugValue ExpressionEvaluator::evaluate(std::shared_ptr<ExprNode> node)
 				numFixedParams++;
 			}
 
+			// A function that has a 'this' declares it as a hidden symbol.
+			const DebugSymbol* thisSymbol = !symbols.empty() && (symbols.front()->flags & SYM_FLAG_HIDDEN) ? symbols.front() : nullptr;
+
+			// A method called without an object uses the current 'this'. Constructors make their own.
+			const DebugScope* parentScope = funcScope->parent_index != -1 ? &debugData.scopes[funcScope->parent_index] : nullptr;
+			if (!call->object_context && parentScope && parentScope->tag == TAG_CLASS)
+			{
+				if (funcScope->name == parentScope->name)
+				{
+					thisSymbol = nullptr;
+				}
+				else if (thisSymbol)
+				{
+					if (!isWithinInstanceOf(parentScope))
+						throw std::runtime_error("Cannot call without an object: " + call->name);
+
+					thisRawValue = vm.getThisPointer();
+					read_this_object = true;
+				}
+			}
+
 			// Determine how to set 'this' context (if any).
 			int thisZasmVar = 0;
 			bool passThisUsingStack = false;
-			if (call->object_context && !symbols.empty())
+			if (thisSymbol)
 			{
-				const DebugSymbol* firstSymbol = symbols.front();
-				if (firstSymbol->flags & SYM_FLAG_HIDDEN)
-				{
-					if (firstSymbol->storage == LOC_REGISTER)
-						thisZasmVar = firstSymbol->offset;
-					else
-						passThisUsingStack = true;
-				}
+				if (thisSymbol->storage == LOC_REGISTER)
+					thisZasmVar = thisSymbol->offset;
+				else
+					passThisUsingStack = true;
 			}
 
 			std::vector<int32_t> rawArgs;
@@ -916,6 +933,20 @@ const DebugScope* ExpressionEvaluator::getClassScope(const DebugType* type)
 	if (type->tag == TYPE_CLASS)
 		return &debugData.scopes[type->extra];
 	return nullptr;
+}
+
+// Whether the current scope is in a non-static function of the given class or script.
+bool ExpressionEvaluator::isWithinInstanceOf(const DebugScope* scope)
+{
+	for (const DebugScope* cur = currentScope; cur; cur = cur->parent_index != -1 ? &debugData.scopes[cur->parent_index] : nullptr)
+	{
+		if (cur == scope)
+			return true;
+		if (cur->tag == TAG_FUNCTION && (cur->flags & SCOPE_FLAG_STATIC_FN))
+			return false;
+	}
+
+	return false;
 }
 
 const DebugScope* ExpressionEvaluator::resolveOverload(const std::string& name, const std::vector<const DebugType*>& argTypes, const DebugScope* scope)

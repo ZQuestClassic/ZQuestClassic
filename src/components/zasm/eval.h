@@ -160,6 +160,7 @@ class ExpressionEvaluator
 
 	DebugValue evalBinaryOp(const std::string& op, DebugValue l, DebugValue r);
 	const DebugScope* getClassScope(const DebugType* type);
+	bool isWithinInstanceOf(const DebugScope* scope);
 	const DebugScope* resolveOverload(const std::string& name, const std::vector<const DebugType*>& args, const DebugScope* scope);
 
 public:
