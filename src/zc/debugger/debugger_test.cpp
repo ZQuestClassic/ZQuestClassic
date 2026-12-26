@@ -1109,6 +1109,20 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "overloaded(1)", "101.0000");
 	verify_expression(debugger, "overloaded(1L)", "200.0000");
 
+	// A disabled breakpoint is still disabled after a restart, and drawn that way.
+	{
+		add_breakpoint(debugger, "debugger.zs", "// before errors");
+		debugger->SetAllBreakpointsEnabled(false);
+		debugger->Save();
+		debugger->Init();
+		auto [source_file, line] = find_source_line("debugger.zs", "// before errors");
+		assertTrue(debugger->selected_source_file == source_file);
+		assertSize(debugger->breakpoints, 1);
+		assertTrue(!debugger->breakpoints[0].enabled);
+		assertTrue(!debugger->text_editor.GetBreakpoints().at(line).mEnabled);
+		debugger->RemoveBreakpoints();
+	}
+
 	// A line that is a whole function can have a breakpoint, but not the declaration of a longer
 	// function. It pauses once per call.
 	{

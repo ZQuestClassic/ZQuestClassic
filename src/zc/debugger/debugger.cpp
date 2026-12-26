@@ -325,7 +325,7 @@ void Debugger::AddBreakpoint(const SourceFile* source_file, int line, pc_t pc, b
 	breakpoints.insert(it, new_bp);
 
 	if (source_file == selected_source_file)
-		text_editor.AddBreakpoint(line);
+		UpdateTextEditorBreakpoints();
 
 	breakpoints_dirty = true;
 }

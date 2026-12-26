@@ -205,6 +205,7 @@ public:
 
 	void SetErrorMarkers(const ErrorMarkers& aMarkers) { mErrorMarkers = aMarkers; }
 	void SetBreakpoints(const Breakpoints& aMarkers) { mBreakpoints = aMarkers; }
+	const Breakpoints& GetBreakpoints() const { return mBreakpoints; } // local edit
 	void SetLineHighlights(const LineHighlights& aLineHighlights) { mLineHighlights = aLineHighlights; }
 	void SetExecutableLines(const ExecutableLines& aExecutableLines) { mExecutableLines = aExecutableLines; }
 
