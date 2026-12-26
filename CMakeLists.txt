@@ -529,7 +529,7 @@ endif()
 FetchContent_Declare(
   allegro5
   GIT_REPOSITORY https://github.com/connorjclark/allegro5.git
-  GIT_TAG        1d6f369ca6d1fbbe6aee43c7d73bd0a552539211
+  GIT_TAG        8b393afda3a04597b5f2f731752b2677654820de
   EXCLUDE_FROM_ALL
 )
 if(EMSCRIPTEN)
