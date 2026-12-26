@@ -1153,7 +1153,7 @@ std::string Debugger::ValueToStringSummary(DebugValue value)
 		auto scope = &zasm_debug_data.scopes[type->extra];
 		auto symbols = zasm_debug_data.getChildSymbols(scope);
 		bool isFixed = !type->isLongValued(zasm_debug_data);
-		if (type->tag == TYPE_BITFLAGS && (!isFixed || (value.raw_value % FIXED_ONE) == 0))
+		if (type->tag == TYPE_BITFLAGS && value.raw_value != 0 && (!isFixed || (value.raw_value % FIXED_ONE) == 0))
 		{
 			std::string result;
 			// Divide while still signed: a negative value (ex. `~FLAG`) must keep its bits.

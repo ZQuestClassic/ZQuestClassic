@@ -119,7 +119,9 @@ bool DebugType::isUntyped(const DebugData& debug_data) const
 
 bool DebugType::isFixed(const DebugData& debug_data) const
 {
-	return asNonConst(debug_data)->tag == TYPE_INT;
+	// A char32 is the same fixed-point number as an int.
+	auto tag = asNonConst(debug_data)->tag;
+	return tag == TYPE_INT || tag == TYPE_CHAR32;
 }
 
 bool DebugType::isLongValued(const DebugData& debug_data) const
