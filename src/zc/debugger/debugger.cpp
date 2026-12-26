@@ -715,8 +715,8 @@ void Debugger::SetSourceFile(const SourceFile* source_file)
 			{
 				new_lines[it.line_number - 1] = true;
 				// Prevent function declarations (which is what the prologue maps to) from being a
-				// breakpoint target.
-				if (it.is_prologue_end && !first)
+				// breakpoint target - unless the body is on that same line.
+				if (it.is_prologue_end && !first && (&it-1)->line_number != it.line_number)
 					new_lines[(&it-1)->line_number - 1] = false;
 			}
 			first = false;

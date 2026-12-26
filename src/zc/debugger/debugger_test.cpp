@@ -1109,6 +1109,21 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "overloaded(1)", "101.0000");
 	verify_expression(debugger, "overloaded(1L)", "200.0000");
 
+	// A line that is a whole function can have a breakpoint, but not the declaration of a longer
+	// function. It pauses once per call.
+	{
+		auto [source_file, line] = find_source_line("debugger.zs", "int oneLine(int a)");
+		debugger->SetSourceFile(source_file);
+		auto& lines = debugger->source_line_can_have_breakpoint_map.at(source_file);
+		assertTrue((bool)lines.at(line - 1));
+		assertTrue(!lines.at(find_source_line("debugger.zs", "int takesInt(int c)").second - 1));
+	}
+	add_breakpoint(debugger, "debugger.zs", "int oneLine(int a)");
+	co_await PlayAndWaitForPause(debugger);
+	verify_expression(debugger, "a", "1.0000");
+	co_await PlayAndWaitForPause(debugger);
+	verify_expression(debugger, "a", "2.0000");
+
 	co_await PlayTo(debugger, "debugger.zs", "// before errors");
 	verify_paused_at(debugger, "debugger", "// before errors");
 	verify_expression(debugger, "instance_var", "8.0000");
