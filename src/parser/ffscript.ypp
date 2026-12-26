@@ -66,6 +66,28 @@ static ASTExprAssign* compound_assign(ASTExpr* left, ASTExpr* rval, LocationData
 	return assign;
 }
 
+// Names `ns` with the last name of `idens`, and wraps it in a namespace for each name before
+// that (ex: `namespace a::b::c`). Returns the outermost namespace. Deletes `idens`.
+static ASTNamespace* nest_namespace(ASTExprIdentifier* idens, ASTNamespace* ns, LocationData const& location)
+{
+	auto& components = idens->componentNodes;
+	for (auto it = components.rbegin(); it != components.rend(); ++it)
+	{
+		if (it != components.rbegin())
+		{
+			ASTNamespace* outer = new ASTNamespace(location);
+			outer->namespaces.push_back(ns);
+			ns = outer;
+		}
+		ns->identifier = (*it)->clone();
+		ns->location = location;
+		if (!ParserHelper::isValidIdentifier(ns->getName()))
+			yyerrmsg("ERROR: invalid identifier",idens->location.first_line,idens->location.first_column,ns->getName().c_str());
+	}
+	delete idens;
+	return ns;
+}
+
 #ifdef _MSC_VER
 #pragma warning( disable : 4065 )
 #endif
@@ -269,74 +291,10 @@ Trail_Comma_RBrace:
 
 Namespace :
 	NAMESPACE Scoperes_Identifier_List LBRACE RBRACE {
-		ASTExprIdentifier* idens = (ASTExprIdentifier*)$2;
-		ASTNamespace* namesp = new ASTNamespace(@$);
-		namesp->identifier = idens->componentNodes.front()->clone();
-		if (!ParserHelper::isValidIdentifier(namesp->getName()))
-			yyerrmsg("ERROR: invalid identifier",idens->location.first_line,idens->location.first_column,namesp->getName().c_str());
-		auto& components = idens->componentNodes;
-		if(components.size() > 1)
-			for(auto it = components.begin() + 1;
-				it != components.end(); ++it)
-			{
-				ASTNamespace* subsp = new ASTNamespace(@$);
-				subsp->identifier = (*it)->clone();
-				if (!ParserHelper::isValidIdentifier(subsp->getName()))
-					yyerrmsg("ERROR: invalid identifier",idens->location.first_line,idens->location.first_column,subsp->getName().c_str());
-				namesp->namespaces.push_back(subsp);
-			}
-		delete idens;
-		$$ = namesp;
+		$$ = nest_namespace((ASTExprIdentifier*)$2, new ASTNamespace(@$), @$);
 	}
 	| NAMESPACE Scoperes_Identifier_List LBRACE Namespace_Block_List RBRACE {
-		ASTExprIdentifier* idens = (ASTExprIdentifier*)$2;
-		auto& components = idens->componentNodes;
-		int32_t size = components.size();
-		if(size == 1)
-		{
-			ASTNamespace* namesp = (ASTNamespace*)$4;
-			namesp->identifier = components.front()->clone();
-			namesp->location = @$;
-			delete idens;
-			$$ = namesp;
-		}
-		else if(size == 2)
-		{
-			ASTNamespace* top = new ASTNamespace(@$);
-			top->identifier = components.front()->clone();
-			ASTNamespace* namesp = (ASTNamespace*)$4;
-			namesp->identifier = components[1]->clone();
-			namesp->location = @$;
-			top->namespaces.push_back(namesp);
-			delete idens;
-			$$ = top;
-		}
-		else
-		{
-			ASTNamespace* top = new ASTNamespace(@$);
-			top->identifier = components.front()->clone();
-			ASTNamespace* temp = top;
-			ASTNamespace* temp2;
-			ASTNamespace* namesp = (ASTNamespace*)$4;
-			namesp->identifier = components.back()->clone();
-			components.pop_back();
-			namesp->location = @$;
-			for(auto it = components.begin() + 1;
-				it != components.end(); ++it)
-			{
-				temp2 = new ASTNamespace(@$);
-				temp->identifier = (*it)->clone();
-				temp->namespaces.push_back(temp2);
-				temp = temp2;
-			}
-			temp->namespaces.push_back(namesp);
-			delete idens;
-			$$ = top;
-		}
-
-		auto ns = (ASTNamespace*)$$;
-		if (!ParserHelper::isValidIdentifier(ns->getName()))
-			yyerrmsg("ERROR: invalid identifier",idens->location.first_line,idens->location.first_column,ns->getName().c_str());
+		$$ = nest_namespace((ASTExprIdentifier*)$2, (ASTNamespace*)$4, @$);
 	}
 	;
 
