@@ -2898,7 +2898,8 @@ DataType const& ASTDataType::resolve(ZScript::Scope& scope, CompileErrorHandler*
 			if (constant_ > 0)
 			{
 				string name = ty->getName();
-				if (constant_ > 1 || ty->isConstant())
+				// Some types (like void) have no constant version.
+				if (constant_ > 1 || ty->isConstant() || !ty->getConstType())
 				{
 					errorHandler->handleError(CompileError::ConstAlreadyConstant(this, name));
 					return DataType::ZVOID;

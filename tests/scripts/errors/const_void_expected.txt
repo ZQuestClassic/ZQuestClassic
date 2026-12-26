@@ -1,0 +1,45 @@
+stderr:
+
+Compiling 'const_void.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+const_void.zs Line 4 @ Columns 8-12 - Error C069: DataType 'void' is already constant, or cannot be made constant.
+
+2    {
+3        // [const void]
+4        const void bad_return()
+               ^~~~
+
+
+Failure!
+Compile finished with exit code '69' (compiled with errors)
+
+stdout:
+
+{
+  "success": false,
+  "code": 69,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 7
+        },
+        "end": {
+          "line": 3,
+          "character": 11
+        }
+      },
+      "severity": 1,
+      "message": "C069: DataType 'void' is already constant, or cannot be made constant."
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 2,
+    "symbols": 0,
+    "identifiers": 0,
+    "elided": true
+  }
+}

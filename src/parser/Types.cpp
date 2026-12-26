@@ -428,7 +428,8 @@ DataType const& DataTypeArray::getBaseType() const
 DataType const* DataTypeArray::getConstType() const
 {
 	if(isConstant()) return this;
-	return create_depth(*getBaseType().getConstType(), getArrayDepth());
+	DataType const* constBase = getBaseType().getConstType();
+	return constBase ? create_depth(*constBase, getArrayDepth()) : nullptr;
 }
 DataType const* DataTypeArray::getMutType() const
 {
