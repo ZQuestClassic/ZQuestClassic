@@ -310,6 +310,9 @@ script_array* find_or_create_internal_script_array(script_array::internal_array_
 script_array* checkArray(uint32_t id, bool skipError = false);
 
 extern bool script_is_within_debugger_vm;
+// The function call that the debugger is evaluating, if any. Destructors and other scripts that the
+// call runs have their own.
+extern const refInfo* debugger_vm_ri;
 extern bool suppress_script_error_logging;
 extern bool disable_script_error_logs;
 

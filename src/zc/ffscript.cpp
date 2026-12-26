@@ -8626,6 +8626,7 @@ int32_t run_script_jit_until_call_or_return(JittedScriptInstance* j_instance, pc
 }
 
 bool script_is_within_debugger_vm;
+const refInfo* debugger_vm_ri;
 bool suppress_script_error_logging;
 bool disable_script_error_logs;
 
@@ -9151,7 +9152,7 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 					scommand = 0xFFFF;
 				}
 
-				if (script_is_within_debugger_vm && ri->retsp == 0)
+				if (ri == debugger_vm_ri && ri->retsp == 0)
 					return RUNSCRIPT_OK;
 
 				// When is_jitted is true, RETURNFUNC can only be processed here when j_instance->sequence_mode is false.
@@ -10085,7 +10086,7 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 	// The debugger evaluates a function call by running it here, as a run nested within (or on
 	// behalf of) a script. Whatever ended that run must not end the script too, which is what the
 	// rest of this function goes on to do. Only a quit is reported as one.
-	if (script_is_within_debugger_vm)
+	if (ri == debugger_vm_ri)
 		return hit_invalid_zasm ? RUNSCRIPT_ERROR : RUNSCRIPT_STOPPED;
 
 	if(script_funcrun) return RUNSCRIPT_OK;

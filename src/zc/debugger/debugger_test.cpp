@@ -1237,6 +1237,12 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "instance_counter", "Counter {value = 2.0000}");
 	verify_expression(debugger, "RefCount(instance_counter)", "1L");
 
+	// Destructors run to completion, both within a call and from an assignment.
+	verify_expression(debugger, "dropDestructible()", "");
+	verify_expression(debugger, "debugger_destruct_count", "101.0000");
+	verify_expression(debugger, "debugger_destructible_2 = NULL", "0");
+	verify_expression(debugger, "debugger_destruct_count", "202.0000");
+
 	// A call can destroy the selected script.
 	select_script(debugger, "debugger_weapon (LWEAPON)");
 	verify_expression(debugger, "weapon_var", "5.0000");

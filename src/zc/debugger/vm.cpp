@@ -332,12 +332,14 @@ std::optional<std::string> VM::readString(int32_t string_ptr)
 
 bool VM::writeVariable(const DebugSymbol* sym, DebugValue value)
 {
+	// Releasing the replaced value can run a destructor, which must not pause.
+	InDebuggerScopeGuard scope_guard(suppress_errors_in_sandbox);
+
 	if (sym->storage == LOC_CLASS)
 		return writeObjectMember(DebugValue{getThisPointer(), nullptr}, sym, value);
 
 	if (sym->storage == LOC_REGISTER)
 	{
-		InDebuggerScopeGuard scope_guard(suppress_errors_in_sandbox);
 		set_register(sym->offset, value.raw_value);
 		return true;
 	}
@@ -498,7 +500,10 @@ std::expected<int32_t, std::string> VM::executeSandboxed(pc_t start_pc, int this
 
 	ret_stack = &tmp_ret_stack;
 
+	const refInfo* prev_debugger_vm_ri = debugger_vm_ri;
+	debugger_vm_ri = &tmp_ri;
 	int script_engine_result = run_script_int();
+	debugger_vm_ri = prev_debugger_vm_ri;
 	bool success = script_engine_result == RUNSCRIPT_OK;
 
 	saved_exec_state.restore();
