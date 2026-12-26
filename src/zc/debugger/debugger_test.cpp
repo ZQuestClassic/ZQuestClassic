@@ -158,7 +158,8 @@ TestTask StepInto(Debugger* debugger)
 	co_await WaitForPause(debugger);
 }
 
-static void add_breakpoint(Debugger* debugger, std::string path, std::string content)
+// Finds the first line in a source file that contains `content`.
+static std::pair<const SourceFile*, int> find_source_line(std::string path, std::string content)
 {
 	const SourceFile* source_file = nullptr;
 	for (auto& file : zasm_debug_data.source_files)
@@ -183,8 +184,14 @@ static void add_breakpoint(Debugger* debugger, std::string path, std::string con
 	}
 
 	if (line == 0)
-		throw std::runtime_error(fmt::format("Failed to set breakpoint at content: {}", content));
+		throw std::runtime_error(fmt::format("Failed to find content: {}", content));
 
+	return {source_file, line};
+}
+
+static void add_breakpoint(Debugger* debugger, std::string path, std::string content)
+{
+	auto [source_file, line] = find_source_line(path, content);
 	auto pcs = zasm_debug_data.resolveAllPcsFromSourceLocation(source_file, line);
 	for (pc_t pc : pcs)
 		debugger->AddBreakpoint(source_file, line, pc);
@@ -267,6 +274,17 @@ static void verify_expression(Debugger* debugger, std::string expression, std::s
 	std::string actual = debugger->ValueToStringFull(*value);
 	if (actual != expected_value)
 		throw std::runtime_error(fmt::format("Assertion failed: expected `{}` to evaluate to `{}`, but got `{}`", expression, expected_value, actual));
+}
+
+// Verifies the debugger is paused in `script_name`, on the line in debugger.zs that contains `content`.
+static void verify_paused_at(Debugger* debugger, std::string script_name, std::string content)
+{
+	assertTrue(debugger->selected_script != nullptr);
+	assertEqual(debugger->selected_script->name, fmt::format("*{} (GENERIC)", script_name));
+	auto [source_file, line] = find_source_line("debugger.zs", content);
+	auto& frame = debugger->current_stack_trace->frames.front();
+	assertTrue(frame.source_file == source_file);
+	assertEqual(frame.line, line);
 }
 
 static void verify_expression_invalid(Debugger* debugger, std::string expression, std::string expected_error)
@@ -1070,6 +1088,42 @@ static TestTask run_call_limit_replay_coroutine()
 	debugger->SetState(Debugger::State::StepOut);
 }
 
+static TestTask run_debugger_replay_coroutine()
+{
+	auto* debugger = zscript_debugger_open();
+	co_await WaitForQuest();
+	debugger->RemoveWatches();
+
+	co_await PlayTo(debugger, "debugger.zs", "// end of namespaceFunction");
+	verify_expression(debugger, "debugger_shadowed", "2.0000");
+
+	co_await PlayTo(debugger, "debugger.zs", "// end of callGetValue");
+	verify_expression(debugger, "value", "41.0000");
+	verify_expression(debugger, "this->getValue()", "41.0000");
+
+	co_await PlayTo(debugger, "debugger.zs", "// end of getZero");
+	verify_expression_invalid(debugger, "value", "Unknown variable: value");
+
+	co_await PlayTo(debugger, "debugger.zs", "// end of locals");
+	verify_expression(debugger, "arr", "{11.0000, 22.0000}");
+	verify_expression(debugger, "overloaded(1)", "101.0000");
+	verify_expression(debugger, "overloaded(1L)", "200.0000");
+
+	co_await PlayTo(debugger, "debugger.zs", "// before errors");
+	verify_paused_at(debugger, "debugger", "// before errors");
+	verify_expression(debugger, "instance_var", "8.0000");
+	verify_expression(debugger, "SCRIPT_GLOBAL", "4.0000");
+
+	// Break on errors.
+	debugger->break_on_error = true;
+	co_await PlayAndWaitForPause(debugger);
+	verify_paused_at(debugger, "debugger", "Trace(1 / zero);");
+	debugger->break_on_error = false;
+
+	co_await PlayTo(debugger, "debugger.zs", "// after errors");
+	debugger->SetState(Debugger::State::Playing);
+}
+
 // Plays a replay, driving `task` once per frame until it finishes.
 static bool run_replay_test(TestTask task, const std::string& replay_path)
 {
@@ -1088,6 +1142,7 @@ static bool run_replay_test(TestTask task, const std::string& replay_path)
 			if (auto* debugger = zscript_debugger_open())
 			{
 				debugger->RemoveBreakpoints();
+				debugger->break_on_error = false;
 				debugger->SetState(Debugger::State::Playing);
 			}
 		}
@@ -1161,6 +1216,10 @@ TestResults test_debugger([[maybe_unused]] bool verbose)
 
 	TEST("scopes.zplay", tr, [](){
 		return run_replay_test(run_scopes_replay_coroutine(), test_dir + "/replays/auto/auto_scopes.zplay");
+	});
+
+	TEST("debugger.zplay", tr, [](){
+		return run_replay_test(run_debugger_replay_coroutine(), test_dir + "/replays/auto/auto_debugger.zplay");
 	});
 
 	TEST("call_limit.zplay", tr, [](){
