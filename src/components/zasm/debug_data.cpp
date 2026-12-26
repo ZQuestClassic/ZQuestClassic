@@ -608,23 +608,20 @@ std::pair<const SourceFile*, int> DebugData::getSymbolLocation(const DebugSymbol
 
 std::string DebugData::getFullSymbolName(const DebugSymbol* symbol) const
 {
-	std::vector<std::string> parts = {symbol->name};
+	std::string name = symbol->name;
 
-	const DebugScope* cur = &scopes[symbol->scope_index];
-	while (cur)
+	for (int index = symbol->scope_index; index != -1; index = scopes[index].parent_index)
 	{
-		if (cur->tag == TAG_FUNCTION || cur->tag == TAG_CLASS || cur->tag == TAG_SCRIPT || cur->tag == TAG_NAMESPACE)
-			parts.push_back(cur->name.empty() ? "?" : cur->name);
-
-		if (cur->parent_index != -1)
-			cur = &scopes[cur->parent_index];
-		else
-			cur = nullptr;
+		const DebugScope& scope = scopes[index];
+		if (scope.tag == TAG_FUNCTION || scope.tag == TAG_CLASS || scope.tag == TAG_SCRIPT || scope.tag == TAG_NAMESPACE)
+		{
+			// Same separators as resolveEntity, so the name can be evaluated.
+			const char* separator = scope.tag == TAG_SCRIPT ? "." : "::";
+			name = (scope.name.empty() ? "?" : scope.name) + separator + name;
+		}
 	}
 
-	std::reverse(parts.begin(), parts.end());
-
-	return fmt::format("{}", fmt::join(parts, "::"));
+	return name;
 }
 
 std::string DebugData::getFullScopeName(const DebugScope* scope) const

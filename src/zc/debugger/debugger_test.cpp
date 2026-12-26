@@ -1097,6 +1097,8 @@ static TestTask run_debugger_replay_coroutine()
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of namespaceFunction");
 	verify_expression(debugger, "debugger_shadowed", "2.0000");
+	verify_variable(debugger, "DebuggerTest::debugger_shadowed", "2.0000");
+	verify_expression(debugger, "DebuggerTest::debugger_shadowed", "2.0000");
 	assertEqual(debugger->GetHoveredVariable("debugger_shadowed")->value_str, "2.0000"s);
 	assertEqual(debugger->GetHoveredVariable("a")->value_str, "2.0000"s);
 	assertTrue(!debugger->GetHoveredVariable("namespace"));
@@ -1215,6 +1217,10 @@ static TestTask run_debugger_replay_coroutine()
 	verify_paused_at(debugger, "debugger", "// before errors");
 	verify_expression(debugger, "instance_var", "8.0000");
 	verify_expression(debugger, "SCRIPT_GLOBAL", "4.0000");
+	// The names of global variables can be evaluated, which is how they are watched.
+	verify_variable(debugger, "debugger.SCRIPT_GLOBAL", "4.0000");
+	verify_expression(debugger, "debugger.SCRIPT_GLOBAL", "4.0000");
+	verify_variable(debugger, "debugger_shadowed", "1.0000");
 	verify_expression(debugger, "getInstanceVar()", "8.0000");
 	verify_expression(debugger, "isRunning()", "true");
 	// What a function assigns is kept, and what it replaces is released.
