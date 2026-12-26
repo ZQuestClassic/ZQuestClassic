@@ -1120,6 +1120,20 @@ static TestTask run_debugger_replay_coroutine()
 	verify_paused_at(debugger, "debugger", "Game->LoadMessageData(-5);");
 	co_await PlayAndWaitForPause(debugger);
 	verify_paused_at(debugger, "debugger", "Trace(1 / zero);");
+	co_await PlayAndWaitForPause(debugger);
+	verify_paused_at(debugger, "debugger", "ArrayPopBack(empty);");
+
+	// These errors end the script. It must still be there to inspect while paused.
+	verify_expression(debugger, "debugger_overflow_stack = true", "true");
+	co_await PlayAndWaitForPause(debugger);
+	verify_paused_at(debugger, "debugger_stack_overflow", "return overflowStack(");
+	verify_expression(debugger, "a", "1.0000");
+	verify_expression(debugger, "k", "11.0000");
+	co_await PlayAndWaitForPause(debugger);
+	verify_paused_at(debugger, "debugger_stack_overflow_locals", "int overflowStackLocals()");
+	co_await PlayAndWaitForPause(debugger);
+	verify_paused_at(debugger, "debugger_call_limit", "recurseForever(depth + 1);");
+	verify_expression(debugger, "depth", "1023.0000");
 	debugger->break_on_error = false;
 
 	co_await PlayTo(debugger, "debugger.zs", "// after errors");

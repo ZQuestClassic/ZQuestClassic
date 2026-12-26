@@ -777,7 +777,7 @@ void Debugger::UpdateActiveScripts()
 	selected_script = nullptr;
 }
 
-void Debugger::SetState(State new_state)
+void Debugger::SetState(State new_state, bool finish_prologue)
 {
 	extern refInfo *ri;
 	extern script_data* curscript;
@@ -858,7 +858,7 @@ void Debugger::SetState(State new_state)
 
 	// If paused at the first instruction of a function, temporarily resume until the prologue
 	// finishes. Otherwise parameters will not resolve correctly.
-	if (fn_scope && ri->pc == fn_scope->start_pc)
+	if (finish_prologue && fn_scope && ri->pc == fn_scope->start_pc)
 	{
 		pc_t prologue_end = zasm_debug_data.findFunctionPrologueEnd(fn_scope);
 		if (ri->pc != prologue_end)
@@ -1488,6 +1488,17 @@ Variable Debugger::CreateVariableFromValue(const std::string& name, DebugValue v
 	return var;
 }
 
+static void WaitWhilePaused()
+{
+	while (debugger && debugger->state == Debugger::State::Paused)
+	{
+		if (debugger->target_state != debugger->state)
+			debugger->SetState(debugger->target_state);
+
+		update_hw_screen();
+	}
+}
+
 void zscript_debugger_exec(pc_t pc)
 {
 	extern refInfo *ri;
@@ -1557,13 +1568,13 @@ void zscript_debugger_exec(pc_t pc)
 		}
 	}
 
-	while (debugger && debugger->state == Debugger::State::Paused)
-	{
-		if (debugger->target_state != debugger->state)
-			debugger->SetState(debugger->target_state);
+	WaitWhilePaused();
+}
 
-		update_hw_screen();
-	}
+void zscript_debugger_on_script_stop()
+{
+	if (zasm_debug_data.exists() && !script_is_within_debugger_vm)
+		WaitWhilePaused();
 }
 
 void zscript_debugger_on_error()
@@ -1585,7 +1596,8 @@ void zscript_debugger_on_error()
 	if (!is_script_running || !FindRunningScriptData(ri))
 		return;
 
-	debugger->SetState(Debugger::State::Paused);
+	// The error may end the script, so don't wait for the prologue to finish.
+	debugger->SetState(Debugger::State::Paused, false);
 }
 
 Debugger* zscript_debugger_open()
@@ -1644,7 +1656,7 @@ void zscript_debugger_update()
 
 	// A step only ends within the script being stepped. If that script ended first, it never
 	// will, so stop stepping.
-	bool is_stepping = debugger->state == Debugger::State::StepOver || debugger->state == Debugger::State::StepInto || debugger->state == Debugger::State::StepOut;
+	bool is_stepping = debugger->state == Debugger::State::StepOver || debugger->state == Debugger::State::StepInto || debugger->state == Debugger::State::StepOut || debugger->state == Debugger::State::PlayUntil;
 	if (is_stepping && debugger->target_state == debugger->state && !FindRunningScriptData(debugger->last_ri))
 		debugger->SetState(Debugger::State::Playing);
 

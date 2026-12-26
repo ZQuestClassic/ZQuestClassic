@@ -8542,6 +8542,8 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 	else
 	{
 		result = run_script_int();
+		// For an error in a command that stops the script in some other way than quitting.
+		zscript_debugger_on_script_stop();
 	}
 
 	if (genscr)
@@ -9105,6 +9107,17 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				int ret_pc = ri->pc+1;
 				ri->pc = sarg1;
 				retstack_push(ret_pc);
+				if (unlikely(ri->overflow))
+				{
+					// The error was logged with the pc in the called function, which is the same stack trace
+					// that the JIT logs.
+					//
+					// The call didn't happen, so the script ends at the CALLFUNC. If the debugger breaks on
+					// this error, have it pause there rather than in the function that wasn't entered.
+					ri->pc = ret_pc - 1;
+					zscript_debugger_on_error();
+					break;
+				}
 				if(sarg1 < 0 )
 				{
 					goto_err("CALLFUNC");
@@ -10066,6 +10079,9 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 			break;
 		}
 	}
+	if (has_debugger)
+		zscript_debugger_on_script_stop();
+
 	// The debugger evaluates a function call by running it here, as a run nested within (or on
 	// behalf of) a script. Whatever ended that run must not end the script too, which is what the
 	// rest of this function goes on to do. Only a quit is reported as one.

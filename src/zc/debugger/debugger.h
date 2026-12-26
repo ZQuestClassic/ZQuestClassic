@@ -247,7 +247,8 @@ struct Debugger
 	void SetSourceFile(const SourceFile* source_file);
 	void SetSourceFileAndLine(const SourceFile* source_file, int line);
 	void UpdateActiveScripts();
-	void SetState(State new_state);
+	// Pausing at the start of a function first runs its prologue, unless `finish_prologue` is false.
+	void SetState(State new_state, bool finish_prologue = true);
 	// Changes the state once a script next runs: only from within the script engine is there an
 	// accurate call stack. Closes the system menus, so the game resumes and one can.
 	void RequestState(State new_state);
@@ -287,6 +288,10 @@ void zscript_debugger_update();
 void zscript_debugger_exec(pc_t pc);
 // Called for every script error, before it is logged. Pauses if set to break on errors.
 void zscript_debugger_on_error();
+// Called when a script stops running, for now or for good, while its state still exists. If its last
+// instruction paused the debugger (by an error), stays paused here: there is no next instruction for
+// zscript_debugger_exec to do that before.
+void zscript_debugger_on_script_stop();
 void zscript_debugger_close();
 // Saves and destroys the debugger, window included, for process exit. Must run before allegro_exit:
 // if the main display is destroyed while the debugger window exists, Allegro (on macOS) moves the
