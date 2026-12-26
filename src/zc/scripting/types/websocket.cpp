@@ -129,9 +129,8 @@ int32_t websocket_get_register(int32_t reg)
 	{
 		case WEBSOCKET_STATE:
 		{
-			if (!ws) break;
-
-			ret = (int)ws->get_state();
+			// Not "connecting" if NULL, or a script that waits for it to connect would never stop.
+			ret = (int)(ws ? ws->get_state() : WebSocketStatus::Closed);
 			break;
 		}
 		case WEBSOCKET_HAS_MESSAGE:

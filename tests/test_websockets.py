@@ -184,6 +184,29 @@ class TestWebsockets(ZCTestCase):
             ],
         )
 
+    def test_too_many(self):
+        # The last one is NULL. It must not look like it is still connecting, or connect() would
+        # never return.
+        lines = self.run_test("""
+            websocket ws[4];
+            for (int i = 0; i < 4; i++)
+                ws[i] = connect("SERVER/echo");
+            printf("%d %l\\n", ws[2] == NULL, ws[2]->State);
+            printf("%d %l\\n", ws[3] == NULL, ws[3]->State);
+            Game->Exit();
+        """)
+        invalid = 'websocket::State | Invalid websocket using UID = 0'
+        self.assertEqual(
+            lines,
+            [
+                'new websocket() | Failed to create websocket: 3 already in use, no more can be allocated',
+                invalid,
+                '0 1',
+                invalid,
+                '1 3',
+            ],
+        )
+
     def test_close(self):
         lines = self.run_test("""
             websocket ws = connect("SERVER/echo");
