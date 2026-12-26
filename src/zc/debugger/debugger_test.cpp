@@ -1123,6 +1123,11 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "\"é\"[0] == str_accent[0]", "true");
 	verify_expression(debugger, "overloaded(1)", "101.0000");
 	verify_expression(debugger, "overloaded(1L)", "200.0000");
+	verify_expression(debugger, "overloaded(CONST_ONE)", "101.0000");
+	verify_expression(debugger, "overloadedConst(1)", "301.0000");
+	verify_expression(debugger, "overloadedConst(1L)", "400.0000");
+	verify_expression(debugger, "takesInt(str[0])", "105.0000");
+	verify_expression(debugger, "takesChar(104)", "105.0000");
 
 	// A disabled breakpoint is still disabled after a restart, and drawn that way.
 	{

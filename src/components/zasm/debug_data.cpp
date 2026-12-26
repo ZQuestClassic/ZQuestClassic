@@ -1143,8 +1143,9 @@ bool DebugData::canCoerceTypes(const DebugType* type_1, const DebugType* type_2)
 	}
 
 	// Numeric promotions.
-	bool t1_is_numeric = t1->tag == TYPE_INT || t1->tag == TYPE_LONG || t1->tag == TYPE_BOOL;
-	bool t2_is_numeric = t2->tag == TYPE_INT || t2->tag == TYPE_LONG || t2->tag == TYPE_BOOL;
+	auto is_numeric = [](const DebugType* t){ return t->tag == TYPE_INT || t->tag == TYPE_LONG || t->tag == TYPE_BOOL || t->tag == TYPE_CHAR32; };
+	bool t1_is_numeric = is_numeric(t1);
+	bool t2_is_numeric = is_numeric(t2);
 
 	if (t1_is_numeric && t2_is_numeric)
 		return true;

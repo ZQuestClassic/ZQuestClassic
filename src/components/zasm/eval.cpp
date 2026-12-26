@@ -1015,7 +1015,8 @@ const DebugScope* ExpressionEvaluator::resolveOverload(const std::string& name, 
 				targetType = debugData.getType(targetType->extra);
 			}
 
-			if (argTypes[i] == targetType) {
+			// Whether either is const makes no difference.
+			if (argTypes[i]->asNonConst(debugData) == targetType->asNonConst(debugData)) {
 				score += 10;
 			} else if (targetType->isUntyped(debugData)) {
 				score += 5;
