@@ -55,15 +55,6 @@ std::expected<std::shared_ptr<ExprNode>, std::string> ExpressionParser::parseExp
 	}
 }
 
-std::shared_ptr<ExprNode> ExpressionParser::parseExpressionImpl()
-{
-	try {
-		return parseAssignment();
-	} catch (const std::exception& e) {
-		return nullptr;
-	}
-}
-
 std::shared_ptr<ExprNode> ExpressionParser::parseAssignment()
 {
 	auto left = parseLogicalOr();
@@ -343,7 +334,7 @@ std::shared_ptr<ExprNode> ExpressionParser::parsePrimary()
 	}
 	else if (match('('))
 	{
-		left = parseExpressionImpl();
+		left = parseAssignment();
 		if (!match(')'))
 			throw std::runtime_error("Expected ')'");
 	}
@@ -370,7 +361,7 @@ std::shared_ptr<ExprNode> ExpressionParser::parsePrimary()
 			{
 				do
 				{
-					args.push_back(parseExpressionImpl());
+					args.push_back(parseAssignment());
 				} while (match(','));
 
 				if (!match(')'))
@@ -435,7 +426,7 @@ std::shared_ptr<ExprNode> ExpressionParser::parsePrimary()
 			{
 				do
 				{
-					args.push_back(parseExpressionImpl());
+					args.push_back(parseAssignment());
 				} while (match(','));
 				if (!match(')'))
 					throw std::runtime_error("Expected ')'");
@@ -470,7 +461,7 @@ std::shared_ptr<ExprNode> ExpressionParser::parsePrimary()
 		// Array indexing
 		else if (match('[')) 
 		{
-			auto indexExpr = parseExpressionImpl();
+			auto indexExpr = parseAssignment();
 			if (!match(']'))
 				throw std::runtime_error("Expected ']' after array index");
 			left = std::make_shared<IndexNode>(left, indexExpr);

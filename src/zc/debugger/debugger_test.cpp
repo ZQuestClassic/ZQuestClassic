@@ -1112,6 +1112,10 @@ static TestTask run_debugger_replay_coroutine()
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of locals");
 	verify_expression(debugger, "arr", "{11.0000, 22.0000}");
+	for (std::string expression : {"arr[]", "arr[] = 99", "1 + ()", "(1 +)", "takesInt(1,)", "takesInt(,)"})
+		verify_expression_invalid(debugger, expression, "Unexpected character");
+	verify_expression_invalid(debugger, "(99999999)", "Number literal too large");
+	verify_expression(debugger, "arr", "{11.0000, 22.0000}");
 	verify_expression(debugger, "overloaded(1)", "101.0000");
 	verify_expression(debugger, "overloaded(1L)", "200.0000");
 

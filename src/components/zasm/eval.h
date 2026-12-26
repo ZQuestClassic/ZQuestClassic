@@ -121,7 +121,6 @@ class ExpressionParser
 	std::shared_ptr<ExprNode> parseFactor();
 	std::shared_ptr<ExprNode> parseUnary();
 	std::shared_ptr<ExprNode> parsePrimary();
-	std::shared_ptr<ExprNode> parseExpressionImpl();
 
 public:
 	ExpressionParser(std::string s);
