@@ -17,9 +17,9 @@ stdout:
   "success": true,
   "diagnostics": [],
   "metadata": {
-    "currentFileSymbols": 38,
-    "symbols": 81,
-    "identifiers": 226,
+    "currentFileSymbols": 37,
+    "symbols": 80,
+    "identifiers": 222,
     "elided": true
   }
 }
@@ -87,11 +87,11 @@ SETR D2 GENDATARUNNING
 COMPAREV D2 0
 GOTOCMP 66 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0862; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0843; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
 GOTO 55; while() End
-CALLFUNC 0.0788; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0769; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHR D0; void run(int) Params
 PUSHV 0; void run(int) Body Start
@@ -118,7 +118,7 @@ POP REFGENERICDATA
 SETR GENDATAEVENTSTATE D2
 WAITEVENT; InlineFunc[GenericScriptEvent WaitEvent()] Body
 PUSHR D4
-CALLFUNC 0.0631; UsrFunc[void bug_script_zap_generic_timing_effects()] Call
+CALLFUNC 0.0613; UsrFunc[void bug_script_zap_generic_timing_effects()] Call
 POP D4
 GOTO 165; if() Body End
 LOAD D2 0.0001; if() Test AND if() Else Start
@@ -173,7 +173,7 @@ WAITEVENT; InlineFunc[GenericScriptEvent WaitEvent()] Body AND for() Body Start
 PUSHR D4
 LOAD D2 0; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Params Start
 PUSHR D2; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Params End
-CALLFUNC 0.0616; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Call
+CALLFUNC 0.0599; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Call
 POP D4
 SETR D2 GD4
 ADDV D2 1
@@ -186,7 +186,7 @@ NOP
 GOTO 163; if() Body End
 WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Else Start
 PUSHR D4
-CALLFUNC 0.0631; UsrFunc[void bug_script_zap_generic_timing_effects()] Call
+CALLFUNC 0.0613; UsrFunc[void bug_script_zap_generic_timing_effects()] Call
 POP D4; if() Else End
 NOP; if() Else End
 NOP; if() Else End
@@ -211,7 +211,7 @@ PUSHARGSV 0 0.0002; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0766; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0747; UsrFunc[void Init(int)] Call
 POP D4
 SETV D2 1
 PUSHR D2
@@ -230,26 +230,26 @@ SETR GENDATARUNNING D2
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHV 0; UsrFunc[genericdata start(int)] Params
-CALLFUNC 0.0662; UsrFunc[genericdata start(int)] Call
+CALLFUNC 0.0643; UsrFunc[genericdata start(int)] Call
 POP D4
 SETR D2 GD5
 STORE D2 0.0001
 PUSHR D4
-CALLFUNC 0.0699; UsrFunc[void wait_for_effects()] Call
+CALLFUNC 0.0680; UsrFunc[void wait_for_effects()] Call
 PEEK D4
 PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 1
 ALLOCATEMEMV D2 13 0
 WRITEPODSTRING D2 "started once"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR GD4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4
 ALLOCATEMEMV D2 17 0
 WRITEPODSTRING D2 "all effects done"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 ALLOCATEMEMV D2 17 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
 WRITEPODSTRING D2 "helper runs: %d\n"
@@ -275,10 +275,10 @@ PUSHR D2
 ALLOCATEMEMV D2 30 0
 WRITEPODSTRING D2 "helper ran during the effects"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0823; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0804; UsrFunc[void Assert(bool, char32[])] Call
 PEEK D4
 PUSHV 1; UsrFunc[genericdata start(int)] Params
-CALLFUNC 0.0662; UsrFunc[genericdata start(int)] Call
+CALLFUNC 0.0643; UsrFunc[genericdata start(int)] Call
 POP D4
 SETV D2 2; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
@@ -288,7 +288,7 @@ PUSHV 0
 ALLOCATEMEMV D2 22 0
 WRITEPODSTRING D2 "waiting for the event"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 PUSHR CURDMAP; InlineFunc[void hero::Warp(int, int)] Params Start
 SETR D2 CURDSCR
@@ -296,24 +296,24 @@ ADDV D2 1; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
 WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
 PUSHR D4
-CALLFUNC 0.0699; UsrFunc[void wait_for_effects()] Call
+CALLFUNC 0.0680; UsrFunc[void wait_for_effects()] Call
 PEEK D4
 PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 1
 ALLOCATEMEMV D2 21 0
 WRITEPODSTRING D2 "started once (event)"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHR GD4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4
 ALLOCATEMEMV D2 25 0
 WRITEPODSTRING D2 "all effects done (event)"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 PEEK D4
 PUSHV 2; UsrFunc[genericdata start(int)] Params
-CALLFUNC 0.0662; UsrFunc[genericdata start(int)] Call
+CALLFUNC 0.0643; UsrFunc[genericdata start(int)] Call
 POP D4
 STOREV 1 0; for() setup
 LOAD D2 0; for() LoopTest
@@ -339,11 +339,10 @@ PUSHV 5
 ALLOCATEMEMV D2 21 0
 WRITEPODSTRING D2 "one effect per frame"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 ZAPOUT; InlineFunc[void screendata::ZapOut()] Body
-ZAPIN; InlineFunc[void screendata::ZapIn()] Body Start
-ZAPIN; InlineFunc[void screendata::ZapIn()] Body End
+ZAPIN; InlineFunc[void screendata::ZapIn()] Body
 SETV D2 1
 PUSHR D2
 ALLOCATEMEMV D2 38 0; InlineFunc[int Game::GetGenericScript(char32[])] Params Start AND InlineFunc[genericdata Game::LoadGenericData(int)] Params Start
@@ -361,31 +360,31 @@ SETR GENDATARUNNING D2
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHV 0; UsrFunc[void run_ffc(bool)] Params
-CALLFUNC 0.0721; UsrFunc[void run_ffc(bool)] Call
+CALLFUNC 0.0702; UsrFunc[void run_ffc(bool)] Call
 PEEK D4
 PUSHV 3; UsrFunc[genericdata start(int)] Params
-CALLFUNC 0.0662; UsrFunc[genericdata start(int)] Call
+CALLFUNC 0.0643; UsrFunc[genericdata start(int)] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body
 PUSHR D4
 PUSHV 1; UsrFunc[void run_ffc(bool)] Params
-CALLFUNC 0.0721; UsrFunc[void run_ffc(bool)] Call
+CALLFUNC 0.0702; UsrFunc[void run_ffc(bool)] Call
 PEEK D4
 PUSHR GD4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHV 4
 ALLOCATEMEMV D2 35 0
 WRITEPODSTRING D2 "all effects done (mid-frame event)"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
-CALLFUNC 0.0788; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.0769; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; void run() Body Start
 NOP
 SETR D2 GD7; while(true) Body [Opt:AlwaysOn] Start
 ADDV D2 1
 SETR GD7 D2
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
-GOTO 355; while() End AND [Opt:NeverRet] AND void run() Body End
+GOTO 354; while() End AND [Opt:NeverRet] AND void run() Body End
 PUSHR D0; void run(bool) Params
 PUSHARGSV 0 0.0003; void run(bool) Body Start
 SETR D4 SP2
@@ -394,12 +393,12 @@ LOAD D2 0.0002; for() LoopTest
 COMPAREV D2 4
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 442 ==; for() TestFail?
+GOTOCMP 425 ==; for() TestFail?
 SETR D2 GD7; for() Body Start
 STORE D2 0.0001
 LOAD D2 0.0003; if() Test
 COMPAREV D2 0
-GOTOCMP 389 ==; Test 'if'
+GOTOCMP 388 ==; Test 'if'
 SETV D2 20; InlineFunc[npc screendata::CreateNPC(int)] Params AND if() Body Start
 CREATENPCR D2; InlineFunc[npc screendata::CreateNPC(int)] Body Start
 SETR D2 REFNPC; InlineFunc[npc screendata::CreateNPC(int)] Body End
@@ -413,11 +412,11 @@ PUSHR D3
 POP D2
 POP REFNPC
 SETR NPCHP D2
-GOTO 394; if() Body End
+GOTO 393; if() Body End
 PUSHR D4; if() Else Start
 LOAD D2 0.0002; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Params Start
 PUSHR D2; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Params End
-CALLFUNC 0.0616; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Call
+CALLFUNC 0.0599; UsrFunc[void bug_script_zap_generic_timing_effect(int)] Call
 POP D4; if() Else End
 NOP
 WAITFRAME; InlineFunc[void Waitframe()] Body
@@ -434,21 +433,6 @@ SUBR D3 D2
 PUSHVARGR D3; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-LOAD D2 0.0003
-COMPAREV D2 0
-GOTOCMP 417 ==
-LOAD D2 0.0002
-COMPAREV D2 1
-GOTOCMP 417 !=
-SETV D2 1
-GOTO 418
-SETV D2 0
-COMPAREV D2 0
-GOTOCMP 422 ==
-SETV D2 2
-GOTO 423
-SETV D2 1
-STORE D2 0
 PUSHR D4
 SETR D2 GD7; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 PUSHR D2
@@ -456,17 +440,16 @@ LOAD D2 0.0001
 POP D3
 SUBR D3 D2
 PUSHR D3
-LOAD D2 0
-PUSHR D2
+PUSHV 1
 ALLOCATEMEMV D2 29 0
 WRITEPODSTRING D2 "one start of frame per frame"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4; for() Body End
 LOAD D2 0.0002; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0002
-GOTO 365; for() End
+GOTO 364; for() End
 NOP
 SETV D2 1
 SETR GD8 D2
@@ -478,17 +461,17 @@ MARK_TYPE_STACK 0.0009 0.0003
 REF_INC 0.0003
 LOAD D2 0.0004; if() Test
 COMPAREV D2 0
-GOTOCMP 459 <
+GOTOCMP 442 <
 LOAD D2 0.0004
 COMPAREV D2 511
-GOTOCMP 459 >
+GOTOCMP 442 >
 SETV D2 0
-GOTO 460
+GOTO 443
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 464 ==; Test 'if'
+GOTOCMP 447 ==; Test 'if'
 SETV D2 0; return Start AND if() Body Start
-GOTO 576; return End AND if() Body End
+GOTO 559; return End AND if() Body End
 NOP
 STOREV 0 0.0002
 STOREV 1 0.0001; for() setup
@@ -499,7 +482,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 574 ==; for() TestFail?
+GOTOCMP 557 ==; for() TestFail?
 LOAD D2 0.0001; InlineFunc[ffc screendata::LoadFFC(int)] Params AND for() Body Start
 LOAD_FFC D2; InlineFunc[ffc screendata::LoadFFC(int)] Body
 STORE D2 0.0002
@@ -508,19 +491,19 @@ PUSHR D2
 POP REFFFC
 SETR D2 FFSCRIPT
 COMPAREV D2 0
-GOTOCMP 507 !=
+GOTOCMP 490 !=
 LOAD D2 0.0002
 PUSHR D2
 POP REFFFC
 SETR D2 DATA
 COMPAREV D2 0
-GOTOCMP 496 ==
+GOTOCMP 479 ==
 LOAD D2 0.0002
 PUSHR D2
 POP REFFFC
 SETR D2 DATA
 COMPAREV D2 1
-GOTOCMP 507 !=
+GOTOCMP 490 !=
 LOAD D2 0.0002
 PUSHR D2
 SETV D2 5
@@ -529,12 +512,12 @@ POP D0
 POP REFFFC
 SETR D2 FFFLAGSD
 COMPAREV D2 0
-GOTOCMP 507 !=
+GOTOCMP 490 !=
 SETV D2 0
-GOTO 508
+GOTO 491
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 570 !=; Test 'if' AND continue 1; AND if() Body
+GOTOCMP 553 !=; Test 'if' AND continue 1; AND if() Body
 NOP
 SETV D2 1
 PUSHR D2
@@ -558,7 +541,7 @@ LOAD D2 0.0003; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 567 ==; Test 'if'
+GOTOCMP 550 ==; Test 'if'
 LOAD D2 0.0003; InlineFunc[int SizeOfArray(untyped[])] Params AND InlineFunc[int Min(...int[])] Params Start AND for() setup AND if() Body Start
 ARRAYSIZE D2; InlineFunc[int SizeOfArray(untyped[])] Body
 PUSHVARGR D2
@@ -570,7 +553,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I>=
 COMPAREV D2 0
-GOTOCMP 566 ==; for() TestFail?
+GOTOCMP 549 ==; for() TestFail?
 LOAD D2 0.0003; for() Body Start
 PUSHR D2
 LOAD D2 0
@@ -590,15 +573,15 @@ SETR FFINITDD D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 SUBV D2 1
 STORE D2 0
-GOTO 541; for() End
+GOTO 524; for() End
 NOP; if() Body End
 NOP
 LOAD D2 0.0001; return Start
-GOTO 576; return End AND for() Body End
+GOTO 559; return End AND for() Body End
 LOAD D2 0.0001; for() LoopIncrement
 ADDV D2 1
 STORE D2 0.0001
-GOTO 467; for() End
+GOTO 450; for() End
 NOP
 SETV D2 0; return Start
 REF_REMOVE 0.0003; return End
@@ -610,15 +593,15 @@ MARK_TYPE_STACK 0.0009 0.0001
 REF_INC 0.0001
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
-GOTOCMP 591 <
+GOTOCMP 574 <
 LOAD D2 0.0002
 COMPAREV D2 511
-GOTOCMP 591 >
+GOTOCMP 574 >
 SETV D2 0
-GOTO 592
+GOTO 575
 SETV D2 1
 COMPAREV D2 0
-GOTOCMP 595 ==; Test 'if'
+GOTOCMP 578 ==; Test 'if'
 QUIT; InlineFunc[void Quit()] Body AND if() Body
 NOP
 PUSHR D4
@@ -626,14 +609,14 @@ LOAD D2 0.0002; UsrFunc[int RunFFCScript(int, untyped[])] Params Start
 PUSHR D2
 LOAD D2 0.0001
 PUSHR D2; UsrFunc[int RunFFCScript(int, untyped[])] Params End
-CALLFUNC 0.0447; UsrFunc[int RunFFCScript(int, untyped[])] Call
+CALLFUNC 0.0430; UsrFunc[int RunFFCScript(int, untyped[])] Call
 POP D4
 STORE D2 0
 LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 610 ==; Test 'if'
+GOTOCMP 593 ==; Test 'if'
 QUIT; InlineFunc[void Quit()] Body AND if() Body
 NOP
 LOAD D2 0; InlineFunc[ffc screendata::LoadFFC(int)] Params AND return Start
@@ -644,14 +627,13 @@ RETURNFUNC; Func[ffc RunFFCScriptOrQuit(int, untyped[])] Body End
 SETR D4 SP2; Func[void bug_script_zap_generic_timing_effect(int)] Body Start
 LOAD D2 0; switch() Key
 SETR SWITCHKEY D2; Store key
-GOTOTABLE SWITCHKEY {0,0.0628,0.062,0.0622,0.0625,0.0627}; switch() jump table [0..3]
+GOTOTABLE SWITCHKEY {0,0.061,0.0603,0.0605,0.0607,0.0609}; switch() jump table [0..3]
 ZAPOUT; Case block AND InlineFunc[void screendata::ZapOut()] Body
-GOTO 628; break 1;
-ZAPIN; Case block AND InlineFunc[void screendata::ZapIn()] Body Start
-ZAPIN; InlineFunc[void screendata::ZapIn()] Body End
-GOTO 628; break 1;
+GOTO 610; break 1;
+ZAPIN; Case block AND InlineFunc[void screendata::ZapIn()] Body
+GOTO 610; break 1;
 WAVYOUT; Case block AND InlineFunc[void screendata::WavyOut()] Body
-GOTO 628; break 1;
+GOTO 610; break 1;
 WAVYIN; Case block AND InlineFunc[void screendata::WavyIn()] Body
 NOP; break 1;
 POP D5
@@ -663,8 +645,7 @@ ZAPOUT; InlineFunc[void screendata::ZapOut()] Body
 SETR D2 GD4
 ADDV D2 1
 SETR GD4 D2
-ZAPIN; InlineFunc[void screendata::ZapIn()] Body Start
-ZAPIN; InlineFunc[void screendata::ZapIn()] Body End
+ZAPIN; InlineFunc[void screendata::ZapIn()] Body
 SETR D2 GD4
 ADDV D2 1
 SETR GD4 D2
@@ -683,7 +664,7 @@ PUSHV 1234
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "local after the effects"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0795; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0776; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void bug_script_zap_generic_timing_effects()] Body End
@@ -729,20 +710,20 @@ SETR D4 SP2
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 20
-GOTOCMP 710 >=
+GOTOCMP 691 >=
 SETR D2 GD4
 COMPAREV D2 4
-GOTOCMP 710 >=
+GOTOCMP 691 >=
 SETV D2 1
-GOTO 711
+GOTO 692
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 718 ==; for() TestFail?
+GOTOCMP 699 ==; for() TestFail?
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 702; for() End
+GOTO 683; for() End
 NOP
 POP D5
 RETURNFUNC; Func[void wait_for_effects()] Body End
@@ -762,32 +743,32 @@ PUSHR D0
 LOAD D2 0.0001
 POP D0
 WRITEPODARRAYVR 0 D2 0; UsrFunc[ffc RunFFCScriptOrQuit(int, untyped[])] Params End
-CALLFUNC 0.0579; UsrFunc[ffc RunFFCScriptOrQuit(int, untyped[])] Call
+CALLFUNC 0.0562; UsrFunc[ffc RunFFCScriptOrQuit(int, untyped[])] Call
 POP D4
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 20
-GOTOCMP 748 >=
+GOTOCMP 729 >=
 SETR D2 GD8
 COMPAREV D2 0
-GOTOCMP 748 !=
+GOTOCMP 729 !=
 SETV D2 1
-GOTO 749
+GOTO 730
 SETV D2 0
 COMPAREV D2 0
-GOTOCMP 756 ==; for() TestFail?
+GOTOCMP 737 ==; for() TestFail?
 WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 740; for() End
+GOTO 721; for() End
 NOP
 PUSHR D4
 PUSHR GD8; UsrFunc[void Assert(bool, char32[])] Params Start
 ALLOCATEMEMV D2 20 0
 WRITEPODSTRING D2 "ffc script finished"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0823; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0804; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 POPARGS D5 0.0002
 RETURNFUNC; Func[void run_ffc(bool)] Body End
@@ -804,7 +785,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 785 ==; Test 'if'
+GOTOCMP 766 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -830,7 +811,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 819 ==; Test 'if'
+GOTOCMP 800 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -853,10 +834,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 832 !=; Test 'unless'
+GOTOCMP 813 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0836; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0817; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -870,7 +851,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 855 ==; Test 'if'
+GOTOCMP 836 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -879,7 +860,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 860; if() Body End
+GOTO 841; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -890,7 +871,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fa
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 895 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 876 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -907,7 +888,7 @@ DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
 SETR D2 GD2; if() Test
 COMPAREV D2 0
-GOTOCMP 894 ==; Test 'if'
+GOTOCMP 875 ==; Test 'if'
 PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
 PUSHV 2
 PUSHV 10

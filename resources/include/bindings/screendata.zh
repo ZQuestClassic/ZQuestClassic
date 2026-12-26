@@ -1733,7 +1733,6 @@ class screendata {
 	//
 	// @zasm
 	//   ZAPIN
-	//   ZAPIN
 	internal void ZapIn();
 
 	// Plays the warping screen 'zap' effect.
