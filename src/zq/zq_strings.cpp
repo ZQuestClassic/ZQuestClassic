@@ -670,7 +670,7 @@ int32_t onStrings()
 				{
 					mark_save_dirty();
 					word pos = MsgStrings[index].listpos;
-					memset((void*)(&MsgStrings[index]), 0, sizeof(MsgStr));
+					MsgStrings[index].clear();
 					MsgStrings[index].x = 24;
 					MsgStrings[index].y = 32;
 					MsgStrings[index].w = 24 * 8;
