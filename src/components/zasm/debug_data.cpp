@@ -898,9 +898,14 @@ DebugData::ResolveResult DebugData::resolveEntity(const std::string& identifier,
 	// =========================================================
 	int token_idx = 0;
 
-	if (tokens[0].empty())
+	// "::name" only looks in the file and root scopes. Scripts can't use this syntax, but the debugger
+	// needs some way to refer to a variable that another shadows.
+	bool only_global = tokens[0].empty();
+	if (only_global)
+		tokens.erase(tokens.begin());
+
+	if (tokens.empty() || tokens[0].empty())
 	{
-		// "::Global" syntax not supported.
 		return {};
 	}
 	else
@@ -915,8 +920,16 @@ DebugData::ResolveResult DebugData::resolveEntity(const std::string& identifier,
 			int32_t s_idx = getScopeIndex(walker);
 
 			// Collect scan targets: Self + Imports
-			std::vector<int32_t> lookups = { s_idx };
-			lookups.insert(lookups.end(), walker->imports.begin(), walker->imports.end());
+			std::vector<int32_t> lookups;
+			if (!only_global)
+			{
+				lookups = { s_idx };
+				lookups.insert(lookups.end(), walker->imports.begin(), walker->imports.end());
+			}
+			else if (walker->tag == TAG_FILE || walker->tag == TAG_ROOT)
+			{
+				lookups = { s_idx };
+			}
 
 			for (int32_t lookup_idx : lookups)
 			{

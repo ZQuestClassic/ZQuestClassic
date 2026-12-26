@@ -1099,6 +1099,11 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "debugger_shadowed", "2.0000");
 	verify_variable(debugger, "DebuggerTest::debugger_shadowed", "2.0000");
 	verify_expression(debugger, "DebuggerTest::debugger_shadowed", "2.0000");
+	verify_variable(debugger, "::debugger_shadowed", "1.0000");
+	verify_expression(debugger, "::debugger_shadowed", "1.0000");
+	verify_expression(debugger, "::DebuggerTest::debugger_shadowed + 1", "3.0000");
+	verify_expression_invalid(debugger, "::a", "Unknown variable: ::a");
+	verify_expression_invalid(debugger, "::", "Unknown variable: ::");
 	assertEqual(debugger->GetHoveredVariable("debugger_shadowed")->value_str, "2.0000"s);
 	assertEqual(debugger->GetHoveredVariable("a")->value_str, "2.0000"s);
 	assertTrue(!debugger->GetHoveredVariable("namespace"));

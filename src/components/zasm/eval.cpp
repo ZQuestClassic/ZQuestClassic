@@ -338,7 +338,7 @@ std::shared_ptr<ExprNode> ExpressionParser::parsePrimary()
 		if (!match(')'))
 			throw std::runtime_error("Expected ')'");
 	}
-	else if (isalpha(c) || c == '_')
+	else if (isalpha(c) || c == '_' || input.compare(pos, 2, "::") == 0)
 	{
 		size_t start = pos;
 		while (isalnum(peek()) || peek() == '_' || peek() == ':' || peek() == '.')

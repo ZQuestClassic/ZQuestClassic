@@ -989,7 +989,12 @@ void Debugger::UpdateVariables()
 			var.symbol = symbol;
 
 			if (symbol->storage == LOC_GLOBAL)
+			{
 				var.name = zasm_debug_data.getFullSymbolName(symbol);
+				// Watches and breakpoints are added by this name.
+				if (zasm_debug_data.resolveSymbol(var.name, selected_scope) != symbol)
+					var.name = "::" + var.name;
+			}
 
 			if (scope->tag == TAG_CLASS)
 				class_group.variables.push_back(var);
