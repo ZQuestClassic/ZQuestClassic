@@ -372,6 +372,10 @@ bool VM::writeVariable(const DebugSymbol* sym, DebugValue value)
 		return true;
 	}
 
+	// Like SET_OBJECT, so that the script releases it and the garbage collector sees it.
+	if (sym->storage == LOC_SCRIPT_INSTANCE)
+		current_data->ref.script_d_is_object.insert(sym->offset);
+
 	// Retain the new value before releasing the old one - if the old value holds the only
 	// reference to the new one (`x = x`, `node = node->next`), releasing first frees it.
 	script_object_ref_inc(value.raw_value);

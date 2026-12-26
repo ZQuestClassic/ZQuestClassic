@@ -187,10 +187,17 @@ generic script debugger
 	int SCRIPT_GLOBAL = 3;
 	nonstatic int instance_var = 7;
 	nonstatic DebuggerTest::Counter instance_counter;
+	nonstatic DebuggerTest::Counter unset_counter;
 
 	nonstatic int getInstanceVar()
 	{
 		return instance_var;
+	}
+
+	nonstatic int getCountersAfterGC()
+	{
+		GC();
+		return instance_counter->value + (unset_counter ? unset_counter->value : 0);
 	}
 
 	nonstatic void setInstanceCounter(int value)
@@ -212,6 +219,7 @@ generic script debugger
 		setInstanceCounter(1);
 		Test::AssertEqual(getInstanceVar(), 8);
 		Test::Assert(isRunning());
+		Test::AssertEqual(getCountersAfterGC(), 1);
 
 		debugger_destructible_1 = new DebuggerTest::Destructible();
 		debugger_destructible_2 = new DebuggerTest::Destructible();

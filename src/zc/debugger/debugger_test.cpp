@@ -1236,6 +1236,11 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "setInstanceCounter(2)", "");
 	verify_expression(debugger, "instance_counter", "Counter {value = 2.0000}");
 	verify_expression(debugger, "RefCount(instance_counter)", "1L");
+	// The garbage collector sees the objects that the script holds, including any assigned here.
+	verify_expression(debugger, "getCountersAfterGC()", "2.0000");
+	verify_expression(debugger, "unset_counter = new DebuggerTest::Counter(3)", "Counter {value = 3.0000}");
+	verify_expression(debugger, "getCountersAfterGC()", "5.0000");
+	verify_expression(debugger, "RefCount(unset_counter)", "1L");
 
 	// Destructors run to completion, both within a call and from an assignment.
 	verify_expression(debugger, "dropDestructible()", "");
