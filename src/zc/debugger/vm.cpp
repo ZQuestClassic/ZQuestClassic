@@ -558,7 +558,8 @@ DebugValue VM::createString(const std::string& str)
 		return {};
 
 	auto array = create_script_array();
-	for (char arg : str)
+	// Characters are unsigned, like in the strings the compiler makes.
+	for (unsigned char arg : str)
 		array->arr.Push(arg * 10000);
 	array->arr.Push(0);
 

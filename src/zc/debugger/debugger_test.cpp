@@ -1119,6 +1119,8 @@ static TestTask run_debugger_replay_coroutine()
 		verify_expression_invalid(debugger, expression, "Unexpected character");
 	verify_expression_invalid(debugger, "(99999999)", "Number literal too large");
 	verify_expression(debugger, "arr", "{11.0000, 22.0000}");
+	verify_expression(debugger, "\"hello\"[0] == str[0]", "true");
+	verify_expression(debugger, "\"é\"[0] == str_accent[0]", "true");
 	verify_expression(debugger, "overloaded(1)", "101.0000");
 	verify_expression(debugger, "overloaded(1L)", "200.0000");
 
