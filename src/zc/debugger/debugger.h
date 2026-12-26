@@ -282,6 +282,7 @@ inline bool zscript_debugger_is_open()
 {
 	return zscript_debugger_open_flag;
 }
+ScriptEngineData* FindRunningScriptData(const refInfo* script_ri);
 void zscript_debugger_clear();
 void zscript_debugger_init();
 void zscript_debugger_update();

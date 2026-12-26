@@ -681,6 +681,15 @@ DebugValue ExpressionEvaluator::evaluate(std::shared_ptr<ExprNode> node)
 				}
 			}
 
+			// Likewise, a non-static script function uses the instance variables of the current script.
+			if (parentScope && parentScope->tag == TAG_SCRIPT && !(funcScope->flags & SCOPE_FLAG_STATIC_FN))
+			{
+				if (!isWithinInstanceOf(parentScope))
+					throw std::runtime_error("Cannot call from outside its script: " + call->name);
+
+				read_script_variable = true;
+			}
+
 			// Determine how to set 'this' context (if any).
 			int thisZasmVar = 0;
 			bool passThisUsingStack = false;

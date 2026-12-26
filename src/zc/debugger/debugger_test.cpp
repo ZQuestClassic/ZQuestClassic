@@ -1097,6 +1097,7 @@ static TestTask run_debugger_replay_coroutine()
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of namespaceFunction");
 	verify_expression(debugger, "debugger_shadowed", "2.0000");
+	verify_expression_invalid(debugger, "debugger.getInstanceVar()", "Cannot call from outside its script: debugger.getInstanceVar");
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of callGetValue");
 	verify_expression(debugger, "value", "41.0000");
@@ -1200,6 +1201,22 @@ static TestTask run_debugger_replay_coroutine()
 	verify_paused_at(debugger, "debugger", "// before errors");
 	verify_expression(debugger, "instance_var", "8.0000");
 	verify_expression(debugger, "SCRIPT_GLOBAL", "4.0000");
+	verify_expression(debugger, "getInstanceVar()", "8.0000");
+	verify_expression(debugger, "isRunning()", "true");
+	// What a function assigns is kept, and what it replaces is released.
+	verify_expression(debugger, "getInstanceVar() + (instance_var = 9) + getInstanceVar()", "26.0000");
+	verify_expression(debugger, "instance_counter", "Counter {value = 1.0000}");
+	verify_expression(debugger, "setInstanceCounter(2)", "");
+	verify_expression(debugger, "instance_counter", "Counter {value = 2.0000}");
+	verify_expression(debugger, "RefCount(instance_counter)", "1L");
+
+	// A call can destroy the selected script.
+	select_script(debugger, "debugger_weapon (LWEAPON)");
+	verify_expression(debugger, "weapon_var", "5.0000");
+	verify_expression(debugger, "removeSelf()", "5.0000");
+	assertTrue(!debugger->selected_script);
+	assertTrue(!debugger->vm.current_data);
+	debugger->UpdateVariables();
 
 	// Break on errors.
 	debugger->break_on_error = true;

@@ -178,6 +178,8 @@ void SaveArray(const std::string& cfg_header, const char* name, const json& arra
 	zc_set_config(cfg_header.c_str(), name, str.c_str());
 }
 
+} // end namespace
+
 // The data of the running script (including one that is waiting for a later frame) with this
 // refInfo, if any. Only compares the pointer, so it's safe to give one that was since destroyed.
 ScriptEngineData* FindRunningScriptData(const refInfo* script_ri)
@@ -196,8 +198,6 @@ ScriptEngineData* FindRunningScriptData(const refInfo* script_ri)
 
 	return nullptr;
 }
-
-} // end namespace
 
 Debugger::Debugger()
 {
@@ -908,6 +908,10 @@ void Debugger::RequestState(State new_state)
 
 void Debugger::SetSelectedScriptIndex(int index)
 {
+	// An evaluated expression may have destroyed it since it was listed.
+	if (!FindRunningScriptData(&active_scripts[index].data->ref))
+		return;
+
 	selected_script = &active_scripts[index];
 	current_stack_trace = FFCore.create_stack_trace(&selected_script->data->ref, selected_script->data->ret_stack);
 	selected_stack_frame_index = 0;
@@ -1107,7 +1111,14 @@ std::expected<DebugValue, std::string> Debugger::Evaluate(std::string expression
 	ScopeExitHandler restore_suppress([&]{ vm.suppress_errors_in_sandbox = true; });
 
 	try {
-		return eval.evaluate(node.value());
+		auto result = eval.evaluate(node.value());
+		// The expression may have destroyed the selected script.
+		if (selected_script && !vm.current_data)
+		{
+			selected_script = nullptr;
+			selected_scope = nullptr;
+		}
+		return result;
 	} catch (const std::exception& e) {
 		return std::unexpected(e.what());
 	}

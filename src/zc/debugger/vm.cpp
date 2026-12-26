@@ -9,6 +9,7 @@
 #include "components/zasm/table.h"
 #include "zc/scripting/common.h"
 #include "zc/scripting/script_object.h"
+#include "zc/debugger/debugger.h"
 #include "zc/zelda.h"
 #include <algorithm>
 #include <cstdint>
@@ -463,9 +464,23 @@ std::expected<int32_t, std::string> VM::executeSandboxed(pc_t start_pc, int this
 	// including the operands of the instruction that was interrupted.
 	auto saved_exec_state = ScriptExecState::save();
 
-	refInfo tmp_ri{};
-	int32_t tmp_stack[MAX_STACK_SIZE] = {0};
-	int32_t tmp_ret_stack[MAX_CALL_FRAMES] = {0};
+	NamedScriptEngineData tmp_data{};
+	tmp_data.name = "debugger";
+	tmp_data.data = std::make_unique<ScriptEngineData>();
+	refInfo& tmp_ri = tmp_data.data->ref;
+	auto& tmp_stack = tmp_data.data->stack;
+	auto& tmp_ret_stack = tmp_data.data->ret_stack;
+
+	// Lend the script's instance variables to the call, for a non-static script function. The
+	// garbage collector must still see the objects they hold.
+	const refInfo* current_ri = current_data ? &current_data->ref : nullptr;
+	auto swap_instance_variables = [&]{
+		std::swap(tmp_ri.script_d, current_data->ref.script_d);
+		std::swap(tmp_ri.script_d_is_object, current_data->ref.script_d_is_object);
+	};
+	if (current_data)
+		swap_instance_variables();
+	active_object_dtor_script_datas.push_back(&tmp_data);
 
 	tmp_ri.screenref() = current_data ? current_data->ref.screenref() : (origin_scr ? origin_scr->screen : 0);
 
@@ -487,6 +502,21 @@ std::expected<int32_t, std::string> VM::executeSandboxed(pc_t start_pc, int this
 	bool success = script_engine_result == RUNSCRIPT_OK;
 
 	saved_exec_state.restore();
+	active_object_dtor_script_datas.pop_back();
+
+	// The call may have destroyed the script (like by removing its sprite).
+	current_data = FindRunningScriptData(current_ri);
+	if (current_data)
+	{
+		swap_instance_variables();
+	}
+	else
+	{
+		std::vector<uint32_t> ids;
+		tmp_ri.script_d_is_object.for_each([&](uint32_t index) { ids.push_back(tmp_ri.script_d[index]); });
+		for (auto id : ids)
+			script_object_ref_dec(id);
+	}
 
 	if (!success)
 	{
