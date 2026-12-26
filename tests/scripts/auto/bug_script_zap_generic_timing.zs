@@ -210,9 +210,7 @@ ffc script bug_script_zap_generic_timing_ffc
 				bug_script_zap_generic_timing_effect(i);
 			Waitframe();
 			printf("ffc effect %d: %d\n", i, bug_script_zap_generic_timing_frames - frames);
-			// ZapIn() is compiled to its command twice. For a generic script, each one ends a frame.
-			int expected = use_event && i == 1 ? 2 : 1;
-			Test::AssertEqual(bug_script_zap_generic_timing_frames - frames, expected, "one start of frame per frame");
+			Test::AssertEqual(bug_script_zap_generic_timing_frames - frames, 1, "one start of frame per frame");
 		}
 		bug_script_zap_generic_timing_ffc_done = true;
 	}

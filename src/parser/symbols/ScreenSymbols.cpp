@@ -1220,20 +1220,6 @@ void ScreenSymbols::generateCode()
 		RETURN();
 		function->giveCode(code);
 	}
-	//void ZapIn(screen)
-	{
-		Function* function = getFunction("ZapIn");
-		int32_t label = function->getLabel();
-		vector<shared_ptr<Opcode>> code;
-		//pop pointer, and ignore it
-		ASSERT_NUL();
-		addOpcode2 (code, new OZapIn());
-		LABELBACK(label);
-		RETURN();
-		function->giveCode(code);
-	}
-	  
-
 	//void ZapOut(screen)
 	{
 		Function* function = getFunction("ZapOut");
