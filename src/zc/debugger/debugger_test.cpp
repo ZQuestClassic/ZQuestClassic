@@ -1,4 +1,5 @@
 #include "core/qst.h"
+#include "base/general.h"
 #include "base/util.h"
 #include "base/zapp.h"
 #include "test_runner/assert.h"
@@ -1121,6 +1122,59 @@ static TestTask run_debugger_replay_coroutine()
 		assertTrue(!debugger->breakpoints[0].enabled);
 		assertTrue(!debugger->text_editor.GetBreakpoints().at(line).mEnabled);
 		debugger->RemoveBreakpoints();
+	}
+
+	// Watches and breakpoints survive a restart, whatever characters they contain and however long.
+	{
+		std::string expression = "\"a;b,é#\"[0] % 25";
+		std::string long_expression = "arr[" + std::string(3000, '0') + "]";
+		debugger->AddWatchExpression(expression);
+		debugger->AddWatchExpression(long_expression);
+		debugger->AddValueChangeBreakpoint(expression);
+		std::string& path = zasm_debug_data.source_files[find_source_line("debugger.zs", "// before errors").first - &zasm_debug_data.source_files[0]].path;
+		std::string original_path = path;
+		ScopeExitHandler restore_path([&]{ path = original_path; });
+		path = "a,b;é#/debugger.zs";
+		add_breakpoint(debugger, "debugger.zs", "// before errors");
+		debugger->Save();
+		debugger->RemoveWatches();
+		debugger->RemoveBreakpoints();
+		debugger->Load();
+		assertSize(debugger->watches, 2);
+		assertEqual(debugger->watches[0].expression, expression);
+		assertEqual(debugger->watches[1].expression, long_expression);
+		assertSize(debugger->value_breakpoints, 1);
+		assertEqual(debugger->value_breakpoints[0].expression, expression);
+		assertSize(debugger->breakpoints, 1);
+		debugger->RemoveWatches();
+		debugger->RemoveBreakpoints();
+		// An older build in the same folder can't load the long one.
+		debugger->Save();
+	}
+
+	// Those saved by older versions still load.
+	{
+		auto [source_file, line] = find_source_line("debugger.zs", "// before errors");
+		std::string cfg_header = qst_cfg_header_from_path(qstpath);
+		std::string old_breakpoints = fmt::format("0,0,{},{};1,1,DebugAdd(1, 2);1,0,arr", source_file->path, line);
+		zc_set_config(cfg_header.c_str(), "debugger_breakpoints", old_breakpoints.c_str());
+		zc_set_config(cfg_header.c_str(), "debugger_watches", "0,arr;0,DebugAdd(1, 2)");
+		debugger->Load();
+		assertSize(debugger->breakpoints, 1);
+		assertTrue(debugger->breakpoints[0].source_file == source_file);
+		assertEqual(debugger->breakpoints[0].line, line);
+		assertTrue(!debugger->breakpoints[0].enabled);
+		assertSize(debugger->value_breakpoints, 2);
+		assertEqual(debugger->value_breakpoints[0].expression, "DebugAdd(1, 2)"s);
+		assertTrue(debugger->value_breakpoints[0].enabled);
+		assertEqual(debugger->value_breakpoints[1].expression, "arr"s);
+		assertTrue(!debugger->value_breakpoints[1].enabled);
+		assertSize(debugger->watches, 2);
+		assertEqual(debugger->watches[0].expression, "arr"s);
+		assertEqual(debugger->watches[1].expression, "DebugAdd(1, 2)"s);
+		debugger->RemoveWatches();
+		debugger->RemoveBreakpoints();
+		debugger->Save();
 	}
 
 	// A line that is a whole function can have a breakpoint, but not the declaration of a longer

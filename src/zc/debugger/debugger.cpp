@@ -20,6 +20,7 @@
 #include "../third_party/ImGuiColorTextEdit/src/TextEditor.h"
 #include <chrono>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <ranges>
@@ -28,6 +29,9 @@
 #include <utility>
 #include <vector>
 #include <fmt/ranges.h>
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
 
 namespace {
 
@@ -115,6 +119,65 @@ std::string GetScriptTypeName(ScriptType type)
 	}
 }
 
+// Breakpoints were first saved as `0,enabled,path,line` or `1,enabled,expression`.
+json UpgradeBreakpoint(const std::string& item)
+{
+	bool enabled = item.starts_with("0,1,") || item.starts_with("1,1,");
+	if (!enabled && !item.starts_with("0,0,") && !item.starts_with("1,0,"))
+		return nullptr;
+
+	std::string rest = item.substr(4);
+	if (item[0] == '1')
+		return {{"expression", rest}, {"enabled", enabled}};
+
+	size_t comma = rest.rfind(',');
+	if (comma == std::string::npos)
+		return nullptr;
+
+	return {{"path", rest.substr(0, comma)}, {"line", atoi(rest.c_str() + comma + 1)}, {"enabled", enabled}};
+}
+
+// Watches were first saved as `0,expression`.
+json UpgradeWatch(const std::string& item)
+{
+	return item.starts_with("0,") ? json(item.substr(2)) : json();
+}
+
+// Calls `fn` for each item of an array saved with SaveArray. Prereleases before that saved a list
+// separated by semicolons, whose items `upgrade` converts (or returns null, for an invalid one).
+void LoadArray(const std::string& cfg_header, const char* name, json (*upgrade)(const std::string&), std::function<void(const json&)> fn)
+{
+	std::string str = zc_get_config(cfg_header.c_str(), name, "");
+	try {
+		json array = json::array();
+		if (str.starts_with("["))
+		{
+			array = json::parse(str);
+		}
+		else
+		{
+			for (auto& part : util::split(str, ";"))
+			{
+				if (json item = upgrade(part); !item.is_null())
+					array.push_back(item);
+			}
+		}
+
+		for (auto& item : array)
+			fn(item);
+	} catch (const json::exception& e) {
+		// A hand-edited config value.
+		al_trace("Failed to load %s: %s\n", name, e.what());
+	}
+}
+
+void SaveArray(const std::string& cfg_header, const char* name, const json& array)
+{
+	// Only write ASCII, and don't throw for text that isn't UTF-8.
+	std::string str = array.dump(-1, ' ', true, json::error_handler_t::replace);
+	zc_set_config(cfg_header.c_str(), name, str.c_str());
+}
+
 // The data of the running script (including one that is waiting for a later frame) with this
 // refInfo, if any. Only compares the pointer, so it's safe to give one that was since destroyed.
 ScriptEngineData* FindRunningScriptData(const refInfo* script_ri)
@@ -197,57 +260,27 @@ void Debugger::Load()
 	if (auto source_file = zasm_debug_data.getSourceFile(active_file_path))
 		SetSourceFile(source_file);
 
-	std::string breakpoints_serialized = zc_get_config(qst_cfg_header.c_str(), "debugger_breakpoints", "");
-	auto breakpoints_serialized_parts = util::split(breakpoints_serialized, ";");
-	for (auto& breakpoint_serialized : breakpoints_serialized_parts)
-	{
-		auto components = util::split(breakpoint_serialized, ",");
-		if (components.size() < 3)
-			continue;
+	LoadArray(qst_cfg_header, "debugger_breakpoints", UpgradeBreakpoint, [&](const json& item){
+		bool enabled = item.at("enabled");
 
-		std::string& type_str = components[0];
-		bool enabled = components[1] == "1";
-
-		if (type_str == "0" && components.size() == 4)
+		if (item.contains("expression"))
 		{
-			std::string& path = components[2];
-			std::string& line_str = components[3];
-
-			const SourceFile* source_file = zasm_debug_data.getSourceFile(path);
-			if (!source_file)
-				continue;
-
-			// atoi, not stoi: a hand-edited config value must not throw.
-			int line = atoi(line_str.c_str());
-
-			auto pcs = zasm_debug_data.resolveAllPcsFromSourceLocation(source_file, line);
-			for (pc_t pc : pcs)
-				AddBreakpoint(source_file, line, pc, enabled);
+			AddValueChangeBreakpoint(item.at("expression"), enabled);
+			return;
 		}
-		else if (type_str == "1")
-		{
-			// The expression may itself contain commas.
-			std::string expression = fmt::format("{}", fmt::join(components.begin() + 2, components.end(), ","));
-			AddValueChangeBreakpoint(std::move(expression), enabled);
-		}
-	}
 
-	std::string watches_serialized = zc_get_config(qst_cfg_header.c_str(), "debugger_watches", "");
-	auto watches_serialized_parts = util::split(watches_serialized, ";");
-	for (auto& watch_serialized : watches_serialized_parts)
-	{
-		auto components = util::split(watch_serialized, ",");
-		if (components.size() < 2)
-			continue;
+		const SourceFile* source_file = zasm_debug_data.getSourceFile(item.at("path"));
+		if (!source_file)
+			return;
 
-		std::string& type_str = components[0];
-		if (type_str != "0")
-			continue;
+		int line = item.at("line");
+		for (pc_t pc : zasm_debug_data.resolveAllPcsFromSourceLocation(source_file, line))
+			AddBreakpoint(source_file, line, pc, enabled);
+	});
 
-		// The expression may itself contain commas.
-		std::string expression = fmt::format("{}", fmt::join(components.begin() + 1, components.end(), ","));
-		AddWatchExpression(std::move(expression));
-	}
+	LoadArray(qst_cfg_header, "debugger_watches", UpgradeWatch, [&](const json& item){
+		AddWatchExpression(item);
+	});
 }
 
 void Debugger::Save()
@@ -266,7 +299,7 @@ void Debugger::Save()
 	// source location just once. Don't use breakpoints_deduped: it's a GUI cache that
 	// can be stale, e.g. when the Breakpoints panel is collapsed.
 	std::set<std::pair<const SourceFile*, int>> seen;
-	std::vector<std::string> breakpoints_serialized_parts;
+	json saved_breakpoints = json::array();
 	for (auto& breakpoint : breakpoints)
 	{
 		if (breakpoint.type != Breakpoint::Type::Normal)
@@ -274,32 +307,22 @@ void Debugger::Save()
 		if (!seen.insert({breakpoint.source_file, breakpoint.line}).second)
 			continue;
 
-		int type = (int)breakpoint.type;
-		int enabled = breakpoint.enabled ? 1 : 0;
-		breakpoints_serialized_parts.push_back(fmt::format("{},{},{},{}", type, enabled, breakpoint.source_file->path, breakpoint.line));
+		saved_breakpoints.push_back({{"path", breakpoint.source_file->path}, {"line", breakpoint.line}, {"enabled", breakpoint.enabled}});
 	}
 
 	for (auto& breakpoint : value_breakpoints)
-	{
-		int enabled = breakpoint.enabled ? 1 : 0;
-		breakpoints_serialized_parts.push_back(fmt::format("{},{},{}", (int)breakpoint.type, enabled, breakpoint.expression));
-	}
+		saved_breakpoints.push_back({{"expression", breakpoint.expression}, {"enabled", breakpoint.enabled}});
 
-	std::string breakpoints_serialized = fmt::format("{}", fmt::join(breakpoints_serialized_parts, ";"));
-	zc_set_config(qst_cfg_header.c_str(), "debugger_breakpoints", breakpoints_serialized.c_str());
+	SaveArray(qst_cfg_header, "debugger_breakpoints", saved_breakpoints);
 
-	std::vector<std::string> watches_serialized_parts;
+	json saved_watches = json::array();
 	for (auto& watch : watches)
 	{
 		if (!watch.expression.empty())
-		{
-			int type = 0;
-			watches_serialized_parts.push_back(fmt::format("{},{}", type, watch.expression));
-		}
+			saved_watches.push_back(watch.expression);
 	}
 
-	std::string watches_serialized = fmt::format("{}", fmt::join(watches_serialized_parts, ";"));
-	zc_set_config(qst_cfg_header.c_str(), "debugger_watches", watches_serialized.c_str());
+	SaveArray(qst_cfg_header, "debugger_watches", saved_watches);
 }
 
 void Debugger::AddBreakpoint(const SourceFile* source_file, int line, pc_t pc, bool enabled)
