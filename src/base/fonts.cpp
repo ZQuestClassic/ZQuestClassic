@@ -205,8 +205,16 @@ ALLEGRO_FONT* __load_a5_font(BITMAP* bmp)
 	init_fontpal();
 	zc_set_palette(fontpal);
 	
+	// al_grab_font_from_bitmap reads this bitmap's pixels to find each character. Use a memory
+	// bitmap so they don't have to be read back from the GPU: that's slow, and may give blank
+	// pixels (likely what happens on Wine), which makes the font fail to load. The font itself
+	// still gets a video bitmap.
+	ALLEGRO_STATE state;
+	al_store_state(&state, ALLEGRO_STATE_NEW_BITMAP_PARAMETERS);
+	al_set_new_bitmap_flags(ALLEGRO_MEMORY_BITMAP);
 	all_set_transparent_palette_index(0);
 	ALLEGRO_BITMAP* a5bmp = all_get_a5_bitmap(bmp);
+	al_restore_state(&state);
 	
 	int ranges[] = {32, 126}; //space to tilde
 	ALLEGRO_FONT* a5font = al_grab_font_from_bitmap(a5bmp, 1, ranges);
