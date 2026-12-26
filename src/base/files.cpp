@@ -1,5 +1,6 @@
 #include "base/files.h"
 #include "base/fonts.h"
+#include "base/win_encoding.h"
 #include "base/zsys.h"
 #include <string>
 #include <cstddef>
@@ -109,7 +110,7 @@ static nfdresult_t open_native_dialog_impl(FileMode mode, std::string initial_pa
 	{
 		try
 		{
-			fs::path p(reinterpret_cast<const char8_t*>(initial_path.c_str()));
+			fs::path p(util::utf8_to_wide(initial_path));
 			auto u8_str = fs::weakly_canonical(p).u8string();
 			initial_path_str = std::string(u8_str.begin(), u8_str.end());
 		}
@@ -218,6 +219,10 @@ static int getname(std::string prompt, std::string ext, EXT_LIST *list, char* pa
 // and returns the dialog's result (0 for cancel).
 static std::optional<std::string> prompt_for_path(FileMode mode, std::string ext, EXT_LIST *list, std::string initial_path, const std::function<int(char*)>& show_builtin_dialog)
 {
+	// Making a std::filesystem::path throws if the string isn't valid UTF-8 (when that is the
+	// process code page), so don't let such a path in or out.
+	util::legacy_path_to_utf8(initial_path);
+
 	bool native = use_native_file_dialog;
 	while (true)
 	{
@@ -248,7 +253,9 @@ static std::optional<std::string> prompt_for_path(FileMode mode, std::string ext
 		}
 		if (!ret)
 			return std::nullopt;
-		return path;
+		std::string result = path;
+		util::legacy_path_to_utf8(result);
+		return result;
 	}
 }
 
