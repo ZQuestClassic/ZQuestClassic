@@ -1566,6 +1566,28 @@ void zscript_debugger_exec(pc_t pc)
 	}
 }
 
+void zscript_debugger_on_error()
+{
+	extern refInfo *ri;
+
+	if (!debugger || !debugger->break_on_error || !zasm_debug_data.exists() || disable_script_error_logs)
+		return;
+
+	// Errors raised while the debugger itself evaluates an expression must not pause: that would
+	// pause on the evaluation's temporary script state, and the pause re-reads variables (which
+	// can raise more errors, recursing forever).
+	if (script_is_within_debugger_vm)
+		return;
+
+	// The engine can log errors when no script is running, like when it draws what scripts queued
+	// earlier. There is no script to pause then.
+	bool is_script_running = script_run_depth > 0 || !active_object_dtor_script_datas.empty();
+	if (!is_script_running || !FindRunningScriptData(ri))
+		return;
+
+	debugger->SetState(Debugger::State::Paused);
+}
+
 Debugger* zscript_debugger_open()
 {
 	if (!debugger)

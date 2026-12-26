@@ -807,6 +807,7 @@ void Z_scripterrlog(const char * const format,...)
 		return;
 	}
 
+	zscript_debugger_on_error();
 	FFCore.handle_trace(buf, true);
 }
 
@@ -815,6 +816,8 @@ void Z_scripterrlog(const char * const format,...)
 void Z_scripterrlog_force_trace(const char * const format,...)
 {
 	char buf[2048];
+
+	zscript_debugger_on_error();
 
 	if(get_qr(qr_SCRIPTERRLOG) || DEVLEVEL > 0)
 	{

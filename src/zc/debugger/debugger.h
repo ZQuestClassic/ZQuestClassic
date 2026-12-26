@@ -285,6 +285,8 @@ void zscript_debugger_clear();
 void zscript_debugger_init();
 void zscript_debugger_update();
 void zscript_debugger_exec(pc_t pc);
+// Called for every script error, before it is logged. Pauses if set to break on errors.
+void zscript_debugger_on_error();
 void zscript_debugger_close();
 // Saves and destroys the debugger, window included, for process exit. Must run before allegro_exit:
 // if the main display is destroyed while the debugger window exists, Allegro (on macOS) moves the

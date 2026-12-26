@@ -1117,6 +1117,8 @@ static TestTask run_debugger_replay_coroutine()
 	// Break on errors.
 	debugger->break_on_error = true;
 	co_await PlayAndWaitForPause(debugger);
+	verify_paused_at(debugger, "debugger", "Game->LoadMessageData(-5);");
+	co_await PlayAndWaitForPause(debugger);
 	verify_paused_at(debugger, "debugger", "Trace(1 / zero);");
 	debugger->break_on_error = false;
 
