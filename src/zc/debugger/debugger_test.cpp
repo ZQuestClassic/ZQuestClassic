@@ -1248,6 +1248,9 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "debugger_destructible_2 = NULL", "0");
 	verify_expression(debugger, "debugger_destruct_count", "202.0000");
 
+	verify_expression_invalid(debugger, "quitWithDestructible()", "Cannot quit the script from an expression evaluated in the debugger");
+	verify_expression(debugger, "debugger_destruct_count", "303.0000");
+
 	// A call can destroy the selected script.
 	select_script(debugger, "debugger_weapon (LWEAPON)");
 	verify_expression(debugger, "weapon_var", "5.0000");
@@ -1255,6 +1258,12 @@ static TestTask run_debugger_replay_coroutine()
 	assertTrue(!debugger->selected_script);
 	assertTrue(!debugger->vm.current_data);
 	debugger->UpdateVariables();
+
+	// So can a destructor that runs because the call was cut short.
+	select_script(debugger, "debugger_weapon_2 (LWEAPON)");
+	verify_expression_invalid(debugger, "quitWithRemovesWeapon()", "Cannot quit the script from an expression evaluated in the debugger");
+	assertTrue(!debugger->selected_script);
+	assertTrue(!debugger->vm.current_data);
 
 	// Break on errors. The watch checks that evaluating a call doesn't change what an error says.
 	debugger->AddWatchExpression("getInstanceVar()");

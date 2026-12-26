@@ -135,6 +135,28 @@ using namespace DebuggerTest;
 DebuggerTest::Destructible debugger_destructible_1;
 DebuggerTest::Destructible debugger_destructible_2;
 
+void quitWithDestructible()
+{
+	DebuggerTest::Destructible local_destructible = new DebuggerTest::Destructible();
+	Quit();
+}
+
+lweapon debugger_weapon_to_remove;
+
+class RemovesWeapon
+{
+	~RemovesWeapon()
+	{
+		debugger_weapon_to_remove->Remove();
+	}
+}
+
+void quitWithRemovesWeapon()
+{
+	RemovesWeapon local_removes_weapon = new RemovesWeapon();
+	Quit();
+}
+
 void dropDestructible()
 {
 	debugger_destructible_1 = NULL;
@@ -155,6 +177,14 @@ lweapon script debugger_weapon
 		while (weapon_var == 5)
 			Waitframe();
 		removeSelf();
+	}
+}
+
+lweapon script debugger_weapon_2
+{
+	void run()
+	{
+		while (true) Waitframe();
 	}
 }
 
@@ -228,6 +258,10 @@ generic script debugger
 		weapon->X = 128;
 		weapon->Y = 88;
 		weapon->Script = Game->GetLWeaponScript("debugger_weapon");
+		debugger_weapon_to_remove = Screen->CreateLWeapon(LW_SCRIPT1);
+		debugger_weapon_to_remove->X = 128;
+		debugger_weapon_to_remove->Y = 88;
+		debugger_weapon_to_remove->Script = Game->GetLWeaponScript("debugger_weapon_2");
 		Waitframes(2);
 
 		namespaceFunction();
@@ -238,7 +272,16 @@ generic script debugger
 		Trace(oneLine(1));
 		Trace(oneLine(2));
 
+		DebuggerTest::Counter unset_local;
 		Trace(1); // before errors
+		// Only the debugger makes these true.
+		if (unset_local)
+			Trace(unset_local->value);
+		if (debugger_destruct_count < 0)
+			quitWithDestructible();
+		if (debugger_destruct_count < 0)
+			quitWithRemovesWeapon();
+
 		Game->LoadMessageData(-5);
 		int zero = 0;
 		Trace(1 / zero);

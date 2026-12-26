@@ -1115,15 +1115,17 @@ std::expected<DebugValue, std::string> Debugger::Evaluate(std::string expression
 	vm.suppress_errors_in_sandbox = suppress_engine_errors;
 	ScopeExitHandler restore_suppress([&]{ vm.suppress_errors_in_sandbox = true; });
 
-	try {
-		auto result = eval.evaluate(node.value());
-		// The expression may have destroyed the selected script.
+	// The expression may destroy the selected script, even if it fails.
+	ScopeExitHandler deselect_destroyed_script([&]{
 		if (selected_script && !vm.current_data)
 		{
 			selected_script = nullptr;
 			selected_scope = nullptr;
 		}
-		return result;
+	});
+
+	try {
+		return eval.evaluate(node.value());
 	} catch (const std::exception& e) {
 		return std::unexpected(e.what());
 	}

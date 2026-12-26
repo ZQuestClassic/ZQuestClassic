@@ -516,31 +516,30 @@ std::expected<int32_t, std::string> VM::executeSandboxed(pc_t start_pc, int this
 	// The call may have destroyed the script (like by removing its sprite).
 	current_data = FindRunningScriptData(current_ri);
 	if (current_data)
-	{
 		swap_instance_variables();
-	}
-	else
-	{
-		std::vector<uint32_t> ids;
-		tmp_ri.script_d_is_object.for_each([&](uint32_t index) { ids.push_back(tmp_ri.script_d[index]); });
-		for (auto id : ids)
-			script_object_ref_dec(id);
-	}
+
+	int32_t return_value = tmp_ri.d[D(2)];
+	bool waited = tmp_ri.waitframes;
+	bool overflowed = tmp_ri.overflow;
+	// Releases what the call still holds, if it was cut short or it destroyed the script. A
+	// destructor that this runs may also destroy the script.
+	tmp_data.data->clear_ref();
+	current_data = FindRunningScriptData(current_ri);
 
 	if (!success)
 	{
-		if (tmp_ri.waitframes)
+		if (waited)
 			return std::unexpected("Cannot call Waitframe for expressions evaluated in the debugger");
 		if (script_engine_result == RUNSCRIPT_INFINITE_LOOP)
 			return std::unexpected("Detected possible infinite loop, aborting function call");
-		if (tmp_ri.overflow)
+		if (overflowed)
 			return std::unexpected("Function call overflowed");
 		if (script_engine_result == RUNSCRIPT_STOPPED)
 			return std::unexpected("Cannot quit the script from an expression evaluated in the debugger");
 		return std::unexpected(fmt::format("Function call failed for an unknown reason ({})", script_engine_result));
 	}
 
-	return tmp_ri.d[D(2)];
+	return return_value;
 }
 
 DebugValue VM::createArray(std::vector<int32_t> args, const DebugType* array_type)
