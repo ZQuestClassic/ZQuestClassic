@@ -1205,6 +1205,16 @@ static TestTask run_debugger_replay_coroutine()
 		debugger->Save();
 	}
 
+	// The slot of a variable that isn't declared yet can have an object from before (here, from the
+	// last iteration). Assigning to the variable doesn't release that.
+	add_breakpoint(debugger, "debugger.zs", "// before declaration");
+	co_await PlayAndWaitForPause(debugger);
+	co_await PlayAndWaitForPause(debugger);
+	debugger->RemoveBreakpoints();
+	verify_expression(debugger, "RefCount(debugger_last_counter)", "1L");
+	verify_expression(debugger, "loop_counter = NULL", "0");
+	verify_expression(debugger, "RefCount(debugger_last_counter)", "1L");
+
 	// A line that is a whole function can have a breakpoint, but not the declaration of a longer
 	// function. It pauses once per call.
 	{
@@ -1241,6 +1251,9 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "unset_counter = new DebuggerTest::Counter(3)", "Counter {value = 3.0000}");
 	verify_expression(debugger, "getCountersAfterGC()", "5.0000");
 	verify_expression(debugger, "RefCount(unset_counter)", "1L");
+	verify_expression(debugger, "unset_local = new DebuggerTest::Counter(4)", "Counter {value = 4.0000}");
+	verify_expression(debugger, "getCountersAfterGC()", "5.0000");
+	verify_expression(debugger, "RefCount(unset_local)", "1L");
 
 	// Destructors run to completion, both within a call and from an assignment.
 	verify_expression(debugger, "dropDestructible()", "");

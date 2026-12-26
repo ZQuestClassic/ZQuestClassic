@@ -141,6 +141,18 @@ void quitWithDestructible()
 	Quit();
 }
 
+DebuggerTest::Counter debugger_last_counter;
+
+void declareInLoop()
+{
+	for (int i = 0; i < 2; i += 1)
+	{
+		Trace(i); // before declaration
+		DebuggerTest::Counter loop_counter = new DebuggerTest::Counter(i);
+		debugger_last_counter = loop_counter;
+	}
+}
+
 lweapon debugger_weapon_to_remove;
 
 class RemovesWeapon
@@ -268,6 +280,8 @@ generic script debugger
 		new DebuggerTest::Counter(41)->callGetValue();
 		DebuggerTest::Counter::getZero();
 		locals();
+
+		declareInLoop();
 
 		Trace(oneLine(1));
 		Trace(oneLine(2));

@@ -17,9 +17,9 @@ stdout:
   "success": true,
   "diagnostics": [],
   "metadata": {
-    "currentFileSymbols": 85,
-    "symbols": 134,
-    "identifiers": 269,
+    "currentFileSymbols": 89,
+    "symbols": 138,
+    "identifiers": 285,
     "elided": true
   }
 }
@@ -31,6 +31,8 @@ MARK_TYPE_REG GD9 0.0008
 SETV GD9 0
 MARK_TYPE_REG GD10 0.0008
 SETV GD10 0
+MARK_TYPE_REG GD11 0.0008
+SETV GD11 0
 SETV GD4 0
 SETV GD3 1
 SETV GD6 0
@@ -62,7 +64,7 @@ LOAD D2 0.0001; if() Test
 COMPAREV D2 -1
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 44 ==; Test 'if'
+GOTOCMP 46 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -89,13 +91,13 @@ PUSHR D2
 POP REFGENERICDATA
 SETR D2 GENDATARUNNING
 COMPAREV D2 0
-GOTOCMP 70 ==; Test 'while'
+GOTOCMP 72 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0796; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0828; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
-GOTO 59; while() End
-CALLFUNC 0.0730; UsrFunc[void End()] Call AND [Opt:NeverRet]
+GOTO 61; while() End
+CALLFUNC 0.0762; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; void run() Body Start
 NOP; while() Test
@@ -103,27 +105,27 @@ SETR D2 SCR1
 COMPAREV D2 5
 SETCMP D2 I==
 COMPAREV D2 0
-GOTOCMP 81 ==; Test 'while'
+GOTOCMP 83 ==; Test 'while'
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body
-GOTO 73; while() End
+GOTO 75; while() End
 PUSHR D4
-CALLFUNC 0.0667; UsrFunc[int removeSelf()] Call
+CALLFUNC 0.0699; UsrFunc[int removeSelf()] Call
 POP D4
 RETURNFUNC; void run() Body End
 SETR D4 SP2; void run() Body Start
 NOP
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn]
-GOTO 86; while() End AND [Opt:NeverRet] AND void run() Body End
+GOTO 88; while() End AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; void run() Body Start
 PUSHR D4; InlineFunc[void Trace(untyped)] Params Start
-CALLFUNC 0.0543; UsrFunc[int overflowStackLocals()] Call
+CALLFUNC 0.0547; UsrFunc[int overflowStackLocals()] Call
 POP D4; InlineFunc[void Trace(untyped)] Params End
 TRACER D2; InlineFunc[void Trace(untyped)] Body
 RETURNFUNC; void run() Body End
 SETR D4 SP2; void run() Body Start
 PUSHR D4
 PUSHV 0; UsrFunc[void recurseForever(int)] Params
-CALLFUNC 0.0502; UsrFunc[void recurseForever(int)] Call
+CALLFUNC 0.0506; UsrFunc[void recurseForever(int)] Call
 POP D4
 RETURNFUNC; void run() Body End
 SETR D4 SP2; void run() Body Start
@@ -140,7 +142,7 @@ PUSHV 9
 PUSHV 10
 PUSHV 11
 PUSHV 12; UsrFunc[int overflowStack(int, int, int, int, int, int, int, int, int, int, int, int)] Params End
-CALLFUNC 0.0511; UsrFunc[int overflowStack(int, int, int, int, int, int, int, int, int, int, int, int)] Call
+CALLFUNC 0.0515; UsrFunc[int overflowStack(int, int, int, int, int, int, int, int, int, int, int, int)] Call
 POP D4; InlineFunc[void Trace(untyped)] Params End
 TRACER D2; InlineFunc[void Trace(untyped)] Body
 RETURNFUNC; void run() Body End
@@ -148,7 +150,7 @@ PUSHARGSV 0 0.0004; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0708; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0740; UsrFunc[void Init(int)] Call
 POP D4
 SETR D2 SCR1
 ADDV D2 1
@@ -158,37 +160,37 @@ ADDV D2 1
 SETR GD8 D2
 PUSHR D4
 PUSHV 1; UsrFunc[void setInstanceCounter(int)] Params
-CALLFUNC 0.0691; UsrFunc[void setInstanceCounter(int)] Call
+CALLFUNC 0.0723; UsrFunc[void setInstanceCounter(int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int)] Params Start
-CALLFUNC 0.0673; UsrFunc[int getInstanceVar()] Call
+CALLFUNC 0.0705; UsrFunc[int getInstanceVar()] Call
 POP D4
 PUSHR D2
 PUSHV 8; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0737; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0769; UsrFunc[void AssertEqual(int, int)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void Assert(bool)] Params Start
-CALLFUNC 0.0702; UsrFunc[bool isRunning()] Call
+CALLFUNC 0.0734; UsrFunc[bool isRunning()] Call
 POP D4
 PUSHR D2; UsrFunc[void Assert(bool)] Params End
-CALLFUNC 0.0759; UsrFunc[void Assert(bool)] Call
+CALLFUNC 0.0791; UsrFunc[void Assert(bool)] Call
 PEEK D4
 PUSHR D4; UsrFunc[void AssertEqual(int, int)] Params Start
-CALLFUNC 0.0676; UsrFunc[int getCountersAfterGC()] Call
+CALLFUNC 0.0708; UsrFunc[int getCountersAfterGC()] Call
 POP D4
 PUSHR D2
 PUSHV 1; UsrFunc[void AssertEqual(int, int)] Params End
-CALLFUNC 0.0737; UsrFunc[void AssertEqual(int, int)] Call
+CALLFUNC 0.0769; UsrFunc[void AssertEqual(int, int)] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0387; ClassFunc[Destructible Destructible::Destructible()] Constructor Call
+CALLFUNC 0.0391; ClassFunc[Destructible Destructible::Destructible()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 SET_OBJECT GD9 D2 0.0008
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0387; ClassFunc[Destructible Destructible::Destructible()] Constructor Call
+CALLFUNC 0.0391; ClassFunc[Destructible Destructible::Destructible()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 SET_OBJECT GD10 D2 0.0008
@@ -261,39 +263,41 @@ SETR LWPNSCRIPT D2
 SETV D2 2; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 PUSHR D4
-CALLFUNC 0.0434; UsrFunc[void namespaceFunction()] Call
+CALLFUNC 0.0438; UsrFunc[void namespaceFunction()] Call
 POP D4
 PUSHR CLASS_THISKEY
 PUSHR D4
 PUSHR CLASS_THISKEY; ClassFunc[int Counter::callGetValue()] Params Start
 PUSHR D4
 PUSHV 41; ClassFunc[Counter Counter::Counter(int)] Params
-CALLFUNC 0.0336; ClassFunc[Counter Counter::Counter(int)] Constructor Call
+CALLFUNC 0.0340; ClassFunc[Counter Counter::Counter(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 SETR CLASS_THISKEY D2; ClassFunc[int Counter::callGetValue()] Params End
-CALLFUNC 0.0359; ClassFunc[int Counter::callGetValue()] Call
+CALLFUNC 0.0363; ClassFunc[int Counter::callGetValue()] Call
 POP D4
 POP CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0372; UsrFunc[int Counter::getZero()] Call
+CALLFUNC 0.0376; UsrFunc[int Counter::getZero()] Call
 PEEK D4
-CALLFUNC 0.0442; UsrFunc[void locals()] Call
+CALLFUNC 0.0446; UsrFunc[void locals()] Call
+PEEK D4
+CALLFUNC 0.0639; UsrFunc[void declareInLoop()] Call
 PEEK D4
 PUSHV 1; UsrFunc[int oneLine(int)] Params
-CALLFUNC 0.0429; UsrFunc[int oneLine(int)] Call
+CALLFUNC 0.0433; UsrFunc[int oneLine(int)] Call
 POP D4; InlineFunc[void Trace(untyped)] Params End
 TRACER D2; InlineFunc[void Trace(untyped)] Body
 PUSHR D4; InlineFunc[void Trace(untyped)] Params Start
 PUSHV 2; UsrFunc[int oneLine(int)] Params
-CALLFUNC 0.0429; UsrFunc[int oneLine(int)] Call
+CALLFUNC 0.0433; UsrFunc[int oneLine(int)] Call
 POP D4; InlineFunc[void Trace(untyped)] Params End
 TRACER D2; InlineFunc[void Trace(untyped)] Body
 STOREV 0 0.0002
 TRACEV 1; InlineFunc[void Trace(untyped)] Params AND InlineFunc[void Trace(untyped)] Body
 LOAD D2 0.0002; if() Test
 COMPAREV D2 0
-GOTOCMP 272 ==; Test 'if'
+GOTOCMP 276 ==; Test 'if'
 LOAD D2 0.0002; InlineFunc[void Trace(untyped)] Params Start AND if() Body Start
 ZCLASS_READ D2 0; InlineFunc[void Trace(untyped)] Params End
 TRACER D2; InlineFunc[void Trace(untyped)] Body AND if() Body End
@@ -302,15 +306,15 @@ SETR D2 GD5; if() Test
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 279 ==; Test 'if'
-CALLFUNC 0.0625; UsrFunc[void quitWithDestructible()] Call AND [Opt:NeverRet] AND if() Body
+GOTOCMP 283 ==; Test 'if'
+CALLFUNC 0.0629; UsrFunc[void quitWithDestructible()] Call AND [Opt:NeverRet] AND if() Body
 NOP
 SETR D2 GD5; if() Test
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 286 ==; Test 'if'
-CALLFUNC 0.0653; UsrFunc[void quitWithRemovesWeapon()] Call AND [Opt:NeverRet] AND if() Body
+GOTOCMP 290 ==; Test 'if'
+CALLFUNC 0.0685; UsrFunc[void quitWithRemovesWeapon()] Call AND [Opt:NeverRet] AND if() Body
 NOP
 SETV D2 -5; InlineFunc[messagedata Game::LoadMessageData(int)] Params
 LOADMESSAGEDATAR D2; InlineFunc[messagedata Game::LoadMessageData(int)] Body Start
@@ -328,19 +332,19 @@ ARRAYPOP
 POPARGS D5 0.0002; InlineFunc[int ArrayPopBack(int[])] Body End
 SETR D2 GD4; if() Test
 COMPAREV D2 0
-GOTOCMP 317 ==; Test 'if'
+GOTOCMP 321 ==; Test 'if'
 PUSHR D4; if() Body Start
 ALLOCATEMEMV D2 24 0; InlineFunc[int Game::GetGenericScript(char32[])] Params Start AND UsrFunc[void startScript(int)] Params Start
 WRITEPODSTRING D2 "debugger_stack_overflow"; InlineFunc[int Game::GetGenericScript(char32[])] Params End
 GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
 PUSHR D2; UsrFunc[void startScript(int)] Params End
-CALLFUNC 0.0610; UsrFunc[void startScript(int)] Call
+CALLFUNC 0.0614; UsrFunc[void startScript(int)] Call
 PEEK D4
 ALLOCATEMEMV D2 31 0; InlineFunc[int Game::GetGenericScript(char32[])] Params Start AND UsrFunc[void startScript(int)] Params Start
 WRITEPODSTRING D2 "debugger_stack_overflow_locals"; InlineFunc[int Game::GetGenericScript(char32[])] Params End
 GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
 PUSHR D2; UsrFunc[void startScript(int)] Params End
-CALLFUNC 0.0610; UsrFunc[void startScript(int)] Call
+CALLFUNC 0.0614; UsrFunc[void startScript(int)] Call
 POP D4; if() Body End
 NOP
 SETV D2 2; InlineFunc[void Waitframes(int)] Params
@@ -350,15 +354,15 @@ ALLOCATEMEMV D2 20 0; InlineFunc[int Game::GetGenericScript(char32[])] Params St
 WRITEPODSTRING D2 "debugger_call_limit"; InlineFunc[int Game::GetGenericScript(char32[])] Params End
 GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
 PUSHR D2; UsrFunc[void startScript(int)] Params End
-CALLFUNC 0.0610; UsrFunc[void startScript(int)] Call
+CALLFUNC 0.0614; UsrFunc[void startScript(int)] Call
 POP D4
 SETV D2 2; InlineFunc[void Waitframes(int)] Params
 WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
 TRACEV 2; InlineFunc[void Trace(untyped)] Params AND InlineFunc[void Trace(untyped)] Body
 PUSHR D4
-CALLFUNC 0.0663; UsrFunc[void dropDestructible()] Call
+CALLFUNC 0.0695; UsrFunc[void dropDestructible()] Call
 POP D4
-CALLFUNC 0.0730; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0762; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 SETV D2 0; Func[Counter Counter::Counter(int)] Body Start
@@ -389,7 +393,7 @@ PUSHV 0
 SETR D4 SP2
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0354; ClassFunc[int Counter::getValue()] Call
+CALLFUNC 0.0358; ClassFunc[int Counter::getValue()] Call
 POP D4
 POP CLASS_THISKEY
 STORE D2 0
@@ -412,7 +416,7 @@ ADDR D2 D3
 SETR GD5 D2
 POP D5
 RETURNFUNC; Func[void addToDestructCount(int)] Body End
-SETV D2 0.0399; Func[Destructible Destructible::Destructible()] Body Start
+SETV D2 0.0403; Func[Destructible Destructible::Destructible()] Body Start
 SETR CLASS_THISKEY2 CLASS_THISKEY
 ZCLASS_CONSTRUCT CLASS_THISKEY {0}
 REF_INC -0.0001
@@ -428,10 +432,10 @@ STARTDESTRUCTOR "Destructible"; Func[void ~Destructible::Destructible()] Body St
 SETR D4 SP2
 PUSHR D4
 PUSHV 1; UsrFunc[void addToDestructCount(int)] Params
-CALLFUNC 0.0378; UsrFunc[void addToDestructCount(int)] Call
+CALLFUNC 0.0382; UsrFunc[void addToDestructCount(int)] Call
 PEEK D4
 PUSHV 100; UsrFunc[void addToDestructCount(int)] Params
-CALLFUNC 0.0378; UsrFunc[void addToDestructCount(int)] Call
+CALLFUNC 0.0382; UsrFunc[void addToDestructCount(int)] Call
 POP D4
 RETURNFUNC; Func[void ~Destructible::Destructible()] Body End
 SETR D4 SP2; Func[int overloaded(int)] Body Start
@@ -482,7 +486,7 @@ WRITEPODSTRING D2 "\xc3\xa9"
 STORE_OBJECT D2 0.0001
 PUSHR D4
 PUSHV 1; UsrFunc[int overloaded(int)] Params
-CALLFUNC 0.0409; UsrFunc[int overloaded(int)] Call
+CALLFUNC 0.0413; UsrFunc[int overloaded(int)] Call
 POP D4
 PUSHR D2
 SETV D2 200; ProtoFunc[int overloaded(long)] Default RetVal
@@ -491,7 +495,7 @@ ADDR D2 D3
 PUSHR D2
 PUSHR D4
 PUSHV 1; UsrFunc[int overloadedConst(const int)] Params
-CALLFUNC 0.0414; UsrFunc[int overloadedConst(const int)] Call
+CALLFUNC 0.0418; UsrFunc[int overloadedConst(const int)] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -508,12 +512,12 @@ PUSHR D2
 POP D0
 READPODARRAYV D2 0
 PUSHR D2; UsrFunc[int takesChar(char32)] Params End
-CALLFUNC 0.0419; UsrFunc[int takesChar(char32)] Call
+CALLFUNC 0.0423; UsrFunc[int takesChar(char32)] Call
 POP D4
 PUSHR D2
 PUSHR D4
 PUSHV 1; UsrFunc[int takesInt(int)] Params
-CALLFUNC 0.0424; UsrFunc[int takesInt(int)] Call
+CALLFUNC 0.0428; UsrFunc[int takesInt(int)] Call
 POP D4
 POP D3
 ADDR D2 D3
@@ -532,7 +536,7 @@ PUSHR D4
 LOAD D2 0; UsrFunc[void recurseForever(int)] Params Start
 ADDV D2 1
 PUSHR D2; UsrFunc[void recurseForever(int)] Params End
-CALLFUNC 0.0502; UsrFunc[void recurseForever(int)] Call
+CALLFUNC 0.0506; UsrFunc[void recurseForever(int)] Call
 POP D4
 POP D5
 RETURNFUNC; Func[void recurseForever(int)] Body End
@@ -563,7 +567,7 @@ PUSHR D2
 LOAD D2 0
 ADDV D2 1
 PUSHR D2; UsrFunc[int overflowStack(int, int, int, int, int, int, int, int, int, int, int, int)] Params End
-CALLFUNC 0.0511; UsrFunc[int overflowStack(int, int, int, int, int, int, int, int, int, int, int, int)] Call
+CALLFUNC 0.0515; UsrFunc[int overflowStack(int, int, int, int, int, int, int, int, int, int, int, int)] Call
 POP D4
 ADDV D2 1
 POPARGS D5 0.0012; return End
@@ -583,7 +587,7 @@ STOREV 0 0.0002
 STOREV 0 0.0001
 STOREV 0 0
 PUSHR D4; return Start
-CALLFUNC 0.0543; UsrFunc[int overflowStackLocals()] Call
+CALLFUNC 0.0547; UsrFunc[int overflowStackLocals()] Call
 POP D4
 PUSHR D2
 LOAD D2 0.0011
@@ -654,13 +658,41 @@ PUSHV 0; Func[void quitWithDestructible()] Body Start
 SETR D4 SP2
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0387; ClassFunc[Destructible Destructible::Destructible()] Constructor Call
+CALLFUNC 0.0391; ClassFunc[Destructible Destructible::Destructible()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 STORE_OBJECT D2 0
 QUIT; InlineFunc[void Quit()] Body
 REF_REMOVE 0; [Opt:NeverRet] AND Func[void quitWithDestructible()] Body End
-SETV D2 0.0647; Func[RemovesWeapon RemovesWeapon::RemovesWeapon()] Body Start
+PUSHARGSV 0 0.0002; Func[void declareInLoop()] Body Start
+SETR D4 SP2
+STOREV 0 0.0001; for() setup
+LOAD D2 0.0001; for() LoopTest
+COMPAREV D2 2
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 664 ==; for() TestFail?
+LOAD D2 0.0001; InlineFunc[void Trace(untyped)] Params AND for() Body Start
+TRACER D2; InlineFunc[void Trace(untyped)] Body
+PUSHR CLASS_THISKEY
+PUSHR D4
+LOAD D2 0.0001; ClassFunc[Counter Counter::Counter(int)] Params Start
+PUSHR D2; ClassFunc[Counter Counter::Counter(int)] Params End
+CALLFUNC 0.0340; ClassFunc[Counter Counter::Counter(int)] Constructor Call
+POP D4
+POP CLASS_THISKEY
+STORE_OBJECT D2 0
+LOAD D2 0
+SET_OBJECT GD11 D2 0.0008
+REF_REMOVE 0; for() Body End
+LOAD D2 0.0001; for() LoopIncrement
+ADDV D2 1
+STORE D2 0.0001
+GOTO 642; for() End
+NOP
+POPARGS D5 0.0002
+RETURNFUNC; Func[void declareInLoop()] Body End
+SETV D2 0.0679; Func[RemovesWeapon RemovesWeapon::RemovesWeapon()] Body Start
 SETR CLASS_THISKEY2 CLASS_THISKEY
 ZCLASS_CONSTRUCT CLASS_THISKEY {0}
 REF_INC -0.0001
@@ -682,7 +714,7 @@ PUSHV 0; Func[void quitWithRemovesWeapon()] Body Start
 SETR D4 SP2
 PUSHR CLASS_THISKEY
 PUSHR D4
-CALLFUNC 0.0635; ClassFunc[RemovesWeapon RemovesWeapon::RemovesWeapon()] Constructor Call
+CALLFUNC 0.0667; ClassFunc[RemovesWeapon RemovesWeapon::RemovesWeapon()] Constructor Call
 POP D4
 POP CLASS_THISKEY
 STORE_OBJECT D2 0
@@ -708,10 +740,10 @@ ZCLASS_READ D2 0
 PUSHR D2
 SETR D2 SCR3
 COMPAREV D2 0
-GOTOCMP 687 ==
+GOTOCMP 719 ==
 SETR D2 SCR3
 ZCLASS_READ D2 0
-GOTO 688
+GOTO 720
 SETV D2 0
 POP D3
 ADDR D2 D3
@@ -721,7 +753,7 @@ PUSHR CLASS_THISKEY
 PUSHR D4
 LOAD D2 0; ClassFunc[Counter Counter::Counter(int)] Params Start
 PUSHR D2; ClassFunc[Counter Counter::Counter(int)] Params End
-CALLFUNC 0.0336; ClassFunc[Counter Counter::Counter(int)] Constructor Call
+CALLFUNC 0.0340; ClassFunc[Counter Counter::Counter(int)] Constructor Call
 POP D4
 POP CLASS_THISKEY
 SET_OBJECT SCR2 D2 0.0008
@@ -746,7 +778,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 727 ==; Test 'if'
+GOTOCMP 759 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -770,7 +802,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 756 ==; Test 'if'
+GOTOCMP 788 ==; Test 'if'
 ALLOCATEMEMV D2 49 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d\n"
 PUSHR D2
@@ -787,11 +819,11 @@ RETURNFUNC; Func[void AssertEqual(int, int)] Body End
 SETR D4 SP2; Func[void Assert(bool)] Body Start
 LOAD D2 0; unless() Test
 COMPAREV D2 0
-GOTOCMP 767 !=; Test 'unless'
+GOTOCMP 799 !=; Test 'unless'
 ALLOCATEMEMV D2 1 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 WRITEPODSTRING D2 ""
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0770; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0802; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 POP D5
 RETURNFUNC; Func[void Assert(bool)] Body End
@@ -804,7 +836,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 789 ==; Test 'if'
+GOTOCMP 821 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -813,7 +845,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 794; if() Body End
+GOTO 826; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -824,7 +856,7 @@ GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fa
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 829 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 861 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -841,7 +873,7 @@ DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
 SETR D2 GD2; if() Test
 COMPAREV D2 0
-GOTOCMP 828 ==; Test 'if'
+GOTOCMP 860 ==; Test 'if'
 PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
 PUSHV 2
 PUSHV 10

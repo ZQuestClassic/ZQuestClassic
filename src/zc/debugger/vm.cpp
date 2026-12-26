@@ -372,9 +372,19 @@ bool VM::writeVariable(const DebugSymbol* sym, DebugValue value)
 		return true;
 	}
 
-	// Like SET_OBJECT, so that the script releases it and the garbage collector sees it.
+	// Like SET_OBJECT and STORE_OBJECT, so that the script releases it and the garbage collector
+	// sees it.
 	if (sym->storage == LOC_SCRIPT_INSTANCE)
 		current_data->ref.script_d_is_object.insert(sym->offset);
+	else if (sym->storage == LOC_STACK)
+	{
+		// Before a local variable is declared, its slot can have an object that something else left
+		// there, without a reference to release.
+		uint32_t sp = variable - current_data->stack;
+		if (!current_data->ref.stackPosHasObject(sp))
+			*variable = 0;
+		current_data->ref.stack_pos_is_object.insert(sp);
+	}
 
 	// Retain the new value before releasing the old one - if the old value holds the only
 	// reference to the new one (`x = x`, `node = node->next`), releasing first frees it.
