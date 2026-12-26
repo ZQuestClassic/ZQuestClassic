@@ -2867,7 +2867,7 @@ item *checkItem(int32_t iid)
 	if(s == NULL)
 	{
 		Z_eventlog("Script attempted to reference a nonexistent item!\n");
-		Z_eventlog("You were trying to reference an item with UID = %ld; Items on screen are UIDs ", iid);
+		Z_eventlog("You were trying to reference an item with UID = %d; Items on screen are UIDs ", iid);
 		
 		for(int32_t i=0; i<items.Count(); i++)
 		{
@@ -2893,7 +2893,7 @@ weapon *checkLWpn(int32_t eid, const char *what)
 	if(s == NULL)
 	{
 		Z_scripterrlog("Script attempted to reference a nonexistent LWeapon!\n");
-		Z_scripterrlog("You were trying to reference the %s of an LWeapon with UID = %ld\n", what, eid);
+		Z_scripterrlog("You were trying to reference the %s of an LWeapon with UID = %d\n", what, eid);
 		return NULL;
 	}
 	
@@ -2907,7 +2907,7 @@ weapon *checkEWpn(int32_t eid, const char *what)
 	if(s == NULL)
 	{
 		Z_scripterrlog("Script attempted to reference a nonexistent EWeapon!\n");
-		Z_scripterrlog("You were trying to reference the %s of an EWeapon with UID = %ld\n", what, eid);
+		Z_scripterrlog("You were trying to reference the %s of an EWeapon with UID = %d\n", what, eid);
 		return NULL;
 	}
 	
@@ -2925,7 +2925,7 @@ user_file *checkFile(int32_t ref, const char *what, bool req_file = false, bool 
 			{
 				if(skipError) return NULL;
 				Z_scripterrlog("Script attempted to reference an invalid file!\n");
-				Z_scripterrlog("File with UID = %ld does not have an open file connection!\n",ref);
+				Z_scripterrlog("File with UID = %d does not have an open file connection!\n",ref);
 				Z_scripterrlog("Use '->Open()' or '->Create()' to hook to a system file.\n");
 				return NULL;
 			}
@@ -2935,9 +2935,9 @@ user_file *checkFile(int32_t ref, const char *what, bool req_file = false, bool 
 	if(skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent File!\n");
 	if(what)
-		Z_scripterrlog("You were trying to reference the '%s' of a File with UID = %ld\n", what, ref);
+		Z_scripterrlog("You were trying to reference the '%s' of a File with UID = %d\n", what, ref);
 	else
-		Z_scripterrlog("You were trying to reference with UID = %ld\n", ref);
+		Z_scripterrlog("You were trying to reference with UID = %d\n", ref);
 	return NULL;
 }
 
@@ -2953,7 +2953,7 @@ user_object *checkObject(int32_t ref, bool skipError = false)
 	}
 	if(skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent object!\n");
-	Z_scripterrlog("You were trying to reference an object with UID = %ld\n", ref);
+	Z_scripterrlog("You were trying to reference an object with UID = %d\n", ref);
 	return NULL;
 }
 
@@ -3041,9 +3041,9 @@ user_dir *checkDir(int32_t ref, const char *what, bool skipError = false)
 	if(skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent Directory!\n");
 	if(what)
-		Z_scripterrlog("You were trying to reference the '%s' of a Directory with UID = %ld\n", what, ref);
+		Z_scripterrlog("You were trying to reference the '%s' of a Directory with UID = %d\n", what, ref);
 	else
-		Z_scripterrlog("You were trying to reference with UID = %ld\n", ref);
+		Z_scripterrlog("You were trying to reference with UID = %d\n", ref);
 	return NULL;
 }
 
@@ -3060,9 +3060,9 @@ user_stack *checkStack(int32_t ref, const char *what, bool skipError = false)
 	if(skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent Stack!\n");
 	if(what)
-		Z_scripterrlog("You were trying to reference the '%s' of a Stack with UID = %ld\n", what, ref);
+		Z_scripterrlog("You were trying to reference the '%s' of a Stack with UID = %d\n", what, ref);
 	else
-		Z_scripterrlog("You were trying to reference with UID = %ld\n", ref);
+		Z_scripterrlog("You were trying to reference with UID = %d\n", ref);
 	return NULL;
 }
 
@@ -3083,9 +3083,9 @@ user_rng *checkRNG(int32_t ref, const char *what, bool skipError = false)
 	if(skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent RNG!\n");
 	if(what)
-		Z_scripterrlog("You were trying to reference the '%s' of a RNG with UID = %ld\n", what, ref);
+		Z_scripterrlog("You were trying to reference the '%s' of a RNG with UID = %d\n", what, ref);
 	else
-		Z_scripterrlog("You were trying to reference with UID = %ld\n", ref);
+		Z_scripterrlog("You were trying to reference with UID = %d\n", ref);
 	return NULL;
 }
 
@@ -3102,9 +3102,9 @@ user_paldata* checkPalData(int32_t ref, const char* what, bool skipError = false
 	if (skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent paldata!\n");
 	if(what)
-		Z_scripterrlog("You were trying to reference the '%s' of a paldata with UID = %ld\n", what, ref);
+		Z_scripterrlog("You were trying to reference the '%s' of a paldata with UID = %d\n", what, ref);
 	else
-		Z_scripterrlog("You were trying to reference with UID = %ld\n", ref);
+		Z_scripterrlog("You were trying to reference with UID = %d\n", ref);
 	return NULL;
 }
 
@@ -3116,7 +3116,7 @@ bottletype *checkBottleData(int32_t ref, const char *what, bool skipError = fals
 	}
 	if(skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent BottleData!\n");
-	Z_scripterrlog("You were trying to reference the '%s' of a BottleData with UID = %ld\n", what, ref);
+	Z_scripterrlog("You were trying to reference the '%s' of a BottleData with UID = %d\n", what, ref);
 	return NULL;
 }
 
@@ -3128,7 +3128,7 @@ bottleshoptype *checkBottleShopData(int32_t ref, const char *what, bool skipErro
 	}
 	if(skipError) return NULL;
 	Z_scripterrlog("Script attempted to reference a nonexistent BottleShopData!\n");
-	Z_scripterrlog("You were trying to reference the '%s' of a BottleShopData with UID = %ld\n", what, ref);
+	Z_scripterrlog("You were trying to reference the '%s' of a BottleShopData with UID = %d\n", what, ref);
 	return NULL;
 }
 
@@ -3150,9 +3150,9 @@ user_bitmap *checkBitmap(int32_t ref, const char *what, bool req_valid = false, 
 			if(skipError) return NULL;
 
 			if(what)
-				Z_scripterrlog("You were trying to reference the '%s' of a bitmap with UID = %ld\n", what, ref);
+				Z_scripterrlog("You were trying to reference the '%s' of a bitmap with UID = %d\n", what, ref);
 			else
-				Z_scripterrlog("You were trying to reference with UID = %ld\n", ref);
+				Z_scripterrlog("You were trying to reference with UID = %d\n", ref);
 			return NULL;
 
 		default:
@@ -3187,7 +3187,7 @@ ZCSubscreen *checkSubData(int32_t ref, const char *what, int req_ty = -1)
 	}
 	else Z_scripterrlog("Script attempted to reference a nonexistent SubscreenData!\n");
 	
-	Z_scripterrlog("You were trying to reference the '%s' of a SubscreenData with UID = %ld\n", what, ref);
+	Z_scripterrlog("You were trying to reference the '%s' of a SubscreenData with UID = %d\n", what, ref);
 	return NULL;
 }
 SubscrPage *checkSubPage(int32_t ref, const char *what, int req_ty = -1)
@@ -3205,7 +3205,7 @@ SubscrPage *checkSubPage(int32_t ref, const char *what, int req_ty = -1)
 	}
 	else Z_scripterrlog("Script attempted to reference a nonexistent SubscreenPage!\n");
 	
-	Z_scripterrlog("You were trying to reference the '%s' of a SubscreenPage with UID = %ld\n", what, ref);
+	Z_scripterrlog("You were trying to reference the '%s' of a SubscreenPage with UID = %d\n", what, ref);
 	return NULL;
 }
 SubscrWidget *checkSubWidg(int32_t ref, const char *what, int req_widg_ty = -1, int req_sub_ty = -1)
@@ -3232,7 +3232,7 @@ SubscrWidget *checkSubWidg(int32_t ref, const char *what, int req_widg_ty = -1, 
 	}
 	else Z_scripterrlog("Script attempted to reference a nonexistent SubscreenWidget!\n");
 	
-	Z_scripterrlog("You were trying to reference the '%s' of a SubscreenWidget with UID = %ld\n", what, ref);
+	Z_scripterrlog("You were trying to reference the '%s' of a SubscreenWidget with UID = %d\n", what, ref);
 	return NULL;
 }
 
@@ -33786,7 +33786,7 @@ void do_createlweapon(const bool v)
 		w->ScriptGenerated = 1;
 		w->isLWeapon = 1;
 		if(ID == wWind) w->specialinfo = 1;
-		Z_eventlog("Script created lweapon %ld with UID = %ld\n", ID, ri->lwpn);
+		Z_eventlog("Script created lweapon %d with UID = %u\n", ID, ri->lwpn);
 	}
 	else
 	{
@@ -33816,7 +33816,7 @@ void do_createeweapon(const bool v)
 			w->ScriptGenerated = 1;
 			w->isLWeapon = 0;
 			ri->ewpn = Ewpns.spr(Ewpns.Count() - 1)->getUID();
-			Z_eventlog("Script created eweapon %ld with UID = %ld\n", ID, ri->ewpn);
+			Z_eventlog("Script created eweapon %d with UID = %u\n", ID, ri->ewpn);
 		}
 		else
 		{
@@ -33842,7 +33842,7 @@ void do_createitem(const bool v)
 	{
 		additem(0, (get_qr(qr_NOITEMOFFSET) ? 1: 0), ID, ipBIGRANGE);
 		ri->itemref = items.spr(items.Count() - 1)->getUID();
-		Z_eventlog("Script created item \"%s\" with UID = %ld\n", item_string[ID], ri->itemref);
+		Z_eventlog("Script created item \"%s\" with UID = %u\n", item_string[ID], ri->itemref);
 	}
 	else
 	{
@@ -33858,7 +33858,7 @@ void do_createitem(const bool v)
 	else
 	{
 		ri->itemref = items.spr(items.Count() - 1)->getUID();
-		Z_eventlog("Script created item \"%s\" with UID = %ld\n", item_string[ID], ri->itemref);
+		Z_eventlog("Script created item \"%s\" with UID = %u\n", item_string[ID], ri->itemref);
 	}
 	*/
 }
@@ -33887,7 +33887,7 @@ void do_createnpc(const bool v)
 		for(; index<guys.Count(); index++)
 			((enemy*)guys.spr(index))->script_spawned=true;
 			
-		Z_eventlog("Script created NPC \"%s\" with UID = %ld\n", guy_string[ID], ri->guyref);
+		Z_eventlog("Script created NPC \"%s\" with UID = %u\n", guy_string[ID], ri->guyref);
 	}
 }
 
@@ -45171,7 +45171,7 @@ void FFScript::do_npc_add(const bool v)
 		
 		ri->d[rEXP1] = ri->guyref;
 		ri->d[rEXP2] = ri->guyref;
-		Z_eventlog("Script created NPC \"%s\" with UID = %ld\n", guy_string[id], ri->guyref);
+		Z_eventlog("Script created NPC \"%s\" with UID = %u\n", guy_string[id], ri->guyref);
 	}
 }
 
