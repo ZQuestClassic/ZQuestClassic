@@ -1097,6 +1097,9 @@ static TestTask run_debugger_replay_coroutine()
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of namespaceFunction");
 	verify_expression(debugger, "debugger_shadowed", "2.0000");
+	assertEqual(debugger->GetHoveredVariable("debugger_shadowed")->value_str, "2.0000"s);
+	assertEqual(debugger->GetHoveredVariable("a")->value_str, "2.0000"s);
+	assertTrue(!debugger->GetHoveredVariable("namespace"));
 	verify_expression_invalid(debugger, "debugger.getInstanceVar()", "Cannot call from outside its script: debugger.getInstanceVar");
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of callGetValue");

@@ -1743,24 +1743,11 @@ void Debugger::InitGui()
 			}
 		};
 
-		const Variable* var = FindVariable(word);
-		if (!var)
-		{
-			auto expr = Evaluate(word, true);
-			if (!expr) return;
-
-			DebugValue value = expr.value();
-			if (value.type->isVoid(zasm_debug_data)) return;
-
-			update_tooltip(value);
-			auto var = CreateVariableFromValue("", value);
-			DrawVariableTooltip(this, &var, prev_str);
-			return;
-		}
+		auto var = GetHoveredVariable(word);
+		if (!var) return;
 
 		update_tooltip(var->value);
-
-		DrawVariableTooltip(this, var, prev_str);
+		DrawVariableTooltip(this, &*var, prev_str);
 	});
 }
 

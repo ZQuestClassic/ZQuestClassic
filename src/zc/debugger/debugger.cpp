@@ -945,15 +945,15 @@ void Debugger::SetSelectedStackFrameIndex(int index)
 	UpdateVariables();
 }
 
-const Variable* Debugger::FindVariable(const std::string& name) const
+std::optional<Variable> Debugger::GetHoveredVariable(const std::string& word)
 {
-	for (auto& [_, variables] : variable_groups)
-	{
-		for (auto& var : variables)
-			if (var.name == name) return &var;
-	}
+	// Resolve it from the selected scope, like a script does. Looking for the name in the variables
+	// panel could find another that this one shadows.
+	auto value = Evaluate(word, true);
+	if (!value || value->type->isVoid(zasm_debug_data))
+		return std::nullopt;
 
-	return nullptr;
+	return CreateVariableFromValue(word, *value);
 }
 
 void Debugger::UpdateVariables()

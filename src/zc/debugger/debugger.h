@@ -254,11 +254,12 @@ struct Debugger
 	void RequestState(State new_state);
 	void SetSelectedScriptIndex(int index);
 	void SetSelectedStackFrameIndex(int index);
-	const Variable* FindVariable(const std::string& name) const;
 
 	// Variable inspection.
 	void UpdateVariables();
 	void FetchChildren(Variable& var);
+	// The variable to describe when hovering over a word in the source code, if it is one.
+	std::optional<Variable> GetHoveredVariable(const std::string& word);
 	std::expected<DebugValue, std::string> Evaluate(std::string expression, bool suppress_engine_errors);
 
 	// Stringify values.
