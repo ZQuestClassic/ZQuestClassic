@@ -1250,19 +1250,8 @@ static int32_t zasm_script_num_instance_variables(zasm_script* zs)
 	return zs->num_instance_variables = max_idx + 1;
 }
 
-static void clear_script_variables()
-{
-	vector<int> ids_to_clear;
-	ri->script_d_is_object.for_each([&](uint32_t index) { ids_to_clear.push_back(ri->script_d[index]); });
-	ri->script_d.clear();
-	ri->script_d_is_object.clear();
-	for (auto id : ids_to_clear)
-		script_object_ref_dec(id);
-}
 static void reset_script_variables()
 {
-	clear_script_variables();
-
 	int size = curscript && curscript->zasm_script ?
 		zasm_script_num_instance_variables(curscript->zasm_script.get()) :
 		0;
@@ -2098,6 +2087,22 @@ static void take_script_object_refs(ScriptEngineData& data, std::vector<uint32_t
 	data.ref.zs_vargs_stack = {{}};
 	data.ref.zs_vargs_pos_is_object = {{}};
 	data.ref.script_d_is_object.clear();
+}
+
+void ScriptEngineData::clear_ref()
+{
+	std::vector<uint32_t> ids;
+	if (ZScriptVersion::gc())
+		take_script_object_refs(*this, ids);
+
+	ref.Clear();
+	j_instance = {};
+	initialized = false;
+	script_num = 0;
+
+	// Last, because this can run destructors, which can do anything - even destroy this.
+	for (auto id : ids)
+		script_object_ref_dec(id);
 }
 
 void FFScript::deallocateAllScriptOwned(ScriptType scriptType, const int32_t UID)
@@ -8112,19 +8117,11 @@ static ZC_FORCE_INLINE bool check_cmp(uint cmp)
 static void markRegisterType(int reg, int type)
 {
 	ZASM_DCHECK(type >= 0 && type <= (int)script_object_type::last);
-	// Currently only marking globals / script instance vars as objects is supported.
+	// Only globals are marked this way. SET_OBJECT marks script instance vars.
 	if (reg >= GD(0) && reg < GD(MAX_GLOBAL_VARIABLES))
 	{
 		int index = reg - GD(0);
 		game->global_d_types[index] = (script_object_type)type;
-	}
-	else if (reg >= SCRIPT_INST_VARS(0) && reg < SCRIPT_INST_VARS(MAX_SCRIPT_INST_VARIABLES))
-	{
-		int index = reg - SCRIPT_INST_VARS(0);
-		if (type)
-			ri->script_d_is_object.insert(index);
-		else
-			ri->script_d_is_object.erase(index);
 	}
 	else ZASM_DCHECK(false);
 }
@@ -9957,7 +9954,8 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				else if (sarg1 >= SCRIPT_INST_VARS(0) && sarg1 < SCRIPT_INST_VARS(MAX_SCRIPT_INST_VARIABLES))
 				{
 					int index = sarg1-SCRIPT_INST_VARS(0);
-					ZASM_DCHECK(ri->script_d_is_object.contains(index));
+					// Nothing else marks these: the compiler only emits MARK_TYPE_REG for globals.
+					ri->script_d_is_object.insert(index);
 					script_object_ref_inc(value);
 					script_object_ref_dec(ri->script_d[index]);
 					ri->script_d[index] = value;

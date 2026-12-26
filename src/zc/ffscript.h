@@ -1105,13 +1105,8 @@ struct ScriptEngineData {
 	bool waitdraw;
 	bool initialized;
 
-	void clear_ref()
-	{
-		ref.Clear();
-		j_instance = {};
-		initialized = false;
-		script_num = 0;
-	}
+	// Also releases the objects the script holds.
+	void clear_ref();
 
 	void reset()
 	{
