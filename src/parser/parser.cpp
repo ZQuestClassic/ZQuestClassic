@@ -391,7 +391,10 @@ int32_t main(int32_t argc, char **argv)
 		for(int q = index+1; q < argc; ++q)
 		{
 			if(argv[q][0] == '-') break;
-			force_ignores.push_back((std::filesystem::current_path() / std::filesystem::path(argv[q])).lexically_normal());
+			fs::path path = (fs::current_path() / argv[q]).lexically_normal();
+			// Imports are compared by their canonical path (see valid_include), which can
+			// differ by letter case or symlinks.
+			force_ignores.push_back(util::canonical_path(path));
 		}
 	}
 	
@@ -448,11 +451,7 @@ int32_t main(int32_t argc, char **argv)
 		zconsole_error("%s", "Error: missing required flag: -input");
 		return 1;
 	}
-	std::string script_path = argv[script_path_index + 1];
-	std::error_code ec;
-	fs::path canonical = fs::canonical(script_path, ec);
-	if (!ec)
-		script_path = canonical.string();
+	std::string script_path = util::canonical_path(argv[script_path_index + 1]).string();
 
 	int32_t console_path_index = used_switch(argc, argv, "-console");
 	if (linked && !console_path_index)
@@ -529,13 +528,8 @@ int32_t main(int32_t argc, char **argv)
 		metadata_tmp_path = argv[metadata_tmp_path_idx + 1];
 		metadata_orig_path = argv[metadata_orig_path_idx + 1];
 
-		std::error_code ec;
-		fs::path canonical = fs::canonical(metadata_tmp_path, ec);
-		if (!ec)
-			metadata_tmp_path = canonical.string();
-		canonical = fs::canonical(metadata_orig_path, ec);
-		if (!ec)
-			metadata_orig_path = canonical.string();
+		metadata_tmp_path = util::canonical_path(metadata_tmp_path).string();
+		metadata_orig_path = util::canonical_path(metadata_orig_path).string();
 	}
 
 	bool docs = used_switch(argc, argv, "-doc") > 0;

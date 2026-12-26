@@ -170,6 +170,9 @@ namespace util
 	std::string replace_extension(const std::string& path, std::string_view ext);
 	// True if `path` is a file. False for a directory, or if it can't be checked.
 	bool file_exists(const fs::path& path);
+	// `path` made absolute, with symlinks (and on some systems, letter case) resolved. Returns
+	// `path` as is if that fails, like when it doesn't exist.
+	fs::path canonical_path(const fs::path& path);
 	// Deletes a file, if it exists. Failing to is not an error.
 	void delete_file(const fs::path& path);
 	// The size of a file in bytes, or 0 if it does not exist or can't be read.

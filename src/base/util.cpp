@@ -1071,6 +1071,13 @@ namespace util
 		return fs::is_regular_file(path, ec);
 	}
 
+	fs::path canonical_path(const fs::path& path)
+	{
+		std::error_code ec;
+		fs::path canonical = fs::canonical(path, ec);
+		return ec ? path : canonical;
+	}
+
 	void delete_file(const fs::path& path)
 	{
 		std::error_code ec;

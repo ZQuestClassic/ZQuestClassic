@@ -397,10 +397,7 @@ bool ScriptParser::valid_include(ASTImportDecl& decl, string& ret_fname)
 		return false;
 
 	// Canonicalize the path to resolve exact OS-specific casing and symlinks.
-	std::error_code ec;
-	fs::path canonical_abspath = fs::canonical(abspath, ec);
-	if (!ec)
-		abspath = canonical_abspath;
+	abspath = util::canonical_path(abspath);
 
 	decl.setFilename(abspath.string());
 	ret_fname = abspath.string();

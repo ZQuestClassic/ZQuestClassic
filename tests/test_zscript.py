@@ -215,6 +215,52 @@ class TestZScript(ZCTestCase):
 
         return result, True
 
+    def test_metadata_orig_path_not_canonical(self):
+        """The VS Code extension compiles a copy of the open file, and ignores imports
+        of the original. That has to work however the original's path is written, or a
+        file that imports the open file back makes the compiler recurse forever.
+        """
+        folder = tmp_dir / 'metadata_orig_path'
+        folder.mkdir(exist_ok=True)
+        opened = folder / 'opened.zs'
+        opened.write_text('#include "other.zs"\nint opened_var = 1;\n')
+        (folder / 'other.zs').write_text(
+            f'#include "{opened.as_posix()}"\nint other_var = opened_var;\n'
+        )
+        opened_copy = folder / 'opened_copy.zs'
+        opened_copy.write_text(opened.read_text())
+        entry = folder / 'entry.zs'
+        entry.write_text(f'#include "{opened_copy.as_posix()}"\n')
+
+        if platform.system() == 'Windows':
+            orig_path = folder / 'OPENED.zs'
+        else:
+            link = tmp_dir / 'metadata_orig_path_link'
+            link.unlink(missing_ok=True)
+            link.symlink_to(folder, target_is_directory=True)
+            orig_path = link / 'opened.zs'
+
+        run_target.check_run(
+            'zscript',
+            [
+                '-input',
+                str(entry),
+                '-include',
+                ';'.join([str(folder), str(root_dir / 'resources/include')]),
+                '-unlinked',
+                '-delay_cassert',
+                '-force_ignore',
+                str(orig_path),
+                '-metadata',
+                '-metadata-tmp-path',
+                str(opened_copy),
+                '-metadata-orig-path',
+                str(orig_path),
+                '-json',
+                '-no-codegen',
+            ],
+        )
+
     def test_zscript_compiler_expected_zasm(self):
         script_paths = list(test_scripts_dir.rglob('*.zs'))
         script_paths += list((test_scripts_dir / 'newbie_boss').rglob('*.z'))
