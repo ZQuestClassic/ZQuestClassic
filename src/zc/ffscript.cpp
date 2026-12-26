@@ -677,6 +677,7 @@ ScriptExecState ScriptExecState::save()
 		.sarg3 = ::sarg3,
 		.sargvec = ::sargvec,
 		.sargstr = ::sargstr,
+		.current_zasm_command = ::current_zasm_command,
 		.current_zasm_register = ::current_zasm_register,
 		.earlyretval = ::earlyretval,
 	};
@@ -699,6 +700,7 @@ void ScriptExecState::restore() const
 	::sarg3 = sarg3;
 	::sargvec = sargvec;
 	::sargstr = sargstr;
+	::current_zasm_command = current_zasm_command;
 	::current_zasm_register = current_zasm_register;
 	::earlyretval = earlyretval;
 }

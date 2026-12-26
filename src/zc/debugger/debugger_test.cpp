@@ -1251,7 +1251,8 @@ static TestTask run_debugger_replay_coroutine()
 	assertTrue(!debugger->vm.current_data);
 	debugger->UpdateVariables();
 
-	// Break on errors.
+	// Break on errors. The watch checks that evaluating a call doesn't change what an error says.
+	debugger->AddWatchExpression("getInstanceVar()");
 	debugger->break_on_error = true;
 	co_await PlayAndWaitForPause(debugger);
 	verify_paused_at(debugger, "debugger", "Game->LoadMessageData(-5);");
@@ -1259,6 +1260,8 @@ static TestTask run_debugger_replay_coroutine()
 	verify_paused_at(debugger, "debugger", "Trace(1 / zero);");
 	co_await PlayAndWaitForPause(debugger);
 	verify_paused_at(debugger, "debugger", "ArrayPopBack(empty);");
+	assertEqual(debugger->console_logs.back().body, "ArrayPopBack() | Array had nothing to Pop!"s);
+	debugger->RemoveWatches();
 
 	// These errors end the script. It must still be there to inspect while paused.
 	verify_expression(debugger, "debugger_overflow_stack = true", "true");

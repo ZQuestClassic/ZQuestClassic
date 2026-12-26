@@ -1063,7 +1063,8 @@ struct ScriptExecState
 	int32_t sarg1, sarg2, sarg3;
 	const std::vector<int32_t>* sargvec;
 	const std::string* sargstr;
-	// The register being read or written, for error messages.
+	// The command being run, and the register being read or written, for error messages.
+	ASM_DEFINE current_zasm_command;
 	uint32_t current_zasm_register;
 	// A command's request to stop the script (like RUNSCRIPT_SELFDELETE), not yet acted on.
 	int32_t earlyretval;
