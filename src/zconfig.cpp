@@ -66,7 +66,7 @@ void zc_pop_config()
 	pop_config_state();
 }
 
-static char cfg_str[2048];
+static std::string cfg_str;
 bool zc_cfg_defaulted = false;
 
 int32_t zc_get_config(char const* header, char const* name, int32_t default_val, App a)
@@ -110,11 +110,9 @@ char const* zc_get_config(char const* header, char const* name, char const* defa
 	zc_config_file(get_config_file_name(a));
 	char const* ret = get_config_string(header,name,def.c_str());
 	zc_cfg_defaulted = get_config_defaulted();
-	if(!ret)
-		cfg_str[0] = 0;
-	else strcpy(cfg_str, ret);
+	cfg_str = ret ? ret : "";
 	zc_pop_config();
-	return cfg_str;
+	return cfg_str.c_str();
 }
 void zc_set_config(char const* header, char const* name, int32_t val, App a)
 {
@@ -160,10 +158,8 @@ double zc_get_config_basic(char const* header, char const* name, double default_
 char const* zc_get_config_basic(char const* header, char const* name, char const* default_val)
 {
 	char const* ret = get_config_string(header,name,default_val);
-	if(!ret)
-		cfg_str[0] = 0;
-	else strcpy(cfg_str, ret);
-	return cfg_str;
+	cfg_str = ret ? ret : "";
+	return cfg_str.c_str();
 }
 void zc_set_config_basic(char const* header, char const* name, int32_t val)
 {
