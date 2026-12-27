@@ -47,6 +47,10 @@ void register_script_object(script_object_base* object, script_object_type type,
 bool can_register_existing_script_object_id(uint32_t id);
 void script_object_ref_inc(uint32_t id);
 void script_object_ref_dec(uint32_t id);
+// Overwrites a slot that holds an object reference. Retains the new object first, in case it is the
+// same one. Releases the previous object last: that can run a destructor, which can do anything (even
+// write to or free the slot).
+void script_object_assign(int32_t& slot, int32_t id);
 // Releases a list of references that were just taken out of wherever they were held. Use this
 // rather than a loop: the garbage collector can run partway through (from a destructor), and this
 // keeps it from deleting the objects still to be released.

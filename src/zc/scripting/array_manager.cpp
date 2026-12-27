@@ -395,14 +395,17 @@ void ArrayManager::set(int32_t indx, int32_t val, script_object_type type)
 			if (is_typed_obj_array || (is_untyped_array && is_value_object))
 				script_object_ref_inc(val);
 
-			if (holds_object(indx))
-			{
-				int old_id = (*aptr)[indx];
-				script_object_ref_dec(old_id);
-			}
-
+			bool held_object = holds_object(indx);
+			int old_id = (*aptr)[indx];
 			if (is_untyped_array)
 				script_array_object->set_type_in_untyped_array(indx, type);
+			(*aptr)[indx] = val;
+
+			// Release last, after the write: that can run a destructor, which can write to this
+			// element or resize the array.
+			if (held_object)
+				script_object_ref_dec(old_id);
+			return;
 		}
 
 		(*aptr)[indx] = val;
@@ -504,24 +507,17 @@ bool ArrayManager::resize(size_t newsize)
 		return false;
 	}
 	pin_array();
-	if (aptr->HoldsObjects())
+	std::vector<uint32_t> released_ids;
+	for (int i = newsize; i < aptr->Size(); i++)
 	{
-		for (int i = newsize; i < aptr->Size(); i++)
-		{
-			auto id = (*aptr)[i];
-			script_object_ref_dec(id);
-		}
+		if (holds_object(i))
+			released_ids.push_back((*aptr)[i]);
 	}
-	else if (aptr->MaybeHoldsObjects() && script_array_object)
-	{
-		for (int i = newsize; i < aptr->Size(); i++)
-		{
-			if (script_array_object->holds_untyped_object(i))
-				script_object_ref_dec((*aptr)[i]);
-		}
+	if (aptr->MaybeHoldsObjects() && script_array_object)
 		script_array_object->truncate_types_in_untyped_array(newsize);
-	}
 	aptr->Resize(newsize);
+	// Release last (see ArrayManager::set).
+	script_object_ref_dec_all(released_ids);
 	return true;
 }
 
@@ -628,8 +624,7 @@ int32_t ArrayManager::pop(int indx)
 	}
 
 	int32_t resolved_index = aptr->ResolvePopIndex(indx);
-	bool popped_object = aptr->HoldsObjects() ||
-		(aptr->MaybeHoldsObjects() && script_array_object && script_array_object->holds_untyped_object(resolved_index));
+	bool popped_object = holds_object(resolved_index);
 
 	int32_t val = aptr->Pop(indx);
 	if (aptr->MaybeHoldsObjects() && script_array_object)

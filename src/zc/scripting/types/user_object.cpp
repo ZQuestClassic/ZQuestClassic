@@ -144,14 +144,10 @@ static void writeclass_impl(dword id, int32_t ind, int32_t data)
 		}
 		else
 		{
-			// Increase, then decrease, to handle the case where a member (holding the only
-			// reference to an object) is assigned to itself.
-			bool is_object = obj->isMemberObjectType(ind);
-			if (is_object)
-				script_object_ref_inc(data);
-			if (is_object)
-				script_object_ref_dec(obj->data[ind]);
-			obj->data[ind] = data;
+			if (obj->isMemberObjectType(ind))
+				script_object_assign(obj->data[ind], data);
+			else
+				obj->data[ind] = data;
 		}
 	}
 }

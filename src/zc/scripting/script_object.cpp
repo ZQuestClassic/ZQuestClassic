@@ -425,6 +425,14 @@ void script_object_ref_dec(uint32_t id)
 		script_object_ref_dec(object);
 }
 
+void script_object_assign(int32_t& slot, int32_t id)
+{
+	uint32_t previous = slot;
+	script_object_ref_inc(id);
+	slot = id;
+	script_object_ref_dec(previous);
+}
+
 void script_object_ref_dec_all(const std::vector<uint32_t>& ids)
 {
 	size_t base = pending_ref_decs.size();

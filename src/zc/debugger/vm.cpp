@@ -386,11 +386,7 @@ bool VM::writeVariable(const DebugSymbol* sym, DebugValue value)
 		current_data->ref.stack_pos_is_object.insert(sp);
 	}
 
-	// Retain the new value before releasing the old one - if the old value holds the only
-	// reference to the new one (`x = x`, `node = node->next`), releasing first frees it.
-	script_object_ref_inc(value.raw_value);
-	int32_t previous_value = std::exchange(*variable, value.raw_value);
-	script_object_ref_dec(previous_value);
+	script_object_assign(*variable, value.raw_value);
 	return true;
 }
 
@@ -427,14 +423,11 @@ bool VM::writeObjectMember(DebugValue object, const DebugSymbol* sym, DebugValue
 			{
 				if (sym->offset < user_obj->data.size())
 				{
-					// Retain, then release, like the engine (writeclass_impl) - so assigning a
-					// member the object it already solely references doesn't free it.
+					// Like the engine (writeclass_impl).
 					if (user_obj->isMemberObjectType(sym->offset))
-					{
-						script_object_ref_inc(value.raw_value);
-						script_object_ref_dec(user_obj->data[sym->offset]);
-					}
-					user_obj->data[sym->offset] = value.raw_value;
+						script_object_assign(user_obj->data[sym->offset], value.raw_value);
+					else
+						user_obj->data[sym->offset] = value.raw_value;
 					return true;
 				}
 			}

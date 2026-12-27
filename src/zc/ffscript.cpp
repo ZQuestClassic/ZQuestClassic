@@ -3275,17 +3275,18 @@ void script_store_object(uint32_t offset, uint32_t new_id)
 
 	// Increase, then decrease, to handle the case where a variable (holding the only reference to an object) is assigned to itself.
 	// This is unlikely so lets not bother with a conditional that skips both ref modifications when the ids are equal.
+	// Release last, after the write: that can run a destructor, and the garbage collector must be
+	// able to find the new object then.
 	uint32_t id = SH::read_stack(offset);
+	bool held_object = ri->stackPosHasObject(offset);
 	script_object_ref_inc(new_id);
-	if (ri->stackPosHasObject(offset))
-		script_object_ref_dec(id);
-	else
-		ri->stack_pos_is_object.insert(offset);
-
 	SH::write_stack(offset, new_id);
+	ri->stack_pos_is_object.insert(offset);
 
 	if (script_object_autorelease_pool_remove(new_id))
 		script_object_ref_dec(new_id);
+	if (held_object)
+		script_object_ref_dec(id);
 }
 
 void do_store_object(const bool v)
@@ -9953,18 +9954,14 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 				{
 					int index = sarg1-GD(0);
 					ZASM_DCHECK(game->global_d_types[index] != script_object_type::none);
-					script_object_ref_inc(value);
-					script_object_ref_dec(game->global_d[index]);
-					game->global_d[index] = value;
+					script_object_assign(game->global_d[index], value);
 				}
 				else if (sarg1 >= SCRIPT_INST_VARS(0) && sarg1 < SCRIPT_INST_VARS(MAX_SCRIPT_INST_VARIABLES))
 				{
 					int index = sarg1-SCRIPT_INST_VARS(0);
 					// Nothing else marks these: the compiler only emits MARK_TYPE_REG for globals.
 					ri->script_d_is_object.insert(index);
-					script_object_ref_inc(value);
-					script_object_ref_dec(ri->script_d[index]);
-					ri->script_d[index] = value;
+					script_object_assign(ri->script_d[index], value);
 				}
 				else if (zasm_array_supports(sarg1))
 				{
