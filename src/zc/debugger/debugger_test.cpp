@@ -127,6 +127,13 @@ TestTask WaitFor(std::function<bool()> condition)
 		co_await NextFrame{};
 }
 
+// The test can start during the title screen (e.g. when the build folder has existing saves), before
+// the quest and its debug data have loaded.
+TestTask WaitForQuest()
+{
+	co_await WaitFor([]{ return zasm_debug_data.exists(); });
+}
+
 TestTask WaitForPause(Debugger* debugger)
 {
 	while (debugger->state != Debugger::State::Paused)
@@ -182,6 +189,15 @@ static void add_breakpoint(Debugger* debugger, std::string path, std::string con
 	for (pc_t pc : pcs)
 		debugger->AddBreakpoint(source_file, line, pc);
 	debugger->SetSourceFile(source_file);
+}
+
+// Plays until reaching the line in a source file that contains `content`. Replaces all breakpoints.
+static TestTask PlayTo(Debugger* debugger, std::string path, std::string content)
+{
+	debugger->RemoveBreakpoints();
+	add_breakpoint(debugger, path, content);
+	co_await PlayAndWaitForPause(debugger);
+	debugger->RemoveBreakpoints();
 }
 
 static void select_script(Debugger* debugger, std::string name)
@@ -270,11 +286,7 @@ static void verify_expression_invalid(Debugger* debugger, std::string expression
 static TestTask run_maths_replay_save_breakpoints_coroutine()
 {
 	auto* debugger = zscript_debugger_open();
-	assertTrue(debugger);
-
-	// The coroutine can first resume during the title screen (e.g. when the build
-	// folder has existing saves), before the quest and its debug data have loaded.
-	co_await WaitFor([]{ return zasm_debug_data.exists(); });
+	co_await WaitForQuest();
 
 	// Pause on first line.
 	debugger->RemoveBreakpoints();
@@ -294,11 +306,7 @@ static TestTask run_maths_replay_save_breakpoints_coroutine()
 static TestTask run_maths_replay_coroutine()
 {
 	auto* debugger = zscript_debugger_open();
-	assertTrue(debugger);
-
-	// The coroutine can first resume during the title screen (e.g. when the build
-	// folder has existing saves), before the quest and its debug data have loaded.
-	co_await WaitFor([]{ return zasm_debug_data.exists(); });
+	co_await WaitForQuest();
 
 	// Should pause on first line from the last test, which saved breakpoints.
 	assertSize(debugger->breakpoints, 1);
@@ -340,9 +348,7 @@ static TestTask run_maths_replay_coroutine()
 	verify_variable(debugger, "firstTime", "true");
 
 	// Pause in maybePrint.
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "maths.zs", "if (doPrint)");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "maths.zs", "if (doPrint)");
 
 	verify_variable(debugger, "doPrint", "true");
 	verify_variable(debugger, "str", "\"maths for: %d\\n\"");
@@ -376,18 +382,11 @@ static TestTask run_maths_replay_coroutine()
 static TestTask run_value_change_breakpoints_replay_coroutine()
 {
 	auto* debugger = zscript_debugger_open();
-	assertTrue(debugger);
-
-	// The coroutine can first resume during the title screen (e.g. when the build
-	// folder has existing saves), before the quest and its debug data have loaded.
-	co_await WaitFor([]{ return zasm_debug_data.exists(); });
+	co_await WaitForQuest();
 
 	// Pause within the first for-loop iteration, where `firstTime` is true.
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "maths.zs", "doMaths(firstTime, i);");
-	co_await WaitForPause(debugger);
+	co_await PlayTo(debugger, "maths.zs", "doMaths(firstTime, i);");
 
-	debugger->RemoveBreakpoints();
 	debugger->AddValueChangeBreakpoint("firstTime");
 
 	// Round-trips through the config file.
@@ -467,11 +466,7 @@ static TestTask run_value_change_breakpoints_replay_coroutine()
 static TestTask run_scopes_replay_coroutine()
 {
 	auto* debugger = zscript_debugger_open();
-	assertTrue(debugger);
-
-	// The coroutine can first resume during the title screen (e.g. when the build
-	// folder has existing saves), before the quest and its debug data have loaded.
-	co_await WaitFor([]{ return zasm_debug_data.exists(); });
+	co_await WaitForQuest();
 
 	// Script-instance reads with no script selected must be safe - watches evaluate
 	// even when the game is paused outside the debugger, with no script executing.
@@ -522,9 +517,7 @@ static TestTask run_scopes_replay_coroutine()
 	verify_expression(debugger, "d->var1", "1.0000");
 	verify_expression(debugger, "d->var2", "2.0000");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// end of DataBag::dosomething");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// end of DataBag::dosomething");
 
 	verify_expression(debugger, "this->var1", "1.0000");
 	verify_expression(debugger, "this->var2", "2.0000");
@@ -543,9 +536,7 @@ static TestTask run_scopes_replay_coroutine()
 	verify_expression(debugger, "A_var", "11.0000");
 	verify_expression(debugger, "d->var1", "1337.0000");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// end of CL ctor");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// end of CL ctor");
 
 	verify_variable(debugger, "A_var", "11.0000");
 	verify_variable(debugger, "this_ptr", "CL");
@@ -600,9 +591,7 @@ static TestTask run_scopes_replay_coroutine()
 	verify_expression_invalid(debugger, "name", "Unknown variable: name");
 	select_script(debugger, "TestRunner (DMAP)");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "template_fn(1337, 1337)");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "template_fn(1337, 1337)");
 	co_await StepInto(debugger);
 	co_await StepOver(debugger);
 	co_await StepOver(debugger);
@@ -627,9 +616,7 @@ static TestTask run_scopes_replay_coroutine()
 	verify_variable(debugger, "a", "Array[3]");
 	verify_expression(debugger, "a", "{1.0000, 2.0000, 3.0000}");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// end of DebugArrays");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// end of DebugArrays");
 
 	verify_variable(debugger, "arr1", "Array[2]");
 	verify_variable(debugger, "arr2", "Array[2]");
@@ -742,9 +729,7 @@ static TestTask run_scopes_replay_coroutine()
 	assertEqual(debugger->current_stack_trace->frames.front().function_name, "DebugArrays"s);
 	verify_expression(debugger, "arr1", "{101.0000, 101.0000}");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// end of DebugInternalObjects");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// end of DebugInternalObjects");
 
 	verify_variable(debugger, "b", "bitmap");
 
@@ -969,12 +954,8 @@ static TestTask run_scopes_replay_coroutine()
 
 	// The call stack of a script other than the paused one. Pause in the TestRunner script while
 	// this script waits two calls deep (DebugFunctionCallsWaitframe2's Waitframe), then select it.
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "DebugFunctionCallsWaitframe2();");
-	co_await PlayAndWaitForPause(debugger);
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "test_runner.zs", "while (gd->Running)");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "DebugFunctionCallsWaitframe2();");
+	co_await PlayTo(debugger, "test_runner.zs", "while (gd->Running)");
 	assertEqual(debugger->current_stack_trace->frames.front().function_name, "TestRunner::run"s);
 	select_script(debugger, "scopes (GENERIC)");
 	{
@@ -985,9 +966,7 @@ static TestTask run_scopes_replay_coroutine()
 			"DebugFunctionCallsWaitframe2, DebugFunctionCallsWaitframe1, scopes::run"s);
 	}
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// end of DebugFunctionDefaultCtor2");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// end of DebugFunctionDefaultCtor2");
 
 	verify_expression(debugger, "c[0]", "DebugClassDefaultCtor {data = 10.0000}");
 	verify_expression(debugger, "c[0]->data", "10.0000");
@@ -995,9 +974,7 @@ static TestTask run_scopes_replay_coroutine()
 	// Static class functions have no instance, so the debugger should not list
 	// the class's instance variables or `this` - even though an instance method
 	// ran just before this, leaving a lingering `this` object behind.
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// end of DataBag::StaticGetDouble");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// end of DataBag::StaticGetDouble");
 
 	verify_variable(debugger, "x", "21.0000");
 	verify_variable(debugger, "doubled", "42.0000");
@@ -1007,19 +984,13 @@ static TestTask run_scopes_replay_coroutine()
 	verify_expression_invalid(debugger, "var1", "Unknown variable: var1");
 	verify_expression_invalid(debugger, "this", "Unknown variable: this");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// Create CL");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// Create CL");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "// end of CL dtor");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "// end of CL dtor");
 
 	verify_expression(debugger, "a", "11.0000");
 
-	debugger->RemoveBreakpoints();
-	add_breakpoint(debugger, "scopes.zs", "Test::End()");
-	co_await PlayAndWaitForPause(debugger);
+	co_await PlayTo(debugger, "scopes.zs", "Test::End()");
 
 	// Separator rules: '.' for script/class members, '::' for namespaces.
 	verify_expression(debugger, "scopes.SCRIPT_SCOPED_GLOBAL", "123.0000");
@@ -1055,11 +1026,7 @@ static TestTask run_scopes_replay_coroutine()
 static TestTask run_call_limit_replay_coroutine()
 {
 	auto* debugger = zscript_debugger_open();
-	assertTrue(debugger);
-
-	// The coroutine can first resume during the title screen (e.g. when the build
-	// folder has existing saves), before the quest and its debug data have loaded.
-	co_await WaitFor([]{ return zasm_debug_data.exists(); });
+	co_await WaitForQuest();
 
 	// Pause six calls deep into the recursion. The call stack then elides the repeated frames:
 	//   call_recursive_forever           (depth 0)
