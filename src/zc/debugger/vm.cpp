@@ -120,24 +120,33 @@ const script_object_type getEngineTypeForValue(DebugValue value)
 	return script_object_type::none;
 }
 
+// `frame_index` counts from the innermost frame.
+const DebuggerStackFrame* get_stack_frame(const ScriptEngineData* data, int frame_index)
+{
+	if (!data)
+		return nullptr;
+
+	// debugger_stack_frames is an arena indexed by retsp; the live frame count
+	// is retsp + 1 (see debugger_stack_frame_store).
+	int index = (int)data->ref.retsp - frame_index;
+	if (index < 0 || index > (int)data->ref.retsp || index >= (int)data->ref.debugger_stack_frames.size())
+	{
+		DCHECK(false);
+		return nullptr;
+	}
+
+	return &data->ref.debugger_stack_frames[index];
+}
+
 } // end namespace
 
 int32_t VM::readStack(int32_t offset)
 {
-	if (!current_data)
+	auto frame = get_stack_frame(current_data, current_frame_index);
+	if (!frame)
 		return 0;
 
-	auto ri = &current_data->ref;
-	int frame_count = ri->retsp + 1;
-	int index = frame_count - current_frame_index - 1;
-	if (index < 0 || index >= frame_count || index >= (int)ri->debugger_stack_frames.size())
-	{
-		DCHECK(false);
-		return 0;
-	}
-
-	int sframe = ri->debugger_stack_frames.at(index).stack_frame_base;
-	uint32_t sp = sframe + offset;
+	uint32_t sp = frame->stack_frame_base + offset;
 	if (sp >= MAX_STACK_SIZE)
 		return -10000;
 
@@ -339,20 +348,11 @@ void VM::writeStack(int32_t offset, int32_t value)
 {
 	InDebuggerScopeGuard scope_guard(suppress_errors_in_sandbox);
 
-	if (!current_data)
+	auto frame = get_stack_frame(current_data, current_frame_index);
+	if (!frame)
 		return;
 
-	auto ri = &current_data->ref;
-	int frame_count = ri->retsp + 1;
-	int index = frame_count - current_frame_index - 1;
-	if (index < 0 || index >= frame_count || index >= (int)ri->debugger_stack_frames.size())
-	{
-		DCHECK(false);
-		return;
-	}
-
-	int sframe = ri->debugger_stack_frames.at(index).stack_frame_base;
-	uint32_t sp = sframe + offset;
+	uint32_t sp = frame->stack_frame_base + offset;
 	if (sp >= MAX_STACK_SIZE)
 		return;
 
@@ -538,19 +538,9 @@ DebugValue VM::createString(const std::string& str)
 
 int32_t VM::getThisPointer()
 {
-	if (!current_data)
+	auto frame = get_stack_frame(current_data, current_frame_index);
+	if (!frame)
 		return 0;
 
-	auto ri = &current_data->ref;
-	// debugger_stack_frames is an arena indexed by retsp; the live frame count
-	// is retsp + 1 (see debugger_stack_frame_store).
-	int frame_count = ri->retsp + 1;
-	int index = frame_count - current_frame_index - 1;
-	if (index < 0 || index >= frame_count || index >= (int)ri->debugger_stack_frames.size())
-	{
-		DCHECK(false);
-		return 0;
-	}
-
-	return ri->debugger_stack_frames.at(index).this_ptr;
+	return frame->this_ptr;
 }
