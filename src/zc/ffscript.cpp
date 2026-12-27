@@ -357,8 +357,7 @@ static void expire_internal_script_arrays(ScriptType scriptType, int ref)
 		}
 	}
 
-	for (auto id : retained_ids)
-		script_object_ref_dec(id);
+	script_object_ref_dec_all(retained_ids);
 }
 
 static void expire_internal_script_arrays(ScriptType scriptType)
@@ -385,8 +384,7 @@ static void expire_internal_script_arrays(ScriptType scriptType)
 		}
 	}
 
-	for (auto id : retained_ids)
-		script_object_ref_dec(id);
+	script_object_ref_dec_all(retained_ids);
 }
 
 // Releases everything a script's engine data owns, in preparation for that entry being
@@ -1440,11 +1438,16 @@ static void set_current_script_engine_data(ScriptEngineData& data, ScriptType ty
 				// Before overwriting them with 0, get rid of object references held by global variables.
 				if (get_qr(qr_OLD_INIT_SCRIPT_TIMING) && ZScriptVersion::gc() && script == GLOBAL_SCRIPT_INIT)
 				{
+					std::vector<uint32_t> ids;
 					for (int i = 0; i < MAX_GLOBAL_VARIABLES; i++)
 					{
 						if (game->global_d_types[i] != script_object_type::none)
-							script_object_ref_dec(game->global_d[i]);
+						{
+							ids.push_back(game->global_d[i]);
+							game->global_d[i] = 0;
+						}
 					}
+					script_object_ref_dec_all(ids);
 				}
 				
 				reset_script_variables(zinit.global_scrconfig[script]);
@@ -2019,6 +2022,19 @@ int32_t ArrayH::setArray(const int32_t ptr, string const& s2, bool always_resize
 	return ret;
 }
 
+// Releases the objects whose owner is done (and any other references it held).
+static void release_owned_objects(const std::vector<uint32_t>& ids)
+{
+	if (ZScriptVersion::gc())
+	{
+		script_object_ref_dec_all(ids);
+		return;
+	}
+
+	for (auto id : ids)
+		delete_script_object(id);
+}
+
 void FFScript::release_sprite_owned_objects(int32_t sprite_id)
 {
 	std::vector<uint32_t> ids_to_clear;
@@ -2031,16 +2047,7 @@ void FFScript::release_sprite_owned_objects(int32_t sprite_id)
 		}
 	}
 
-	if (ZScriptVersion::gc())
-	{
-		for (auto id : ids_to_clear)
-			script_object_ref_dec(id);
-	}
-	else
-	{
-		for (auto id : ids_to_clear)
-			delete_script_object(id);
-	}
+	release_owned_objects(ids_to_clear);
 
 	if (!ZScriptVersion::gc_arrays())
 	{
@@ -2111,8 +2118,7 @@ void ScriptEngineData::clear_ref()
 	script_num = 0;
 
 	// Last, because this can run destructors, which can do anything - even destroy this.
-	for (auto id : ids)
-		script_object_ref_dec(id);
+	script_object_ref_dec_all(ids);
 }
 
 void FFScript::deallocateAllScriptOwned(ScriptType scriptType, const int32_t UID)
@@ -2132,16 +2138,7 @@ void FFScript::deallocateAllScriptOwned(ScriptType scriptType, const int32_t UID
 		take_script_object_refs(get_script_engine_data(scriptType, UID), ids_to_clear);
 	}
 
-	if (ZScriptVersion::gc())
-	{
-		for (auto id : ids_to_clear)
-			script_object_ref_dec(id);
-	}
-	else
-	{
-		for (auto id : ids_to_clear)
-			delete_script_object(id);
-	}
+	release_owned_objects(ids_to_clear);
 
 	if (!ZScriptVersion::gc_arrays())
 	{
@@ -2174,15 +2171,8 @@ void FFScript::deallocateAllScriptOwnedOfType(ScriptType scriptType)
 
 			take_script_object_refs(data, ids_to_clear);
 		}
-
-		for (auto id : ids_to_clear)
-			script_object_ref_dec(id);
 	}
-	else
-	{
-		for (auto id : ids_to_clear)
-			delete_script_object(id);
-	}
+	release_owned_objects(ids_to_clear);
 
 	if (!ZScriptVersion::gc_arrays())
 	{
@@ -2244,15 +2234,8 @@ void FFScript::deallocateAllScriptOwnedCont()
 
 			take_script_object_refs(data, ids_to_clear);
 		}
-
-		for (auto id : ids_to_clear)
-			script_object_ref_dec(id);
 	}
-	else
-	{
-		for (auto id : ids_to_clear)
-			delete_script_object(id);
-	}
+	release_owned_objects(ids_to_clear);
 
 	if (!ZScriptVersion::gc_arrays())
 	{
@@ -8578,9 +8561,7 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 		// Drain the autorelease pool.
 		// Take the ids by value, since destructors can possibly
 		// create objects and modify `script_object_autorelease_pool`.
-		auto ids = script_object_autorelease_pool_take();
-		for (auto id : ids)
-			script_object_ref_dec(id);
+		script_object_ref_dec_all(script_object_autorelease_pool_take());
 
 		// This throttles the actual full GC run.
 		maybe_run_gc();
@@ -10696,16 +10677,15 @@ void FFScript::deallocateArray(int32_t ptrval)
 			scripting_log_error_with_context("Script tried to deallocate memory that was not allocated at address {}", ptrval);
 		else
 		{
-			if (localRAM[ptrval].HoldsObjects())
+			std::vector<uint32_t> ids;
+			auto& array = localRAM[ptrval];
+			if (array.HoldsObjects())
 			{
-				auto&& aptr = localRAM[ptrval];
-				for (int i = 0; i < aptr.Size(); i++)
-				{
-					int id = aptr[i];
-					script_object_ref_dec(id);
-				}
+				for (int i = 0; i < array.Size(); i++)
+					ids.push_back(array[i]);
 			}
-			localRAM[ptrval].Clear();
+			array.Clear();
+			script_object_ref_dec_all(ids);
 		}
 	}
 }

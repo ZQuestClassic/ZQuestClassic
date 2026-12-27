@@ -97,6 +97,10 @@ static std::vector<uint32_t>* deferred_deletes;
 // to be deleted first; see delete_script_object).
 static std::vector<uint32_t> objects_being_deleted;
 
+// The references still to be released by each script_object_ref_dec_all in progress (the next one is
+// last). These are GC roots.
+static std::vector<uint32_t> pending_ref_decs;
+
 // The engine storage slots holding objects (see engine_object_slot_set).
 static std::map<engine_object_slot, script_object_type> engine_object_slots;
 
@@ -256,6 +260,7 @@ void init_script_objects()
 	ids_freed_during_gc.clear();
 	deferred_deletes = nullptr;
 	objects_being_deleted.clear();
+	pending_ref_decs.clear();
 	engine_object_slots.clear();
 	allocations_since_last_gc = 0;
 	deallocations_since_last_gc = 0;
@@ -418,6 +423,18 @@ void script_object_ref_dec(uint32_t id)
 	auto object = get_script_object_checked(id);
 	if (object)
 		script_object_ref_dec(object);
+}
+
+void script_object_ref_dec_all(const std::vector<uint32_t>& ids)
+{
+	size_t base = pending_ref_decs.size();
+	pending_ref_decs.insert(pending_ref_decs.end(), ids.rbegin(), ids.rend());
+	while (pending_ref_decs.size() > base)
+	{
+		uint32_t id = pending_ref_decs.back();
+		pending_ref_decs.pop_back();
+		script_object_ref_dec(id);
+	}
 }
 
 // Transfers a counted reference into the autorelease pool: the object stays alive
@@ -787,6 +804,12 @@ static auto run_mark_and_sweep(bool only_include_global_roots)
 		// release those references again.
 		for (auto id : objects_being_deleted)
 			live_object_ids.insert(id);
+		for (auto id : pending_ref_decs)
+		{
+			// Hand-written ZASM can hold a number that isn't an object.
+			if (get_script_object(id))
+				live_object_ids.insert(id);
+		}
 		for (auto* named_data : active_object_dtor_script_datas)
 			for_each_script_object_ref(*named_data->data, [&](uint32_t id) { live_object_ids.insert(id); });
 	}
@@ -1005,12 +1028,6 @@ static std::vector<uint32_t> take_engine_object_slots(decltype(engine_object_slo
 	return ids;
 }
 
-static void release_engine_object_slot_ids(const std::vector<uint32_t>& ids)
-{
-	for (auto id : ids)
-		script_object_ref_dec(id);
-}
-
 void engine_object_storage_resize(engine_object_storage storage, uint32_t key, int32_t size)
 {
 	size = vbound(size, 0, 214748);
@@ -1030,7 +1047,7 @@ void engine_object_storage_resize(engine_object_storage storage, uint32_t key, i
 			user_genscript::get(key).dataResize(size);
 			break;
 	}
-	release_engine_object_slot_ids(ids);
+	script_object_ref_dec_all(ids);
 }
 
 void engine_object_storage_clear(engine_object_storage storage)
@@ -1052,7 +1069,7 @@ void engine_object_storage_clear(engine_object_storage storage)
 				user_genscript::get(i).data.clear();
 			break;
 	}
-	release_engine_object_slot_ids(ids);
+	script_object_ref_dec_all(ids);
 }
 
 void engine_object_slots_reset()

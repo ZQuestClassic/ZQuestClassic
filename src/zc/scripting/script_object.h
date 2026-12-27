@@ -47,6 +47,10 @@ void register_script_object(script_object_base* object, script_object_type type,
 bool can_register_existing_script_object_id(uint32_t id);
 void script_object_ref_inc(uint32_t id);
 void script_object_ref_dec(uint32_t id);
+// Releases a list of references that were just taken out of wherever they were held. Use this
+// rather than a loop: the garbage collector can run partway through (from a destructor), and this
+// keeps it from deleting the objects still to be released.
+void script_object_ref_dec_all(const std::vector<uint32_t>& ids);
 // Keeps an object alive while the engine is using it. Unlike script_object_ref_inc, this doesn't
 // take the object out of the autorelease pool; script_object_unpin deletes it if the pin was its
 // last reference.

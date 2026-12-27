@@ -113,8 +113,7 @@ std::optional<int32_t> stack_run_command(word command)
 				// destructor that touches this same stack, and it must not see (and
 				// re-release) the entries this snapshot already accounts for.
 				st->clearStack();
-				for (uint32_t id : ids)
-					script_object_ref_dec(id);
+				script_object_ref_dec_all(ids);
 			}
 			break;
 		}
