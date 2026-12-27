@@ -2087,6 +2087,7 @@ static void take_script_object_refs(ScriptEngineData& data, std::vector<uint32_t
 	data.ref.zs_vargs_stack = {{}};
 	data.ref.zs_vargs_pos_is_object = {{}};
 	data.ref.script_d_is_object.clear();
+	data.ref.retained_this_ids.clear();
 }
 
 void ScriptEngineData::clear_ref()
@@ -3304,21 +3305,36 @@ void do_store_object(const bool v)
 
 void script_ref_change(bool is_this, int32_t offset, bool inc)
 {
-	uint32_t id;
 	if (is_this)
 	{
-		id = ri->thiskey;
-	}
-	else
-	{
-		if (!ri->stackPosHasObject(offset))
+		// Unlike an object in a variable, nothing on the stack is marked as holding `this`. So keep
+		// track of it here, for the garbage collector to find, and to release it if the script ends
+		// before the function returns.
+		uint32_t id = ri->thiskey;
+		auto& ids = ri->retained_this_ids;
+		if (inc)
 		{
-			ZASM_DCHECK(false);
-			return;
+			if (!id || !get_script_object_checked(id))
+				return;
+
+			ids.push_back(id);
+			script_object_ref_inc(id);
 		}
-		id = SH::read_stack(offset);
+		else if (auto it = std::find(ids.rbegin(), ids.rend(), id); it != ids.rend())
+		{
+			ids.erase(std::next(it).base());
+			script_object_ref_dec(id);
+		}
+		return;
 	}
 
+	if (!ri->stackPosHasObject(offset))
+	{
+		ZASM_DCHECK(false);
+		return;
+	}
+
+	uint32_t id = SH::read_stack(offset);
 	if (inc)
 		script_object_ref_inc(id);
 	else

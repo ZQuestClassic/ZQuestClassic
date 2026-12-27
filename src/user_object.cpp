@@ -376,6 +376,8 @@ void scr_func_exec::execute()
 		destructstr = oldstr;
 		//
 		saved_exec_state.restore();
+		// If the destructor was cut short (ex. it quit), release what it still holds.
+		script_data.data->clear_ref();
 	}
 }
 std::optional<pc_t> find_destructor_pc(const zasm_script* zasm_script, const std::string& name, pc_t pc)

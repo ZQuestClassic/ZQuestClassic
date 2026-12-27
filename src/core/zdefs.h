@@ -1371,6 +1371,9 @@ public:
 
 	int32_t switchkey; //used for switch statements
 	dword thiskey, thiskey2; //used for user class 'this' pointers
+	// The `this` object of each class function being run (the innermost is last), which holds a
+	// reference to it (see script_ref_change).
+	std::vector<uint32_t> retained_this_ids;
 	dword waitframes; //wait multiple frames in a row
 
 	DrawOrigin screen_draw_origin;
