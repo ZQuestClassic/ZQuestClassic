@@ -20,9 +20,8 @@ struct TestTask;
 
 struct TestTaskPromise
 {
-	// If this task is awaiting another task, we store the handle here
-	// so we can forward the resume call to the leaf.
-	std::coroutine_handle<> nested_task = nullptr;
+	// The task that this one is awaiting, if any.
+	std::coroutine_handle<TestTaskPromise> nested_task = nullptr;
 	std::string failure_message;
 	bool has_failed = false;
 
@@ -64,55 +63,41 @@ struct TestTask
 	TestTask(TestTask&& other) noexcept : handle(other.handle) { other.handle = nullptr; }
 	~TestTask() { if (handle) handle.destroy(); }
 
-	// --- 1. The Resume Logic (Recursive) ---
-	// This is called by your Game Loop. It finds the active leaf task and resumes it.
+	// Resumes the innermost task being awaited, then each task whose awaited task is done.
+	// Returns false once this task is done.
 	bool resume()
 	{
 		if (!handle || handle.done()) return false;
 
-		// If we are awaiting a nested task (e.g. WaitForPause), resume THAT instead.
-		if (handle.promise().nested_task)
-		{
-			// If the nested task is done after this resume, clear the pointer
-			if (handle.promise().nested_task.done())
-			{
-				handle.promise().nested_task = nullptr;
-				// We don't resume ourselves immediately; we wait for the next frame
-				// or we could loop here. For a game loop, waiting is usually safer.
-				return true;
-			}
-
-			// Recursive Resume: Only resume the nested task
-			// We cast to our type to access the recursive .resume() logic if needed,
-			// or just use raw resume() if we trust the chain. 
-			// Ideally, we need to recurse if the nested task has ITS OWN nested task.
-			// But since std::coroutine_handle<> is type-erased, we can't easily access the promise.
-			// Simplified approach: Raw resume the direct child. 
-			// (Note: To support deep nesting A->B->C, B must also forward to C. 
-			//  This logic happens inside B's await_suspend below).
-			handle.promise().nested_task.resume();
-
-			// If it finished just now, clear it so we can run next frame
-			if (handle.promise().nested_task.done())
-				handle.promise().nested_task = nullptr;
-
-			return true;
-		}
-
-		handle.resume();
+		resume(handle);
 		return !handle.done();
 	}
 
-	// --- 2. Make TestTask Awaitable (Enable 'co_await subTask') ---
+	static void resume(std::coroutine_handle<promise_type> h)
+	{
+		if (auto& nested_task = h.promise().nested_task)
+		{
+			resume(nested_task);
+			if (!nested_task.done())
+				return;
+
+			nested_task = nullptr;
+		}
+
+		h.resume();
+	}
 
 	bool await_ready() { return !handle || handle.done(); }
 
-	// When Parent awaits Child, this runs. 
-	// We link Child to Parent so Parent knows to resume Child next time.
-	void await_suspend(std::coroutine_handle<TestTaskPromise> parent) 
+	// Starts this task. If that doesn't finish it, the parent waits until it is done.
+	bool await_suspend(std::coroutine_handle<promise_type> parent)
 	{
-		// Store our handle in the parent's promise
+		handle.resume();
+		if (handle.done())
+			return false;
+
 		parent.promise().nested_task = handle;
+		return true;
 	}
 
 	// A failure in the awaited task fails the task awaiting it.
@@ -128,9 +113,7 @@ inline TestTask TestTaskPromise::get_return_object() {
 	return {std::coroutine_handle<TestTaskPromise>::from_promise(*this)};
 }
 
-// When a task awaits NextFrame, it yields execution completely.
-// Because the parent (if any) is pointing to this task via 'nested_task',
-// the resume chain stops here, returning control to the game loop.
+// Awaiting this returns control to the game loop until the next frame.
 struct NextFrame
 {
 	bool await_ready() { return false; }
@@ -153,8 +136,7 @@ TestTask WaitForPause(Debugger* debugger)
 TestTask PlayAndWaitForPause(Debugger* debugger)
 {
 	debugger->SetState(Debugger::State::Playing);
-	while (debugger->state != Debugger::State::Paused)
-		co_await NextFrame{};
+	co_await WaitForPause(debugger);
 }
 
 TestTask StepOver(Debugger* debugger)
