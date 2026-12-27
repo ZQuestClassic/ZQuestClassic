@@ -180,29 +180,12 @@ void Debugger::Clear()
 
 void Debugger::Init()
 {
-	selected_script = nullptr;
-	active_scripts.clear();
-	selected_stack_frame_index = 0;
-	vm.current_data = nullptr;
-	vm.current_frame_index = 0;
-	vm.suppress_errors_in_sandbox = true;
-	current_stack_trace = std::nullopt;
-	selected_scope = nullptr;
-	RemoveBreakpoints();
-	value_bp_cached_ri = nullptr;
-	value_bp_cached_data = nullptr;
-	hit_breakpoint_source_file = nullptr;
-	hit_breakpoint_line = 0;
-	console_logs.clear();
-	if (!zasm_debug_data.exists())
-		AddConsoleMessage("NOTE: This quest was made before debug data. For the debugger, only the console is enabled.");
-	variable_groups.clear();
-	watches.clear();
-	watch_variables.clear();
-	source_line_can_have_breakpoint_map.clear();
-	root_node = {};
+	Clear();
+
 	if (zasm_debug_data.exists())
 		SetSourceFile(&zasm_debug_data.source_files[0]);
+	else
+		AddConsoleMessage("NOTE: This quest was made before debug data. For the debugger, only the console is enabled.");
 	Load();
 }
 
