@@ -97,9 +97,9 @@ static std::vector<uint32_t>* deferred_deletes;
 // to be deleted first; see delete_script_object).
 static std::vector<uint32_t> objects_being_deleted;
 
-// The references still to be released by each script_object_ref_dec_all in progress (the next one is
-// last). These are GC roots.
-static std::vector<uint32_t> pending_ref_decs;
+// References that the engine itself holds for now, which are GC roots: those still to be released by
+// each script_object_ref_dec_all in progress (the next one is last), and pinned objects.
+static std::vector<uint32_t> engine_held_refs;
 
 // The engine storage slots holding objects (see engine_object_slot_set).
 static std::map<engine_object_slot, script_object_type> engine_object_slots;
@@ -260,7 +260,7 @@ void init_script_objects()
 	ids_freed_during_gc.clear();
 	deferred_deletes = nullptr;
 	objects_being_deleted.clear();
-	pending_ref_decs.clear();
+	engine_held_refs.clear();
 	engine_object_slots.clear();
 	allocations_since_last_gc = 0;
 	deallocations_since_last_gc = 0;
@@ -408,10 +408,15 @@ static void script_object_ref_dec(script_object_base* object)
 void script_object_pin(script_object_base* object)
 {
 	object->ref_count++;
+	engine_held_refs.push_back(object->id);
 }
 
 void script_object_unpin(script_object_base* object)
 {
+	// Usually the last one, but two pins in the same scope can be undone in any order.
+	auto it = std::find(engine_held_refs.rbegin(), engine_held_refs.rend(), object->id);
+	DCHECK(it != engine_held_refs.rend());
+	engine_held_refs.erase(std::next(it).base());
 	script_object_ref_dec(object);
 }
 
@@ -435,12 +440,12 @@ void script_object_assign(int32_t& slot, int32_t id)
 
 void script_object_ref_dec_all(const std::vector<uint32_t>& ids)
 {
-	size_t base = pending_ref_decs.size();
-	pending_ref_decs.insert(pending_ref_decs.end(), ids.rbegin(), ids.rend());
-	while (pending_ref_decs.size() > base)
+	size_t base = engine_held_refs.size();
+	engine_held_refs.insert(engine_held_refs.end(), ids.rbegin(), ids.rend());
+	while (engine_held_refs.size() > base)
 	{
-		uint32_t id = pending_ref_decs.back();
-		pending_ref_decs.pop_back();
+		uint32_t id = engine_held_refs.back();
+		engine_held_refs.pop_back();
 		script_object_ref_dec(id);
 	}
 }
@@ -812,7 +817,7 @@ static auto run_mark_and_sweep(bool only_include_global_roots)
 		// release those references again.
 		for (auto id : objects_being_deleted)
 			live_object_ids.insert(id);
-		for (auto id : pending_ref_decs)
+		for (auto id : engine_held_refs)
 		{
 			// Hand-written ZASM can hold a number that isn't an object.
 			if (get_script_object(id))
