@@ -453,9 +453,7 @@ Breakpoint* Debugger::CheckValueChangeBreakpoints(pc_t pc)
 	const DebugScope* scope = zasm_debug_data.resolveScope(pc);
 
 	// Mid-prologue, parameters do not resolve correctly - wait until it finishes.
-	const DebugScope* fn_scope = scope;
-	while (fn_scope && fn_scope->tag != TAG_FUNCTION)
-		fn_scope = fn_scope->parent_index != -1 ? &zasm_debug_data.scopes[fn_scope->parent_index] : nullptr;
+	const DebugScope* fn_scope = zasm_debug_data.resolveFunctionScope(pc);
 	if (fn_scope && pc < zasm_debug_data.findFunctionPrologueEnd(fn_scope))
 		return nullptr;
 
@@ -856,15 +854,7 @@ void Debugger::SetState(State new_state)
 	}
 
 	const DebugScope* scope = zasm_debug_data.resolveScope(ri->pc);
-
-	const DebugScope* fn_scope = scope;
-	while (fn_scope && fn_scope->tag != TAG_FUNCTION)
-	{
-		if (fn_scope->parent_index != -1)
-			fn_scope = &zasm_debug_data.scopes[fn_scope->parent_index];
-		else
-			fn_scope = nullptr;
-	}
+	const DebugScope* fn_scope = zasm_debug_data.resolveFunctionScope(ri->pc);
 
 	// If paused at the first instruction of a function, temporarily resume until the prologue
 	// finishes. Otherwise parameters will not resolve correctly.
@@ -1090,13 +1080,12 @@ std::expected<DebugValue, std::string> Debugger::Evaluate(std::string expression
 	if (!node)
 		return std::unexpected(node.error());
 
+	vm.suppress_errors_in_sandbox = suppress_engine_errors;
+	ScopeExitHandler restore_suppress([&]{ vm.suppress_errors_in_sandbox = true; });
+
 	try {
-		vm.suppress_errors_in_sandbox = suppress_engine_errors;
-		auto result = eval.evaluate(node.value());
-		vm.suppress_errors_in_sandbox = true;
-		return result;
+		return eval.evaluate(node.value());
 	} catch (const std::exception& e) {
-		vm.suppress_errors_in_sandbox = true;
 		return std::unexpected(e.what());
 	}
 }
@@ -1252,18 +1241,8 @@ std::string Debugger::ValueToStringTooltip(DebugValue value)
 		opts.elide_arrays = false;
 	if (type->isClass(zasm_debug_data))
 	{
-		const DebugScope* scope = &zasm_debug_data.scopes[type->extra];
-		std::vector<const DebugSymbol*> symbols;
-		while (true)
-		{
-			auto more = zasm_debug_data.getChildSymbols(scope);
-			symbols.insert(symbols.end(), more.begin(), more.end());
-			if (scope->inheritance_index == -1)
-				break;
-			scope = &zasm_debug_data.scopes[scope->inheritance_index];
-		}
 		int eligible_count = 0;
-		for (auto sym : symbols)
+		for (auto sym : zasm_debug_data.getClassMembers(&zasm_debug_data.scopes[type->extra]))
 			if (!(sym->flags & SYM_FLAG_DEPRECATED))
 				eligible_count++;
 		opts.elide_zero_values = eligible_count > 20;
@@ -1382,25 +1361,7 @@ std::string Debugger::ValueToStringHelper(DebugValue value, ValueStringOptions o
 			return "...";
 		ScopeExitHandler leave([&]{ state.printing.pop_back(); });
 
-		const DebugScope* scope = class_scope;
-		std::vector<const DebugScope*> scopes;
-		while (scope)
-		{
-			scopes.push_back(scope);
-			if (scope->inheritance_index == -1)
-				break;
-
-			scope = &zasm_debug_data.scopes[scope->inheritance_index];
-		}
-		std::reverse(scopes.begin(), scopes.end());
-
-		std::vector<const DebugSymbol*> symbols;
-		for (auto scope : scopes)
-		{
-			auto more_symbols = zasm_debug_data.getChildSymbols(scope);
-			symbols.insert(symbols.end(), more_symbols.begin(), more_symbols.end());
-		}
-
+		auto symbols = zasm_debug_data.getClassMembers(class_scope);
 		std::string result = std::string(class_scope->name) + " {";
 
 		if (opts.newlines)
@@ -1603,14 +1564,6 @@ void zscript_debugger_exec(pc_t pc)
 
 		update_hw_screen();
 	}
-}
-
-void zscript_debugger_reset()
-{
-	if (!debugger)
-		return;
-
-	debugger->Init();
 }
 
 Debugger* zscript_debugger_open()

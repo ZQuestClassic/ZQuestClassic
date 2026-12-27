@@ -10,6 +10,7 @@
 #include "zc/scripting/common.h"
 #include "zc/scripting/script_object.h"
 #include "zc/zelda.h"
+#include <algorithm>
 #include <cstdint>
 #include <optional>
 
@@ -93,21 +94,8 @@ bool isUserClass(const DebugType* type)
 	if (type->tag != TYPE_CLASS)
 		return false;
 
-	const DebugScope* scope = &zasm_debug_data.scopes[type->extra];
-	while (true)
-	{
-		for (auto symbol : zasm_debug_data.getChildSymbols(scope))
-		{
-			if (symbol->storage == LOC_REGISTER)
-				return false;
-		}
-
-		if (scope->inheritance_index == -1)
-			break;
-		scope = &zasm_debug_data.scopes[scope->inheritance_index];
-	}
-
-	return true;
+	auto members = zasm_debug_data.getClassMembers(&zasm_debug_data.scopes[type->extra]);
+	return std::ranges::none_of(members, [](auto symbol){ return symbol->storage == LOC_REGISTER; });
 }
 
 const script_object_type getEngineTypeForValue(DebugValue value)

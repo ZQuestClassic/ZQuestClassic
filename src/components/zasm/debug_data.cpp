@@ -775,6 +775,17 @@ std::vector<const DebugSymbol*> DebugData::getChildSymbols(const DebugScope* sco
 	return scope_symbol_cache[getScopeIndex(scope)];
 }
 
+std::vector<const DebugSymbol*> DebugData::getClassMembers(const DebugScope* scope) const
+{
+	std::vector<const DebugSymbol*> members;
+	if (scope->inheritance_index != -1)
+		members = getClassMembers(&scopes[scope->inheritance_index]);
+
+	auto own_members = getChildSymbols(scope);
+	members.insert(members.end(), own_members.begin(), own_members.end());
+	return members;
+}
+
 std::vector<const DebugScope*> DebugData::getChildScopes(const DebugScope* scope) const
 {
 	buildScopeChildrenCache();

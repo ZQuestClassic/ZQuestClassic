@@ -198,6 +198,8 @@ struct DebugData
 	uint32_t getFunctionAdditionalStackSize(const DebugScope* scope) const;
 	std::string getDebugSymbolName(const DebugSymbol* symbol) const;
 	std::vector<const DebugSymbol*> getChildSymbols(const DebugScope* scope) const;
+	// The members of a class, starting with those of its outermost base class.
+	std::vector<const DebugSymbol*> getClassMembers(const DebugScope* scope) const;
 	std::vector<const DebugScope*> getChildScopes(const DebugScope* scope) const;
 
 	// Returns the DebugSymbol (variable/function) if found, else nullptr.

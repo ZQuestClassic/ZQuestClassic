@@ -179,5 +179,4 @@ public:
 	DebugValue evaluate(std::shared_ptr<ExprNode> node);
 	DebugValue readSymbol(const DebugSymbol* sym);
 	void assignTo(std::shared_ptr<ExprNode> target, DebugValue val);
-	std::string printValue(DebugValue value);
 };
