@@ -474,7 +474,8 @@ static TestTask run_scopes_replay_coroutine()
 		auto* prev = debugger->vm.current_data;
 		debugger->vm.current_data = nullptr;
 		assertEqual(debugger->vm.readScript(0), 0);
-		debugger->vm.writeScript(0, 0);
+		DebugSymbol symbol{.storage = LOC_SCRIPT_INSTANCE};
+		assertTrue(!debugger->vm.writeVariable(&symbol, {}));
 		debugger->vm.current_data = prev;
 	}
 

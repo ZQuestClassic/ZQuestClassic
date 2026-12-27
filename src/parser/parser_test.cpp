@@ -775,20 +775,9 @@ TestResults test_parser([[maybe_unused]] bool verbose)
 			return "";
 		}
 
-		void writeGlobal(int32_t, int32_t) override
+		bool writeVariable(const DebugSymbol*, DebugValue) override
 		{
-		}
-
-		void writeScript(int32_t, int32_t) override
-		{
-		}
-
-		void writeStack(int32_t, int32_t) override
-		{
-		}
-
-		void writeRegister(int32_t, int32_t) override
-		{
+			return false;
 		}
 
 		bool writeObjectMember(DebugValue, const DebugSymbol*, DebugValue) override
@@ -799,14 +788,6 @@ TestResults test_parser([[maybe_unused]] bool verbose)
 		bool writeArrayElement(DebugValue, int32_t, DebugValue) override
 		{
 			return false;
-		}
-
-		void decreaseObjectReference(DebugValue, const DebugSymbol*) override
-		{
-		}
-
-		void increaseObjectReference(DebugValue, const DebugSymbol*) override
-		{
 		}
 
 		std::expected<int32_t, std::string> executeSandboxed(pc_t start_pc, [[maybe_unused]] int this_zasm_var, [[maybe_unused]] int this_raw_value, const std::vector<int32_t>& args) override

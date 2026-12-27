@@ -141,15 +141,11 @@ public:
 	virtual std::optional<std::vector<DebugValue>> readArray(DebugValue array) = 0;
 	virtual std::optional<DebugValue> readArrayElement(DebugValue array, int index) = 0;
 	virtual std::optional<int32_t> readArraySize(DebugValue array) = 0;
-	virtual void writeGlobal(int32_t offset, int32_t value) = 0;
-	virtual void writeScript(int32_t offset, int32_t value) = 0;
-	virtual void writeStack(int32_t offset, int32_t value) = 0;
-	virtual void writeRegister(int32_t offset, int32_t value) = 0;
-	// Both of these retain the written value and release the replaced one, as the engine does.
+	// These retain the written value and release the replaced one, as the engine does. They return
+	// false if nothing was written.
+	virtual bool writeVariable(const DebugSymbol* sym, DebugValue value) = 0;
 	virtual bool writeObjectMember(DebugValue object, const DebugSymbol* sym, DebugValue value) = 0;
 	virtual bool writeArrayElement(DebugValue array, int32_t index, DebugValue value) = 0;
-	virtual void decreaseObjectReference(DebugValue value, const DebugSymbol* sym) = 0;
-	virtual void increaseObjectReference(DebugValue value, const DebugSymbol* sym) = 0;
     virtual std::expected<int32_t, std::string> executeSandboxed(pc_t start_pc, int this_zasm_var, int this_raw_value, const std::vector<int32_t>& args) = 0;
 	virtual DebugValue createArray(std::vector<int32_t> args, const DebugType* array_type) = 0;
 	virtual DebugValue createString(const std::string& str) = 0;

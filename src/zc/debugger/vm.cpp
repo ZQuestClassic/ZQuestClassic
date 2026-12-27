@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <optional>
+#include <utility>
 
 namespace {
 
@@ -328,42 +329,52 @@ std::optional<std::string> VM::readString(int32_t string_ptr)
 	return str;
 }
 
-void VM::writeGlobal(int32_t offset, int32_t value)
+bool VM::writeVariable(const DebugSymbol* sym, DebugValue value)
 {
-	game->global_d[offset] = value;
-}
+	if (sym->storage == LOC_CLASS)
+		return writeObjectMember(DebugValue{getThisPointer(), nullptr}, sym, value);
 
-void VM::writeScript(int32_t offset, int32_t value)
-{
-	if (!current_data)
-		return;
+	if (sym->storage == LOC_REGISTER)
+	{
+		InDebuggerScopeGuard scope_guard(suppress_errors_in_sandbox);
+		set_register(sym->offset, value.raw_value);
+		return true;
+	}
 
-	auto ri = &current_data->ref;
-	if (unsigned(offset) >= ri->script_d.size())
-		return;
-	ri->script_d[offset] = value;
-}
+	int32_t* variable = nullptr;
+	if (sym->storage == LOC_GLOBAL)
+	{
+		variable = &game->global_d[sym->offset];
+	}
+	else if (sym->storage == LOC_SCRIPT_INSTANCE)
+	{
+		if (current_data && unsigned(sym->offset) < current_data->ref.script_d.size())
+			variable = &current_data->ref.script_d[sym->offset];
+	}
+	else if (sym->storage == LOC_STACK)
+	{
+		auto frame = get_stack_frame(current_data, current_frame_index);
+		uint32_t sp = frame ? frame->stack_frame_base + sym->offset : MAX_STACK_SIZE;
+		if (sp < MAX_STACK_SIZE)
+			variable = &current_data->stack[sp];
+	}
 
-void VM::writeStack(int32_t offset, int32_t value)
-{
-	InDebuggerScopeGuard scope_guard(suppress_errors_in_sandbox);
+	if (!variable)
+		return false;
 
-	auto frame = get_stack_frame(current_data, current_frame_index);
-	if (!frame)
-		return;
+	auto type = zasm_debug_data.getType(sym->type_id);
+	if (!type->isArray(zasm_debug_data) && !type->isClass(zasm_debug_data))
+	{
+		*variable = value.raw_value;
+		return true;
+	}
 
-	uint32_t sp = frame->stack_frame_base + offset;
-	if (sp >= MAX_STACK_SIZE)
-		return;
-
-	current_data->stack[sp] = value;
-}
-
-void VM::writeRegister(int32_t offset, int32_t value)
-{
-	InDebuggerScopeGuard scope_guard(suppress_errors_in_sandbox);
-
-	set_register(offset, value);
+	// Retain the new value before releasing the old one - if the old value holds the only
+	// reference to the new one (`x = x`, `node = node->next`), releasing first frees it.
+	script_object_ref_inc(value.raw_value);
+	int32_t previous_value = std::exchange(*variable, value.raw_value);
+	script_object_ref_dec(previous_value);
+	return true;
 }
 
 bool VM::writeObjectMember(DebugValue object, const DebugSymbol* sym, DebugValue value)
@@ -430,18 +441,6 @@ bool VM::writeArrayElement(DebugValue array, int32_t index, DebugValue value)
 	am.set(index, value.raw_value, getEngineTypeForValue(value));
 
 	return true;
-}
-
-// TODO: this only mostly works. Need to actually handle special cases like assigning a variable in
-// an untyped array, or to an object member field.
-void VM::decreaseObjectReference(DebugValue value, [[maybe_unused]] const DebugSymbol* sym)
-{
-	script_object_ref_dec(value.raw_value);
-}
-
-void VM::increaseObjectReference(DebugValue value, [[maybe_unused]] const DebugSymbol* sym)
-{
-	script_object_ref_inc(value.raw_value);
 }
 
 std::expected<int32_t, std::string> VM::executeSandboxed(pc_t start_pc, int this_zasm_var, int this_raw_value, const std::vector<int32_t>& args)
