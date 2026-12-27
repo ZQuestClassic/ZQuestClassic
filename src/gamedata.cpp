@@ -56,17 +56,28 @@ void gamedata::load_objects(bool gc_array)
 	else load_user_objects();
 }
 
+#ifndef IS_EDITOR
+template <typename T>
+static T copy_for_save(const T& object)
+{
+	T copy = object;
+	copy.ref_count = 0;
+	// Loading doesn't restore the reference that an owner holds.
+	copy.disown();
+	return copy;
+}
+#endif
+
 void gamedata::save_user_objects()
 {
 #ifndef IS_EDITOR
 	auto reachable_ids = find_script_objects_reachable_from_global_roots();
 	for (auto obj : get_user_objects())
 	{
-		if (obj->global || reachable_ids.contains(obj->id))
+		if (reachable_ids.contains(obj->id))
 		{
 			saved_user_object& save_obj = compat_saved_user_objects.emplace_back();
-			save_obj.obj = *obj;
-			save_obj.obj.ref_count = 0;
+			save_obj.obj = copy_for_save(*obj);
 			obj->save_arrays(save_obj.held_arrays);
 		}
 	}
@@ -93,11 +104,9 @@ void gamedata::save_script_objects()
 
 	for (auto obj : get_user_objects())
 	{
-		if (obj->global || reachable_ids.contains(obj->id))
+		if (reachable_ids.contains(obj->id))
 		{
-			user_object saved_obj = *obj;
-			saved_obj.ref_count = 0;
-			script_objects.push_back(std::move(saved_obj));
+			script_objects.push_back(copy_for_save(*obj));
 		}
 	}
 
@@ -106,21 +115,17 @@ void gamedata::save_script_objects()
 		if (obj->internal_id.has_value())
 			continue;
 
-		if (obj->global || reachable_ids.contains(obj->id))
+		if (reachable_ids.contains(obj->id))
 		{
-			script_array saved_obj = *obj;
-			saved_obj.ref_count = 0;
-			script_arrays.push_back(std::move(saved_obj));
+			script_arrays.push_back(copy_for_save(*obj));
 		}
 	}
 
 	for (auto obj : get_user_stacks())
 	{
-		if (obj->global || reachable_ids.contains(obj->id))
+		if (reachable_ids.contains(obj->id))
 		{
-			user_stack saved_obj = *obj;
-			saved_obj.ref_count = 0;
-			script_stacks.push_back(std::move(saved_obj));
+			script_stacks.push_back(copy_for_save(*obj));
 		}
 	}
 
