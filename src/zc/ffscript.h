@@ -1141,6 +1141,8 @@ extern std::map<std::pair<ScriptType, int>, ScriptEngineData> scriptEngineDatas;
 void on_reassign_script_engine_data(ScriptType type, int index);
 ScriptEngineData& get_script_engine_data(ScriptType type, int index);
 bool script_engine_data_exists(ScriptType type, int index);
+// Whether a script has started, and has not ended (or begun to be cleaned up).
+bool is_script_running(ScriptType type, int index);
 ScriptEngineData& get_script_engine_data(ScriptType type);
 ScriptEngineData& get_ffc_script_engine_data(int index);
 ScriptEngineData& get_item_script_engine_data(int index);

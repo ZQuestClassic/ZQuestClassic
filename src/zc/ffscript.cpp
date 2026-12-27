@@ -397,6 +397,10 @@ static void expire_internal_script_arrays(ScriptType scriptType)
 // It must run while the entry's ref/stack still describe the finished script.
 static void release_script_engine_data(ScriptType type, int index)
 {
+	// So that destructors can't give the script more objects (see own_script_object).
+	if (script_engine_data_exists(type, index))
+		get_script_engine_data(type, index).initialized = false;
+
 	FFScript::deallocateAllScriptOwned(type, index);
 	expire_internal_script_arrays(type, index);
 }
@@ -1058,6 +1062,11 @@ bool script_engine_data_exists(ScriptType type, int index)
 	}
 
 	return scriptEngineDatas.contains({type, index});
+}
+
+bool is_script_running(ScriptType type, int index)
+{
+	return script_engine_data_exists(type, index) && get_script_engine_data(type, index).initialized;
 }
 
 ScriptEngineData& get_script_engine_data(ScriptType type)

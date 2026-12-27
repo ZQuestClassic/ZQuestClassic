@@ -665,6 +665,11 @@ void own_script_object(script_object_base* object, ScriptType type, int i)
 		return;
 	}
 
+	// A destructor runs as the script that made the object, which may have ended since. Nothing
+	// would ever release what that script owns.
+	if (!active_object_dtor_script_datas.empty() && !is_script_running(type, i))
+		type = ScriptType::None;
+
 	bool was_owned = object->is_owned();
 	object->set_owned_by_script(type, i);
 	bool is_owned = type != ScriptType::None;
@@ -720,7 +725,9 @@ static auto run_mark_and_sweep(bool only_include_global_roots)
 
 	for (auto& object : all_objects)
 	{
-		if (object->global)
+		// Something owned by a script or sprite (see own_script_object) lives until its owner is
+		// done, even if nothing else refers to it.
+		if (object->global || (!only_include_global_roots && object->is_owned()))
 			live_object_ids.insert(object->id);
 	}
 	if (!ZScriptVersion::gc_arrays())
