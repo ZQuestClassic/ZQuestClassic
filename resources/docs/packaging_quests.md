@@ -50,6 +50,16 @@ Only PNG is supported, and it must be 32bpp ARGB.
 
 If a PNG is present at `assets/logo.png`, it will be used on the save select screen.
 
+## Title Background
+
+If a PNG is present at `assets/title_background.png`, it will be used as the background of the title screen,
+in place of the default one (and of any holiday one).
+
+It is stretched to fill the screen, which is 256x224 pixels. For a more detailed image, use a larger size
+with the same proportions, such as 1024x896.
+
+The title screen does not show when using `-standalone`.
+
 ## Title Music
 
 If a MP3 is present at `assets/title_music.mp3`, it will be used on the save select screen.

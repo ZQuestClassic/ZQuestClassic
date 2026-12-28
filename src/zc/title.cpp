@@ -1651,6 +1651,34 @@ static std::unique_ptr<TitleScene> create_title_scene(int w, int h)
 	}
 }
 
+// A custom image to draw in place of the title screen's backdrop, or null if there isn't one.
+static ALLEGRO_BITMAP* load_title_background()
+{
+	const char* path = "assets/title_background.png";
+	if (!util::file_exists(path))
+		return nullptr;
+
+	int prev_flags = al_get_new_bitmap_flags();
+	al_set_new_bitmap_flags(ALLEGRO_CONVERT_BITMAP);
+	ALLEGRO_BITMAP* bitmap = al_load_bitmap(path);
+	// Keep pixel art at the game's own resolution crisp, but smooth anything more detailed.
+	if (bitmap && (al_get_bitmap_width(bitmap) > framebuf->w || al_get_bitmap_height(bitmap) > framebuf->h))
+	{
+		al_set_new_bitmap_flags(ALLEGRO_CONVERT_BITMAP | ALLEGRO_MIN_LINEAR | ALLEGRO_MAG_LINEAR);
+		ALLEGRO_BITMAP* smooth = al_clone_bitmap(bitmap);
+		if (smooth)
+		{
+			al_destroy_bitmap(bitmap);
+			bitmap = smooth;
+		}
+	}
+	al_set_new_bitmap_flags(prev_flags);
+
+	if (!bitmap)
+		al_trace("title: could not load %s\n", path);
+	return bitmap;
+}
+
 static void actual_titlescreen()
 {
 	if (is_headless())
@@ -1677,7 +1705,11 @@ static void actual_titlescreen()
 	// no sounds loaded, the chimes here (sword impact, skipping with a keypress) are muted.
 	ensure_default_sfx();
 
-	std::unique_ptr<TitleScene> holiday_scene = create_title_scene(framebuf->w, framebuf->h);
+	// A custom background always shows, even on a holiday.
+	ALLEGRO_BITMAP* background = load_title_background();
+	std::unique_ptr<TitleScene> holiday_scene;
+	if (!background)
+		holiday_scene = create_title_scene(framebuf->w, framebuf->h);
 	auto draw_backdrop = [&]()
 	{
 		if (holiday_scene)
@@ -1701,6 +1733,39 @@ static void actual_titlescreen()
 		float scale = (float)target_height / al_get_bitmap_height(logo->bitmap);
 		int x = (framebuf->w - target_width) / 2;
 		logo->set_transform({.x = (float)x, .y = 0, .xscale = scale, .yscale = scale});
+	}
+
+	const char* prompt_text = "PRESS ANYTHING TO START";
+	RenderTreeItem rti_background("title_background");
+	RenderTreeItem rti_prompt("title_prompt");
+	if (background)
+	{
+		rti_background.bitmap = background;
+		rti_background.fullres_overlay = true;
+		rti_background.set_transform({
+			.xscale = (float)rti_game.width / al_get_bitmap_width(background),
+			.yscale = (float)rti_game.height / al_get_bitmap_height(background)});
+		// Behind the logo, if there is one.
+		if (logo->has_parent())
+			rti_game.add_child_before(&rti_background, logo);
+		else
+			rti_game.add_child(&rti_background);
+
+		// The background covers all that is drawn to framebuf, so the prompt needs its own
+		// layer. It has a shadow, as the background could be any color.
+		ALLEGRO_FONT* font = get_zc_font_a5(font_zfont);
+		int prompt_w = al_get_text_width(font, prompt_text) + 1;
+		int prev_flags = al_get_new_bitmap_flags();
+		al_set_new_bitmap_flags(ALLEGRO_CONVERT_BITMAP);
+		rti_prompt.bitmap = create_a5_bitmap(prompt_w, al_get_font_line_height(font) + 1);
+		al_set_new_bitmap_flags(prev_flags);
+		clear_a5_bmp(al_map_rgba(0, 0, 0, 0), rti_prompt.bitmap);
+		render_text(rti_prompt.bitmap, font, prompt_text, 1, 1, 1, AL5_BLACK);
+		render_text(rti_prompt.bitmap, font, prompt_text, 0, 0, 1, AL5_WHITE);
+		rti_prompt.fullres_overlay = true;
+		rti_prompt.visible = false;
+		rti_prompt.set_transform({.x = (float)((rti_game.width - prompt_w) / 2), .y = (float)(rti_game.height - 20)});
+		rti_game.add_child(&rti_prompt);
 	}
 
 	// Sword intro: the logo crawls up without its sword, then the sword thrusts in from the left
@@ -1845,10 +1910,14 @@ static void actual_titlescreen()
 		if (holiday_scene)
 			holiday_scene->set_intro_playing(counter < (sword_intro ? sword_hit : duration));
 		draw_backdrop();
-		if (show_text)
+		if (background)
 		{
-			int w = text_length(get_zc_font(font_zfont), "PRESS ANYTHING TO START");
-			textout_ex(framebuf,get_zc_font(font_zfont),"PRESS ANYTHING TO START",(framebuf->w - w)/2,framebuf->h - 20,WHITE,-1);
+			rti_prompt.visible = show_text;
+		}
+		else if (show_text)
+		{
+			int w = text_length(get_zc_font(font_zfont), prompt_text);
+			textout_ex(framebuf,get_zc_font(font_zfont),prompt_text,(framebuf->w - w)/2,framebuf->h - 20,WHITE,-1);
 		}
 
 		if (counter <= sword_hit + flash_frames)
@@ -1867,6 +1936,8 @@ static void actual_titlescreen()
 		if (sword_sfx.is_playing())
 			sword_sfx.stop();  // skipped mid-thrust
 	}
+
+	rti_prompt.visible = false;
 
 	// However the intro ended, it's over now.
 	if (holiday_scene)
@@ -1889,6 +1960,15 @@ static void actual_titlescreen()
 
 		counter++;
 		advanceframe(true);
+	}
+
+	if (background)
+	{
+		rti_background.remove();
+		rti_prompt.remove();
+		al_destroy_bitmap(background);
+		al_destroy_bitmap(rti_prompt.bitmap);
+		rti_background.bitmap = rti_prompt.bitmap = nullptr;
 	}
 
 	zcmusic_stop(zcmusic);
