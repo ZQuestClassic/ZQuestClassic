@@ -983,8 +983,8 @@ RETURNFUNC; Func[directory FileSystem::LoadDirectory(char32[])] Body End        
 SETR D4 SP2; Func[int DebugAddOne(int)] Body Start                              | 954 tests/scripts/auto/scopes.zs:17
 LOAD D2 0; return Start                                                         | 955 tests/scripts/auto/scopes.zs:19
 ADDV D2 1                                                                       | 956 tests/scripts/auto/scopes.zs:19
-POP D5; return End                                                              | 957 tests/scripts/auto/scopes.zs:19
-RETURNFUNC; Func[int DebugAddOne(int)] Body End                                 | 958 tests/scripts/auto/scopes.zs:19
+POP D5; return End                                                              | 957 tests/scripts/auto/scopes.zs:20
+RETURNFUNC; Func[int DebugAddOne(int)] Body End                                 | 958 tests/scripts/auto/scopes.zs:20
 SETR D4 SP2; Func[void A_fn(int)] Body Start                                    | 959 tests/scripts/auto/scopes.zs:24
 PUSHR D4                                                                        | 960 tests/scripts/auto/scopes.zs:26
 LOAD D2 0; UsrFunc[void AssertEqual(int, int)] Params Start                     | 961 tests/scripts/auto/scopes.zs:26
@@ -992,8 +992,8 @@ PUSHR D2                                                                        
 PUSHV 10; UsrFunc[void AssertEqual(int, int)] Params End                        | 963 tests/scripts/auto/scopes.zs:26
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 964 tests/scripts/auto/scopes.zs:26
 POP D4                                                                          | 965 tests/scripts/auto/scopes.zs:26
-POP D5                                                                          | 966 tests/scripts/auto/scopes.zs:26
-RETURNFUNC; Func[void A_fn(int)] Body End                                       | 967 tests/scripts/auto/scopes.zs:26
+POP D5                                                                          | 966 tests/scripts/auto/scopes.zs:27
+RETURNFUNC; Func[void A_fn(int)] Body End                                       | 967 tests/scripts/auto/scopes.zs:27
 PUSHV 0; Func[void B_fn()] Body Start                                           | 968 tests/scripts/auto/scopes.zs:33
 SETR D4 SP2                                                                     | 969 tests/scripts/auto/scopes.zs:33
 PUSHR D4                                                                        | 970 tests/scripts/auto/scopes.zs:35
@@ -1017,22 +1017,22 @@ PUSHV 3; UsrFunc[void AssertEqual(int, int)] Params End                         
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 988 tests/scripts/auto/scopes.zs:40
 POP D4; if() Body End                                                      | 989 tests/scripts/auto/scopes.zs:40
 NOP                                                                             | 990 tests/scripts/auto/scopes.zs:36
-POP D5                                                                          | 991 tests/scripts/auto/scopes.zs:41
-RETURNFUNC; Func[void B_fn()] Body End                                          | 992 tests/scripts/auto/scopes.zs:41
+POP D5                                                                          | 991 tests/scripts/auto/scopes.zs:42
+RETURNFUNC; Func[void B_fn()] Body End                                          | 992 tests/scripts/auto/scopes.zs:42
 NOP; Func[int DataBag::StaticClassFunction()] Body Start                        | 993 tests/scripts/auto/scopes.zs:50
 SETR D4 SP2                                                                     | 994 tests/scripts/auto/scopes.zs:50
 SETV D2 123; return Start                                                       | 995 tests/scripts/auto/scopes.zs:52
 GOTO 998; return End                                                            | 996 tests/scripts/auto/scopes.zs:52
-NOP                                                                             | 997 tests/scripts/auto/scopes.zs:52
-RETURNFUNC; Func[int DataBag::StaticClassFunction()] Body End                   | 998 tests/scripts/auto/scopes.zs:52
+NOP                                                                             | 997 tests/scripts/auto/scopes.zs:53
+RETURNFUNC; Func[int DataBag::StaticClassFunction()] Body End                   | 998 tests/scripts/auto/scopes.zs:53
 PUSHV 0; Func[int DataBag::StaticGetDouble(int)] Body Start                     | 999 tests/scripts/auto/scopes.zs:55
 SETR D4 SP2                                                                     | 1000 tests/scripts/auto/scopes.zs:55
 LOAD D2 0.0001                                                                  | 1001 tests/scripts/auto/scopes.zs:57
 MULTV D2 2                                                                      | 1002 tests/scripts/auto/scopes.zs:57
 STORE D2 0                                                                      | 1003 tests/scripts/auto/scopes.zs:57
 LOAD D2 0; return Start                                                         | 1004 tests/scripts/auto/scopes.zs:58
-POPARGS D5 0.0002; return End                                                   | 1005 tests/scripts/auto/scopes.zs:58
-RETURNFUNC; Func[int DataBag::StaticGetDouble(int)] Body End                    | 1006 tests/scripts/auto/scopes.zs:58
+POPARGS D5 0.0002; return End                                                   | 1005 tests/scripts/auto/scopes.zs:59
+RETURNFUNC; Func[int DataBag::StaticGetDouble(int)] Body End                    | 1006 tests/scripts/auto/scopes.zs:59
 SETV D2 0; Func[DataBag DataBag::DataBag()] Body Start                          | 1007 tests/scripts/auto/scopes.zs:64
 SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 1008 tests/scripts/auto/scopes.zs:64
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0002}                                         | 1009 tests/scripts/auto/scopes.zs:64
@@ -1043,11 +1043,11 @@ SETV D2 1                                                                       
 ZCLASS_WRITE CLASS_THISKEY 0                                                    | 1014 tests/scripts/auto/scopes.zs:66
 SETV D2 2                                                                       | 1015 tests/scripts/auto/scopes.zs:67
 ZCLASS_WRITE CLASS_THISKEY 0.0001                                               | 1016 tests/scripts/auto/scopes.zs:67
-REF_AUTORELEASE CLASS_THISKEY                                                   | 1017 tests/scripts/auto/scopes.zs:67
-REF_DEC -0.0001                                                                 | 1018 tests/scripts/auto/scopes.zs:67
-SETR D2 CLASS_THISKEY                                                           | 1019 tests/scripts/auto/scopes.zs:67
-POP CLASS_THISKEY                                                               | 1020 tests/scripts/auto/scopes.zs:67
-RETURNFUNC; Func[DataBag DataBag::DataBag()] Body End                           | 1021 tests/scripts/auto/scopes.zs:67
+REF_AUTORELEASE CLASS_THISKEY                                                   | 1017 tests/scripts/auto/scopes.zs:68
+REF_DEC -0.0001                                                                 | 1018 tests/scripts/auto/scopes.zs:68
+SETR D2 CLASS_THISKEY                                                           | 1019 tests/scripts/auto/scopes.zs:68
+POP CLASS_THISKEY                                                               | 1020 tests/scripts/auto/scopes.zs:68
+RETURNFUNC; Func[DataBag DataBag::DataBag()] Body End                           | 1021 tests/scripts/auto/scopes.zs:68
 REF_INC -0.0001; Func[void DataBag::dosomething()] Body Start                   | 1022 tests/scripts/auto/scopes.zs:70
 PUSHARGSV 0 0.0002                                                              | 1023 tests/scripts/auto/scopes.zs:70
 SETR D4 SP2                                                                     | 1024 tests/scripts/auto/scopes.zs:70
@@ -1068,9 +1068,9 @@ ZCLASS_READ CLASS_THISKEY 0.0001                                                
 PUSHR D2; UsrFunc[void AssertEqual(int, int)] Params End                        | 1039 tests/scripts/auto/scopes.zs:75
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 1040 tests/scripts/auto/scopes.zs:75
 POP D4                                                                          | 1041 tests/scripts/auto/scopes.zs:75
-POPARGS D5 0.0002                                                               | 1042 tests/scripts/auto/scopes.zs:75
-REF_DEC -0.0001                                                                 | 1043 tests/scripts/auto/scopes.zs:75
-RETURNFUNC; Func[void DataBag::dosomething()] Body End                          | 1044 tests/scripts/auto/scopes.zs:75
+POPARGS D5 0.0002                                                               | 1042 tests/scripts/auto/scopes.zs:76
+REF_DEC -0.0001                                                                 | 1043 tests/scripts/auto/scopes.zs:76
+RETURNFUNC; Func[void DataBag::dosomething()] Body End                          | 1044 tests/scripts/auto/scopes.zs:76
 REF_INC -0.0001; Func[int DataBag::sum(int, ...int[])] Body Start               | 1045 tests/scripts/auto/scopes.zs:78
 PUSHARGSV 0 0.0002                                                              | 1046 tests/scripts/auto/scopes.zs:78
 SETR D4 SP2                                                                     | 1047 tests/scripts/auto/scopes.zs:78
@@ -1112,10 +1112,10 @@ STORE D2 0                                                                      
 GOTO 1062; for() End                                                       | 1083 tests/scripts/auto/scopes.zs:81
 NOP                                                                             | 1084 tests/scripts/auto/scopes.zs:81
 LOAD D2 0.0001; return Start                                                    | 1085 tests/scripts/auto/scopes.zs:83
-REF_REMOVE 0.0002; return End                                                   | 1086 tests/scripts/auto/scopes.zs:83
-POPARGS D5 0.0004                                                               | 1087 tests/scripts/auto/scopes.zs:83
-REF_DEC -0.0001                                                                 | 1088 tests/scripts/auto/scopes.zs:83
-RETURNFUNC; Func[int DataBag::sum(int, ...int[])] Body End                      | 1089 tests/scripts/auto/scopes.zs:83
+REF_REMOVE 0.0002; return End                                                   | 1086 tests/scripts/auto/scopes.zs:84
+POPARGS D5 0.0004                                                               | 1087 tests/scripts/auto/scopes.zs:84
+REF_DEC -0.0001                                                                 | 1088 tests/scripts/auto/scopes.zs:84
+RETURNFUNC; Func[int DataBag::sum(int, ...int[])] Body End                      | 1089 tests/scripts/auto/scopes.zs:84
 SETV D2 0.1173; Func[CL CL::CL()] Body Start                                    | 1090 tests/scripts/auto/scopes.zs:96
 SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 1091 tests/scripts/auto/scopes.zs:96
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0002,0,0}                                     | 1092 tests/scripts/auto/scopes.zs:96
@@ -1192,12 +1192,12 @@ CALLFUNC 0.2980; UsrFunc[void Assert(CL)] Call                                  
 POP D4                                                                          | 1163 tests/scripts/auto/scopes.zs:109
 REF_REMOVE 0                                                                    | 1164 tests/scripts/auto/scopes.zs:97
 REF_REMOVE 0.0001                                                               | 1165 tests/scripts/auto/scopes.zs:97
-POPARGS D5 0.0002                                                               | 1166 tests/scripts/auto/scopes.zs:109
-REF_AUTORELEASE CLASS_THISKEY                                                   | 1167 tests/scripts/auto/scopes.zs:109
-REF_DEC -0.0001                                                                 | 1168 tests/scripts/auto/scopes.zs:109
-SETR D2 CLASS_THISKEY                                                           | 1169 tests/scripts/auto/scopes.zs:109
-POP CLASS_THISKEY                                                               | 1170 tests/scripts/auto/scopes.zs:109
-RETURNFUNC; Func[CL CL::CL()] Body End                                          | 1171 tests/scripts/auto/scopes.zs:109
+POPARGS D5 0.0002                                                               | 1166 tests/scripts/auto/scopes.zs:110
+REF_AUTORELEASE CLASS_THISKEY                                                   | 1167 tests/scripts/auto/scopes.zs:110
+REF_DEC -0.0001                                                                 | 1168 tests/scripts/auto/scopes.zs:110
+SETR D2 CLASS_THISKEY                                                           | 1169 tests/scripts/auto/scopes.zs:110
+POP CLASS_THISKEY                                                               | 1170 tests/scripts/auto/scopes.zs:110
+RETURNFUNC; Func[CL CL::CL()] Body End                                          | 1171 tests/scripts/auto/scopes.zs:110
 STARTDESTRUCTOR "CL"; Func[void ~CL::CL()] Body Start                           | 1172 tests/scripts/auto/scopes.zs:112
 PUSHV 0                                                                         | 1173 tests/scripts/auto/scopes.zs:112
 SETR D4 SP2                                                                     | 1174 tests/scripts/auto/scopes.zs:112
@@ -1208,8 +1208,8 @@ LOAD D2 0; UsrFunc[void Assert(int)] Params Start                               
 PUSHR D2; UsrFunc[void Assert(int)] Params End                                  | 1179 tests/scripts/auto/scopes.zs:115
 CALLFUNC 0.2919; UsrFunc[void Assert(int)] Call                                 | 1180 tests/scripts/auto/scopes.zs:115
 POP D4                                                                          | 1181 tests/scripts/auto/scopes.zs:115
-POP D5                                                                          | 1182 tests/scripts/auto/scopes.zs:115
-RETURNFUNC; Func[void ~CL::CL()] Body End                                       | 1183 tests/scripts/auto/scopes.zs:115
+POP D5                                                                          | 1182 tests/scripts/auto/scopes.zs:116
+RETURNFUNC; Func[void ~CL::CL()] Body End                                       | 1183 tests/scripts/auto/scopes.zs:116
 REF_INC -0.0001; Func[void CL::trace()] Body Start                              | 1184 tests/scripts/auto/scopes.zs:118
 SETR D4 SP2                                                                     | 1185 tests/scripts/auto/scopes.zs:118
 PUSHR D4                                                                        | 1186 tests/scripts/auto/scopes.zs:120
@@ -1222,13 +1222,13 @@ PUSHR GD10; UsrFunc[void AssertEqual(int, int)] Params Start                    
 PUSHV 2; UsrFunc[void AssertEqual(int, int)] Params End                         | 1193 tests/scripts/auto/scopes.zs:121
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 1194 tests/scripts/auto/scopes.zs:121
 POP D4                                                                          | 1195 tests/scripts/auto/scopes.zs:121
-REF_DEC -0.0001                                                                 | 1196 tests/scripts/auto/scopes.zs:121
-RETURNFUNC; Func[void CL::trace()] Body End                                     | 1197 tests/scripts/auto/scopes.zs:121
+REF_DEC -0.0001                                                                 | 1196 tests/scripts/auto/scopes.zs:122
+RETURNFUNC; Func[void CL::trace()] Body End                                     | 1197 tests/scripts/auto/scopes.zs:122
 REF_INC -0.0001; Func[int CL::getVar()] Body Start                              | 1198 tests/scripts/auto/scopes.zs:124
 SETR D4 SP2                                                                     | 1199 tests/scripts/auto/scopes.zs:124
 ZCLASS_READ CLASS_THISKEY 0; return Start                                       | 1200 tests/scripts/auto/scopes.zs:126
-REF_DEC -0.0001; return End                                                     | 1201 tests/scripts/auto/scopes.zs:126
-RETURNFUNC; Func[int CL::getVar()] Body End                                     | 1202 tests/scripts/auto/scopes.zs:126
+REF_DEC -0.0001; return End                                                     | 1201 tests/scripts/auto/scopes.zs:127
+RETURNFUNC; Func[int CL::getVar()] Body End                                     | 1202 tests/scripts/auto/scopes.zs:127
 SETV D2 0; Func[Deleg Deleg::Deleg()] Body Start                                | 1203 tests/scripts/auto/scopes.zs:135
 SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 1204 tests/scripts/auto/scopes.zs:135
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}                                         | 1205 tests/scripts/auto/scopes.zs:135
@@ -1242,11 +1242,11 @@ SETR CLASS_THISKEY2 CLASS_THISKEY                                               
 CALLFUNC 0.1240; ClassFunc[Deleg Deleg::Deleg(int)] Constructor Inheritance Call | 1213 tests/scripts/auto/scopes.zs:137
 POP D4                                                                          | 1214 tests/scripts/auto/scopes.zs:137
 POP CLASS_THISKEY                                                               | 1215 tests/scripts/auto/scopes.zs:137
-REF_AUTORELEASE CLASS_THISKEY                                                   | 1216 tests/scripts/auto/scopes.zs:137
-REF_DEC -0.0001                                                                 | 1217 tests/scripts/auto/scopes.zs:137
-SETR D2 CLASS_THISKEY                                                           | 1218 tests/scripts/auto/scopes.zs:137
-POP CLASS_THISKEY                                                               | 1219 tests/scripts/auto/scopes.zs:137
-RETURNFUNC; Func[Deleg Deleg::Deleg()] Body End                                 | 1220 tests/scripts/auto/scopes.zs:137
+REF_AUTORELEASE CLASS_THISKEY                                                   | 1216 tests/scripts/auto/scopes.zs:138
+REF_DEC -0.0001                                                                 | 1217 tests/scripts/auto/scopes.zs:138
+SETR D2 CLASS_THISKEY                                                           | 1218 tests/scripts/auto/scopes.zs:138
+POP CLASS_THISKEY                                                               | 1219 tests/scripts/auto/scopes.zs:138
+RETURNFUNC; Func[Deleg Deleg::Deleg()] Body End                                 | 1220 tests/scripts/auto/scopes.zs:138
 SETV D2 0; Func[Deleg Deleg::Deleg(int)] Body Start                             | 1221 tests/scripts/auto/scopes.zs:140
 SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 1222 tests/scripts/auto/scopes.zs:140
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}                                         | 1223 tests/scripts/auto/scopes.zs:140
@@ -1259,12 +1259,12 @@ SETR D2 CLASS_THISKEY                                                           
 SETR D3 D2                                                                      | 1230 tests/scripts/auto/scopes.zs:142
 POP D2                                                                          | 1231 tests/scripts/auto/scopes.zs:142
 ZCLASS_WRITE D3 0                                                               | 1232 tests/scripts/auto/scopes.zs:142
-POP D5                                                                          | 1233 tests/scripts/auto/scopes.zs:142
-REF_AUTORELEASE CLASS_THISKEY                                                   | 1234 tests/scripts/auto/scopes.zs:142
-REF_DEC -0.0001                                                                 | 1235 tests/scripts/auto/scopes.zs:142
-SETR D2 CLASS_THISKEY                                                           | 1236 tests/scripts/auto/scopes.zs:142
-POP CLASS_THISKEY                                                               | 1237 tests/scripts/auto/scopes.zs:142
-RETURNFUNC; Func[Deleg Deleg::Deleg(int)] Body End                              | 1238 tests/scripts/auto/scopes.zs:142
+POP D5                                                                          | 1233 tests/scripts/auto/scopes.zs:143
+REF_AUTORELEASE CLASS_THISKEY                                                   | 1234 tests/scripts/auto/scopes.zs:143
+REF_DEC -0.0001                                                                 | 1235 tests/scripts/auto/scopes.zs:143
+SETR D2 CLASS_THISKEY                                                           | 1236 tests/scripts/auto/scopes.zs:143
+POP CLASS_THISKEY                                                               | 1237 tests/scripts/auto/scopes.zs:143
+RETURNFUNC; Func[Deleg Deleg::Deleg(int)] Body End                              | 1238 tests/scripts/auto/scopes.zs:143
 REF_INC -0.0001; Func[Deleg Deleg::Deleg(int)] Body Start                       | 1239 tests/scripts/auto/scopes.zs:140
 SETR D4 SP2                                                                     | 1240 tests/scripts/auto/scopes.zs:140
 PUSHR CLASS_THISKEY2                                                            | 1241 tests/scripts/auto/scopes.zs:140
@@ -1274,31 +1274,31 @@ SETR D2 CLASS_THISKEY                                                           
 SETR D3 D2                                                                      | 1245 tests/scripts/auto/scopes.zs:142
 POP D2                                                                          | 1246 tests/scripts/auto/scopes.zs:142
 ZCLASS_WRITE D3 0                                                               | 1247 tests/scripts/auto/scopes.zs:142
-POP D5                                                                          | 1248 tests/scripts/auto/scopes.zs:142
-REF_AUTORELEASE CLASS_THISKEY                                                   | 1249 tests/scripts/auto/scopes.zs:142
-REF_DEC -0.0001                                                                 | 1250 tests/scripts/auto/scopes.zs:142
-SETR D2 CLASS_THISKEY                                                           | 1251 tests/scripts/auto/scopes.zs:142
-POP CLASS_THISKEY                                                               | 1252 tests/scripts/auto/scopes.zs:142
-RETURNFUNC; Func[Deleg Deleg::Deleg(int)] Body End                              | 1253 tests/scripts/auto/scopes.zs:142
+POP D5                                                                          | 1248 tests/scripts/auto/scopes.zs:143
+REF_AUTORELEASE CLASS_THISKEY                                                   | 1249 tests/scripts/auto/scopes.zs:143
+REF_DEC -0.0001                                                                 | 1250 tests/scripts/auto/scopes.zs:143
+SETR D2 CLASS_THISKEY                                                           | 1251 tests/scripts/auto/scopes.zs:143
+POP CLASS_THISKEY                                                               | 1252 tests/scripts/auto/scopes.zs:143
+RETURNFUNC; Func[Deleg Deleg::Deleg(int)] Body End                              | 1253 tests/scripts/auto/scopes.zs:143
 SETR D4 SP2; Func[void trace()] Body Start                                      | 1254 tests/scripts/auto/scopes.zs:146
 PUSHR D4                                                                        | 1255 tests/scripts/auto/scopes.zs:148
 PUSHR GD11; UsrFunc[void AssertEqual(int, int)] Params Start                    | 1256 tests/scripts/auto/scopes.zs:148
 PUSHV 9; UsrFunc[void AssertEqual(int, int)] Params End                         | 1257 tests/scripts/auto/scopes.zs:148
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 1258 tests/scripts/auto/scopes.zs:148
 POP D4                                                                          | 1259 tests/scripts/auto/scopes.zs:148
-RETURNFUNC; Func[void trace()] Body End                                         | 1260 tests/scripts/auto/scopes.zs:148
+RETURNFUNC; Func[void trace()] Body End                                         | 1260 tests/scripts/auto/scopes.zs:149
 SETR D4 SP2; Func[void using_namespace_statement()] Body Start                  | 1261 tests/scripts/auto/scopes.zs:164
 PUSHR D4                                                                        | 1262 tests/scripts/auto/scopes.zs:167
 PUSHR GD11; UsrFunc[void AssertEqual(int, int)] Params Start                    | 1263 tests/scripts/auto/scopes.zs:167
 PUSHV 9; UsrFunc[void AssertEqual(int, int)] Params End                         | 1264 tests/scripts/auto/scopes.zs:167
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 1265 tests/scripts/auto/scopes.zs:167
 POP D4                                                                          | 1266 tests/scripts/auto/scopes.zs:167
-RETURNFUNC; Func[void using_namespace_statement()] Body End                     | 1267 tests/scripts/auto/scopes.zs:167
+RETURNFUNC; Func[void using_namespace_statement()] Body End                     | 1267 tests/scripts/auto/scopes.zs:168
 PUSHV 0; Func[void has_constant()] Body Start                                   | 1268 tests/scripts/auto/scopes.zs:170
 SETR D4 SP2                                                                     | 1269 tests/scripts/auto/scopes.zs:170
 TRACEV 1; InlineFunc[void Trace(untyped)] Params AND InlineFunc[void Trace(untyped)] Body | 1270 tests/scripts/auto/scopes.zs:173
-POP D5                                                                          | 1271 tests/scripts/auto/scopes.zs:173
-RETURNFUNC; Func[void has_constant()] Body End                                  | 1272 tests/scripts/auto/scopes.zs:173
+POP D5                                                                          | 1271 tests/scripts/auto/scopes.zs:174
+RETURNFUNC; Func[void has_constant()] Body End                                  | 1272 tests/scripts/auto/scopes.zs:174
 PUSHV 0; Func[void template_fn(int, int)] Body Start                            | 1273 tests/scripts/auto/scopes.zs:176
 SETR D4 SP2                                                                     | 1274 tests/scripts/auto/scopes.zs:176
 LOAD D2 0.0002; InlineFunc[void Trace(untyped)] Params                          | 1275 tests/scripts/auto/scopes.zs:178
@@ -1324,8 +1324,8 @@ STORE_OBJECT D2 0                                                               
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 1295 tests/scripts/auto/scopes.zs:181
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1296 tests/scripts/auto/scopes.zs:181
 REF_REMOVE 0                                                                    | 1297 tests/scripts/auto/scopes.zs:177
-POPARGS D5 0.0003                                                               | 1298 tests/scripts/auto/scopes.zs:181
-RETURNFUNC; Func[void template_fn(int, int)] Body End                           | 1299 tests/scripts/auto/scopes.zs:181
+POPARGS D5 0.0003                                                               | 1298 tests/scripts/auto/scopes.zs:182
+RETURNFUNC; Func[void template_fn(int, int)] Body End                           | 1299 tests/scripts/auto/scopes.zs:182
 PUSHV 0; Func[void template_fn(char32[], int)] Body Start                       | 1300 tests/scripts/auto/scopes.zs:176
 SETR D4 SP2                                                                     | 1301 tests/scripts/auto/scopes.zs:176
 MARK_TYPE_STACK 0.0009 0.0002                                                   | 1302 tests/scripts/auto/scopes.zs:176
@@ -1354,9 +1354,9 @@ STORE_OBJECT D2 0                                                               
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 1325 tests/scripts/auto/scopes.zs:181
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1326 tests/scripts/auto/scopes.zs:181
 REF_REMOVE 0                                                                    | 1327 tests/scripts/auto/scopes.zs:177
-REF_REMOVE 0.0002                                                               | 1328 tests/scripts/auto/scopes.zs:181
-POPARGS D5 0.0003                                                               | 1329 tests/scripts/auto/scopes.zs:181
-RETURNFUNC; Func[void template_fn(char32[], int)] Body End                      | 1330 tests/scripts/auto/scopes.zs:181
+REF_REMOVE 0.0002                                                               | 1328 tests/scripts/auto/scopes.zs:182
+POPARGS D5 0.0003                                                               | 1329 tests/scripts/auto/scopes.zs:182
+RETURNFUNC; Func[void template_fn(char32[], int)] Body End                      | 1330 tests/scripts/auto/scopes.zs:182
 SETR D4 SP2; Func[void trace_all(int, ...int[])] Body Start                     | 1331 tests/scripts/auto/scopes.zs:184
 MARK_TYPE_STACK 0.0009 0                                                        | 1332 tests/scripts/auto/scopes.zs:184
 REF_INC 0                                                                       | 1333 tests/scripts/auto/scopes.zs:184
@@ -1364,36 +1364,36 @@ LOAD D2 0.0001; InlineFunc[void Trace(untyped)] Params                          
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1335 tests/scripts/auto/scopes.zs:186
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 1336 tests/scripts/auto/scopes.zs:187
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1337 tests/scripts/auto/scopes.zs:187
-REF_REMOVE 0                                                                    | 1338 tests/scripts/auto/scopes.zs:187
-POPARGS D5 0.0002                                                               | 1339 tests/scripts/auto/scopes.zs:187
-RETURNFUNC; Func[void trace_all(int, ...int[])] Body End                        | 1340 tests/scripts/auto/scopes.zs:187
+REF_REMOVE 0                                                                    | 1338 tests/scripts/auto/scopes.zs:188
+POPARGS D5 0.0002                                                               | 1339 tests/scripts/auto/scopes.zs:188
+RETURNFUNC; Func[void trace_all(int, ...int[])] Body End                        | 1340 tests/scripts/auto/scopes.zs:188
 SETR D4 SP2; Func[void trace_all_2(...int[])] Body Start                        | 1341 tests/scripts/auto/scopes.zs:190
 MARK_TYPE_STACK 0.0009 0                                                        | 1342 tests/scripts/auto/scopes.zs:190
 REF_INC 0                                                                       | 1343 tests/scripts/auto/scopes.zs:190
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 1344 tests/scripts/auto/scopes.zs:192
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1345 tests/scripts/auto/scopes.zs:192
-REF_REMOVE 0                                                                    | 1346 tests/scripts/auto/scopes.zs:192
-POP D5                                                                          | 1347 tests/scripts/auto/scopes.zs:192
-RETURNFUNC; Func[void trace_all_2(...int[])] Body End                           | 1348 tests/scripts/auto/scopes.zs:192
+REF_REMOVE 0                                                                    | 1346 tests/scripts/auto/scopes.zs:193
+POP D5                                                                          | 1347 tests/scripts/auto/scopes.zs:193
+RETURNFUNC; Func[void trace_all_2(...int[])] Body End                           | 1348 tests/scripts/auto/scopes.zs:193
 SETR D4 SP2; Func[void num_fn(long)] Body Start                                 | 1349 tests/scripts/auto/scopes.zs:195
 LOAD D2 0; InlineFunc[void Trace(long)] Params                                  | 1350 tests/scripts/auto/scopes.zs:197
 TRACELR D2; InlineFunc[void Trace(long)] Body                                   | 1351 tests/scripts/auto/scopes.zs:197
-POP D5                                                                          | 1352 tests/scripts/auto/scopes.zs:197
-RETURNFUNC; Func[void num_fn(long)] Body End                                    | 1353 tests/scripts/auto/scopes.zs:197
+POP D5                                                                          | 1352 tests/scripts/auto/scopes.zs:198
+RETURNFUNC; Func[void num_fn(long)] Body End                                    | 1353 tests/scripts/auto/scopes.zs:198
 SETR D4 SP2; Func[void num_fn(int)] Body Start                                  | 1354 tests/scripts/auto/scopes.zs:200
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 1355 tests/scripts/auto/scopes.zs:202
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1356 tests/scripts/auto/scopes.zs:202
-POP D5                                                                          | 1357 tests/scripts/auto/scopes.zs:202
-RETURNFUNC; Func[void num_fn(int)] Body End                                     | 1358 tests/scripts/auto/scopes.zs:202
+POP D5                                                                          | 1357 tests/scripts/auto/scopes.zs:203
+RETURNFUNC; Func[void num_fn(int)] Body End                                     | 1358 tests/scripts/auto/scopes.zs:203
 SETR D4 SP2; Func[void long_fn(long)] Body Start                                | 1359 tests/scripts/auto/scopes.zs:205
 LOAD D2 0; InlineFunc[void Trace(long)] Params                                  | 1360 tests/scripts/auto/scopes.zs:207
 TRACELR D2; InlineFunc[void Trace(long)] Body                                   | 1361 tests/scripts/auto/scopes.zs:207
-POP D5                                                                          | 1362 tests/scripts/auto/scopes.zs:207
-RETURNFUNC; Func[void long_fn(long)] Body End                                   | 1363 tests/scripts/auto/scopes.zs:207
+POP D5                                                                          | 1362 tests/scripts/auto/scopes.zs:208
+RETURNFUNC; Func[void long_fn(long)] Body End                                   | 1363 tests/scripts/auto/scopes.zs:208
 SETR D4 SP2; Func[Enum enum_fn(const Enum)] Body Start                          | 1364 tests/scripts/auto/scopes.zs:215
 LOAD D2 0; return Start                                                         | 1365 tests/scripts/auto/scopes.zs:217
-POP D5; return End                                                              | 1366 tests/scripts/auto/scopes.zs:217
-RETURNFUNC; Func[Enum enum_fn(const Enum)] Body End                             | 1367 tests/scripts/auto/scopes.zs:217
+POP D5; return End                                                              | 1366 tests/scripts/auto/scopes.zs:218
+RETURNFUNC; Func[Enum enum_fn(const Enum)] Body End                             | 1367 tests/scripts/auto/scopes.zs:218
 PUSHV 0; Func[void loop_fn()] Body Start                                        | 1368 tests/scripts/auto/scopes.zs:220
 SETR D4 SP2                                                                     | 1369 tests/scripts/auto/scopes.zs:220
 STOREV 0 0; for() setup                                                    | 1370 tests/scripts/auto/scopes.zs:222
@@ -1412,8 +1412,8 @@ NOP                                                                             
 STOREV 1 0; if(x=true) [Opt:AlwaysOn]                                       | 1383 tests/scripts/auto/scopes.zs:225
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 1384 tests/scripts/auto/scopes.zs:226
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1385 tests/scripts/auto/scopes.zs:226
-POP D5                                                                          | 1386 tests/scripts/auto/scopes.zs:233
-RETURNFUNC; Func[void loop_fn()] Body End                                       | 1387 tests/scripts/auto/scopes.zs:233
+POP D5                                                                          | 1386 tests/scripts/auto/scopes.zs:234
+RETURNFUNC; Func[void loop_fn()] Body End                                       | 1387 tests/scripts/auto/scopes.zs:234
 PUSHARGSV 0 0.0002; Func[void do_fn()] Body Start                               | 1388 tests/scripts/auto/scopes.zs:236
 SETR D4 SP2                                                                     | 1389 tests/scripts/auto/scopes.zs:236
 STOREV 0 0.0001                                                                 | 1390 tests/scripts/auto/scopes.zs:238
@@ -1431,8 +1431,8 @@ COMPAREV D2 0                                                                   
 GOTOCMP 1392 !=; Test 'while'                                                   | 1402 tests/scripts/auto/scopes.zs:239
 NOP                                                                             | 1403 tests/scripts/auto/scopes.zs:239
 NOP                                                                             | 1404 tests/scripts/auto/scopes.zs:239
-POPARGS D5 0.0002                                                               | 1405 tests/scripts/auto/scopes.zs:243
-RETURNFUNC; Func[void do_fn()] Body End                                         | 1406 tests/scripts/auto/scopes.zs:243
+POPARGS D5 0.0002                                                               | 1405 tests/scripts/auto/scopes.zs:244
+RETURNFUNC; Func[void do_fn()] Body End                                         | 1406 tests/scripts/auto/scopes.zs:244
 PUSHARGSV 0 0.0005; Func[void range_loop_fn()] Body Start                       | 1407 tests/scripts/auto/scopes.zs:246
 SETR D4 SP2                                                                     | 1408 tests/scripts/auto/scopes.zs:246
 ALLOCATEMEMV D2 3 0                                                             | 1409 tests/scripts/auto/scopes.zs:248
@@ -1474,21 +1474,21 @@ LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               
 TRACER D2; InlineFunc[void Trace(untyped)] Body AND for(each) Else End       | 1445 tests/scripts/auto/scopes.zs:259
 REF_REMOVE 0.0002                                                               | 1446 tests/scripts/auto/scopes.zs:249
 REF_REMOVE 0.0004                                                               | 1447 tests/scripts/auto/scopes.zs:247
-POPARGS D5 0.0005                                                               | 1448 tests/scripts/auto/scopes.zs:260
-RETURNFUNC; Func[void range_loop_fn()] Body End                                 | 1449 tests/scripts/auto/scopes.zs:260
+POPARGS D5 0.0005                                                               | 1448 tests/scripts/auto/scopes.zs:261
+RETURNFUNC; Func[void range_loop_fn()] Body End                                 | 1449 tests/scripts/auto/scopes.zs:261
 SETR D4 SP2; Func[int DebugAdd(int)] Body Start                                 | 1450 tests/scripts/auto/scopes.zs:263
 LOAD D2 0; return Start                                                         | 1451 tests/scripts/auto/scopes.zs:265
 ADDV D2 10                                                                      | 1452 tests/scripts/auto/scopes.zs:265
-POP D5; return End                                                              | 1453 tests/scripts/auto/scopes.zs:265
-RETURNFUNC; Func[int DebugAdd(int)] Body End                                    | 1454 tests/scripts/auto/scopes.zs:265
+POP D5; return End                                                              | 1453 tests/scripts/auto/scopes.zs:266
+RETURNFUNC; Func[int DebugAdd(int)] Body End                                    | 1454 tests/scripts/auto/scopes.zs:266
 SETR D4 SP2; Func[int DebugAdd(int, int)] Body Start                            | 1455 tests/scripts/auto/scopes.zs:268
 LOAD D2 0.0001; return Start                                                    | 1456 tests/scripts/auto/scopes.zs:270
 PUSHR D2                                                                        | 1457 tests/scripts/auto/scopes.zs:270
 LOAD D2 0                                                                       | 1458 tests/scripts/auto/scopes.zs:270
 POP D3                                                                          | 1459 tests/scripts/auto/scopes.zs:270
 ADDR D2 D3                                                                      | 1460 tests/scripts/auto/scopes.zs:270
-POPARGS D5 0.0002; return End                                                   | 1461 tests/scripts/auto/scopes.zs:270
-RETURNFUNC; Func[int DebugAdd(int, int)] Body End                               | 1462 tests/scripts/auto/scopes.zs:270
+POPARGS D5 0.0002; return End                                                   | 1461 tests/scripts/auto/scopes.zs:271
+RETURNFUNC; Func[int DebugAdd(int, int)] Body End                               | 1462 tests/scripts/auto/scopes.zs:271
 SETR D4 SP2; Func[int DebugAdd(int, long)] Body Start                           | 1463 tests/scripts/auto/scopes.zs:273
 LOAD D2 0.0001; return Start                                                    | 1464 tests/scripts/auto/scopes.zs:275
 PUSHR D2                                                                        | 1465 tests/scripts/auto/scopes.zs:275
@@ -1496,8 +1496,8 @@ LOAD D2 0                                                                       
 POP D3                                                                          | 1467 tests/scripts/auto/scopes.zs:275
 ADDR D2 D3                                                                      | 1468 tests/scripts/auto/scopes.zs:275
 ADDV D2 0.0100                                                                  | 1469 tests/scripts/auto/scopes.zs:275
-POPARGS D5 0.0002; return End                                                   | 1470 tests/scripts/auto/scopes.zs:275
-RETURNFUNC; Func[int DebugAdd(int, long)] Body End                              | 1471 tests/scripts/auto/scopes.zs:275
+POPARGS D5 0.0002; return End                                                   | 1470 tests/scripts/auto/scopes.zs:276
+RETURNFUNC; Func[int DebugAdd(int, long)] Body End                              | 1471 tests/scripts/auto/scopes.zs:276
 SETR D4 SP2; Func[int DebugAdd(long, int)] Body Start                           | 1472 tests/scripts/auto/scopes.zs:278
 LOAD D2 0.0001; return Start                                                    | 1473 tests/scripts/auto/scopes.zs:280
 PUSHR D2                                                                        | 1474 tests/scripts/auto/scopes.zs:280
@@ -1505,16 +1505,16 @@ LOAD D2 0                                                                       
 POP D3                                                                          | 1476 tests/scripts/auto/scopes.zs:280
 ADDR D2 D3                                                                      | 1477 tests/scripts/auto/scopes.zs:280
 ADDV D2 0.0200                                                                  | 1478 tests/scripts/auto/scopes.zs:280
-POPARGS D5 0.0002; return End                                                   | 1479 tests/scripts/auto/scopes.zs:280
-RETURNFUNC; Func[int DebugAdd(long, int)] Body End                              | 1480 tests/scripts/auto/scopes.zs:280
+POPARGS D5 0.0002; return End                                                   | 1479 tests/scripts/auto/scopes.zs:281
+RETURNFUNC; Func[int DebugAdd(long, int)] Body End                              | 1480 tests/scripts/auto/scopes.zs:281
 SETR D4 SP2; Func[void DebugPrintCL(const CL)] Body Start                       | 1481 tests/scripts/auto/scopes.zs:283
 MARK_TYPE_STACK 0.0008 0                                                        | 1482 tests/scripts/auto/scopes.zs:283
 REF_INC 0                                                                       | 1483 tests/scripts/auto/scopes.zs:283
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 1484 tests/scripts/auto/scopes.zs:285
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 1485 tests/scripts/auto/scopes.zs:285
-REF_REMOVE 0                                                                    | 1486 tests/scripts/auto/scopes.zs:285
-POP D5                                                                          | 1487 tests/scripts/auto/scopes.zs:285
-RETURNFUNC; Func[void DebugPrintCL(const CL)] Body End                          | 1488 tests/scripts/auto/scopes.zs:285
+REF_REMOVE 0                                                                    | 1486 tests/scripts/auto/scopes.zs:286
+POP D5                                                                          | 1487 tests/scripts/auto/scopes.zs:286
+RETURNFUNC; Func[void DebugPrintCL(const CL)] Body End                          | 1488 tests/scripts/auto/scopes.zs:286
 PUSHARGSV 0 0.0008; Func[void DebugArrays()] Body Start                         | 1489 tests/scripts/auto/scopes.zs:288
 SETR D4 SP2                                                                     | 1490 tests/scripts/auto/scopes.zs:288
 PUSHV 32; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start              | 1491 tests/scripts/auto/scopes.zs:290
@@ -1602,8 +1602,8 @@ REF_REMOVE 0.0002                                                               
 REF_REMOVE 0.0001                                                               | 1573 tests/scripts/auto/scopes.zs:289
 REF_REMOVE 0                                                                    | 1574 tests/scripts/auto/scopes.zs:289
 REF_REMOVE 0.0007                                                               | 1575 tests/scripts/auto/scopes.zs:289
-POPARGS D5 0.0008                                                               | 1576 tests/scripts/auto/scopes.zs:304
-RETURNFUNC; Func[void DebugArrays()] Body End                                   | 1577 tests/scripts/auto/scopes.zs:304
+POPARGS D5 0.0008                                                               | 1576 tests/scripts/auto/scopes.zs:305
+RETURNFUNC; Func[void DebugArrays()] Body End                                   | 1577 tests/scripts/auto/scopes.zs:305
 PUSHARGSV 0 0.0008; Func[void DebugInternalObjects()] Body Start                | 1578 tests/scripts/auto/scopes.zs:307
 SETR D4 SP2                                                                     | 1579 tests/scripts/auto/scopes.zs:307
 SETV D2 1; InlineFunc[ffc screendata::LoadFFC(int)] Params                      | 1580 tests/scripts/auto/scopes.zs:309
@@ -1714,8 +1714,8 @@ REF_REMOVE 0.0004                                                               
 REF_REMOVE 0.0001                                                               | 1685 tests/scripts/auto/scopes.zs:308
 REF_REMOVE 0.0002                                                               | 1686 tests/scripts/auto/scopes.zs:308
 REF_REMOVE 0                                                                    | 1687 tests/scripts/auto/scopes.zs:308
-POPARGS D5 0.0008                                                               | 1688 tests/scripts/auto/scopes.zs:327
-RETURNFUNC; Func[void DebugInternalObjects()] Body End                          | 1689 tests/scripts/auto/scopes.zs:327
+POPARGS D5 0.0008                                                               | 1688 tests/scripts/auto/scopes.zs:328
+RETURNFUNC; Func[void DebugInternalObjects()] Body End                          | 1689 tests/scripts/auto/scopes.zs:328
 PUSHARGSV 0 0.0002; Func[int DebugFrames1(int, int)] Body Start                 | 1690 tests/scripts/auto/scopes.zs:330
 SETR D4 SP2                                                                     | 1691 tests/scripts/auto/scopes.zs:330
 LOAD D2 0.0003                                                                  | 1692 tests/scripts/auto/scopes.zs:332
@@ -1739,8 +1739,8 @@ PUSHR D2                                                                        
 LOAD D2 0                                                                       | 1710 tests/scripts/auto/scopes.zs:334
 POP D3                                                                          | 1711 tests/scripts/auto/scopes.zs:334
 ADDR D2 D3                                                                      | 1712 tests/scripts/auto/scopes.zs:334
-POPARGS D5 0.0004; return End                                                   | 1713 tests/scripts/auto/scopes.zs:334
-RETURNFUNC; Func[int DebugFrames1(int, int)] Body End                           | 1714 tests/scripts/auto/scopes.zs:334
+POPARGS D5 0.0004; return End                                                   | 1713 tests/scripts/auto/scopes.zs:335
+RETURNFUNC; Func[int DebugFrames1(int, int)] Body End                           | 1714 tests/scripts/auto/scopes.zs:335
 PUSHV 0; Func[int DebugFrames2(int, int)] Body Start                            | 1715 tests/scripts/auto/scopes.zs:337
 SETR D4 SP2                                                                     | 1716 tests/scripts/auto/scopes.zs:337
 LOAD D2 0.0002                                                                  | 1717 tests/scripts/auto/scopes.zs:339
@@ -1750,20 +1750,20 @@ POP D3                                                                          
 MULTR D2 D3                                                                     | 1721 tests/scripts/auto/scopes.zs:339
 STORE D2 0                                                                      | 1722 tests/scripts/auto/scopes.zs:339
 LOAD D2 0; return Start                                                         | 1723 tests/scripts/auto/scopes.zs:340
-POPARGS D5 0.0003; return End                                                   | 1724 tests/scripts/auto/scopes.zs:340
-RETURNFUNC; Func[int DebugFrames2(int, int)] Body End                           | 1725 tests/scripts/auto/scopes.zs:340
+POPARGS D5 0.0003; return End                                                   | 1724 tests/scripts/auto/scopes.zs:341
+RETURNFUNC; Func[int DebugFrames2(int, int)] Body End                           | 1725 tests/scripts/auto/scopes.zs:341
 SETR D4 SP2; Func[void DebugFunctionCallsWaitframe1()] Body Start               | 1726 tests/scripts/auto/scopes.zs:343
 PUSHR D4                                                                        | 1727 tests/scripts/auto/scopes.zs:345
 CALLFUNC 0.1732; UsrFunc[void DebugFunctionCallsWaitframe2()] Call              | 1728 tests/scripts/auto/scopes.zs:345
 POP D4                                                                          | 1729 tests/scripts/auto/scopes.zs:345
-RETURNFUNC; Func[void DebugFunctionCallsWaitframe1()] Body End                  | 1730 tests/scripts/auto/scopes.zs:345
+RETURNFUNC; Func[void DebugFunctionCallsWaitframe1()] Body End                  | 1730 tests/scripts/auto/scopes.zs:346
 SETR D4 SP2; Func[void DebugFunctionCallsWaitframe2()] Body Start               | 1731 tests/scripts/auto/scopes.zs:348
 WAITFRAME; InlineFunc[void Waitframe()] Body                                    | 1732 tests/scripts/auto/scopes.zs:350
 PUSHR D4                                                                        | 1733 tests/scripts/auto/scopes.zs:351
 PUSHV 1; UsrFunc[void Assert(bool)] Params                                      | 1734 tests/scripts/auto/scopes.zs:351
 CALLFUNC 0.2908; UsrFunc[void Assert(bool)] Call                                | 1735 tests/scripts/auto/scopes.zs:351
 POP D4                                                                          | 1736 tests/scripts/auto/scopes.zs:351
-RETURNFUNC; Func[void DebugFunctionCallsWaitframe2()] Body End                  | 1737 tests/scripts/auto/scopes.zs:351
+RETURNFUNC; Func[void DebugFunctionCallsWaitframe2()] Body End                  | 1737 tests/scripts/auto/scopes.zs:352
 SETR D4 SP2; Func[void DebugFunctionInfiniteLoop(bool)] Body Start              | 1738 tests/scripts/auto/scopes.zs:354
 NOP; while() Test                                                            | 1739 tests/scripts/auto/scopes.zs:356
 LOAD D2 0                                                                       | 1740 tests/scripts/auto/scopes.zs:356
@@ -1775,8 +1775,8 @@ CALLFUNC 0.2908; UsrFunc[void Assert(bool)] Call                                
 POP D4; while() Body End                                                     | 1746 tests/scripts/auto/scopes.zs:358
 GOTO 1740; while() End                                                       | 1747 tests/scripts/auto/scopes.zs:356
 NOP                                                                             | 1748 tests/scripts/auto/scopes.zs:356
-POP D5                                                                          | 1749 tests/scripts/auto/scopes.zs:359
-RETURNFUNC; Func[void DebugFunctionInfiniteLoop(bool)] Body End                 | 1750 tests/scripts/auto/scopes.zs:359
+POP D5                                                                          | 1749 tests/scripts/auto/scopes.zs:360
+RETURNFUNC; Func[void DebugFunctionInfiniteLoop(bool)] Body End                 | 1750 tests/scripts/auto/scopes.zs:360
 SETV D2 0; Func[DebugClassDefaultCtor DebugClassDefaultCtor::DebugClassDefaultCtor()] Body Start | 1751 tests/scripts/auto/scopes.zs:362
 SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 1752 tests/scripts/auto/scopes.zs:362
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}                                         | 1753 tests/scripts/auto/scopes.zs:362
@@ -1824,8 +1824,8 @@ CALLFUNC 0.2919; UsrFunc[void Assert(int)] Call                                 
 POP D4                                                                          | 1795 tests/scripts/auto/scopes.zs:375
 REF_REMOVE 0                                                                    | 1796 tests/scripts/auto/scopes.zs:368
 REF_REMOVE 0.0001                                                               | 1797 tests/scripts/auto/scopes.zs:368
-POPARGS D5 0.0002                                                               | 1798 tests/scripts/auto/scopes.zs:375
-RETURNFUNC; Func[void DebugFunctionDefaultCtor1()] Body End                     | 1799 tests/scripts/auto/scopes.zs:375
+POPARGS D5 0.0002                                                               | 1798 tests/scripts/auto/scopes.zs:376
+RETURNFUNC; Func[void DebugFunctionDefaultCtor1()] Body End                     | 1799 tests/scripts/auto/scopes.zs:376
 SETR D4 SP2; Func[void DebugFunctionDefaultCtor2(untyped[])] Body Start         | 1800 tests/scripts/auto/scopes.zs:378
 MARK_TYPE_STACK 0.0009 0                                                        | 1801 tests/scripts/auto/scopes.zs:378
 REF_INC 0                                                                       | 1802 tests/scripts/auto/scopes.zs:378
@@ -1838,9 +1838,9 @@ ZCLASS_READ D2 0                                                                
 PUSHR D2; UsrFunc[void Assert(int)] Params End                                  | 1809 tests/scripts/auto/scopes.zs:380
 CALLFUNC 0.2919; UsrFunc[void Assert(int)] Call                                 | 1810 tests/scripts/auto/scopes.zs:380
 POP D4                                                                          | 1811 tests/scripts/auto/scopes.zs:380
-REF_REMOVE 0                                                                    | 1812 tests/scripts/auto/scopes.zs:380
-POP D5                                                                          | 1813 tests/scripts/auto/scopes.zs:380
-RETURNFUNC; Func[void DebugFunctionDefaultCtor2(untyped[])] Body End            | 1814 tests/scripts/auto/scopes.zs:380
+REF_REMOVE 0                                                                    | 1812 tests/scripts/auto/scopes.zs:381
+POP D5                                                                          | 1813 tests/scripts/auto/scopes.zs:381
+RETURNFUNC; Func[void DebugFunctionDefaultCtor2(untyped[])] Body End            | 1814 tests/scripts/auto/scopes.zs:381
 PUSHARGSV 0 0.0002; Func[int DebugFunctionVarargs(int, ...int[])] Body Start    | 1815 tests/scripts/auto/scopes.zs:383
 SETR D4 SP2                                                                     | 1816 tests/scripts/auto/scopes.zs:383
 MARK_TYPE_STACK 0.0009 0.0002                                                   | 1817 tests/scripts/auto/scopes.zs:383
@@ -1873,9 +1873,9 @@ STORE D2 0                                                                      
 GOTO 1823; for() End                                                        | 1844 tests/scripts/auto/scopes.zs:386
 NOP                                                                             | 1845 tests/scripts/auto/scopes.zs:386
 LOAD D2 0.0001; return Start                                                    | 1846 tests/scripts/auto/scopes.zs:388
-REF_REMOVE 0.0002; return End                                                   | 1847 tests/scripts/auto/scopes.zs:388
-POPARGS D5 0.0004                                                               | 1848 tests/scripts/auto/scopes.zs:388
-RETURNFUNC; Func[int DebugFunctionVarargs(int, ...int[])] Body End              | 1849 tests/scripts/auto/scopes.zs:388
+REF_REMOVE 0.0002; return End                                                   | 1847 tests/scripts/auto/scopes.zs:389
+POPARGS D5 0.0004                                                               | 1848 tests/scripts/auto/scopes.zs:389
+RETURNFUNC; Func[int DebugFunctionVarargs(int, ...int[])] Body End              | 1849 tests/scripts/auto/scopes.zs:389
 SETR D4 SP2; Func[void AccessScriptScopedMembers()] Body Start                  | 1850 tests/scripts/auto/scopes.zs:391
 PUSHR D4                                                                        | 1851 tests/scripts/auto/scopes.zs:393
 PUSHR GD14; UsrFunc[void AssertEqual(int, int)] Params Start                    | 1852 tests/scripts/auto/scopes.zs:393
@@ -1889,18 +1889,18 @@ PUSHR D2                                                                        
 PUSHV 100; UsrFunc[void AssertEqual(int, int)] Params End                       | 1860 tests/scripts/auto/scopes.zs:394
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 1861 tests/scripts/auto/scopes.zs:394
 POP D4                                                                          | 1862 tests/scripts/auto/scopes.zs:394
-RETURNFUNC; Func[void AccessScriptScopedMembers()] Body End                     | 1863 tests/scripts/auto/scopes.zs:394
+RETURNFUNC; Func[void AccessScriptScopedMembers()] Body End                     | 1863 tests/scripts/auto/scopes.zs:395
 NOP; Func[int returnOne()] Body Start                                           | 1864 tests/scripts/auto/scopes.zs:398
 SETR D4 SP2                                                                     | 1865 tests/scripts/auto/scopes.zs:398
 SETV D2 1; return Start                                                         | 1866 tests/scripts/auto/scopes.zs:400
 GOTO 1869; return End                                                           | 1867 tests/scripts/auto/scopes.zs:400
-NOP                                                                             | 1868 tests/scripts/auto/scopes.zs:400
-RETURNFUNC; Func[int returnOne()] Body End                                      | 1869 tests/scripts/auto/scopes.zs:400
+NOP                                                                             | 1868 tests/scripts/auto/scopes.zs:401
+RETURNFUNC; Func[int returnOne()] Body End                                      | 1869 tests/scripts/auto/scopes.zs:401
 SETR D4 SP2; Func[int addOne(int)] Body Start                                   | 1870 tests/scripts/auto/scopes.zs:404
 LOAD D2 0; return Start                                                         | 1871 tests/scripts/auto/scopes.zs:406
 ADDV D2 1                                                                       | 1872 tests/scripts/auto/scopes.zs:406
-POP D5; return End                                                              | 1873 tests/scripts/auto/scopes.zs:406
-RETURNFUNC; Func[int addOne(int)] Body End                                      | 1874 tests/scripts/auto/scopes.zs:406
+POP D5; return End                                                              | 1873 tests/scripts/auto/scopes.zs:407
+RETURNFUNC; Func[int addOne(int)] Body End                                      | 1874 tests/scripts/auto/scopes.zs:407
 PUSHV 0; Func[void DebugStaticClassFunction()] Body Start                       | 1875 tests/scripts/auto/scopes.zs:409
 SETR D4 SP2                                                                     | 1876 tests/scripts/auto/scopes.zs:409
 PUSHR CLASS_THISKEY                                                             | 1877 tests/scripts/auto/scopes.zs:415
@@ -1945,8 +1945,8 @@ PUSHV 42; UsrFunc[void AssertEqual(int, int)] Params End                        
 CALLFUNC 0.2774; UsrFunc[void AssertEqual(int, int)] Call                       | 1916 tests/scripts/auto/scopes.zs:419
 POP D4                                                                          | 1917 tests/scripts/auto/scopes.zs:419
 REF_REMOVE 0                                                                    | 1918 tests/scripts/auto/scopes.zs:410
-POP D5                                                                          | 1919 tests/scripts/auto/scopes.zs:419
-RETURNFUNC; Func[void DebugStaticClassFunction()] Body End                      | 1920 tests/scripts/auto/scopes.zs:419
+POP D5                                                                          | 1919 tests/scripts/auto/scopes.zs:420
+RETURNFUNC; Func[void DebugStaticClassFunction()] Body End                      | 1920 tests/scripts/auto/scopes.zs:420
 SETR D4 SP2; Func[int scriptFunction()] Body Start                              | 1921 tests/scripts/auto/scopes.zs:436
 SETR D2 ACTIVESSSPEED; return Start                                             | 1922 tests/scripts/auto/scopes.zs:439
 COMPAREV D2 0                                                                   | 1923 tests/scripts/auto/scopes.zs:439
@@ -1954,7 +1954,7 @@ GOTOCMP 1928 ==                                                                 
 SETV D2 100                                                                     | 1925 tests/scripts/auto/scopes.zs:439
 GOTO 1929                                                                       | 1926 tests/scripts/auto/scopes.zs:439
 SETV D2 0                                                                       | 1927 tests/scripts/auto/scopes.zs:439
-RETURNFUNC; return End AND Func[int scriptFunction()] Body End                  | 1928 tests/scripts/auto/scopes.zs:439
+RETURNFUNC; return End AND Func[int scriptFunction()] Body End                  | 1928 tests/scripts/auto/scopes.zs:440
 SETR D2 INCQST; Func[int Game::IncrementQuest()] Body Start                     | 1929 resources/include/bindings/game.zh:911
 RETURNFUNC; Func[int Game::IncrementQuest()] Body End                           | 1930 resources/include/bindings/game.zh:911
 SETR D2 SPRITEMAXNPC; Func[int Game::MaxNPCs()] Body Start                      | 1931 resources/include/bindings/game.zh:917
@@ -2790,8 +2790,8 @@ POP D3; InlineFunc[void hero::Warp(int, int)] Body Start                        
 WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End                     | 2761 tests/scripts/auto/test_runner.zs:10
 WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End             | 2762 tests/scripts/auto/test_runner.zs:11
 NOP                                                                             | 2763 tests/scripts/auto/test_runner.zs:8
-POP D5                                                                          | 2764 tests/scripts/auto/test_runner.zs:12
-RETURNFUNC; Func[void Init(int)] Body End                                       | 2765 tests/scripts/auto/test_runner.zs:12
+POP D5                                                                          | 2764 tests/scripts/auto/test_runner.zs:13
+RETURNFUNC; Func[void Init(int)] Body End                                       | 2765 tests/scripts/auto/test_runner.zs:13
 SETR D4 SP2; Func[void End()] Body Start                                        | 2766 tests/scripts/auto/test_runner.zs:15
 ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start | 2767 tests/scripts/auto/test_runner.zs:17
 WRITEPODSTRING D2 "[Test] done\n"                                               | 2768 tests/scripts/auto/test_runner.zs:17
@@ -2819,8 +2819,8 @@ PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 2790 tests/scripts/auto/test_runner.zs:25
 GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End             | 2791 tests/scripts/auto/test_runner.zs:26
 NOP                                                                             | 2792 tests/scripts/auto/test_runner.zs:23
-POPARGS D5 0.0002                                                               | 2793 tests/scripts/auto/test_runner.zs:27
-RETURNFUNC; Func[void AssertEqual(int, int)] Body End                           | 2794 tests/scripts/auto/test_runner.zs:27
+POPARGS D5 0.0002                                                               | 2793 tests/scripts/auto/test_runner.zs:28
+RETURNFUNC; Func[void AssertEqual(int, int)] Body End                           | 2794 tests/scripts/auto/test_runner.zs:28
 SETR D4 SP2; Func[void AssertEqual(int, int, char32[])] Body Start              | 2795 tests/scripts/auto/test_runner.zs:30
 MARK_TYPE_STACK 0.0009 0                                                        | 2796 tests/scripts/auto/test_runner.zs:30
 REF_INC 0                                                                       | 2797 tests/scripts/auto/test_runner.zs:30
@@ -2846,9 +2846,9 @@ PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 2817 tests/scripts/auto/test_runner.zs:34
 GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End             | 2818 tests/scripts/auto/test_runner.zs:35
 NOP                                                                             | 2819 tests/scripts/auto/test_runner.zs:32
-REF_REMOVE 0                                                                    | 2820 tests/scripts/auto/test_runner.zs:36
-POPARGS D5 0.0003                                                               | 2821 tests/scripts/auto/test_runner.zs:36
-RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End                 | 2822 tests/scripts/auto/test_runner.zs:36
+REF_REMOVE 0                                                                    | 2820 tests/scripts/auto/test_runner.zs:37
+POPARGS D5 0.0003                                                               | 2821 tests/scripts/auto/test_runner.zs:37
+RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End                 | 2822 tests/scripts/auto/test_runner.zs:37
 SETR D4 SP2; Func[void AssertEqual(bool, bool, char32[])] Body Start            | 2823 tests/scripts/auto/test_runner.zs:30
 MARK_TYPE_STACK 0.0009 0                                                        | 2824 tests/scripts/auto/test_runner.zs:30
 REF_INC 0                                                                       | 2825 tests/scripts/auto/test_runner.zs:30
@@ -2874,9 +2874,9 @@ PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 2845 tests/scripts/auto/test_runner.zs:34
 GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End             | 2846 tests/scripts/auto/test_runner.zs:35
 NOP                                                                             | 2847 tests/scripts/auto/test_runner.zs:32
-REF_REMOVE 0                                                                    | 2848 tests/scripts/auto/test_runner.zs:36
-POPARGS D5 0.0003                                                               | 2849 tests/scripts/auto/test_runner.zs:36
-RETURNFUNC; Func[void AssertEqual(bool, bool, char32[])] Body End               | 2850 tests/scripts/auto/test_runner.zs:36
+REF_REMOVE 0                                                                    | 2848 tests/scripts/auto/test_runner.zs:37
+POPARGS D5 0.0003                                                               | 2849 tests/scripts/auto/test_runner.zs:37
+RETURNFUNC; Func[void AssertEqual(bool, bool, char32[])] Body End               | 2850 tests/scripts/auto/test_runner.zs:37
 SETR D4 SP2; Func[void AssertEqual(untyped, untyped, char32[])] Body Start      | 2851 tests/scripts/auto/test_runner.zs:30
 MARK_TYPE_STACK 0.0009 0                                                        | 2852 tests/scripts/auto/test_runner.zs:30
 REF_INC 0                                                                       | 2853 tests/scripts/auto/test_runner.zs:30
@@ -2902,9 +2902,9 @@ PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 2873 tests/scripts/auto/test_runner.zs:34
 GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End             | 2874 tests/scripts/auto/test_runner.zs:35
 NOP                                                                             | 2875 tests/scripts/auto/test_runner.zs:32
-REF_REMOVE 0                                                                    | 2876 tests/scripts/auto/test_runner.zs:36
-POPARGS D5 0.0003                                                               | 2877 tests/scripts/auto/test_runner.zs:36
-RETURNFUNC; Func[void AssertEqual(untyped, untyped, char32[])] Body End         | 2878 tests/scripts/auto/test_runner.zs:36
+REF_REMOVE 0                                                                    | 2876 tests/scripts/auto/test_runner.zs:37
+POPARGS D5 0.0003                                                               | 2877 tests/scripts/auto/test_runner.zs:37
+RETURNFUNC; Func[void AssertEqual(untyped, untyped, char32[])] Body End         | 2878 tests/scripts/auto/test_runner.zs:37
 SETR D4 SP2; Func[void AssertEqual(long, long, char32[])] Body Start            | 2879 tests/scripts/auto/test_runner.zs:30
 MARK_TYPE_STACK 0.0009 0                                                        | 2880 tests/scripts/auto/test_runner.zs:30
 REF_INC 0                                                                       | 2881 tests/scripts/auto/test_runner.zs:30
@@ -2930,9 +2930,9 @@ PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start          
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End                | 2901 tests/scripts/auto/test_runner.zs:34
 GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End             | 2902 tests/scripts/auto/test_runner.zs:35
 NOP                                                                             | 2903 tests/scripts/auto/test_runner.zs:32
-REF_REMOVE 0                                                                    | 2904 tests/scripts/auto/test_runner.zs:36
-POPARGS D5 0.0003                                                               | 2905 tests/scripts/auto/test_runner.zs:36
-RETURNFUNC; Func[void AssertEqual(long, long, char32[])] Body End               | 2906 tests/scripts/auto/test_runner.zs:36
+REF_REMOVE 0                                                                    | 2904 tests/scripts/auto/test_runner.zs:37
+POPARGS D5 0.0003                                                               | 2905 tests/scripts/auto/test_runner.zs:37
+RETURNFUNC; Func[void AssertEqual(long, long, char32[])] Body End               | 2906 tests/scripts/auto/test_runner.zs:37
 SETR D4 SP2; Func[void Assert(bool)] Body Start                                 | 2907 tests/scripts/auto/test_runner.zs:39
 LOAD D2 0; unless() Test                                                   | 2908 tests/scripts/auto/test_runner.zs:41
 COMPAREV D2 0                                                                   | 2909 tests/scripts/auto/test_runner.zs:41
@@ -2942,8 +2942,8 @@ WRITEPODSTRING D2 ""                                                            
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 2913 tests/scripts/auto/test_runner.zs:42
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 2914 tests/scripts/auto/test_runner.zs:42
 NOP                                                                             | 2915 tests/scripts/auto/test_runner.zs:41
-POP D5                                                                          | 2916 tests/scripts/auto/test_runner.zs:42
-RETURNFUNC; Func[void Assert(bool)] Body End                                    | 2917 tests/scripts/auto/test_runner.zs:42
+POP D5                                                                          | 2916 tests/scripts/auto/test_runner.zs:43
+RETURNFUNC; Func[void Assert(bool)] Body End                                    | 2917 tests/scripts/auto/test_runner.zs:43
 SETR D4 SP2; Func[void Assert(int)] Body Start                                  | 2918 tests/scripts/auto/test_runner.zs:39
 LOAD D2 0; unless() Test                                                   | 2919 tests/scripts/auto/test_runner.zs:41
 COMPAREV D2 0                                                                   | 2920 tests/scripts/auto/test_runner.zs:41
@@ -2953,8 +2953,8 @@ WRITEPODSTRING D2 ""                                                            
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 2924 tests/scripts/auto/test_runner.zs:42
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 2925 tests/scripts/auto/test_runner.zs:42
 NOP                                                                             | 2926 tests/scripts/auto/test_runner.zs:41
-POP D5                                                                          | 2927 tests/scripts/auto/test_runner.zs:42
-RETURNFUNC; Func[void Assert(int)] Body End                                     | 2928 tests/scripts/auto/test_runner.zs:42
+POP D5                                                                          | 2927 tests/scripts/auto/test_runner.zs:43
+RETURNFUNC; Func[void Assert(int)] Body End                                     | 2928 tests/scripts/auto/test_runner.zs:43
 SETR D4 SP2; Func[void Assert(ffc)] Body Start                                  | 2929 tests/scripts/auto/test_runner.zs:39
 LOAD D2 0; unless() Test                                                   | 2930 tests/scripts/auto/test_runner.zs:41
 COMPAREV D2 0                                                                   | 2931 tests/scripts/auto/test_runner.zs:41
@@ -2964,8 +2964,8 @@ WRITEPODSTRING D2 ""                                                            
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 2935 tests/scripts/auto/test_runner.zs:42
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 2936 tests/scripts/auto/test_runner.zs:42
 NOP                                                                             | 2937 tests/scripts/auto/test_runner.zs:41
-POP D5                                                                          | 2938 tests/scripts/auto/test_runner.zs:42
-RETURNFUNC; Func[void Assert(ffc)] Body End                                     | 2939 tests/scripts/auto/test_runner.zs:42
+POP D5                                                                          | 2938 tests/scripts/auto/test_runner.zs:43
+RETURNFUNC; Func[void Assert(ffc)] Body End                                     | 2939 tests/scripts/auto/test_runner.zs:43
 SETR D4 SP2; Func[void Assert(npc)] Body Start                                  | 2940 tests/scripts/auto/test_runner.zs:39
 LOAD D2 0; unless() Test                                                   | 2941 tests/scripts/auto/test_runner.zs:41
 COMPAREV D2 0                                                                   | 2942 tests/scripts/auto/test_runner.zs:41
@@ -2975,8 +2975,8 @@ WRITEPODSTRING D2 ""                                                            
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 2946 tests/scripts/auto/test_runner.zs:42
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 2947 tests/scripts/auto/test_runner.zs:42
 NOP                                                                             | 2948 tests/scripts/auto/test_runner.zs:41
-POP D5                                                                          | 2949 tests/scripts/auto/test_runner.zs:42
-RETURNFUNC; Func[void Assert(npc)] Body End                                     | 2950 tests/scripts/auto/test_runner.zs:42
+POP D5                                                                          | 2949 tests/scripts/auto/test_runner.zs:43
+RETURNFUNC; Func[void Assert(npc)] Body End                                     | 2950 tests/scripts/auto/test_runner.zs:43
 SETR D4 SP2; Func[void Assert(bitmap)] Body Start                               | 2951 tests/scripts/auto/test_runner.zs:39
 MARK_TYPE_STACK 0.0001 0                                                        | 2952 tests/scripts/auto/test_runner.zs:39
 REF_INC 0                                                                       | 2953 tests/scripts/auto/test_runner.zs:39
@@ -2988,9 +2988,9 @@ WRITEPODSTRING D2 ""                                                            
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 2959 tests/scripts/auto/test_runner.zs:42
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 2960 tests/scripts/auto/test_runner.zs:42
 NOP                                                                             | 2961 tests/scripts/auto/test_runner.zs:41
-REF_REMOVE 0                                                                    | 2962 tests/scripts/auto/test_runner.zs:42
-POP D5                                                                          | 2963 tests/scripts/auto/test_runner.zs:42
-RETURNFUNC; Func[void Assert(bitmap)] Body End                                  | 2964 tests/scripts/auto/test_runner.zs:42
+REF_REMOVE 0                                                                    | 2962 tests/scripts/auto/test_runner.zs:43
+POP D5                                                                          | 2963 tests/scripts/auto/test_runner.zs:43
+RETURNFUNC; Func[void Assert(bitmap)] Body End                                  | 2964 tests/scripts/auto/test_runner.zs:43
 SETR D4 SP2; Func[void Assert(Thing[])] Body Start                              | 2965 tests/scripts/auto/test_runner.zs:39
 MARK_TYPE_STACK 0.0009 0                                                        | 2966 tests/scripts/auto/test_runner.zs:39
 REF_INC 0                                                                       | 2967 tests/scripts/auto/test_runner.zs:39
@@ -3002,9 +3002,9 @@ WRITEPODSTRING D2 ""                                                            
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 2973 tests/scripts/auto/test_runner.zs:42
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 2974 tests/scripts/auto/test_runner.zs:42
 NOP                                                                             | 2975 tests/scripts/auto/test_runner.zs:41
-REF_REMOVE 0                                                                    | 2976 tests/scripts/auto/test_runner.zs:42
-POP D5                                                                          | 2977 tests/scripts/auto/test_runner.zs:42
-RETURNFUNC; Func[void Assert(Thing[])] Body End                                 | 2978 tests/scripts/auto/test_runner.zs:42
+REF_REMOVE 0                                                                    | 2976 tests/scripts/auto/test_runner.zs:43
+POP D5                                                                          | 2977 tests/scripts/auto/test_runner.zs:43
+RETURNFUNC; Func[void Assert(Thing[])] Body End                                 | 2978 tests/scripts/auto/test_runner.zs:43
 SETR D4 SP2; Func[void Assert(CL)] Body Start                                   | 2979 tests/scripts/auto/test_runner.zs:39
 MARK_TYPE_STACK 0.0008 0                                                        | 2980 tests/scripts/auto/test_runner.zs:39
 REF_INC 0                                                                       | 2981 tests/scripts/auto/test_runner.zs:39
@@ -3016,9 +3016,9 @@ WRITEPODSTRING D2 ""                                                            
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 2987 tests/scripts/auto/test_runner.zs:42
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 2988 tests/scripts/auto/test_runner.zs:42
 NOP                                                                             | 2989 tests/scripts/auto/test_runner.zs:41
-REF_REMOVE 0                                                                    | 2990 tests/scripts/auto/test_runner.zs:42
-POP D5                                                                          | 2991 tests/scripts/auto/test_runner.zs:42
-RETURNFUNC; Func[void Assert(CL)] Body End                                      | 2992 tests/scripts/auto/test_runner.zs:42
+REF_REMOVE 0                                                                    | 2990 tests/scripts/auto/test_runner.zs:43
+POP D5                                                                          | 2991 tests/scripts/auto/test_runner.zs:43
+RETURNFUNC; Func[void Assert(CL)] Body End                                      | 2992 tests/scripts/auto/test_runner.zs:43
 SETR D4 SP2; Func[void Assert(bool, char32[])] Body Start                       | 2993 tests/scripts/auto/test_runner.zs:45
 MARK_TYPE_STACK 0.0009 0                                                        | 2994 tests/scripts/auto/test_runner.zs:45
 REF_INC 0                                                                       | 2995 tests/scripts/auto/test_runner.zs:45
@@ -3029,9 +3029,9 @@ LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start | 2
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 3000 tests/scripts/auto/test_runner.zs:48
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 3001 tests/scripts/auto/test_runner.zs:48
 NOP                                                                             | 3002 tests/scripts/auto/test_runner.zs:47
-REF_REMOVE 0                                                                    | 3003 tests/scripts/auto/test_runner.zs:48
-POPARGS D5 0.0002                                                               | 3004 tests/scripts/auto/test_runner.zs:48
-RETURNFUNC; Func[void Assert(bool, char32[])] Body End                          | 3005 tests/scripts/auto/test_runner.zs:48
+REF_REMOVE 0                                                                    | 3003 tests/scripts/auto/test_runner.zs:49
+POPARGS D5 0.0002                                                               | 3004 tests/scripts/auto/test_runner.zs:49
+RETURNFUNC; Func[void Assert(bool, char32[])] Body End                          | 3005 tests/scripts/auto/test_runner.zs:49
 SETR D4 SP2; Func[void Assert(Thing, char32[])] Body Start                      | 3006 tests/scripts/auto/test_runner.zs:45
 MARK_TYPE_STACK 0.0008 0.0001                                                   | 3007 tests/scripts/auto/test_runner.zs:45
 REF_INC 0.0001                                                                  | 3008 tests/scripts/auto/test_runner.zs:45
@@ -3044,10 +3044,10 @@ LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start | 3
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 3015 tests/scripts/auto/test_runner.zs:48
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 3016 tests/scripts/auto/test_runner.zs:48
 NOP                                                                             | 3017 tests/scripts/auto/test_runner.zs:47
-REF_REMOVE 0.0001                                                               | 3018 tests/scripts/auto/test_runner.zs:48
-REF_REMOVE 0                                                                    | 3019 tests/scripts/auto/test_runner.zs:48
-POPARGS D5 0.0002                                                               | 3020 tests/scripts/auto/test_runner.zs:48
-RETURNFUNC; Func[void Assert(Thing, char32[])] Body End                         | 3021 tests/scripts/auto/test_runner.zs:48
+REF_REMOVE 0.0001                                                               | 3018 tests/scripts/auto/test_runner.zs:49
+REF_REMOVE 0                                                                    | 3019 tests/scripts/auto/test_runner.zs:49
+POPARGS D5 0.0002                                                               | 3020 tests/scripts/auto/test_runner.zs:49
+RETURNFUNC; Func[void Assert(Thing, char32[])] Body End                         | 3021 tests/scripts/auto/test_runner.zs:49
 SETR D4 SP2; Func[void Assert(untyped, char32[])] Body Start                    | 3022 tests/scripts/auto/test_runner.zs:45
 MARK_TYPE_STACK 0.0009 0                                                        | 3023 tests/scripts/auto/test_runner.zs:45
 REF_INC 0                                                                       | 3024 tests/scripts/auto/test_runner.zs:45
@@ -3058,9 +3058,9 @@ LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start | 3
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End                               | 3029 tests/scripts/auto/test_runner.zs:48
 CALLFUNC 0.3036; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End | 3030 tests/scripts/auto/test_runner.zs:48
 NOP                                                                             | 3031 tests/scripts/auto/test_runner.zs:47
-REF_REMOVE 0                                                                    | 3032 tests/scripts/auto/test_runner.zs:48
-POPARGS D5 0.0002                                                               | 3033 tests/scripts/auto/test_runner.zs:48
-RETURNFUNC; Func[void Assert(untyped, char32[])] Body End                       | 3034 tests/scripts/auto/test_runner.zs:48
+REF_REMOVE 0                                                                    | 3032 tests/scripts/auto/test_runner.zs:49
+POPARGS D5 0.0002                                                               | 3033 tests/scripts/auto/test_runner.zs:49
+RETURNFUNC; Func[void Assert(untyped, char32[])] Body End                       | 3034 tests/scripts/auto/test_runner.zs:49
 SETR D4 SP2; Func[void Fail(char32[])] Body Start                               | 3035 tests/scripts/auto/test_runner.zs:51
 MARK_TYPE_STACK 0.0009 0                                                        | 3036 tests/scripts/auto/test_runner.zs:51
 REF_INC 0                                                                       | 3037 tests/scripts/auto/test_runner.zs:51
@@ -3120,7 +3120,7 @@ PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, 
 DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start | 3091 tests/scripts/auto/test_runner.zs:210
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End | 3092 tests/scripts/auto/test_runner.zs:210
 NOP                                                                             | 3093 tests/scripts/auto/test_runner.zs:209
-RETURNFUNC; Func[void DrawLabel()] Body End                                     | 3094 tests/scripts/auto/test_runner.zs:210
+RETURNFUNC; Func[void DrawLabel()] Body End                                     | 3094 tests/scripts/auto/test_runner.zs:211
 SETR D4 SP2; Func[bool Above(sprite)] Body Start                                | 3095 resources/include/std_zh/std_functions.zh:5
 SETV D2 0.0001; return Start                                                    | 3096 resources/include/std_zh/std_functions.zh:7
 PUSHR D2                                                                        | 3097 resources/include/std_zh/std_functions.zh:7
@@ -3134,8 +3134,8 @@ SETR D2 SPRITE_Y                                                                
 POP D3                                                                          | 3105 resources/include/std_zh/std_functions.zh:7
 COMPARER D3 D2                                                                  | 3106 resources/include/std_zh/std_functions.zh:7
 SETCMP D2 I<                                                                    | 3107 resources/include/std_zh/std_functions.zh:7
-POP D5; return End                                                              | 3108 resources/include/std_zh/std_functions.zh:7
-RETURNFUNC; Func[bool Above(sprite)] Body End                                   | 3109 resources/include/std_zh/std_functions.zh:7
+POP D5; return End                                                              | 3108 resources/include/std_zh/std_functions.zh:8
+RETURNFUNC; Func[bool Above(sprite)] Body End                                   | 3109 resources/include/std_zh/std_functions.zh:8
 QUIT; Func[void Quit()] Body Start                                              | 3110 resources/include/bindings/global.zh:87
 RETURNFUNC; Func[void Quit()] Body End                                          | 3111 resources/include/bindings/global.zh:87
 QUIT_NO_DEALLOC; Func[void QuitNoKill()] Body Start                             | 3112 resources/include/bindings/global.zh:96

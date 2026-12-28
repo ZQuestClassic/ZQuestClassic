@@ -986,6 +986,19 @@ static TestTask run_scopes_replay_coroutine()
 			"DebugFunctionCallsWaitframe2, DebugFunctionCallsWaitframe1, scopes::run"s);
 	}
 
+	// This test sets no label, so DrawLabel returns early: from its first line to its closing brace.
+	co_await PlayTo(debugger, "test_runner.zs", "Test::DrawLabel();");
+	co_await StepInto(debugger);
+	{
+		auto [source_file, line] = find_source_line("test_runner.zs", "if (!labelText)");
+		assertEqual(debugger->current_stack_trace->frames.front().line, line);
+		verify_expression(debugger, "labelText", "null");
+
+		co_await StepOver(debugger);
+		assertEqual(debugger->current_stack_trace->frames.front().function_name, "Test::DrawLabel"s);
+		assertEqual(debugger->current_stack_trace->frames.front().line, line + 6);
+	}
+
 	co_await PlayTo(debugger, "scopes.zs", "// end of DebugFunctionDefaultCtor2");
 
 	verify_expression(debugger, "c[0]", "DebugClassDefaultCtor {data = 10.0000}");

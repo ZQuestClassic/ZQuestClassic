@@ -3265,8 +3265,8 @@ REF_REMOVE 0.0007                                                               
 REF_REMOVE 0.0005                                                               | 117 tests/scripts/misc/metadata.zs:81
 REF_REMOVE 0.0006                                                               | 118 tests/scripts/misc/metadata.zs:81
 REF_REMOVE 0.0001                                                               | 119 tests/scripts/misc/metadata.zs:81
-POPARGS D5 0.0013                                                               | 120 tests/scripts/misc/metadata.zs:112
-RETURNFUNC; void run(int, int, int, int, int) Body End                          | 121 tests/scripts/misc/metadata.zs:112
+POPARGS D5 0.0013                                                               | 120 tests/scripts/misc/metadata.zs:113
+RETURNFUNC; void run(int, int, int, int, int) Body End                          | 121 tests/scripts/misc/metadata.zs:113
 SETV D2 0; Func[Car Car::Car(int)] Body Start                                   | 122 tests/scripts/misc/metadata.zs:28
 SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 123 tests/scripts/misc/metadata.zs:28
 ZCLASS_CONSTRUCT CLASS_THISKEY {0.0001}                                         | 124 tests/scripts/misc/metadata.zs:28
@@ -3279,12 +3279,12 @@ SETR D2 CLASS_THISKEY                                                           
 SETR D3 D2                                                                      | 131 tests/scripts/misc/metadata.zs:29
 POP D2                                                                          | 132 tests/scripts/misc/metadata.zs:29
 ZCLASS_WRITE D3 0                                                               | 133 tests/scripts/misc/metadata.zs:29
-POP D5                                                                          | 134 tests/scripts/misc/metadata.zs:29
-REF_AUTORELEASE CLASS_THISKEY                                                   | 135 tests/scripts/misc/metadata.zs:29
-REF_DEC -0.0001                                                                 | 136 tests/scripts/misc/metadata.zs:29
-SETR D2 CLASS_THISKEY                                                           | 137 tests/scripts/misc/metadata.zs:29
-POP CLASS_THISKEY                                                               | 138 tests/scripts/misc/metadata.zs:29
-RETURNFUNC; Func[Car Car::Car(int)] Body End                                    | 139 tests/scripts/misc/metadata.zs:29
+POP D5                                                                          | 134 tests/scripts/misc/metadata.zs:30
+REF_AUTORELEASE CLASS_THISKEY                                                   | 135 tests/scripts/misc/metadata.zs:30
+REF_DEC -0.0001                                                                 | 136 tests/scripts/misc/metadata.zs:30
+SETR D2 CLASS_THISKEY                                                           | 137 tests/scripts/misc/metadata.zs:30
+POP CLASS_THISKEY                                                               | 138 tests/scripts/misc/metadata.zs:30
+RETURNFUNC; Func[Car Car::Car(int)] Body End                                    | 139 tests/scripts/misc/metadata.zs:30
 SETV D2 0; Func[IhaveAdefCtor IhaveAdefCtor::IhaveAdefCtor()] Body Start        | 140 tests/scripts/misc/metadata.zs:42
 SETR CLASS_THISKEY2 CLASS_THISKEY                                               | 141 tests/scripts/misc/metadata.zs:42
 ZCLASS_CONSTRUCT CLASS_THISKEY {0}                                              | 142 tests/scripts/misc/metadata.zs:42
@@ -3301,9 +3301,9 @@ SETR D4 SP2; Func[FilterBitflags do_filter(FilterBitflags)] Body Start          
 LOAD D2 0; InlineFunc[void Trace(untyped)] Params                               | 153 tests/scripts/misc/metadata.zs:67
 TRACER D2; InlineFunc[void Trace(untyped)] Body                                 | 154 tests/scripts/misc/metadata.zs:67
 LOAD D2 0; return Start                                                         | 155 tests/scripts/misc/metadata.zs:68
-POP D5; return End                                                              | 156 tests/scripts/misc/metadata.zs:68
-RETURNFUNC; Func[FilterBitflags do_filter(FilterBitflags)] Body End             | 157 tests/scripts/misc/metadata.zs:68
+POP D5; return End                                                              | 156 tests/scripts/misc/metadata.zs:69
+RETURNFUNC; Func[FilterBitflags do_filter(FilterBitflags)] Body End             | 157 tests/scripts/misc/metadata.zs:69
 SETR D4 SP2; Func[void fn(int)] Body Start                                      | 158 tests/scripts/misc/metadata.zs:119
-NOP
-POP D5
-RETURNFUNC; Func[void fn(int)] Body End
+NOP                                                                             | 159 tests/scripts/misc/metadata.zs:121
+POP D5                                                                          | 160 tests/scripts/misc/metadata.zs:121
+RETURNFUNC; Func[void fn(int)] Body End                                         | 161 tests/scripts/misc/metadata.zs:121

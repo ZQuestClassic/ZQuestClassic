@@ -868,8 +868,10 @@ unique_ptr<IntermediateData> ScriptParser::generateOCode(FunctionData& fdata)
 			}
 			else
 			{
-				if (node.block && !node.block->statements.empty())
-					setLocation2(program, node.block->statements.back()->location.fname, node.block->statements.back()->location.last_line);
+				// The closing brace. If this was the last statement's line, a debugger would show an
+				// early return as going there.
+				if (node.block)
+					setLocation2(program, node.block->location.fname, node.block->location.last_line);
 				else
 					setLocation2(program, nullptr);
 
@@ -965,8 +967,10 @@ unique_ptr<IntermediateData> ScriptParser::generateOCode(FunctionData& fdata)
 			}
 			else
 			{
-				if (node.block && !node.block->statements.empty())
-					setLocation2(program, node.block->statements.back()->location.fname, node.block->statements.back()->location.last_line);
+				// The closing brace. If this was the last statement's line, a debugger would show an
+				// early return as going there.
+				if (node.block)
+					setLocation2(program, node.block->location.fname, node.block->location.last_line);
 				else
 					setLocation2(program, nullptr);
 
