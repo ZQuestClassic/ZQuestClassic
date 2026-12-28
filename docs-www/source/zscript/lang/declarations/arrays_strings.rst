@@ -37,9 +37,12 @@ Array Literals
 ^^^^^^^^^^^^^^
 
 An array literal is a comma-delimited list of values, inside `{}`, used to denote
-the starting values of an array. It can be used directly, ex. passed to functions,
-acting as a ``temporary value``, which cannot be stored. Alternately, it can
-be used as the initializer of an array, storing it for longer-term use.
+the starting values of an array. It can be used anywhere an array can: as the initializer
+of an array, passed to a function, assigned to a variable, or returned from a function.
+
+.. versionchanged:: 3.0
+	Previously, an array literal that wasn't the initializer of an array was a
+	:ref:`temporary value<temporary_arrays>`, which could not be stored.
 
 .. note::
 	If an array literal is used **NOT as the initailizer for an array**,
@@ -82,20 +85,22 @@ be used as the initializer of an array, storing it for longer-term use.
 		
 		.. style:: zs_caption
 
-		Prior to 3.0, you cannot put an array initializer inside an array initializer to initialize multiple levels of array.
-
-		Since 3.0 this has been allowed.
-
 		.. zscript::
 			:style: body
 
-			// Wrong
-			int[] arr[] = { <error>{1, 2}</error>, <error>{3, 4}</error> }; // Error T100: Temporary literals cannot be stored
+			int[] arr[] = { {1, 2}, {3, 4} };
+			Trace(arr[1][0]); // outputs '3.0000'
 
-			// Right
-			int _a[] = {1, 2};
-			int _b[] = {3, 4};
-			int[] arr[] = {_a, _b};
+		.. versionchanged:: 3.0
+			Previously, an array initializer could not be put inside another. Each inner array
+			had to be its own variable:
+
+			.. zscript::
+				:style: body
+
+				int _a[] = {1, 2};
+				int _b[] = {3, 4};
+				int[] arr[] = {_a, _b};
 
 Accessing Arrays
 ----------------
@@ -192,17 +197,19 @@ Limits
 An array can hold at most `214748` elements. Attempting to declare or resize an
 array past this size fails with a script error.
 
+.. _temporary_arrays:
+
 Temporary array values
 ----------------------
 
 .. versionchanged:: 3.0
-	Since 3.0, arrays are managed by :ref:`the garbage collector<gc>`, and so do
-	not have these restrictions for array literals.
+	Arrays are managed by :ref:`the garbage collector<gc>`, so array and string literals no
+	longer have the restrictions described here.
 
-Prior to 3.0, array/string literals create what is known as a ``temporary value``, which cannot be
-stored in a variable- its primary purpose is to pass directly into functions.
-However, a string literal can also be used as the initializer for a `char32` array,
-which does store it for longer-term use.
+Prior to 3.0, array/string literals created what is known as a ``temporary value``, which could not
+be stored in a variable- its primary purpose was to pass directly into functions.
+However, a string literal could also be used as the initializer for a `char32` array,
+which did store it for longer-term use.
 
 .. zscript::
 	:style: body
@@ -210,7 +217,7 @@ which does store it for longer-term use.
 	char32 str[] = "Test String\n";
 	printf(str); // outputs 'Test String'
 
-	char32[] strs[] = { <error>"Test 1"</error>, <error>"Test 2"</error> }; // Error T100: Temporary literals cannot be stored
+	char32[] strs[] = {"Test 1", "Test 2"}; // Prior to 3.0, 'Error T100: Temporary literals cannot be stored'
 
 .. note::
 	:ref:`'#include' statements<directive_import>` use a special form of
