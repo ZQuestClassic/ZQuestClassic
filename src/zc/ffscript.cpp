@@ -2721,6 +2721,12 @@ void FFScript::deallocateAllScriptOwned(ScriptType scriptType, const int32_t UID
 	}
 }
 
+void FFScript::releaseItemScriptIfEnded(int32_t item_id)
+{
+	if (!(FFCore.doscript(ScriptType::Item, item_id) && get_qr(qr_ITEMSCRIPTSKEEPRUNNING)))
+		deallocateAllScriptOwned(ScriptType::Item, item_id);
+}
+
 // Called by the destructors of the sprites that can run scripts (weapons, enemies and item
 // sprites). Clears the sprite's script engine data, which also releases the script objects and
 // arrays its script owns. It must be called from the derived destructor: get_scrtype() is virtual,

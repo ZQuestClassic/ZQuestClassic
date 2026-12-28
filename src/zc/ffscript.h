@@ -1883,6 +1883,9 @@ enum __Error
     };
     
 	static void deallocateAllScriptOwned(ScriptType scriptType, const int32_t UID);
+	// Call after running the first frame of an item's action script. Releases everything it owns,
+	// unless it's still running: then itemScriptEngine continues it, and releases this when it ends.
+	static void releaseItemScriptIfEnded(int32_t item_id);
 	static void destroySprite(sprite* sprite);
 	static void deallocateAllScriptOwnedOfType(ScriptType scriptType);
 	static void deallocateAllScriptOwned();

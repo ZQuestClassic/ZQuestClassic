@@ -7564,7 +7564,7 @@ int32_t HeroClass::hithero(int32_t hit2, int32_t force_hdir)
 			int i = stompid;
 			FFCore.reset_script_engine_data(ScriptType::Item, i);
 			ZScriptVersion::RunScript(ScriptType::Item, itemsbuf[stompid].script, i);
-			FFCore.deallocateAllScriptOwned(ScriptType::Item, i);
+			FFCore.releaseItemScriptIfEnded(i);
 		}
 		
 		return -1;
@@ -21597,7 +21597,7 @@ bool usekey()
 				int i = key_item;
 				FFCore.reset_script_engine_data(ScriptType::Item, i);
 				ZScriptVersion::RunScript(ScriptType::Item, itemsbuf[i].script, i);
-				FFCore.deallocateAllScriptOwned(ScriptType::Item,(key_item));
+				FFCore.releaseItemScriptIfEnded(key_item);
 			}
 			return true;
 		}
@@ -21625,7 +21625,7 @@ bool usekey()
 					int i = key_item;
 					FFCore.reset_script_engine_data(ScriptType::Item, i);
 					ZScriptVersion::RunScript(ScriptType::Item, itemsbuf[i].script, i);
-					FFCore.deallocateAllScriptOwned(ScriptType::Item,(key_item));
+					FFCore.releaseItemScriptIfEnded(key_item);
 				}
 				game->change_keys(-1);
 			}
@@ -21979,7 +21979,7 @@ void HeroClass::oldcheckbosslockblock()
 		int i = key_item;
 		FFCore.reset_script_engine_data(ScriptType::Item, i);
 		ZScriptVersion::RunScript(ScriptType::Item, itemsbuf[i].script, i);
-		FFCore.deallocateAllScriptOwned(ScriptType::Item,(key_item));
+		FFCore.releaseItemScriptIfEnded(key_item);
 	}
 	
 	if(cmb.usrflags&cflag16)
@@ -22109,7 +22109,7 @@ void HeroClass::oldcheckchest(int32_t type)
 				int i = key_item;
 				FFCore.reset_script_engine_data(ScriptType::Item, i);
 				ZScriptVersion::RunScript(ScriptType::Item, itemsbuf[i].script, i);
-				FFCore.deallocateAllScriptOwned(ScriptType::Item,(key_item));
+				FFCore.releaseItemScriptIfEnded(key_item);
 			}
 			setmapflag(mBOSSCHEST);
 			break;
@@ -22758,7 +22758,7 @@ void HeroClass::checklocked()
 						{
 							FFCore.reset_script_engine_data(ScriptType::Item, q);
 							ZScriptVersion::RunScript(ScriptType::Item, itemsbuf[q].script, q);
-							FFCore.deallocateAllScriptOwned(ScriptType::Item, q);
+							FFCore.releaseItemScriptIfEnded(q);
 						}
 						break;
 					}
@@ -31863,7 +31863,10 @@ void HeroClass::getTriforce(int32_t id2)
 					int i = id2;
 					FFCore.reset_script_engine_data(ScriptType::Item, i);
 					ZScriptVersion::RunScript(ScriptType::Item, itemsbuf[id2].script, i);
-					FFCore.deallocateAllScriptOwned(ScriptType::Item, i);
+					// If it's still running, it continues below (even without qr_ITEMSCRIPTSKEEPRUNNING), or in
+					// itemScriptEngine, which releases this when it ends.
+					if (!FFCore.doscript(ScriptType::Item, i))
+						FFCore.deallocateAllScriptOwned(ScriptType::Item, i);
 				}
 				else
 				{
