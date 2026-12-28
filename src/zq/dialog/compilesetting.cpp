@@ -54,6 +54,7 @@ void CompileSettingsDlg::load()
 	dd_cfg[1] = zc_get_config("Compiler","WARN_DEPRECATED",0,App::zscript);
 	dd_cfg[2] = zc_get_config("Compiler","ON_MISSING_RETURN",2,App::zscript);
 	dd_cfg[3] = zc_get_config("Compiler","LEGACY_ARRAYS",3,App::zscript);
+	dd_cfg[4] = zc_get_config("Compiler","ON_UNTRACKED_OBJECT",0,App::zscript);
 	old_timeout_secs = timeout_secs = zc_get_config("Compiler","compiler_timeout",30,App::zscript);
 	memcpy(old_dd_cfg,dd_cfg,sizeof(dd_cfg));
 	
@@ -81,6 +82,8 @@ void CompileSettingsDlg::save()
 		zc_set_config("Compiler","ON_MISSING_RETURN",dd_cfg[2],App::zscript);
 	if(dd_cfg[3] != old_dd_cfg[3])
 		zc_set_config("Compiler","LEGACY_ARRAYS",dd_cfg[3],App::zscript);
+	if(dd_cfg[4] != old_dd_cfg[4])
+		zc_set_config("Compiler","ON_UNTRACKED_OBJECT",dd_cfg[4],App::zscript);
 	if(timeout_secs != old_timeout_secs)
 		zc_set_config("Compiler","compiler_timeout",timeout_secs,App::zscript);
 	
@@ -181,6 +184,21 @@ std::shared_ptr<GUI::Widget> CompileSettingsDlg::view()
 							" ends without returning a value, the return value will be random garbage. To avoid this,"
 							" the compiler can warn or error when it detects missing return statements."
 							"\n\nThe compiler should be quite smart about detecting these situations."),
+						//
+						Label(text = "On Untracked Object:", hAlign = 1.0),
+						DropDownList(data = list_off_warn_err,
+							fitParent = true,
+							selectedValue = dd_cfg[4],
+							onSelectFunc = [&](int32_t val)
+							{
+								dd_cfg[4] = val;
+							}
+						),
+						INFOBTN("How to behave when an object (such as a bitmap, array, or custom object) is stored in"
+							" a variable that does not keep it alive, such as an 'untyped' variable. If nothing else"
+							" refers to the object, it will be deleted while the variable still refers to it. To avoid"
+							" this, declare the variable with the type of the object."
+							"\n\nOlder scripts may do this often, without it causing any problems."),
 						//
 						Label(text = "Timeout Seconds", hAlign = 1.0),
 						TextField(type = GUI::TextField::type::INT_DECIMAL,

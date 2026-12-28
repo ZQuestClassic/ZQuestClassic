@@ -82,6 +82,17 @@ containers *do* retain the objects put into them. An `int[]` array never does:
 	int nums[2];
 	nums[0] = <int>(new bitmap(64, 64)); // NOT retained - 'int[]' never holds objects
 
+The compiler can find these for you: set the :ref:`compiler option<zslang_options>`
+:zs_meta:`ON_UNTRACKED_OBJECT` to `warn`. It is off by default. It checks declarations and
+assignments, but not objects passed to (or returned from) a function as `untyped`.
+
+.. zscript::
+	:style: body
+
+	#option ON_UNTRACKED_OBJECT warn
+
+	<warn>untyped u = new bitmap(64, 64);</warn>
+
 If you must store an object in a plain `int` or `untyped` variable, call |OwnObject| (for custom
 objects) or ``->Own`` (for builtin objects like bitmap) on it so its reference count is always
 greater than zero (as long as that script is alive). For a custom object, you can instead

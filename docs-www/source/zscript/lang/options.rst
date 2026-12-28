@@ -96,6 +96,11 @@ Standard Options
 	|                                    |                  |                       | :zs_kw:`error`, warns/errors when a function with a non-void    |
 	|                                    |                  |                       | return type can exit without returning a valid value.           |
 	+------------------------------------+------------------+-----------------------+-----------------------------------------------------------------+
+	| ON_UNTRACKED_OBJECT                | :zs_kw:`off`     | |offew|               | If :zs_kw:`off`, does nothing. If :zs_kw:`warn` or              |
+	|                                    |                  |                       | :zs_kw:`error`, warns/errors when an object is stored in a      |
+	|                                    |                  |                       | variable that does not :ref:`keep it alive<gc>` (such as an     |
+	|                                    |                  |                       | `untyped` variable).                                            |
+	+------------------------------------+------------------+-----------------------+-----------------------------------------------------------------+
 	| LEGACY_ARRAYS                      | :zs_kw:`warn`    | |onoffw|              | If :zs_kw:`on`, does nothing. If :zs_kw:`warn` or :zs_kw:`off`, |
 	|                                    |                  |                       | warns/errors when a variable with a non-array type tries to     |
 	|                                    |                  |                       | hold an array.                                                  |

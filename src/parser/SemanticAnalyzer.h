@@ -106,6 +106,8 @@ namespace ZScript
 		////////////////////////////////////////////////////////////////
 		// Helper Functions.
 
+		// Checks for storing an object somewhere that doesn't keep it alive (see ON_UNTRACKED_OBJECT).
+		void checkUntrackedObject(AST* host, ZScript::DataType const& target, ASTExpr& value, bool is_array_element = false);
 		void analyzeUnaryExpr(ASTUnaryExpr& host, ZScript::DataType const& type);
 		void analyzeIncrement(ASTUnaryExpr& host);
 		void analyzeBinaryExpr(

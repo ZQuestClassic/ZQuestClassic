@@ -1,0 +1,332 @@
+stderr:
+
+Compiling 'errors_untracked_object.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+errors_untracked_object.zs Line 23 @ Columns 10-23 - Warning S108: Storing a 'bitmap' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+21        #option ON_UNTRACKED_OBJECT warn
+22    
+23        untyped global_bitmap = new bitmap(1, 1); // Warn.
+                  ^~~~~~~~~~~~~
+
+
+errors_untracked_object.zs Line 37 @ Columns 12-13 - Warning S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+35    
+36                // Warn.
+37                untyped a = foo;
+                          ^
+
+
+errors_untracked_object.zs Line 38 @ Columns 4-17 - Warning S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+36    // Warn.
+37    untyped a = foo;
+38    a = makeFoo();
+      ^~~~~~~~~~~~~
+
+
+errors_untracked_object.zs Line 39 @ Columns 4-18 - Warning S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+37    untyped a = foo;
+38    a = makeFoo();
+39    foo->any = foo;
+      ^~~~~~~~~~~~~~
+
+
+errors_untracked_object.zs Line 40 @ Columns 12-13 - Warning S108: Storing a 'bitmap' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+38    a = makeFoo();
+39    foo->any = foo;
+40    untyped b = new bitmap(1, 1);
+              ^
+
+
+errors_untracked_object.zs Line 41 @ Columns 12-13 - Warning S108: Storing a 'int[]' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+39    foo->any = foo;
+40    untyped b = new bitmap(1, 1);
+41    untyped c = {1, 2};
+              ^
+
+
+errors_untracked_object.zs Line 42 @ Columns 12-13 - Warning S108: Storing a 'char32[]' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+40    untyped b = new bitmap(1, 1);
+41    untyped c = {1, 2};
+42    untyped d = "text";
+              ^
+
+
+errors_untracked_object.zs Line 43 @ Columns 4-13 - Warning S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+41    untyped c = {1, 2};
+42    untyped d = "text";
+43    a ?:= foo;
+      ^~~~~~~~~
+
+
+errors_untracked_object.zs Line 46 @ Columns 8-9 - Warning S108: Storing a 'UntrackedFoo' as 'int' does not keep it alive, so it may be deleted while still in use
+
+44    
+45                // Warn: a cast doesn't keep it alive.
+46                int e = <int>foo;
+                      ^
+
+
+errors_untracked_object.zs Line 47 @ Columns 9-10 - Warning S108: Storing a 'UntrackedFoo' as 'long' does not keep it alive, so it may be deleted while still in use
+
+45    // Warn: a cast doesn't keep it alive.
+46    int e = <int>foo;
+47    long f = <long><untyped>foo;
+           ^
+
+
+errors_untracked_object.zs Line 56 @ Columns 4-25 - Warning S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+54    
+55                // Warn: but not if they can't tell it is an object, and other arrays never do.
+56                arr[1] = <untyped>foo;
+                  ^~~~~~~~~~~~~~~~~~~~~
+
+
+errors_untracked_object.zs Line 58 @ Columns 4-22 - Warning S108: Storing a 'UntrackedFoo' as 'int' does not keep it alive, so it may be deleted while still in use
+
+56    arr[1] = <untyped>foo;
+57    int nums[1];
+58    nums[0] = <int>foo;
+      ^~~~~~~~~~~~~~~~~~
+
+
+errors_untracked_object.zs Line 73 @ Columns 13-14 - Error S109: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use
+
+71                    #option ON_UNTRACKED_OBJECT error
+72    
+73                    untyped i = foo; // Error.
+                              ^
+
+
+errors_untracked_object.zs Line 77 @ Columns 8-9 - Warning S108: Array mismatch for types int[] and int
+
+75    
+76                // Only the warning from LEGACY_ARRAYS.
+77                int j = {1, 2};
+                      ^
+
+
+Failure!
+Compile finished with exit code '109' (compiled with errors)
+
+stdout:
+
+{
+  "success": false,
+  "code": 109,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 22,
+          "character": 9
+        },
+        "end": {
+          "line": 22,
+          "character": 22
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'bitmap' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 36,
+          "character": 11
+        },
+        "end": {
+          "line": 36,
+          "character": 12
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 37,
+          "character": 3
+        },
+        "end": {
+          "line": 37,
+          "character": 16
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 38,
+          "character": 3
+        },
+        "end": {
+          "line": 38,
+          "character": 17
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 39,
+          "character": 11
+        },
+        "end": {
+          "line": 39,
+          "character": 12
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'bitmap' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 40,
+          "character": 11
+        },
+        "end": {
+          "line": 40,
+          "character": 12
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'int[]' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 41,
+          "character": 11
+        },
+        "end": {
+          "line": 41,
+          "character": 12
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'char32[]' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 42,
+          "character": 3
+        },
+        "end": {
+          "line": 42,
+          "character": 12
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 45,
+          "character": 7
+        },
+        "end": {
+          "line": 45,
+          "character": 8
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'int' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 46,
+          "character": 8
+        },
+        "end": {
+          "line": 46,
+          "character": 9
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'long' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 55,
+          "character": 3
+        },
+        "end": {
+          "line": 55,
+          "character": 24
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 57,
+          "character": 3
+        },
+        "end": {
+          "line": 57,
+          "character": 21
+        }
+      },
+      "severity": 2,
+      "message": "S108: Storing a 'UntrackedFoo' as 'int' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 72,
+          "character": 12
+        },
+        "end": {
+          "line": 72,
+          "character": 13
+        }
+      },
+      "severity": 1,
+      "message": "S109: Storing a 'UntrackedFoo' as 'untyped' does not keep it alive, so it may be deleted while still in use"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 76,
+          "character": 7
+        },
+        "end": {
+          "line": 76,
+          "character": 8
+        }
+      },
+      "severity": 2,
+      "message": "S108: Array mismatch for types int[] and int"
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 29,
+    "symbols": 34,
+    "identifiers": 73,
+    "elided": true
+  }
+}

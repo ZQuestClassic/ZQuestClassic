@@ -627,6 +627,9 @@ void SemanticAnalyzer::caseDataDecl(ASTDataDecl& host, void*)
 
 		checkCast(initType, (list && list->isEnum()) ? enumType : *type, &host);
 		if (breakRecursion(host)) return;
+
+		checkUntrackedObject(&host, *type, *initializer);
+		if (breakRecursion(host)) return;
 	}	
 }
 
@@ -1145,6 +1148,53 @@ void SemanticAnalyzer::caseVarInitializer(ASTExprVarInitializer& host, void*)
 	}
 }
 
+// The garbage collector doesn't know about an object stored in a variable of some other type, so the
+// object could be deleted while the variable still refers to it. This only looks at direct stores:
+// not at arguments and return values, which usually don't outlive some other reference.
+void SemanticAnalyzer::checkUntrackedObject(AST* host, DataType const& target, ASTExpr& value, bool is_array_element)
+{
+	int option = *lookupOption(*scope, CompileOption::OPT_ON_UNTRACKED_OBJECT) / 10000;
+	if (option == 0)
+		return;
+
+	// A bool can't refer to an object, so it must only be for checking for null.
+	if (target.isObject() || target.isBool())
+		return;
+
+	DataType const* type = value.getReadType(scope, this);
+	if (!type)
+		return;
+
+	// Untyped arrays keep track of which of their elements are objects.
+	if (is_array_element && target.isUntyped() && type->isObject())
+		return;
+
+	// LEGACY_ARRAYS handles these.
+	if (!type->canCastTo(target, false))
+		return;
+
+	// Casting to another type doesn't make the object tracked.
+	ASTExpr* expr = &value;
+	while (!type->isObject())
+	{
+		auto cast = dynamic_cast<ASTExprCast*>(expr);
+		if (!cast)
+			return;
+
+		expr = cast->operand.get();
+		type = expr->getReadType(scope, this);
+		if (!type)
+			return;
+	}
+
+	std::string message = fmt::format("Storing a '{}' as '{}' does not keep it alive, so it may be deleted while still in use",
+		type->getName(), target.getName());
+	if (option == 2)
+		handleError(CompileError::Error(host, message));
+	else
+		handleError(CompileError::Warn(host, message));
+}
+
 void SemanticAnalyzer::caseExprAssign(ASTExprAssign& host, void*)
 {
 	visit(host.left.get(), paramWrite);
@@ -1173,6 +1223,9 @@ void SemanticAnalyzer::caseExprAssign(ASTExprAssign& host, void*)
 	
 	checkCast(*rtype, *ltype, &host);
 	if (breakRecursion(host)) return;	
+
+	checkUntrackedObject(&host, *ltype, *host.right, host.left->isTypeIndex());
+	if (breakRecursion(host)) return;
 
 	if (ltype->isConstant())
 		handleError(CompileError::LValConst(&host, host.left->asString()));
@@ -2039,6 +2092,9 @@ void SemanticAnalyzer::caseExprCoalesceAssign(ASTExprCoalesceAssign& host, void*
 	
 	checkCast(*rtype, *ltype, &host);
 	if (breakRecursion(host)) return;	
+
+	checkUntrackedObject(&host, *ltype, *host.right, host.left->isTypeIndex());
+	if (breakRecursion(host)) return;
 
 	if (ltype->isConstant())
 		handleError(CompileError::LValConst(&host, host.left->asString()));

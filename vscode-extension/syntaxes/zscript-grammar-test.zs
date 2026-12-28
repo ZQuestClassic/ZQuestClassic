@@ -114,6 +114,8 @@
 //! valid
 #option ON_MISSING_RETURN error
 //! valid
+#option ON_UNTRACKED_OBJECT warn
+//! valid
 #option LEGACY_ARRAYS default
 //! valid
 #option TRUNCATE_DIVISION_BY_LITERAL_BUG inherit
