@@ -1211,6 +1211,9 @@ std::string Debugger::ValueToStringSummary(DebugValue value)
 
 	if (type->isString(zasm_debug_data))
 	{
+		if (!value.raw_value)
+			return "null";
+
 		if (auto s = vm.readString(value.raw_value))
 		{
 			util::replstr(s.value(), "\n", "\\n");
