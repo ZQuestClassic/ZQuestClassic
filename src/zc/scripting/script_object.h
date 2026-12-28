@@ -27,6 +27,7 @@ extern std::vector<uint32_t> script_object_autorelease_pool;
 void script_object_autorelease_pool_add(uint32_t id);
 bool script_object_autorelease_pool_remove(uint32_t id);
 bool script_object_autorelease_pool_contains(uint32_t id);
+bool script_object_autorelease_pool_empty();
 // Empties the pool (and its membership index), returning the ids in insertion
 // order for draining.
 std::vector<uint32_t> script_object_autorelease_pool_take();

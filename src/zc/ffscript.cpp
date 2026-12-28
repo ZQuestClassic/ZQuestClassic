@@ -2104,6 +2104,7 @@ static void take_script_object_refs(ScriptEngineData& data, std::vector<uint32_t
 	data.ref.zs_vargs_pos_is_object = {{}};
 	data.ref.script_d_is_object.clear();
 	data.ref.retained_this_ids.clear();
+	data.ref.temporary_object_ids.clear();
 }
 
 void ScriptEngineData::clear_ref()
@@ -8335,6 +8336,42 @@ void report_running_script_at_crash()
 	zapp_crash_add_tag("scrolling", screenscrolling ? "true" : "false");
 }
 
+// Only the autorelease pool refers to a temporary object, such as the argument in
+// `fn(new Object(), waits())` while `waits` runs. The pool is drained when a script stops for the
+// frame or ends, so first move the references to such objects from the pool to the script. That goes
+// for a script whose command runs another one, too.
+//
+// Going up the stack from SP, each function being run has the temporary values it has pushed, then
+// (from its SFRAME) its variables. After those is what its caller pushed: first the caller's SFRAME,
+// then the caller's other temporary values. An object only in an untyped variable is not held.
+//
+// The size of a function's variables isn't known here, so any value that could be a caller's SFRAME is
+// taken as one. That can be wrong (ex. a number in a variable), so a value only ever extends how far the
+// temporary values go: a mistake can make an object live longer, but never hides a real SFRAME.
+static void hold_temporary_objects(refInfo& ref, const int32_t* stack)
+{
+	if (!ZScriptVersion::gc() || script_object_autorelease_pool_empty())
+		return;
+
+	uint32_t temporaries_end = ref.d[rSFRAME];
+	for (uint32_t offset = ref.sp; offset < MAX_STACK_SIZE; offset++)
+	{
+		uint32_t value = stack[offset];
+		bool maybe_frame = value > offset && value <= MAX_STACK_SIZE && !ref.stackPosHasObject(offset);
+		if (maybe_frame)
+			temporaries_end = std::max(temporaries_end, value);
+		else if (offset < temporaries_end && script_object_autorelease_pool_remove(value))
+			ref.temporary_object_ids.push_back(value);
+	}
+}
+
+// Undoes hold_temporary_objects, for when the script resumes.
+static void unhold_temporary_objects(refInfo& ref)
+{
+	for (uint32_t id : std::exchange(ref.temporary_object_ids, {}))
+		script_object_transfer_ref_to_autorelease_pool(id);
+}
+
 int32_t run_script(ScriptType type, word script, int32_t i)
 {
 	if(Quit==qRESET || Quit==qEXIT) // In case an earlier script hung
@@ -8360,8 +8397,22 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 	struct NestedScriptScope
 	{
 		std::optional<ScriptExecState> saved;
-		NestedScriptScope() { if (script_run_depth > 0) saved = ScriptExecState::save(); }
-		~NestedScriptScope() { if (saved) saved->restore(); }
+		NestedScriptScope()
+		{
+			if (script_run_depth > 0)
+			{
+				hold_temporary_objects(*ri, *stack);
+				saved = ScriptExecState::save();
+			}
+		}
+		~NestedScriptScope()
+		{
+			if (saved)
+			{
+				saved->restore();
+				unhold_temporary_objects(*ri);
+			}
+		}
 	} _nested_script_scope;
 
 	struct ScriptRunDepthScope
@@ -8404,6 +8455,7 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 	}
 
 	script_funcrun = false;
+	unhold_temporary_objects(data.ref);
 
 	// -jit-run-lo / -jit-run-hi: bisect tool. Each run_script call gets a monotonic index; only
 	// calls with index in [lo, hi) are allowed to use the JIT, all others run interpreted.
@@ -8559,6 +8611,13 @@ int32_t run_script(ScriptType type, word script, int32_t i)
 
 	if (ZScriptVersion::gc())
 	{
+		// The script may have been destroyed (ex. by removing its sprite).
+		if (result == RUNSCRIPT_OK && is_script_running(type, i))
+		{
+			auto& running_data = get_script_engine_data(type, i);
+			hold_temporary_objects(running_data.ref, running_data.stack);
+		}
+
 		// Drain the autorelease pool.
 		// Take the ids by value, since destructors can possibly
 		// create objects and modify `script_object_autorelease_pool`.

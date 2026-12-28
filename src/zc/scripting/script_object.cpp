@@ -58,6 +58,11 @@ bool script_object_autorelease_pool_contains(uint32_t id)
 	return script_object_autorelease_pool_index.contains(id);
 }
 
+bool script_object_autorelease_pool_empty()
+{
+	return script_object_autorelease_pool_index.empty();
+}
+
 std::vector<uint32_t> script_object_autorelease_pool_take()
 {
 	// An id removed and later re-added appears twice in the vector; keep the

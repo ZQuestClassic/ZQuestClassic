@@ -1121,8 +1121,8 @@ struct ScriptEngineData {
 };
 
 // Calls `fn(id)` for every object reference a script holds: on its stack, then in its varargs, then in
-// its instance variables, then as the `this` of the class functions it is running. Releasing them goes
-// in this order, which is the order their destructors run.
+// its instance variables, then as the `this` of the class functions it is running, then its temporary
+// objects. Releasing them goes in this order, which is the order their destructors run.
 template <typename F>
 void for_each_script_object_ref(const ScriptEngineData& data, F&& fn)
 {
@@ -1132,6 +1132,8 @@ void for_each_script_object_ref(const ScriptEngineData& data, F&& fn)
 			fn(uint32_t(data.ref.zs_vargs_stack.at(q).at(i)));
 	data.ref.script_d_is_object.for_each([&](uint32_t index) { fn(uint32_t(data.ref.script_d[index])); });
 	for (uint32_t id : data.ref.retained_this_ids)
+		fn(id);
+	for (uint32_t id : data.ref.temporary_object_ids)
 		fn(id);
 }
 
