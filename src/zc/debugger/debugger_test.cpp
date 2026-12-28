@@ -302,6 +302,15 @@ static void verify_expression_invalid(Debugger* debugger, std::string expression
 		throw std::runtime_error(fmt::format("Assertion failed: expected `{}` to error with `{}`, but got `{}`", expression, expected_error, actual));
 }
 
+// Hovers over the first character of `target` in `line`. `expected` is empty if that shows nothing.
+static void verify_hover(Debugger* debugger, std::string line, std::string target, std::string expected)
+{
+	auto variable = debugger->GetHoveredVariable(line, line.find(target));
+	std::string actual = variable ? fmt::format("{} = {}", variable->name, variable->value_str) : "";
+	if (actual != expected)
+		throw std::runtime_error(fmt::format("Assertion failed: expected hovering over `{}` in `{}` to show `{}`, but got `{}`", target, line, expected, actual));
+}
+
 static TestTask run_maths_replay_save_breakpoints_coroutine()
 {
 	auto* debugger = zscript_debugger_open();
@@ -1117,13 +1126,37 @@ static TestTask run_debugger_replay_coroutine()
 	verify_expression(debugger, "::DebuggerTest::debugger_shadowed + 1", "3.0000");
 	verify_expression_invalid(debugger, "::a", "Unknown variable: ::a");
 	verify_expression_invalid(debugger, "::", "Unknown variable: ::");
-	assertEqual(debugger->GetHoveredVariable("debugger_shadowed")->value_str, "2.0000"s);
-	assertEqual(debugger->GetHoveredVariable("a")->value_str, "2.0000"s);
-	assertTrue(!debugger->GetHoveredVariable("namespace"));
+	verify_hover(debugger, "Trace(debugger_shadowed);", "debugger_shadowed", "debugger_shadowed = 2.0000");
+	verify_hover(debugger, "Trace(a);", "a)", "a = 2.0000");
+	verify_hover(debugger, "x = ::debugger_shadowed;", "debugger_shadowed", "::debugger_shadowed = 1.0000");
+	verify_hover(debugger, "x=DebuggerTest::debugger_shadowed;", "shadowed", "DebuggerTest::debugger_shadowed = 2.0000");
+	verify_hover(debugger, "namespace a", "namespace", "");
+	verify_hover(debugger, "Trace(a);", "Trace", "");
+	verify_hover(debugger, "Trace(a);", ";", "");
+	verify_hover(debugger, "a", "", "a = 2.0000");
+	{
+		std::string line = "if (1 + Game->SubscreenSpeed > a)";
+		std::string speed = debugger->ValueToStringSummary(*debugger->Evaluate("Game->SubscreenSpeed", false));
+		verify_hover(debugger, line, "SubscreenSpeed", "Game->SubscreenSpeed = " + speed);
+		verify_hover(debugger, "Game -> SubscreenSpeed", "SubscreenSpeed", "Game -> SubscreenSpeed = " + speed);
+		assertEqual(debugger->GetHoveredVariable(line, line.find("Game"))->name, "Game"s);
+		// What it is accessed from is on another line.
+		verify_hover(debugger, "	->SubscreenSpeed", "SubscreenSpeed", "");
+	}
+	verify_hover(debugger, "while (x-->a)", "a)", "a = 2.0000");
+	verify_hover(debugger, "Screen->D[a - 2]", "D[", "Screen->D = Array[8]");
+	verify_hover(debugger, "Screen->D[a - 2]", "a -", "a = 2.0000");
+	// Hovering doesn't run any code.
+	verify_expression(debugger, "Game->LoadTempScreen(0)->Valid", "129.0000");
+	verify_hover(debugger, "Game->LoadTempScreen(0)->Valid", "Valid", "");
+	verify_hover(debugger, "Game->LoadTempScreen(0)->Valid", "LoadTempScreen", "");
+	verify_hover(debugger, "Game->Misc[debugger_shadowed = 3]->Valid", "Valid", "");
+	verify_expression(debugger, "debugger_shadowed", "2.0000");
 	verify_expression_invalid(debugger, "debugger.getInstanceVar()", "Cannot call from outside its script: debugger.getInstanceVar");
 
 	co_await PlayTo(debugger, "debugger.zs", "// end of callGetValue");
 	verify_expression(debugger, "value", "41.0000");
+	verify_hover(debugger, "return this->value;", "value", "this->value = 41.0000");
 	verify_expression(debugger, "this->getValue()", "41.0000");
 	verify_expression(debugger, "getValue()", "41.0000");
 	verify_expression(debugger, "getZero()", "0.0000");

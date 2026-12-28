@@ -127,6 +127,15 @@ public:
 	std::expected<std::shared_ptr<ExprNode>, std::string> parseExpression();
 };
 
+// Returns the expression that the identifier at `index` of a line of source code ends, including what
+// it is accessed from. For `x = a->b[i]->c + 1`, that is `a->b[i]` for "b" and `a->b[i]->c` for "c".
+// Empty if there is no identifier there, it is the name of a called function, or what it is accessed
+// from isn't on the line.
+std::string find_expression_at(const std::string& line, int index);
+
+// Whether evaluating an expression could change something. Assumes that all function calls do.
+bool has_side_effects(const ExprNode* node);
+
 class VMInterface {
 public:
     virtual ~VMInterface() = default;

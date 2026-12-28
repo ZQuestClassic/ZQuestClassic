@@ -1334,6 +1334,8 @@ void TextEditor::Render()
 	if (mHoverCallback && ImGui::IsWindowHovered()) 
 	{
 		ImVec2 mouse_pos = ImGui::GetMousePos();
+		// This rounds to the nearest gap between characters. Get the hovered character instead.
+		mouse_pos.x -= mCharAdvance.x * 0.5f;
 		Coordinates coord = ScreenPosToCoordinates(mouse_pos);
 
 		if (coord.mLine >= 0 && coord.mLine < mLines.size())
@@ -1341,11 +1343,10 @@ void TextEditor::Render()
 			// Ensure we are to the right of the gutter/line-numbers.
 			if (coord.mColumn >= 0) 
 			{
-				std::string word = GetWordAt(coord);
-				if (!word.empty())
-				{
-					mHoverCallback(word);
-				}
+				std::string text;
+				for (auto& glyph : mLines[coord.mLine])
+					text.push_back(glyph.mChar);
+				mHoverCallback(text, GetCharacterIndex(coord));
 			}
 		}
 	}

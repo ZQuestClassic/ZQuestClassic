@@ -945,15 +945,24 @@ void Debugger::SetSelectedStackFrameIndex(int index)
 	UpdateVariables();
 }
 
-std::optional<Variable> Debugger::GetHoveredVariable(const std::string& word)
+std::optional<Variable> Debugger::GetHoveredVariable(const std::string& line, int index)
 {
+	std::string expression = find_expression_at(line, index);
+	if (expression.empty())
+		return std::nullopt;
+
+	// Hovering over code must not run any of it.
+	auto node = ExpressionParser{expression}.parseExpression();
+	if (!node || has_side_effects(node->get()))
+		return std::nullopt;
+
 	// Resolve it from the selected scope, like a script does. Looking for the name in the variables
 	// panel could find another that this one shadows.
-	auto value = Evaluate(word, true);
+	auto value = Evaluate(expression, true);
 	if (!value || value->type->isVoid(zasm_debug_data))
 		return std::nullopt;
 
-	return CreateVariableFromValue(word, *value);
+	return CreateVariableFromValue(expression, *value);
 }
 
 void Debugger::UpdateVariables()

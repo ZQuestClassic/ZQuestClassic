@@ -1725,7 +1725,7 @@ void Debugger::InitGui()
 				RemoveBreakpoint(pc);
 		}
 	});
-	text_editor.SetHoverCallback([&](const std::string& word) {
+	text_editor.SetHoverCallback([&](const std::string& line, int index) {
 		if (state != Debugger::State::Paused) return;
 
 		// The tooltip can be expensive to build, so it's cached while hovering the same value. The
@@ -1743,7 +1743,7 @@ void Debugger::InitGui()
 			}
 		};
 
-		auto var = GetHoveredVariable(word);
+		auto var = GetHoveredVariable(line, index);
 		if (!var) return;
 
 		update_tooltip(var->value);

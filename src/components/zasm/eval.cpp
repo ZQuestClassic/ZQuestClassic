@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <fmt/ranges.h>
 #include <string>
+#include <string_view>
 
 ExpressionParser::ExpressionParser(std::string s) : input(s)
 {
@@ -473,6 +474,123 @@ std::shared_ptr<ExprNode> ExpressionParser::parsePrimary()
 	}
 
 	return left;
+}
+
+std::string find_expression_at(const std::string& line, int index)
+{
+	auto is_identifier_char = [&](int i) {
+		return i >= 0 && i < (int)line.size() && (isalnum((unsigned char)line[i]) || line[i] == '_');
+	};
+	auto ends_with = [&](int end, std::string_view str) {
+		return end >= (int)str.size() && line.compare(end - str.size(), str.size(), str) == 0;
+	};
+	auto skip_whitespace_back = [&](int i) {
+		while (i > 0 && isspace((unsigned char)line[i - 1]))
+			i--;
+		return i;
+	};
+
+	if (!is_identifier_char(index))
+		return "";
+
+	int end = index;
+	while (is_identifier_char(end))
+		end++;
+
+	int next = end;
+	while (next < (int)line.size() && isspace((unsigned char)line[next]))
+		next++;
+	if (next < (int)line.size() && line[next] == '(')
+		return "";
+
+	// Go backwards over each part of the expression. `start` is where the last one found begins.
+	int start = end;
+	while (true)
+	{
+		// Skip any array indices and function arguments (or a parenthesized expression).
+		bool found_brackets = false;
+		while (start > 0 && (line[start - 1] == ']' || line[start - 1] == ')'))
+		{
+			int depth = 0;
+			int i = start;
+			while (i > 0)
+			{
+				char c = line[--i];
+				if (c == ']' || c == ')')
+					depth++;
+				else if (c == '[' || c == '(')
+					depth--;
+				if (depth == 0)
+					break;
+			}
+			if (depth != 0)
+				return "";
+
+			start = i;
+			found_brackets = true;
+			int before = skip_whitespace_back(start);
+			if (is_identifier_char(before - 1) || ends_with(before, "]") || ends_with(before, ")"))
+				start = before;
+		}
+
+		// The identifier, and the scopes it is in.
+		int identifier_end = start;
+		while (is_identifier_char(start - 1))
+			start--;
+		if (start == identifier_end && !found_brackets)
+			return "";
+		while (start != identifier_end && (ends_with(start, "::") || ends_with(start, ".")))
+		{
+			start -= line[start - 1] == ':' ? 2 : 1;
+			while (is_identifier_char(start - 1))
+				start--;
+		}
+
+		int before = skip_whitespace_back(start);
+		// Not `x-->y`, which compares.
+		if (!ends_with(before, "->") || ends_with(before, "-->"))
+			break;
+
+		start = skip_whitespace_back(before - 2);
+	}
+
+	return line.substr(start, end - start);
+}
+
+bool has_side_effects(const ExprNode* node)
+{
+	switch (node->type)
+	{
+		case E_LITERAL:
+		case E_VAR:
+			return false;
+
+		case E_MEMBER:
+			return has_side_effects(static_cast<const MemberAccessNode*>(node)->object.get());
+
+		case E_UNARY:
+			return has_side_effects(static_cast<const UnaryOpNode*>(node)->operand.get());
+
+		case E_BINARY:
+		{
+			auto binary = static_cast<const BinaryOpNode*>(node);
+			return has_side_effects(binary->left.get()) || has_side_effects(binary->right.get());
+		}
+
+		case E_INDEX:
+		{
+			auto index = static_cast<const IndexNode*>(node);
+			return has_side_effects(index->base.get()) || has_side_effects(index->index.get());
+		}
+
+		// A string literal creates an array.
+		case E_STRING:
+		case E_CALL:
+		case E_ASSIGN:
+			return true;
+	}
+
+	return true;
 }
 
 ExpressionEvaluator::ExpressionEvaluator(const DebugData& dd, const DebugScope* scope, VMInterface& v)

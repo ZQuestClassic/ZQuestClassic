@@ -20,7 +20,8 @@ public:
 	void SetBreakpointCallback(BreakpointCallback cb) { mBreakpointCallback = cb; }
 
 	// local edit
-	typedef std::function<void(const std::string&)> HoverCallback;
+	// Given the text of the hovered line, and the index into it of the hovered character.
+	typedef std::function<void(const std::string&, int)> HoverCallback;
     void SetHoverCallback(HoverCallback aCallback) { mHoverCallback = aCallback; }
 
 	enum class PaletteIndex

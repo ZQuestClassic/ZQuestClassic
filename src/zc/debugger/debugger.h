@@ -258,8 +258,9 @@ struct Debugger
 	// Variable inspection.
 	void UpdateVariables();
 	void FetchChildren(Variable& var);
-	// The variable to describe when hovering over a word in the source code, if it is one.
-	std::optional<Variable> GetHoveredVariable(const std::string& word);
+	// The variable (or member, like `Game->SubscreenSpeed`) to describe when hovering over the
+	// character at `index` of a line of source code, if it is part of one.
+	std::optional<Variable> GetHoveredVariable(const std::string& line, int index);
 	std::expected<DebugValue, std::string> Evaluate(std::string expression, bool suppress_engine_errors);
 
 	// Stringify values.
