@@ -7301,7 +7301,9 @@ int32_t HeroClass::hithero(int32_t hit2, int32_t force_hdir)
 			int i = stompid;
 			FFCore.reset_script_engine_data(ScriptType::Item, i);
 			ZScriptVersion::RunScript(ScriptType::Item, stomp.scrconfig.script, i);
-			FFCore.deallocateAllScriptOwned(ScriptType::Item, i);
+			// If it's still running, itemScriptEngine continues it, and releases this when it ends.
+			if (!(FFCore.doscript(ScriptType::Item, i) && get_qr(qr_ITEMSCRIPTSKEEPRUNNING)))
+				FFCore.deallocateAllScriptOwned(ScriptType::Item, i);
 		}
 		
 		return -1;
@@ -31619,7 +31621,10 @@ void HeroClass::getTriforce(int32_t id2)
 					int i = id2;
 					FFCore.reset_script_engine_data(ScriptType::Item, i);
 					ZScriptVersion::RunScript(ScriptType::Item, itm.scrconfig.script, i);
-					FFCore.deallocateAllScriptOwned(ScriptType::Item, i);
+					// If it's still running, it continues below (even without qr_ITEMSCRIPTSKEEPRUNNING), or in
+					// itemScriptEngine, which releases this when it ends.
+					if (!FFCore.doscript(ScriptType::Item, i))
+						FFCore.deallocateAllScriptOwned(ScriptType::Item, i);
 				}
 				else
 				{

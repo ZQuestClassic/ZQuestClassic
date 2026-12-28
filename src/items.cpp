@@ -1555,7 +1555,9 @@ void run_first_script_of_type([[maybe_unused]] int itype)
 			{
 				FFCore.reset_script_engine_data(ScriptType::Item, q);
 				ZScriptVersion::RunScript(ScriptType::Item, itm.scrconfig.script, q);
-				FFCore.deallocateAllScriptOwned(ScriptType::Item, q);
+				// If it's still running, itemScriptEngine continues it, and releases this when it ends.
+				if (!(FFCore.doscript(ScriptType::Item, q) && get_qr(qr_ITEMSCRIPTSKEEPRUNNING)))
+					FFCore.deallocateAllScriptOwned(ScriptType::Item, q);
 			}
 			break;
 		}
