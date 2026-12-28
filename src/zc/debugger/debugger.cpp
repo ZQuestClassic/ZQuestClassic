@@ -1710,7 +1710,6 @@ void zscript_debugger_shutdown()
 	if (!debugger)
 		return;
 
-	debugger->Save();
 	debugger->DestroyGui();
 	debugger.reset();
 }

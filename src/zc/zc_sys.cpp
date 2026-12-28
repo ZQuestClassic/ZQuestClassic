@@ -159,6 +159,9 @@ void zc_exit(int code)
 	zasm_pipeline_shutdown();
 	frame_timings_end();
 	script_timings_end();
+	// Before quit_game frees the quest's path, which the debugger's settings are saved under.
+	if (auto debugger = zscript_debugger_get_if_open())
+		debugger->Save();
 	quit_game();
 
 	Z_message("ZQuest Classic website: https://zquestclassic.com\n");

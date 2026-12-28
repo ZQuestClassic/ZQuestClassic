@@ -295,7 +295,7 @@ void zscript_debugger_on_error();
 // zscript_debugger_exec to do that before.
 void zscript_debugger_on_script_stop();
 void zscript_debugger_close();
-// Saves and destroys the debugger, window included, for process exit. Must run before allegro_exit:
+// Destroys the debugger, window included, for process exit. Must run before allegro_exit:
 // if the main display is destroyed while the debugger window exists, Allegro (on macOS) moves the
 // main display's bitmaps to the debugger window, and their render-target state dangles.
 void zscript_debugger_shutdown();
