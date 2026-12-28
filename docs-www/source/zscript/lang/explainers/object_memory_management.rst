@@ -172,8 +172,14 @@ the player is elsewhere) and persists to the save file.
 	:ref:`Screen->D[]<globals_screen_var_d>`, are restored as null when the save is loaded.
 
 .. caution::
-	You should not expect destructors to run at any specific time, or even at all. You should only
-	use destructors for debugging purposes, or for deleting/disowning other objects. Exactly when
-	the garbage collector runs or an object destructor is called is an implementation detail that
-	may change. Do NOT implement critical game functionality in destructors - doing so will result
-	in unpredictable behavior, and may break your quest in future versions of ZC.
+	A destructor normally runs as soon as the last reference to its object is gone. There are
+	two exceptions:
+
+	- Objects that refer to each other (or to themselves) are only destroyed by a full garbage
+	  collection, which could be much later.
+	- When the game quits, objects that are still in use (such as those in global variables)
+	  are not destroyed, so their destructors do not run.
+
+	Destructors are good for cleanup, such as removing a sprite that the object created. Avoid
+	using them for anything the game depends on, like giving an item or opening a door: a
+	single forgotten reference to the object will delay it.
