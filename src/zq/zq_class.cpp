@@ -6229,8 +6229,8 @@ bool save_zgp(const char *path)
     //write the template screens and make sure it worked
     //really do this?
     
-    pack_fclose(f);
-    return true;
+    //closing writes what is still buffered, which can fail too
+    return pack_fclose(f) == 0;
 }
 
 bool save_subscreen(const char *path, ZCSubscreen const& savefrom)
