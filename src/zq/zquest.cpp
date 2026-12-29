@@ -1342,7 +1342,10 @@ static NewMenu quest_reports_menu
 
 int32_t onPalFix();
 int32_t onPitFix();
-int32_t onStrFix(bool confirmation)
+// The quest's own rules say how its strings are stored, so they decide what needs fixing, and are
+// updated right away along with the strings. `qrptr` may be a dialog's copy of the rules, which is
+// kept in sync so that it can't turn a fixed rule back on.
+int32_t onStrFix(bool confirmation, byte* qrptr)
 {
 	if(get_qr(qr_OLD_STRING_EDITOR_MARGINS))
 	{
@@ -1369,6 +1372,12 @@ int32_t onStrFix(bool confirmation)
 			mark_save_dirty();
 		}
 	}
+	if(qrptr)
+	{
+		for(int qr : {qr_OLD_STRING_EDITOR_MARGINS, qr_STRING_FRAME_OLD_WIDTH_HEIGHT})
+			if(!get_qr(qr))
+				set_qr(qr, 0, qrptr);
+	}
 	return D_O_K;
 }
 
@@ -1384,7 +1393,7 @@ static NewMenu fixtools_menu
 	{ "&Effect Square Fix", onEffectFix },
 	{ "&Level Palette Fix", onPalFix },
 	{ "&Pit and Liquid Damage Fix", onPitFix },
-	{ "&Old Strings Fix", std::bind(onStrFix, true), MENUID_FIXTOOL_OLDSTRING },
+	{ "&Old Strings Fix", std::bind(onStrFix, true, nullptr), MENUID_FIXTOOL_OLDSTRING },
 	{ "&Green Arrival Square Fix", onRemoveOldArrivalSquare },
 };
 

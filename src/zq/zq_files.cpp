@@ -195,7 +195,7 @@ void applyRuleset(int32_t newRuleset, byte *qrptr)
 				set_qr(i,0,qrptr);
 		}
 	}
-	onStrFix();
+	onStrFix(true, qrptr);
 	applyRuleTemplateWithConfirmation(ruletemplateFixCompat, qrptr);
 	
 	//Set on things that should ALWAYS be on.

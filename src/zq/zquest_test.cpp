@@ -7,6 +7,8 @@
 #include "core/initdata.h"
 #include "core/mapscr.h"
 #include "core/misctypes.h"
+#include "core/msgstr.h"
+#include "core/qrs.h"
 #include "core/qst.h"
 #include "ffc.h"
 #include "items.h"
@@ -21,6 +23,7 @@
 #include "zq/dialog/compilezscript.h"
 #include "zq/script_slot_remap.h"
 #include "zq/zq_class.h"
+#include "zq/zq_files.h"
 #include "zq/zquest.h"
 
 #include <cstring>
@@ -474,6 +477,41 @@ void test_load_is_saved()
 	assertTrue(autosaved);
 }
 
+// The string fix keeps a dialog's copy of the rules in sync, and never resizes strings that were
+// already fixed.
+void test_string_fix_dialog_rules()
+{
+	load(test_dir / "replays/classic_1st/classic_1st.qst");
+	assertTrue(msg_count > 1);
+	set_qr(qr_OLD_STRING_EDITOR_MARGINS, 1);
+	set_qr(qr_STRING_FRAME_OLD_WIDTH_HEIGHT, 1);
+	int w = MsgStrings[1].w, h = MsgStrings[1].h;
+
+	byte local_qrs[QR_SZ];
+	memcpy(local_qrs, quest_rules, QR_SZ);
+
+	// Headless, the prompts are declined, so nothing changes.
+	applyRuleTemplateWithConfirmation(ruletemplateFixCompat, local_qrs);
+	assertEqual((int)MsgStrings[1].w, w);
+	assertTrue(get_qr(qr_STRING_FRAME_OLD_WIDTH_HEIGHT));
+	assertTrue(get_bit(local_qrs, qr_STRING_FRAME_OLD_WIDTH_HEIGHT) != 0);
+
+	applyRuleTemplateWithoutConfirmation(ruletemplateFixCompat, local_qrs);
+	assertEqual((int)MsgStrings[1].w, w + 16);
+	assertEqual((int)MsgStrings[1].h, h + 16);
+	for (int qr : {qr_OLD_STRING_EDITOR_MARGINS, qr_STRING_FRAME_OLD_WIDTH_HEIGHT})
+	{
+		assertTrue(!get_qr(qr));
+		assertTrue(!get_bit(local_qrs, qr));
+	}
+
+	// On only in the dialog's copy: cleared, without resizing again.
+	set_bit(local_qrs, qr_STRING_FRAME_OLD_WIDTH_HEIGHT, 1);
+	applyRuleTemplateWithoutConfirmation(ruletemplateFixCompat, local_qrs);
+	assertEqual((int)MsgStrings[1].w, w + 16);
+	assertTrue(!get_bit(local_qrs, qr_STRING_FRAME_OLD_WIDTH_HEIGHT));
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -489,6 +527,7 @@ TestResults test_zquest(bool verbose)
 		{ "import_errors", test_import_errors },
 		{ "reset_templates", test_reset_templates },
 		{ "load_is_saved", test_load_is_saved },
+		{ "string_fix_dialog_rules", test_string_fix_dialog_rules },
 	};
 
 	for (auto& test : tests)

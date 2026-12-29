@@ -2046,7 +2046,7 @@ static void applyRuleTemplate(int32_t ruleTemplate, byte* qrptr, bool confirmati
 				set_qr(rule, 0, qrptr);
 			}
 			set_qr(qr_CORRECTED_EW_BRANG_ANIM, 1, qrptr); //this should be on
-			onStrFix(confirmation);
+			onStrFix(confirmation, qrptr);
 			break;
 		}
 		case ruletemplateFixZSCompat:
