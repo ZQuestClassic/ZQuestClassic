@@ -6620,12 +6620,13 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 	mapscr* base_scr = get_scr(screen);
 	int mi = mapind(cur_map, screen);
 
-	// Special screens share the state of the home screen, and their secrets are never restored.
-	bool restores_secrets = screen < 0x80 && canPermSecret(dmap, screen);
+	// Special screens don't have a state of their own, so their secrets are never restored.
+	bool should_check_for_state_things = (screen < 0x80);
+	bool restores_secrets = should_check_for_state_things && canPermSecret(dmap, screen);
 	get_screen_state(screen).redo_light_triggers = getmapflag(base_scr, mLIGHTBEAM) && !restores_secrets;
 
 	// Apply perm secrets, if applicable.
-	if (canPermSecret(dmap, screen))
+	if (restores_secrets)
 	{
 		if(game->maps.get(mi) & mSECRET)    // if special stuff done before
 		{
@@ -6658,7 +6659,6 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 	toggle_switches(game->lvlswitches.get(destlvl), true, screen_handles);
 	toggle_gswitches_load(screen_handles);
 
-	bool should_check_for_state_things = (screen < 0x80);
 	if (should_check_for_state_things)
 	{
 		if (game->maps.get(mi)&mLOCKBLOCK)
