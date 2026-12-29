@@ -396,6 +396,35 @@ void test_edge_preview_background_layer_order()
 	f.check_edges(top_layer);
 }
 
+// The bottom background layer is drawn opaque, even if it is translucent.
+void test_edge_preview_translucent_background_layer()
+{
+	BackgroundLayersFixture f;
+	f.screen().layeropacity[2 - 1] = 128;
+	f.screen().layeropacity[3 - 1] = 128;
+	for (int layer : {2, 3})
+	{
+		f.screen().flags7 = layer == 2 ? fLAYER2BG : fLAYER3BG;
+		LayerMaskInt[2] = layer == 2;
+		LayerMaskInt[3] = layer == 3;
+		assertEqual(f.draw_screen(), layer);
+		f.check_edges(layer);
+	}
+
+	// With both, only the bottom one is opaque.
+	f.screen().flags7 = fLAYER2BG | fLAYER3BG;
+	LayerMaskInt[2] = LayerMaskInt[3] = 1;
+	bool blends = false;
+	for (int color = 1; color < 8; ++color)
+	{
+		f.fill(0x10, color);
+		int blended = f.draw_screen();
+		blends |= blended != 3;
+		f.check_edges(blended);
+	}
+	assertTrue(blends);
+}
+
 // 'Layer 2/3 is Background' (in the View menu) swaps whether the layer is above or below the screen.
 void test_edge_preview_view_as_background()
 {
@@ -432,6 +461,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_layers_under_screen", test_edge_preview_background_layers_under_screen },
 		{ "edge_preview_hidden_screen", test_edge_preview_hidden_screen },
 		{ "edge_preview_background_layer_order", test_edge_preview_background_layer_order },
+		{ "edge_preview_translucent_background_layer", test_edge_preview_translucent_background_layer },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 	};
 
