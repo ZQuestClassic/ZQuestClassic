@@ -697,8 +697,8 @@ void AutoComboDialog::refreshTypes(int32_t type)
 				"Left Click: Place combo\n"
 				"Right Click: Remove combo (uses the Erase Combo)\n"
 				"Ctrl + Click: Flip orientation between inward / outward\n"
-				"Shift + [: Increase height, changes combos if hovering over them\n"
-				"Shift + ]: Decrease height, changes combos if hovering over them";
+				"Shift + ]: Increase height, changes combos if hovering over them\n"
+				"Shift + [: Decrease height, changes combos if hovering over them";
 			switch_settings->switchTo(3);
 			break;
 		case AUTOCOMBO_FENCE:
