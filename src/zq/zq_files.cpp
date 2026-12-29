@@ -50,7 +50,6 @@ int32_t NewQuestFile(std::string tileset_path)
     box_out("This may take a few moments.");
     box_eol();
     init_quest(tileset_path);
-    saved = autosaved = true;
 	disable_saving = false;
     box_end(false);
     refresh(rALL);
@@ -510,14 +509,12 @@ int32_t open_quest(char const* path)
 	if(ret == qe_OK)
 	{
 		update_recent_quest(path);
-		saved = autosaved = true;
 		set_zq_path(filepath, path);
 		first_save=true;
 		quest_browser_record_loaded_quest(path);
 	}
 	else if(ret == qe_cancel)
 	{
-		saved = autosaved = true;
 		filepath[0]=0;
 	}
 	else
@@ -615,11 +612,7 @@ int32_t onRevert()
     {
         int32_t ret = load_quest(filepath);
         
-        if(!ret)
-        {
-            saved = autosaved = true;
-        }
-        else
+        if(ret)
         {
             char name[256];
             extract_name(filepath,name,FILENAMEALL);
