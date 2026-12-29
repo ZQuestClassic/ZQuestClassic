@@ -22938,13 +22938,16 @@ void HeroClass::handleSpotlights()
 	had_spotlight = lightbeam_present;
 
 	//Check triggers
+	auto are_light_triggers_done = [](mapscr* scr, int screen) {
+		return getmapflag(scr, mLIGHTBEAM) && !get_screen_state(screen).redo_light_triggers;
+	};
 	std::set<int> screens_triggered;
 	bool istrigged = true;
 	for_every_rpos([&](const rpos_handle_t& rpos_handle) {
 		auto& cmb = rpos_handle.combo();
 		if (cmb.type == cLIGHTTARGET)
 		{
-			bool alltrig = getmapflag(rpos_handle.scr, mLIGHTBEAM);
+			bool alltrig = are_light_triggers_done(rpos_handle.scr, rpos_handle.screen);
 			auto trigflag_idx = cmb.c_attributes[12].getTrunc();
 			screens_triggered.insert(rpos_handle.screen);
 			bool trigged = beam_world.istrig[(int)rpos_handle.rpos] & lbeam_flag(trigflag_idx);
@@ -22986,7 +22989,7 @@ void HeroClass::handleSpotlights()
 		auto& cmb = ffc_handle.combo();
 		if (cmb.type == cLIGHTTARGET)
 		{
-			bool alltrig = getmapflag(ffc_handle.scr, mLIGHTBEAM);
+			bool alltrig = are_light_triggers_done(ffc_handle.scr, ffc_handle.screen);
 			auto trigflag_idx = cmb.c_attributes[12].getTrunc();
 			screens_triggered.insert(ffc_handle.screen);
 			bool trigged = beam_world.istrig[(int)rpos] & lbeam_flag(trigflag_idx);
@@ -23023,8 +23026,7 @@ void HeroClass::handleSpotlights()
 		for (int screen : screens_triggered)
 		{
 			mapscr* scr = get_scr(screen);
-			bool alltrig = getmapflag(scr, mLIGHTBEAM);
-			if (alltrig)
+			if (are_light_triggers_done(scr, screen))
 				continue;
 
 			trigger_secrets_for_screen(TriggerSource::LightTrigger, screen, false);

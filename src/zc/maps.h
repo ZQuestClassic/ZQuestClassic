@@ -585,6 +585,9 @@ struct screen_state_t
 	bool loaded_enemies;
 	bool did_enemy_secret;
 	bool triggered_secrets;
+	// The light triggers were completed on an earlier visit, but the secrets weren't restored, so they
+	// must be completed again.
+	bool redo_light_triggers;
 	int open_doors;
 	side_load_state_t side_load;
 };

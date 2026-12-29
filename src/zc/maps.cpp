@@ -1705,7 +1705,7 @@ static void apply_state_changes_to_screen_handles(const screen_handles_t& screen
 		bool high16only = false;
 		trigger_secrets_for_screen_internal(screen_handles, from_active_screen, high16only, -1, secrets_do_replay_comment);
 	}
-	if (flags & mLIGHTBEAM)
+	if ((flags & mLIGHTBEAM) && canPermSecret(cur_dmap, screen))
 	{
 		for_every_rpos_in_screen(screen_handles, [&](const rpos_handle_t& rpos_handle) {
 			if (!do_layers && rpos_handle.layer != screen_handles[0].layer)
@@ -1982,6 +1982,16 @@ static void for_each_carryover_screen(int map, int screen, Fn fn)
 	}
 }
 
+// Once a screen's light triggers are completed (or a script says so), they stay lit.
+static void clear_redo_light_triggers(int mi)
+{
+	for (auto& [screen, state] : get_screen_states())
+	{
+		if (mapind(cur_map, screen >= 0x80 ? home_screen : screen) == mi)
+			state.redo_light_triggers = false;
+	}
+}
+
 void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag)
 {
     byte cscr = mi&((1<<7)-1);
@@ -1995,11 +2005,16 @@ void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag)
     if (replay_is_active() && !(game->maps.get(mi) & flag))
         replay_step_comment(fmt::format("map {} scr {} flag {}", cmap, cscr, replay_state_string));
     game->maps[mi] |= flag;
+    if (flag & mLIGHTBEAM)
+        clear_redo_light_triggers(mi);
     log_state_change(cmap, cscr, fmt::format("State set: {}", state_string));
                
     if((scr->nocarry&flag)!=flag)
     {
         for_each_carryover_screen(cmap, cscr, [&](int map, int screen) {
+            // Even if the state is already set: the player may have come back to the screen.
+            if (flag & mLIGHTBEAM)
+                clear_redo_light_triggers(mapind(map, screen));
             if(!(game->maps.get(mapind(map, screen)) & flag))
             {
                 log_state_change(map, screen, "State change carried over");
@@ -6604,6 +6619,10 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 {
 	mapscr* base_scr = get_scr(screen);
 	int mi = mapind(cur_map, screen);
+
+	// Special screens share the state of the home screen, and their secrets are never restored.
+	bool restores_secrets = screen < 0x80 && canPermSecret(dmap, screen);
+	get_screen_state(screen).redo_light_triggers = getmapflag(base_scr, mLIGHTBEAM) && !restores_secrets;
 
 	// Apply perm secrets, if applicable.
 	if (canPermSecret(dmap, screen))
