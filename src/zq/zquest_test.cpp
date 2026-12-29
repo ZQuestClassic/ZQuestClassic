@@ -220,6 +220,7 @@ struct BackgroundLayersFixture
 			combo.clear();
 			combo.set_tile(tile);
 		}
+		register_blank_tiles();
 
 		for (int i = 0; i < 0x80; ++i)
 		{
@@ -321,6 +322,43 @@ void test_edge_preview_background_layers_under_screen()
 	f.check_edges(1);
 }
 
+// Background layer 3 is above layer 2.
+void test_edge_preview_background_layer_order()
+{
+	BackgroundLayersFixture f;
+	const int top_layer = 3;
+
+	f.screen().flags7 = fLAYER2BG | fLAYER3BG;
+	f.set_view(false, false);
+	assertEqual(f.draw_screen(), top_layer);
+	f.check_edges(top_layer);
+
+	f.screen().flags7 = 0;
+	f.set_view(true, true);
+	assertEqual(f.draw_screen(), top_layer);
+	f.check_edges(top_layer);
+}
+
+// 'Layer 2/3 is Background' (in the View menu) swaps whether the layer is above or below the screen.
+void test_edge_preview_view_as_background()
+{
+	BackgroundLayersFixture f;
+	f.fill(0x00, 1);
+	for (int flags : {0, (int)fLAYER2BG, (int)fLAYER3BG, fLAYER2BG | fLAYER3BG})
+	{
+		f.screen().flags7 = flags;
+		for (int view = 0; view < 4; ++view)
+		{
+			f.set_view(view & 1, view & 2);
+			bool layer_2_bg = bool(flags & fLAYER2BG) != bool(view & 1);
+			bool layer_3_bg = bool(flags & fLAYER3BG) != bool(view & 2);
+			int expected = !layer_3_bg ? 3 : !layer_2_bg ? 2 : 1;
+			assertEqual(f.draw_screen(), expected);
+			f.check_edges(expected);
+		}
+	}
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -334,6 +372,8 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_layer_3", test_edge_preview_background_layer_3 },
 		{ "edge_preview_hidden_background_layers", test_edge_preview_hidden_background_layers },
 		{ "edge_preview_background_layers_under_screen", test_edge_preview_background_layers_under_screen },
+		{ "edge_preview_background_layer_order", test_edge_preview_background_layer_order },
+		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 	};
 
 	for (auto& test : tests)
