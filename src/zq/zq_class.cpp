@@ -2298,7 +2298,7 @@ static void _zmap_draw_ffc_layer(BITMAP* dest,int32_t x,int32_t y,[[maybe_unused
 				int32_t tx=(ff.x.getInt())+x;
 				int32_t ty=(ff.y.getInt())+y;
 				
-				if((ff.flags&ffc_overlay) ? layer == -1 : layer == ff.layer)
+				if((ff.flags&ffc_overlay) ? layer == -1000 : layer == ff.layer)
 				{
 					if(ff.flags&ffc_trans)
 						overcomboblocktranslucent(dest,tx,ty,ff.data, ff.cset, ff.txsz, ff.tysz,128);
@@ -2384,8 +2384,8 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 		if(XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
 			_zmap_drawlayer(dest, x, y, layers[2], antiflags, basescr->layeropacity[2-1]!=255, true, HL_LAYER(2));
 		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -2);
+		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -1);
 	}
-	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -1);
 	
 	_zmap_drawlayer(dest, x, y, layers[0], antiflags, false, !olddraw || (XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG)||XOR(basescr->flags7&fLAYER3BG,ViewLayer3BG)), HL_LAYER(0), true);
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, 0);
@@ -2491,7 +2491,7 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	_zmap_drawlayer(dest, x, y, layers[5], antiflags, basescr->layeropacity[5-1]!=255, true, HL_LAYER(5));
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, 5);
 	
-	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -1);
+	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -1000); // 'overhead' ffcs
 	
 	_zmap_drawlayer(dest, x, y, layers[6], antiflags, basescr->layeropacity[6-1]!=255, true, HL_LAYER(6));
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, 6);

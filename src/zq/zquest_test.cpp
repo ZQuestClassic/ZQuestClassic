@@ -680,6 +680,37 @@ void test_edge_preview_view_as_background()
 	}
 }
 
+// FFCs on layer -1 are below the screen. Only 'Draw Over' FFCs are above layer 5.
+void test_ffc_layer_below_screen()
+{
+	BackgroundLayersFixture f;
+	f.screen().flags7 = 0;
+	f.screen().layermap[1] = f.screen().layermap[2] = 0;
+	auto& ffc = f.screen().getFFC(0);
+	ffc.data = BackgroundLayersFixture::BLANK + 4;
+	ffc.txsz = ffc.tysz = 1;
+	ffc.layer = -1;
+	assertEqual(f.draw_screen(), 4);
+
+	// The old draw order has no layer -1.
+	set_qr(qr_OLD_LAYER_DRAW_ORDER, 1);
+	LayerMaskInt[0] = 0;
+	assertEqual(f.draw_screen(), 0);
+	set_qr(qr_OLD_LAYER_DRAW_ORDER, 0);
+	LayerMaskInt[0] = 1;
+
+	f.fill(0x00, 1);
+	assertEqual(f.draw_screen(), 1);
+
+	// Get the FFC again, in case drawing reallocated the FFCs.
+	f.screen().getFFC(0).flags = ffc_overlay;
+	assertEqual(f.draw_screen(), 4);
+	f.set_layer(5, 0x10);
+	assertEqual(f.draw_screen(), 4);
+	f.set_layer(6, 0x11);
+	assertEqual(f.draw_screen(), 3);
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -701,6 +732,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_layers_under_screen", test_edge_preview_background_layers_under_screen },
 		{ "edge_preview_background_layer_order", test_edge_preview_background_layer_order },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
+		{ "ffc_layer_below_screen", test_ffc_layer_below_screen },
 	};
 
 	for (auto& test : tests)
