@@ -8046,9 +8046,9 @@ void toggle_switches(dword flags, bool entry, const screen_handles_t& screen_han
 	mapscr* m = screen_handles[0].base_scr;
 	int screen = m->screen;
 	bool is_active_screen = is_in_current_region(m);
+	byte togglegrid[176] = {0};
 
 	for_every_rpos_in_screen(screen_handles, [&](const rpos_handle_t& rpos_handle) {
-		byte togglegrid[176] = {0};
 		mapscr* scr = rpos_handle.scr;
 		int lyr = rpos_handle.layer;
 		int pos = rpos_handle.pos;
