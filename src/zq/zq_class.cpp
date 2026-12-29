@@ -2309,6 +2309,12 @@ static void _zmap_draw_ffc_layer(BITMAP* dest,int32_t x,int32_t y,[[maybe_unused
 		}
 	}
 }
+// Fills what is behind a screen, if it can show.
+static void _zmap_fill_background(BITMAP* dest, int x, int y, int w, int h)
+{
+	if(LayerMaskInt[0]==0 || !get_qr(qr_OLD_LAYER_DRAW_ORDER))
+		rectfill(dest, x, y, x+w-1, y+h-1, LayerDitherBG > -1 ? vc(LayerDitherBG) : 0);
+}
 static int _get_door_type(int door)
 {
 	switch(door)
@@ -2371,13 +2377,7 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 		return;
 	}
 	
-	if(LayerMaskInt[0]==0 || !get_qr(qr_OLD_LAYER_DRAW_ORDER))
-	{
-		byte bgfill = 0;
-		if (LayerDitherBG > -1)
-			bgfill = vc(LayerDitherBG);
-		rectfill(dest,x,y,x+255,y+175,bgfill);
-	}
+	_zmap_fill_background(dest, x, y, 256, 176);
 	
 	if(olddraw)
 	{
@@ -2669,8 +2669,7 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 		return;
 	}
 	
-	if(LayerMaskInt[0]==0)
-		rectfill(dest, x, y, x+cols*16-1, y+rows*16-1, 0);
+	_zmap_fill_background(dest, x, y, cols*16, rows*16);
 	
 	mapscr* layers[7];
 	for(int lyr = 0; lyr < 7; ++lyr)
