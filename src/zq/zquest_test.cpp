@@ -4,6 +4,7 @@
 #include "zalleg/packfile.h"
 #include "core/combo.h"
 #include "core/dmap.h"
+#include "core/fonts.h"
 #include "core/initdata.h"
 #include "core/mapscr.h"
 #include "core/misctypes.h"
@@ -24,6 +25,7 @@
 #include "zq/script_slot_remap.h"
 #include "zq/zq_class.h"
 #include "zq/zq_files.h"
+#include "zq/zq_misc.h"
 #include "zq/zquest.h"
 
 #include <cstring>
@@ -521,8 +523,15 @@ struct BackgroundLayersFixture
 {
 	static constexpr int BLANK = 1;
 
+	// Which labels and overlays to draw (cFLAGS, cWALK, ...).
+	int flags = 0;
+
 	BackgroundLayersFixture()
 	{
+		// The labels need fonts, which -test-zc doesn't otherwise set up.
+		if (!get_zc_font(font_lfont_l))
+			initFonts();
+
 		load(test_dir / "replays/classic_1st/classic_1st.qst");
 		for (int color = 0; color < 8; ++color)
 		{
@@ -558,6 +567,7 @@ struct BackgroundLayersFixture
 		for (int& mask : LayerMaskInt)
 			mask = 1;
 		LayerDitherBG = -1;
+		CurrentLayer = 0;
 	}
 
 	mapscr& screen()
@@ -597,15 +607,15 @@ struct BackgroundLayersFixture
 
 	int draw_screen()
 	{
-		return draw([](BITMAP* bmp) { Map.draw(bmp, 0, 0, 0, 0, 0, -1); });
+		return draw([&](BITMAP* bmp) { Map.draw(bmp, 0, 0, flags, 0, 0, -1); });
 	}
 
 	// The preview of a screen past the edge of the current one: a row, a column, and a corner.
 	void check_edges(int color, int start_color = 0)
 	{
-		assertEqual(draw([](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
-		assertEqual(draw([](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
-		assertEqual(draw([](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
 	}
 
 	// Draws each edge where it is on the whole screen, which it must match, and nothing past it.
@@ -810,6 +820,34 @@ void test_edge_preview_view_as_background()
 	}
 }
 
+// Combo flags only show for the layer that is being edited.
+void test_edge_preview_combo_flags()
+{
+	BackgroundLayersFixture f;
+	// In the old draw order, a screen's combos are only drawn with their labels if there are no
+	// background layers.
+	f.screen().flags7 = 0;
+	f.fill(0x10, 0);
+	f.fill(0x11, 0);
+	f.fill(0x00, 1);
+	for (int i = 0; i < 176; ++i)
+		f.screen().sflag[i] = 3;
+	f.flags = cFLAGS;
+	for (bool old_draw_order : {false, true})
+	{
+		set_qr(qr_OLD_LAYER_DRAW_ORDER, old_draw_order);
+
+		CurrentLayer = 1;
+		assertEqual(f.draw_screen(), 1);
+		f.check_edges(1);
+
+		CurrentLayer = 0;
+		int label = f.draw_screen();
+		assertTrue(label != 1);
+		f.check_edges(label);
+	}
+}
+
 // FFCs on layer -1 are below the screen. Only 'Draw Over' FFCs are above layer 5.
 void test_ffc_layer_below_screen()
 {
@@ -908,6 +946,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_translucent_background_layer", test_edge_preview_translucent_background_layer },
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
+		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
 		{ "ffc_layer_below_screen", test_ffc_layer_below_screen },
 		{ "ffc_on_background_layer", test_ffc_on_background_layer },
 	};

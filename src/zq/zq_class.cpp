@@ -2739,7 +2739,7 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 		{
 			// Overhead combos are drawn below.
 			if(!is_overhead(basescr, i))
-				drawcombo(dest, cx, cy, basescr->data[i], basescr->cset[i], flags&~cWALK, basescr->sflag[i], over);
+				drawcombo(dest, cx, cy, basescr->data[i], basescr->cset[i], 0, 0, over);
 		});
 	}
 	
