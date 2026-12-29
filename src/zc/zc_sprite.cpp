@@ -512,6 +512,22 @@ bool movingblock::active() const
 	return clk > 0 || fallclk || drownclk;
 }
 
+// Whether a push block is on this block trigger. It can be on any layer, even if
+// `qr_BLOCKHOLE_SAME_ONLY` is on: some quests place a trigger on two layers for the same block.
+static bool is_trigger_covered(const rpos_handle_t& trigger, int max_layer)
+{
+	for (int layer = 0; layer <= max_layer; layer++)
+	{
+		mapscr* scr = get_scr_for_rpos_layer(trigger.rpos, layer);
+		// Blocks that can only be pushed once are already locked in place, so they may not have a push
+		// flag anymore.
+		if (is_push(scr, trigger.pos) || scr->sflag[trigger.pos] == mfPUSHED)
+			return true;
+	}
+
+	return false;
+}
+
 bool movingblock::animate(int32_t)
 {
 	if (x > world_w || y > world_h)
@@ -910,21 +926,8 @@ bool movingblock::animate(int32_t)
 
 					if (rpos_handle.sflag() == mfBLOCKTRIGGER || rpos_handle.cflag() == mfBLOCKTRIGGER)
 					{
-						bool found = false;
-						if (no_trig_replace)
-							for (auto lyr2 = 0; lyr2 <= maxLayer; ++lyr2)
-							{
-								mapscr* tmp2 = get_scr_for_world_xy_layer(x, y, lyr2);
-								if (is_push(tmp2, rpos_handle.pos))
-								{
-									found = true;
-									break;
-								}
-							}
-						if (!found)
-						{
-							didtrigger=false;
-						}
+						if (!no_trig_replace || !is_trigger_covered(rpos_handle, maxLayer))
+							didtrigger = false;
 					}
 				});
 			}
@@ -1128,23 +1131,8 @@ bool movingblock::animate(int32_t)
 
 					if (rpos_handle.sflag() == mfBLOCKTRIGGER || rpos_handle.cflag() == mfBLOCKTRIGGER)
 					{
-						bool found = false;
-						if (no_trig_replace)
-							for (auto lyr2 = 0; lyr2 <= maxLayer; ++lyr2)
-							{
-								mapscr* lyr2_scr = get_scr_for_rpos_layer(rpos_handle.rpos, lyr2);
-								if (is_push(lyr2_scr, rpos_handle.pos))
-								{
-									found = true;
-									break;
-								}
-							}
-
-						if (!found)
-						{
+						if (!no_trig_replace || !is_trigger_covered(rpos_handle, maxLayer))
 							didtrigger = false;
-							return;
-						}
 					}
 				});
 			}
