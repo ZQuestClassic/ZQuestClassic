@@ -15,7 +15,7 @@ namespace AutoPattern
 		
 		load_all_tops(ap);
 		update_top_combos();
-		if(!key[KEY_LSHIFT])
+		if (!(key[KEY_LSHIFT] || key[KEY_RSHIFT]))
 		{
 			find_sides();
 			update_sides();
@@ -42,7 +42,7 @@ namespace AutoPattern
 			ap->slot = -1;
 			ap->connflags = 0;
 			update_top_combos();
-			if (!key[KEY_LSHIFT])
+			if (!(key[KEY_LSHIFT] || key[KEY_RSHIFT]))
 			{
 				find_sides();
 				update_sides();
