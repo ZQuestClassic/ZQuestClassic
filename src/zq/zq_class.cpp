@@ -3249,7 +3249,7 @@ void zmap::drawblock(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,in
 	
 	int32_t dark = layer->flags&4;
 	
-	if(LayerMaskInt[0]!=0)
+	if(LayerMaskInt[0]==0)
 	{
 		rectfill(dest,x,y,x+15,y+15,0);
 	}
