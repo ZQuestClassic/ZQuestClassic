@@ -139,13 +139,17 @@ void SubscrListEditDialog::rclick_menu(size_t cur_type, int mx, int my)
 					return;
 				ZCSubscreen tmp = ZCSubscreen();
 				tmp.sub_type = cur_type;
-				if(load_subscreen(temppath, tmp))
-				{
-					if(newslot)
-						vec.emplace_back(tmp); //copy constructor
-					else vec[si] = tmp;
-					mark_save_dirty();
-				}
+				if(!load_subscreen(temppath, tmp))
+					return;
+				if(!newslot && !alert_confirm(fmt::format("Overwrite {} Subscreen?",subscr_names[cur_type]),
+					fmt::format("Are you sure you want to overwrite {} Subscreen {} '{}'"
+						" with the subscreen from the file '{}'? This cannot be undone!",
+						subscr_names[cur_type], si, vec[si].name, get_filename(temppath))))
+					return;
+				if(newslot)
+					vec.emplace_back(tmp); //copy constructor
+				else vec[si] = tmp;
+				mark_save_dirty();
 			} },
 	};
 	rcmenu.pop(mx, my);
