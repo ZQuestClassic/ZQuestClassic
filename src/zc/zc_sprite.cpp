@@ -392,6 +392,22 @@ bool movingblock::active() const
 	return clk > 0 || fallclk || drownclk;
 }
 
+// Whether a push block is on this block trigger. It can be on any layer, even if
+// `qr_BLOCKHOLE_SAME_ONLY` is on: some quests place a trigger on two layers for the same block.
+static bool is_trigger_covered(int pos, int max_layer)
+{
+	for (int layer = 0; layer <= max_layer; layer++)
+	{
+		mapscr* scr = FFCore.tempScreens[layer];
+		// Blocks that can only be pushed once are already locked in place, so they may not have a push
+		// flag anymore.
+		if (is_push(scr, pos) || scr->sflag[pos] == mfPUSHED)
+			return true;
+	}
+
+	return false;
+}
+
 bool movingblock::animate(int32_t)
 {
 	mapscr* m = FFCore.tempScreens[blockLayer];
@@ -727,17 +743,7 @@ bool movingblock::animate(int32_t)
 						if(tmp->sflag[pos]==mfBLOCKTRIGGER
 							|| combobuf[tmp->data[pos]].flag==mfBLOCKTRIGGER)
 						{
-							bool found = false;
-							if(no_trig_replace)
-								for(auto lyr2 = 0; lyr2 <= maxLayer; ++lyr2)
-								{
-									if(is_push(FFCore.tempScreens[lyr2], pos))
-									{
-										found = true;
-										break;
-									}
-								}
-							if(!found)
+							if(!no_trig_replace || !is_trigger_covered(pos, maxLayer))
 							{
 								didtrigger=false;
 								break;
@@ -937,17 +943,7 @@ bool movingblock::animate(int32_t)
 						if(tmp->sflag[pos]==mfBLOCKTRIGGER
 							|| combobuf[tmp->data[pos]].flag==mfBLOCKTRIGGER)
 						{
-							bool found = false;
-							if(no_trig_replace)
-								for(auto lyr2 = 0; lyr2 <= maxLayer; ++lyr2)
-								{
-									if(is_push(FFCore.tempScreens[lyr2], pos))
-									{
-										found = true;
-										break;
-									}
-								}
-							if(!found)
+							if(!no_trig_replace || !is_trigger_covered(pos, maxLayer))
 							{
 								didtrigger=false;
 								break;
