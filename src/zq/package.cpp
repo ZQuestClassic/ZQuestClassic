@@ -117,11 +117,13 @@ static std::optional<std::string> _package_create(std::string quest_path_, std::
 	fs::copy(root_dir / "zplayer.exe", data_dir / "zplayer.exe");
 	fs::copy(root_dir / "zconsole.exe", data_dir / "zconsole.exe");
 	fs::copy(root_dir / "allegro5.cfg", data_dir / "allegro5.cfg");
+	fs::copy(root_dir / "gamecontrollerdb.txt", data_dir / "gamecontrollerdb.txt");
 	fs::copy(root_dir / "sfx.dat", data_dir / "sfx.dat");
 	fs::copy(root_dir / "base_config", data_dir / "base_config", fs::copy_options::recursive);
 	fs::copy(root_dir / "customfonts", data_dir / "customfonts", fs::copy_options::recursive);
 	fs::copy(root_dir / "modules", data_dir / "modules", fs::copy_options::recursive);
 	fs::copy(root_dir / "assets", data_dir / "assets", fs::copy_options::recursive);
+	fs::copy(root_dir / "themes", data_dir / "themes", fs::copy_options::recursive);
 	fs::copy(root_dir / "licenses", data_dir / "licenses", fs::copy_options::recursive);
 	if (fs::exists(root_dir / "crashpad_handler.exe"))
 		fs::copy(root_dir / "crashpad_handler.exe", data_dir / "crashpad_handler.exe");
