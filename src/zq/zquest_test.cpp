@@ -605,6 +605,43 @@ struct BackgroundLayersFixture
 		assertEqual(draw([](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
 		assertEqual(draw([](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
 	}
+
+	// Draws each edge where it is on the whole screen, which it must match, and nothing past it.
+	void check_edges_match_screen()
+	{
+		BITMAP* screen_bmp = create_bitmap_ex(8, 256, 176);
+		BITMAP* bmp = create_bitmap_ex(8, 256, 176);
+		clear_bitmap(screen_bmp);
+		Map.draw(screen_bmp, 0, 0, 0, 0, 0, -1);
+
+		auto check = [&](int pos, int w, int h, auto draw_fn)
+		{
+			int x = (pos % 16) * 16;
+			int y = (pos / 16) * 16;
+			clear_bitmap(bmp);
+			(Map.*draw_fn)(bmp, x, y, 0, pos, 0, 0);
+			int mismatches = 0;
+			for (int py = 0; py < bmp->h; ++py)
+			{
+				for (int px = 0; px < bmp->w; ++px)
+				{
+					bool inside = px >= x && px < x + w && py >= y && py < y + h;
+					if (getpixel(bmp, px, py) != (inside ? getpixel(screen_bmp, px, py) : 0))
+						++mismatches;
+				}
+			}
+			assertEqual(mismatches, 0);
+		};
+		for (int pos : {0, 160})
+			check(pos, 256, 16, &zmap::drawrow);
+		for (int pos : {0, 15})
+			check(pos, 16, 176, &zmap::drawcolumn);
+		for (int pos : {0, 15, 160, 175})
+			check(pos, 16, 16, &zmap::drawblock);
+
+		destroy_bitmap(bmp);
+		destroy_bitmap(screen_bmp);
+	}
 };
 
 void test_edge_preview_background_layer_3()
@@ -625,6 +662,20 @@ void test_edge_preview_hidden_background_layers()
 	LayerMaskInt[3] = 0;
 	assertEqual(f.draw_screen(), 0);
 	f.check_edges(0);
+}
+
+// Every edge shows the right part of the screen.
+void test_edge_preview_positions()
+{
+	BackgroundLayersFixture f;
+	// The combos next to each other differ, and so do the corners.
+	for (int i = 0; i < 176; ++i)
+		f.screen().data[i] = f.BLANK + 1 + (i % 16 + 3 * (i / 16)) % 7;
+	for (bool old_draw_order : {false, true})
+	{
+		set_qr(qr_OLD_LAYER_DRAW_ORDER, old_draw_order);
+		f.check_edges_match_screen();
+	}
 }
 
 void test_edge_preview_background_layers_under_screen()
@@ -743,6 +794,7 @@ TestResults test_zquest(bool verbose)
 		{ "string_fix_dialog_rules", test_string_fix_dialog_rules },
 		{ "edge_preview_background_layer_3", test_edge_preview_background_layer_3 },
 		{ "edge_preview_hidden_background_layers", test_edge_preview_hidden_background_layers },
+		{ "edge_preview_positions", test_edge_preview_positions },
 		{ "edge_preview_background_layers_under_screen", test_edge_preview_background_layers_under_screen },
 		{ "edge_preview_hidden_screen", test_edge_preview_hidden_screen },
 		{ "edge_preview_background_layer_order", test_edge_preview_background_layer_order },

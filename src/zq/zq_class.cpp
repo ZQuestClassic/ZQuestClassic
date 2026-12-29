@@ -2309,6 +2309,19 @@ static void _zmap_draw_ffc_layer(BITMAP* dest,int32_t x,int32_t y,[[maybe_unused
 		}
 	}
 }
+static int _get_door_type(int door)
+{
+	switch(door)
+	{
+		case dOPEN:       return dt_pass;
+		case dLOCKED:     return dt_lock;
+		case d1WAYSHUTTER:
+		case dSHUTTER:    return dt_shut;
+		case dBOSS:       return dt_boss;
+		case dBOMB:       return dt_bomb;
+	}
+	return -1; // not drawn
+}
 void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32_t screen,int32_t hl_layer)
 {
 	#define HL_LAYER(lyr) (!(NoHighlightLayer0 && hl_layer == 0) && hl_layer > -1 && hl_layer != lyr)
@@ -2419,21 +2432,6 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	auto& door_set = DoorComboSets[dcs_index];
 	bool walk_trans = get_bit(door_set.flags, df_walktrans);
 
-    int32_t doortype[4];
-    for(int32_t i=0; i<4; i++)
-	{
-        switch(basescr->door[i])
-		{
-            case dOPEN:         doortype[i]=dt_pass; break;
-            case dLOCKED:       doortype[i]=dt_lock; break;
-            case d1WAYSHUTTER:
-            case dSHUTTER:      doortype[i]=dt_shut; break;
-            case dBOSS:         doortype[i]=dt_boss; break;
-            case dBOMB:         doortype[i]=dt_bomb; break;
-            default:            doortype[i]=0; // Default or unhandled
-        }
-    }
-
     for (int i = 0; i < 4; ++i)
 	{
         const auto& d = door_data[i];
@@ -2451,7 +2449,7 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
             case dSHUTTER:
             case dBOSS:
 			{
-                put_door(dest, d.put_pos, i, doortype[i], x, y, false, screen);
+                put_door(dest, d.put_pos, i, _get_door_type(current_door_type_id), x, y, false, screen);
                 break;
 			}
                 
@@ -2653,7 +2651,9 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	}
 }
 
-void zmap::drawrow(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr)
+// Draws the part of a screen that shows past the edge of the current one: the block of `cols` by
+// `rows` combos starting at `pos`, with its top left corner at (x, y).
+void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t map, int32_t scr, int32_t pos, int32_t cols, int32_t rows)
 {
 	if(map<0)
 		map=cursor.map;
@@ -2661,780 +2661,150 @@ void zmap::drawrow(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int3
 	if(scr<0)
 		scr=cursor.screen;
 		
-	mapscr* layer=AbsoluteScr(map,scr);
-	int32_t layermap=0, layerscreen=0;
+	mapscr* basescr = AbsoluteScr(map,scr);
 	
-	if(!(layer->valid&mVALID))
+	if(!(basescr->valid&mVALID))
 	{
-		//  rectfill(dest,x,y,x+255,y+15,dvc(0+1));
-		rectfill(dest,x,y,x+255,y+15,vc(1));
+		rectfill(dest, x, y, x+cols*16-1, y+rows*16-1, vc(1));
 		return;
 	}
 	
-	int32_t dark = layer->flags&4;
-	
 	if(LayerMaskInt[0]==0)
+		rectfill(dest, x, y, x+cols*16-1, y+rows*16-1, 0);
+	
+	mapscr* layers[7];
+	for(int lyr = 0; lyr < 7; ++lyr)
+		layers[lyr] = _zmap_get_lyr_checked(lyr, basescr);
+	
+	auto for_each_combo = [&](auto fn)
 	{
-		rectfill(dest,x,y,x+255,y+15,0);
-	}
+		for(int row = 0; row < rows; ++row)
+			for(int col = 0; col < cols; ++col)
+				fn(pos + row*16 + col, x + col*16, y + row*16);
+	};
+	auto is_overhead = [](mapscr* scr, int i)
+	{
+		return combo_class_buf[combobuf[scr->data[i]].type].overhead;
+	};
+	auto draw_layer = [&](int lyr)
+	{
+		mapscr* md = layers[lyr];
+		if(!md) return;
+		bool trans = basescr->layeropacity[lyr-1]!=255;
+		for_each_combo([&](int i, int cx, int cy)
+		{
+			drawcombo(dest, cx, cy, md->data[i], md->cset[i], 0, 0, true, trans);
+		});
+	};
+	auto draw_layer_overhead = [&](int lyr)
+	{
+		mapscr* md = layers[lyr];
+		if(!md) return;
+		bool trans = lyr > 0 && basescr->layeropacity[lyr-1]!=255;
+		for_each_combo([&](int i, int cx, int cy)
+		{
+			if(is_overhead(md, i))
+				drawcombo(dest, cx, cy, md->data[i], md->cset[i], 0, 0, true, trans);
+		});
+	};
 	
 	bool olddraw = get_qr(qr_OLD_LAYER_DRAW_ORDER);
-	bool layer2_bg = XOR(layer->flags7&fLAYER2BG, ViewLayer2BG);
-	bool layer3_bg = XOR(layer->flags7&fLAYER3BG, ViewLayer3BG);
-	int order[2] = {2,1};
-	if (olddraw) zc_swap(order[0],order[1]);
-	for(int k : order)
+	bool layer2_bg = XOR(basescr->flags7&fLAYER2BG, ViewLayer2BG);
+	bool layer3_bg = XOR(basescr->flags7&fLAYER3BG, ViewLayer3BG);
+	
+	if(olddraw && layer2_bg)
+		draw_layer(2);
+	if(layer3_bg)
+		draw_layer(3);
+	if(!olddraw && layer2_bg)
+		draw_layer(2);
+	
+	if(layers[0])
 	{
-		if(LayerMaskInt[k+1]!=0 && (k==1 ? layer2_bg : layer3_bg))
+		bool over = !olddraw || layer2_bg || layer3_bg;
+		for_each_combo([&](int i, int cx, int cy)
 		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<(c&0xF0)+16; i++)
-				{
-					auto data = TheMaps[layerscreen].data[i];
-					auto cs = TheMaps[layerscreen].cset[i];
-					drawcombo(dest,((i&15)<<4)+x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
+			// Overhead combos are drawn below.
+			if(!is_overhead(basescr, i))
+				drawcombo(dest, cx, cy, basescr->data[i], basescr->cset[i], flags&~cWALK, basescr->sflag[i], over);
+		});
 	}
 	
-	if(LayerMaskInt[0]!=0)
+	draw_layer(1);
+	if(!layer2_bg)
+		draw_layer(2);
+	
+	// Only a whole row or column has room for a door.
+	if(cols == 16)
 	{
-		for(int32_t i=c; i<(c&0xF0)+16; i++)
-		{
-			word data = (i < 176 ? layer->data[i] : 0);
-			if(combo_class_buf[combobuf[data].type].overhead) continue; // Overhead are done below.
-
-			byte cmbcset = (i < 176 ? layer->cset[i] : 0);
-			int32_t cmbflag = (i < 176 ? layer->sflag[i] : 0);
-			drawcombo(dest,((i&15)<<4)+x,y,data,cmbcset,((flags|dark)&~cWALK),
-				cmbflag,!olddraw || layer2_bg || layer3_bg);
-		}
+		if(pos < 16)
+			put_door(dest, 7, up, _get_door_type(basescr->door[up]), x, y+176, true, scr);
+		else
+			put_door(dest, 151, down, _get_door_type(basescr->door[down]), x, y-16, true, scr);
+	}
+	else if(rows == 11)
+	{
+		if(pos == 0)
+			put_door(dest, 64, left, _get_door_type(basescr->door[left]), x, y, true, scr);
+		else
+			put_door(dest, 78, right, _get_door_type(basescr->door[right]), x-16, y, true, scr);
 	}
 	
-	for(int32_t k=0; k<2; k++)
-	{
-		if(LayerMaskInt[k+1]!=0 && !(k==1 && layer2_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<(c&0xF0)+16; i++)
-				{
-					auto data = TheMaps[layerscreen].data[i];
-					auto cs = TheMaps[layerscreen].cset[i];
-					drawcombo(dest,((i&15)<<4)+x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
-	}
+	if(!layer3_bg)
+		draw_layer(3);
+	draw_layer(4);
 	
-	int32_t doortype[4];
-	
-	for(int32_t i=0; i<4; i++)
-	{
-		switch(layer->door[i])
-		{
-		case dOPEN:
-			doortype[i]=dt_pass;
-			break;
-			
-		case dLOCKED:
-			doortype[i]=dt_lock;
-			break;
-			
-		case d1WAYSHUTTER:
-		case dSHUTTER:
-			doortype[i]=dt_shut;
-			break;
-			
-		case dBOSS:
-			doortype[i]=dt_boss;
-			break;
-			
-		case dBOMB:
-			doortype[i]=dt_bomb;
-			break;
-		}
-	}
-	
-	if(c<16)
-	{
-		switch(layer->door[up])
-		{
-		case dBOMB:
-		case dOPEN:
-		case dLOCKED:
-		case d1WAYSHUTTER:
-		case dSHUTTER:
-		case dBOSS:
-			put_door(dest,7,up,doortype[up],x,y+176,true,scr);
-			break;
-		}
-	}
-	else if(c>159)
-	{
-		switch(layer->door[down])
-		{
-		case dBOMB:
-		case dOPEN:
-		case dLOCKED:
-		case d1WAYSHUTTER:
-		case dSHUTTER:
-		case dBOSS:
-			put_door(dest,151,down,doortype[down],x,y-16,true,scr);
-			break;
-		}
-	}
-	
-	for(int32_t k=2; k<4; k++)
-	{
-		if(LayerMaskInt[k+1]!=0 && !(k==2 && layer3_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<(c&0xF0)+16; i++)
-				{
-					auto const& scr = TheMaps[layerscreen];
-					drawcombo(dest, ((i&15)<<4)+x, y, scr.data[i], scr.cset[i], 0, 0, true, layer->layeropacity[k]<255);
-				}
-			}
-		}
-	}
-	
-	//Overhead L0
-	if(LayerMaskInt[0]!=0)
-	{
-		for(int32_t i=c; i<(c&0xF0)+16; i++)
-		{
-			int32_t ct1=layer->data[i];
-			int32_t ct3=combobuf[ct1].type;
-			
-			if(combo_class_buf[ct3].overhead)
-			{
-				drawcombo(dest,((i&15)<<4)+x,y,layer->data[i],layer->cset[i],0,0);
-			}
-		}
-	}
-	
-	//Overhead L1/2
+	draw_layer_overhead(0);
 	if(get_qr(qr_OVERHEAD_COMBOS_L1_L2))
 	{
-		for(int32_t k = 0; k < 2; ++k)
-		{
-			if(LayerMaskInt[k+1]!=0)
-			{
-				layermap=layer->layermap[k]-1;
-				
-				if(layermap>-1 && layermap<map_count)
-				{
-					layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-					for(int32_t i=c; i<(c&0xF0)+16; i++)
-					{
-						auto data = TheMaps[layerscreen].data[i];
-						if(!combo_class_buf[combobuf[data].type].overhead) continue;
-						auto cs = TheMaps[layerscreen].cset[i];
-						drawcombo(dest,((i&15)<<4)+x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-					}
-				}
-			}
-		}
+		draw_layer_overhead(1);
+		draw_layer_overhead(2);
 	}
 	
-	for(int32_t k=4; k<6; k++)
-	{
-		if(LayerMaskInt[k+1]!=0)
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<(c&0xF0)+16; i++)
-				{
-					auto data = TheMaps[layerscreen].data[i];
-					auto cs = TheMaps[layerscreen].cset[i];
-					drawcombo(dest,((i&15)<<4)+x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
-	}
+	draw_layer(5);
+	draw_layer(6);
 	
 	if(flags&cWALK)
 	{
-		if(LayerMaskInt[0]!=0)
+		for(int lyr = 0; lyr < 3; ++lyr)
 		{
-			for(int32_t i=c; i<(c&0xF0)+16; i++)
+			if(LayerMaskInt[lyr]==0)
+				continue;
+			for_each_combo([&](int i, int cx, int cy)
 			{
-				put_walkflags_layered_external(dest,((i&15)<<4)+x,y,i, -1, map,scr);
-			}
-		}
-		
-		for(int32_t k=0; k<2; k++)
-		{
-			if(LayerMaskInt[k+1]!=0)
-			{ 
-				for(int32_t i=c; i<(c&0xF0)+16; i++)
-				{
-					put_walkflags_layered_external(dest,((i&15)<<4)+x,y,i, k, map,scr);
-				}
-			}
+				put_walkflags_layered_external(dest, cx, cy, i, lyr-1, map, scr);
+			});
 		}
 	}
 	
 	if(flags&(cFLAGS|cCSET|cCTYPE))
 	{
-		if(LayerMaskInt[CurrentLayer]!=0)
+		if(mapscr* md = layers[CurrentLayer])
 		{
-			for(int32_t i=c; i<(c&0xF0)+16; i++)
+			for_each_combo([&](int i, int cx, int cy)
 			{
-				if(CurrentLayer==0)
-				{
-					put_flags(dest,((i&15)<<4)+x,/*(i&0xF0)+*/y,layer->data[i],layer->cset[i],flags|dark,layer->sflag[i]);
-				}
-				else
-				{
-					int32_t _lscr=(layer->layermap[CurrentLayer-1]-1)*MAPSCRS+layer->layerscreen[CurrentLayer-1];
-					
-					if(_lscr>-1 && _lscr<map_count*MAPSCRS)
-					{
-						if(i < 176)
-						{
-							put_flags(dest,((i&15)<<4)+x,/*(i&0xF0)+*/y,
-									  TheMaps[_lscr].data[i],
-									  TheMaps[_lscr].cset[i], flags|dark,
-									  TheMaps[_lscr].sflag[i]);
-						}
-						else
-						{
-							put_flags(dest,((i&15)<<4)+x,/*(i&0xF0)+*/y,0,0, flags|dark,0);
-						}
-					}
-				}
-			}
+				put_flags(dest, cx, cy, md->data[i], md->cset[i], flags, md->sflag[i]);
+			});
 		}
-		
-		/*
-		  if (LayerMaskInt[0]!=0) {
-		  for(int32_t i=c; i<(c&0xF0)+16; i++) {
-		  put_flags(dest,((i&15)<<4)+x,y,layer->data[i],layer->cset[i],flags|dark,layer->sflag[i]);
-		  }
-		  }
-		  */
 	}
 	
 	if(ShowMisalignments)
-	{
-		if(c<16)
-		{
-			check_alignments(dest,x,y,scr);
-		}
-		else if(c>159)
-		{
-			check_alignments(dest,x,y-160,scr);
-		}
-	}
+		check_alignments(dest, x-(pos&15)*16, y-(pos&0xF0), scr);
+}
+
+void zmap::drawrow(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr)
+{
+	draw_edge(dest, x, y, flags, map, scr, c, 16, 1);
 }
 
 void zmap::drawcolumn(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr)
 {
-	if(map<0)
-		map=cursor.map;
-		
-	if(scr<0)
-		scr=cursor.screen;
-		
-	mapscr* layer=AbsoluteScr(map,scr);
-	int32_t layermap=0, layerscreen=0;
-	
-	if(!(layer->valid&mVALID))
-	{
-		//  rectfill(dest,x,y,x+15,y+175,dvc(0+1));
-		rectfill(dest,x,y,x+15,y+175,vc(1));
-		return;
-	}
-	
-	int32_t dark = layer->flags&4;
-	
-	if(LayerMaskInt[0]==0)
-	{
-		rectfill(dest,x,y,x+15,y+175,0);
-	}
-	
-	bool olddraw = get_qr(qr_OLD_LAYER_DRAW_ORDER);
-	bool layer2_bg = XOR(layer->flags7&fLAYER2BG, ViewLayer2BG);
-	bool layer3_bg = XOR(layer->flags7&fLAYER3BG, ViewLayer3BG);
-	int order[2] = {2,1};
-	if (olddraw) zc_swap(order[0],order[1]);
-	for(int k : order)
-	{
-		if(LayerMaskInt[k+1]!=0 && (k==1 ? layer2_bg : layer3_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<176; i+=16)
-				{
-					auto data = TheMaps[layerscreen].data[i];
-					auto cs = TheMaps[layerscreen].cset[i];
-					drawcombo(dest,x,(i&0xF0)+y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
-	}
-	
-	if(LayerMaskInt[0]!=0)
-	{
-		for(int32_t i=c; i<176; i+=16)
-		{
-			word data = layer->data[i];
-			if(combo_class_buf[combobuf[data].type].overhead) continue; // Overhead are done below.
-			byte cmbcset = layer->cset[i];
-			int32_t cmbflag = layer->sflag[i];
-			drawcombo(dest,x,(i&0xF0)+y,data,cmbcset,((flags|dark)&~cWALK),cmbflag,
-				!olddraw || layer2_bg || layer3_bg);
-		}
-	}
-	
-	for(int32_t k=0; k<2; k++)
-	{
-		if(LayerMaskInt[k+1]!=0 && !(k==1 && layer2_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<176; i+=16)
-				{
-					auto data = TheMaps[layerscreen].data[i];
-					auto cs = TheMaps[layerscreen].cset[i];
-					drawcombo(dest,x,(i&0xF0)+y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
-	}
-	
-	int32_t doortype[4];
-	
-	for(int32_t i=0; i<4; i++)
-	{
-		switch(layer->door[i])
-		{
-		case dOPEN:
-			doortype[i]=dt_pass;
-			break;
-			
-		case dLOCKED:
-			doortype[i]=dt_lock;
-			break;
-			
-		case d1WAYSHUTTER:
-		case dSHUTTER:
-			doortype[i]=dt_shut;
-			break;
-			
-		case dBOSS:
-			doortype[i]=dt_boss;
-			break;
-			
-		case dBOMB:
-			doortype[i]=dt_bomb;
-			break;
-		}
-	}
-	
-	if((c&0x0F)==0)
-	{
-		switch(layer->door[left])
-		{
-		
-		case dBOMB:
-		case dOPEN:
-		case dLOCKED:
-		case d1WAYSHUTTER:
-		case dSHUTTER:
-		case dBOSS:
-			//       put_door(dest,64,left,doortype[left],x+256,y,true);
-			put_door(dest,64,left,doortype[left],x,y,true,scr);
-			break;
-		}
-	}
-	else if((c&0x0F)==15)
-	{
-		switch(layer->door[right])
-		{
-		case dBOMB:
-		case dOPEN:
-		case dLOCKED:
-		case d1WAYSHUTTER:
-		case dSHUTTER:
-		case dBOSS:
-			put_door(dest,78,right,doortype[right],x-16,y,true,scr);
-			break;
-		}
-	}
-	
-	for(int32_t k=2; k<4; k++)
-	{
-		if(LayerMaskInt[k+1]!=0 && !(k==2 && layer3_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<176; i+=16)
-				{
-					auto data = TheMaps[layerscreen].data[i];
-					auto cs = TheMaps[layerscreen].cset[i];
-					drawcombo(dest,x,(i&0xF0)+y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
-	}
-	
-	//Overhead L0
-	if(LayerMaskInt[0]!=0)
-	{
-		for(int32_t i=c; i<176; i+=16)
-		{
-			auto data = layer->data[i];
-			if(!combo_class_buf[combobuf[data].type].overhead) continue;
-			auto cs = layer->cset[i];
-			drawcombo(dest,x,(i&0xF0)+y,data,cs,0,0);
-		}
-	}
-	//Overhead L1/2
-	if(get_qr(qr_OVERHEAD_COMBOS_L1_L2))
-	{
-		for(int32_t k = 0; k < 2; ++k)
-		{
-			if(LayerMaskInt[k+1]!=0)
-			{
-				layermap=layer->layermap[k]-1;
-				
-				if(layermap>-1 && layermap<map_count)
-				{
-					layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-					for(int32_t i=c; i<176; i+=16)
-					{
-						auto data = TheMaps[layerscreen].data[i];
-						if(!combo_class_buf[combobuf[data].type].overhead) continue;
-						auto cs = TheMaps[layerscreen].cset[i];
-						drawcombo(dest,x,(i&0xF0)+y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-					}
-				}
-			}
-		}
-	}
-	
-	
-	for(int32_t k=4; k<6; k++)
-	{
-		if(LayerMaskInt[k+1]!=0)
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				for(int32_t i=c; i<176; i+=16)
-				{
-					auto data = TheMaps[layerscreen].data[i];
-					auto cs = TheMaps[layerscreen].cset[i];
-					drawcombo(dest,x,(i&0xF0)+y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
-	}
-	
-	if(flags&cWALK)
-	{
-		if(LayerMaskInt[0]!=0)
-		{
-			for(int32_t i=c&0xF; i<176; i+=16)
-			{
-				put_walkflags_layered_external(dest,x,y+(i&0xF0),i, -1, map,scr);
-			}
-		}
-		
-		for(int32_t k=0; k<2; k++)
-		{
-			if(LayerMaskInt[k+1]!=0)
-			{
-				for(int32_t i=c&0xF; i<176; i+=16)
-				{
-					put_walkflags_layered_external(dest,x,y+(i&0xF0),i, k, map,scr);
-				}
-			}
-		}
-	}
-	
-	if(flags&(cFLAGS|cCSET|cCTYPE))
-	{
-		if(LayerMaskInt[CurrentLayer]!=0)
-		{
-			for(int32_t i=c; i<176; i+=16)
-			{
-				if(CurrentLayer==0)
-				{
-					put_flags(dest,/*((i&15)<<4)+*/x,(i&0xF0)+y,layer->data[i],layer->cset[i],flags|dark,layer->sflag[i]);
-				}
-				else
-				{
-					int32_t _lscr=(layer->layermap[CurrentLayer-1]-1)*MAPSCRS+layer->layerscreen[CurrentLayer-1];
-					
-					if(_lscr>-1 && _lscr<map_count*MAPSCRS)
-					{
-						put_flags(dest,/*((i&15)<<4)+*/x,(i&0xF0)+y,
-								  TheMaps[_lscr].data[i],
-								  TheMaps[_lscr].cset[i], flags|dark,
-								  TheMaps[_lscr].sflag[i]);
-					}
-				}
-			}
-		}
-	}
-	
-	if(ShowMisalignments)
-	{
-		if((c&0x0F)==0)
-		{
-			check_alignments(dest,x,y,scr);
-		}
-		else if((c&0x0F)==15)
-		{
-			check_alignments(dest,x-240,y,scr);
-		}
-	}
+	draw_edge(dest, x, y, flags, map, scr, c, 1, 11);
 }
 
 void zmap::drawblock(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr)
 {
-	if(map<0)
-		map=cursor.map;
-		
-	if(scr<0)
-		scr=cursor.screen;
-		
-	mapscr* layer=AbsoluteScr(map,scr);
-	int32_t layermap=0, layerscreen=0;
-	
-	if(!(layer->valid&mVALID))
-	{
-		//  rectfill(dest,x,y,x+15,y+15,dvc(0+1));
-		rectfill(dest,x,y,x+15,y+15,vc(1));
-		return;
-	}
-	
-	int32_t dark = layer->flags&4;
-	
-	if(LayerMaskInt[0]==0)
-	{
-		rectfill(dest,x,y,x+15,y+15,0);
-	}
-	
-	bool olddraw = get_qr(qr_OLD_LAYER_DRAW_ORDER);
-	bool layer2_bg = XOR(layer->flags7&fLAYER2BG, ViewLayer2BG);
-	bool layer3_bg = XOR(layer->flags7&fLAYER3BG, ViewLayer3BG);
-	int order[2] = {2,1};
-	if (olddraw) zc_swap(order[0],order[1]);
-	for(int k : order)
-	{
-		if(LayerMaskInt[k+1]!=0 && (k==1 ? layer2_bg : layer3_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				auto data = TheMaps[layerscreen].data[c];
-				auto cs = TheMaps[layerscreen].cset[c];
-				drawcombo(dest,x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-			}
-		}
-	}
-	
-	if(LayerMaskInt[0]!=0)
-	{
-		word data = layer->data[c];
-		// Overhead are done below.
-		if(!combo_class_buf[combobuf[data].type].overhead)
-		{
-			byte cmbcset = layer->cset[c];
-			int32_t cmbflag = layer->sflag[c];
-			drawcombo(dest,x,y,data,cmbcset,((flags|dark)&~cWALK),cmbflag,
-				!olddraw || layer2_bg || layer3_bg);
-		}
-	}
-	
-	
-	for(int32_t k=0; k<2; k++)
-	{
-		if(LayerMaskInt[k+1]!=0 && !(k==1 && layer2_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				
-				auto data = TheMaps[layerscreen].data[c];
-				auto cs = TheMaps[layerscreen].cset[c];
-				drawcombo(dest,x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-			}
-		}
-	}
-	
-	for(int32_t k=2; k<4; k++)
-	{
-		if(LayerMaskInt[k+1]!=0 && !(k==2 && layer3_bg))
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				auto data = TheMaps[layerscreen].data[c];
-				auto cs = TheMaps[layerscreen].cset[c];
-				drawcombo(dest,x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-			}
-		}
-	}
-	
-	//Overhead L0
-	if(LayerMaskInt[0]!=0)
-	{
-		auto data = layer->data[c];
-		if(combo_class_buf[combobuf[data].type].overhead)
-		{
-			auto cs = layer->cset[c];
-			drawcombo(dest,x,y,data,cs,0,0);
-		}
-	}
-	//Overhead L1/2
-	if(get_qr(qr_OVERHEAD_COMBOS_L1_L2))
-	{
-		for(int32_t k = 0; k < 2; ++k)
-		{
-			if(LayerMaskInt[k+1]!=0)
-			{
-				layermap=layer->layermap[k]-1;
-				
-				if(layermap>-1 && layermap<map_count)
-				{
-					layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-					auto data = TheMaps[layerscreen].data[c];
-					if(!combo_class_buf[combobuf[data].type].overhead) continue;
-					auto cs = TheMaps[layerscreen].cset[c];
-					drawcombo(dest,x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-				}
-			}
-		}
-	}
-	
-	
-	for(int32_t k=4; k<6; k++)
-	{
-		if(LayerMaskInt[k+1]!=0)
-		{
-			layermap=layer->layermap[k]-1;
-			
-			if(layermap>-1 && layermap<map_count)
-			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
-				auto data = TheMaps[layerscreen].data[c];
-				auto cs = TheMaps[layerscreen].cset[c];
-				drawcombo(dest,x,y,data,cs,0,0,true,layer->layeropacity[k]!=255);
-			}
-		}
-	}
-	
-	if(flags&cWALK)
-	{
-		if(LayerMaskInt[0]!=0)
-		{
-			put_walkflags_layered_external(dest,x,y,c,-1, map,scr);
-		}
-		
-		for(int32_t k=0; k<2; k++)
-		{
-			if(LayerMaskInt[k+1]!=0)
-			{
-				put_walkflags_layered_external(dest,x,y,c,k, map,scr);
-			}
-		}
-	}
-	
-	if(flags&(cFLAGS|cCSET|cCTYPE))
-	{
-		if(LayerMaskInt[CurrentLayer]!=0)
-		{
-			int32_t i = c;
-			//for(int32_t i=c; i==c; i++)
-			{
-				if(CurrentLayer==0)
-				{
-					put_flags(dest,/*((i&15)<<4)+*/x,/*(i&0xF0)+*/y,layer->data[i],layer->cset[i],flags|dark,layer->sflag[i]);
-				}
-				else
-				{
-					int32_t _lscr=(layer->layermap[CurrentLayer-1]-1)*MAPSCRS+layer->layerscreen[CurrentLayer-1];
-					
-					if(_lscr>-1 && _lscr<map_count*MAPSCRS)
-					{
-						put_flags(dest,/*((i&15)<<4)+*/x,/*(i&0xF0)+*/y,
-								  TheMaps[_lscr].data[i],
-								  TheMaps[_lscr].cset[i], flags|dark,
-								  TheMaps[_lscr].sflag[i]);
-					}
-				}
-			}
-		}
-	}
-	
-	if(ShowMisalignments)
-	{
-		switch(c)
-		{
-		case 0:
-			check_alignments(dest,x,y,scr);
-			break;
-			
-		case 15:
-			check_alignments(dest,x-240,y,scr);
-			break;
-			
-		case 160:
-			check_alignments(dest,x,y-160,scr);
-			break;
-			
-		case 175:
-			check_alignments(dest,x-240,y-160,scr);
-			break;
-		}
-	}
+	draw_edge(dest, x, y, flags, map, scr, c, 1, 1);
 }
 
 void zmap::drawstaticblock(BITMAP* dest,int32_t x,int32_t y)
