@@ -6,6 +6,7 @@
 #include <initializer_list>
 #include <string>
 #include <string_view>
+#include <vector>
 #include "subscr.h"
 
 void call_subscr_listedit_dlg();
@@ -27,7 +28,7 @@ protected:
 	
 	GUI::ListData subscr_lists[sstMAX];
 	size_t sel_inds[sstMAX];
-	int copy_inds[sstMAX] = {-1,-1,-1};
+	std::vector<int> copy_inds = std::vector<int>(sstMAX, -1);
 	
 	void rclick_menu(size_t cur_type, int mx, int my);
 };
