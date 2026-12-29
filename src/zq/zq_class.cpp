@@ -1179,9 +1179,9 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 			if(combobuf[MAPCOMBO2(-1,cx,cy-16)].flag == mfSIDEVIEWLADDER
 				|| combobuf[MAPCOMBO2(0,cx,cy-16)].flag == mfSIDEVIEWLADDER
 				|| combobuf[MAPCOMBO2(1,cx,cy-16)].flag == mfSIDEVIEWLADDER
-				|| MAPFLAG2(-1,cx,cy) == mfSIDEVIEWLADDER
-				|| MAPFLAG2(0,cx,cy) == mfSIDEVIEWLADDER
-				|| MAPFLAG2(1,cx,cy) == mfSIDEVIEWLADDER)
+				|| MAPFLAG2(-1,cx,cy-16) == mfSIDEVIEWLADDER
+				|| MAPFLAG2(0,cx,cy-16) == mfSIDEVIEWLADDER
+				|| MAPFLAG2(1,cx,cy-16) == mfSIDEVIEWLADDER)
 			{
 				top = false;
 			}

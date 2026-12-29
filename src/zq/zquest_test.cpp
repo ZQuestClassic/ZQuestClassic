@@ -568,6 +568,7 @@ struct BackgroundLayersFixture
 			mask = 1;
 		LayerDitherBG = -1;
 		CurrentLayer = 0;
+		Map.setCurrScr(0x00);
 	}
 
 	mapscr& screen()
@@ -600,7 +601,8 @@ struct BackgroundLayersFixture
 		BITMAP* bmp = create_bitmap_ex(8, 256, 176);
 		clear_to_color(bmp, start_color);
 		fn(bmp);
-		int color = getpixel(bmp, 4, 4);
+		// Also inside the dithered overlays.
+		int color = getpixel(bmp, 4, 6);
 		destroy_bitmap(bmp);
 		return color;
 	}
@@ -848,6 +850,30 @@ void test_edge_preview_combo_flags()
 	}
 }
 
+// Only the topmost combo of a sideview ladder can be stood on, and has a line for that.
+void test_walkability_ladder_top()
+{
+	BackgroundLayersFixture f;
+	Map.setCurrMap(0);
+	Map.setCurrScr(0x00);
+	f.fill(0x00, 1);
+	for (int pos : {16, 32, 48})
+		f.screen().sflag[pos] = mfSIDEVIEWLADDER;
+
+	BITMAP* bmp = create_bitmap_ex(8, 256, 176);
+	Map.draw(bmp, 0, 0, cWALK, 0, 0, -1);
+	// The first row of each combo, between the sides of the ladder.
+	int top = getpixel(bmp, 7, 16);
+	int middle = getpixel(bmp, 7, 32);
+	int bottom = getpixel(bmp, 7, 48);
+	int side = getpixel(bmp, 0, 32);
+	destroy_bitmap(bmp);
+
+	assertEqual(top, side);
+	assertEqual(middle, 1);
+	assertEqual(bottom, 1);
+}
+
 // FFCs on layer -1 are below the screen. Only 'Draw Over' FFCs are above layer 5.
 void test_ffc_layer_below_screen()
 {
@@ -947,6 +973,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
+		{ "walkability_ladder_top", test_walkability_ladder_top },
 		{ "ffc_layer_below_screen", test_ffc_layer_below_screen },
 		{ "ffc_on_background_layer", test_ffc_on_background_layer },
 	};
