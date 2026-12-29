@@ -1027,6 +1027,8 @@ static void put_walkflags_layered(BITMAP* dest, int x, int y, int pos, int lyr, 
 		int32_t ty=((i&1)<<3)+y;
 		for (int32_t m = max_bridge_layer; m >= 0; --m)
 		{
+			if (!layers[m])
+				continue;
 			newcombo const& cmb = _zmap_get_combo(layers, m, pos);
 			if (cmb.type == cBRIDGE)
 			{
@@ -1141,7 +1143,7 @@ static void put_walkflags_layered(BITMAP* dest, int x, int y, int pos, int lyr, 
 	auto has_flag = [&](int at, int flag)
 	{
 		for (int i = 0; i < 3; ++i)
-			if (_zmap_get_combo(layers, i, at).flag == flag || (layers[i] && layers[i]->sflag[at] == flag))
+			if (layers[i] && (combobuf[layers[i]->data[at]].flag == flag || layers[i]->sflag[at] == flag))
 				return true;
 		return false;
 	};
@@ -2391,7 +2393,7 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 		
 		for(int lyr = 0; lyr < 3; ++lyr)
 		{
-			if(LayerMaskInt[lyr]==0)
+			if(!layers[lyr])
 				continue;
 			for_each_combo([&](int i, int cx, int cy)
 			{

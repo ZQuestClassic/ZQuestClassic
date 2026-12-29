@@ -816,6 +816,40 @@ void test_edge_preview_overhead_combos()
 	}
 }
 
+// A layer that a screen doesn't have is not made of combo 0.
+void test_edge_preview_walkability_missing_layer()
+{
+	BackgroundLayersFixture f;
+	f.fill(0x00, 1);
+	f.flags = cWALK;
+	combobuf[0].clear();
+	combobuf[0].walk = 0xFF;
+	assertEqual(f.draw_screen(), 1);
+	f.check_edges(1);
+
+	// Nor is it a bridge over the other layers.
+	const int SOLID = 7;
+	f.fill(0x00, SOLID);
+	combobuf[f.BLANK + SOLID].walk = 0xFF;
+	combobuf[0].type = cBRIDGE;
+	combobuf[0].walk = 0xF0;
+	assertEqual(f.draw_screen(), vc(4));
+	f.check_edges(vc(4));
+
+	// Nor a ladder or platform.
+	f.fill(0x00, 1);
+	combobuf[0].clear();
+	for (int flag : {mfSIDEVIEWLADDER, mfSIDEVIEWPLATFORM})
+	{
+		combobuf[0].flag = flag;
+		BITMAP* bmp = create_bitmap_ex(8, 256, 176);
+		Map.draw(bmp, 0, 0, cWALK, 0, 0, -1);
+		int color = getpixel(bmp, 0, 0);
+		destroy_bitmap(bmp);
+		assertEqual(color, 1);
+	}
+}
+
 // 'Layer 2/3 is Background' (in the View menu) swaps whether the layer is above or below the screen.
 void test_edge_preview_view_as_background()
 {
@@ -1141,6 +1175,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_translucent_background_layer", test_edge_preview_translucent_background_layer },
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_overhead_combos", test_edge_preview_overhead_combos },
+		{ "edge_preview_walkability_missing_layer", test_edge_preview_walkability_missing_layer },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
 		{ "edge_preview_walkability", test_edge_preview_walkability },
