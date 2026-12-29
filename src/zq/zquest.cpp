@@ -7694,6 +7694,28 @@ static void draw_autocombo_command(ComboPosition combo_pos, int32_t cmd = 0, int
 	}
 }
 
+// Whether Ctrl+Click flips the selected auto combo, instead of filling with it.
+static bool is_flippable_autocombo()
+{
+	int type = combo_autos[combo_auto_pos].getType();
+	return type == AUTOCOMBO_FENCE || type == AUTOCOMBO_Z4;
+}
+
+static void flip_autocombo()
+{
+	ComboPosition pos = get_mapscreen_mouse_combo_pos();
+	if (!Map.ScrMakeValid(pos, CurrentLayer))
+		return;
+
+	mark_save_dirty();
+
+	Map.StartListCommand();
+	draw_autocombo_command(pos);
+	Map.FinishListCommand();
+
+	refresh(rMAP+rSCRMAP);
+}
+
 static int32_t get_autocombo_floating_cid(ComboPosition combo_pos, bool clicked)
 {
 	combo_auto& ca = combo_autos[combo_auto_pos];
@@ -9105,8 +9127,16 @@ void fill_8()
         mark_save_dirty();
 
         Map.StartListCommand();
-		bool allow_diagonal = true;
-        fill(scr->data[c], scr->cset[c], pos, allow_diagonal, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
+		if (draw_mode == dm_auto && (combo_autos[combo_auto_pos].getType() == AUTOCOMBO_FENCE ||
+			combo_autos[combo_auto_pos].getType() == AUTOCOMBO_Z4))
+		{
+			draw_autocombo_command(pos);
+		}
+		else
+		{
+			bool allow_diagonal = true;
+			fill(scr->data[c], scr->cset[c], pos, allow_diagonal, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
+		}
         Map.FinishListCommand();
 
         refresh(rMAP+rSCRMAP);
@@ -10319,7 +10349,9 @@ void domouse()
 				{
 					if (canfill)
 					{
-						switch (fill_type)
+						if (is_flippable_autocombo())
+							flip_autocombo();
+						else switch (fill_type)
 						{
 						case 0:
 							flood();
