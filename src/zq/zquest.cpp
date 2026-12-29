@@ -8164,40 +8164,43 @@ static void draw_block(ComboPosition start, int32_t w, int32_t h)
     refresh(rMAP+rSCRMAP);
 }
 
+// Finds every position in view that is connected to `start_pos` and passes `check`.
 static std::vector<ComboPosition> flood_filler(ComboPosition start_pos, bool allow_diagonal, std::function<bool(ComboPosition)> check)
 {
-	std::vector<ComboPosition> seen, queue;
+	static const ComboPosition neighbors[] = {
+		{0, 1}, {0, -1}, {1, 0}, {-1, 0},
+		{1, 1}, {1, -1}, {-1, 1}, {-1, -1},
+	};
 
-	queue.push_back(start_pos);
-	while (!queue.empty())
+	if (!Map.isValidPosition(start_pos))
+		return {};
+
+	int num_combos_width = 16 * Map.getViewSize();
+	int num_combos_height = 11 * Map.getViewSize();
+	std::vector<bool> seen(num_combos_width * num_combos_height);
+	std::vector<ComboPosition> found, stack;
+
+	stack.push_back(start_pos);
+	while (!stack.empty())
 	{
-		ComboPosition pos = queue.back();
-		queue.pop_back();
-		seen.push_back(pos);
+		ComboPosition pos = stack.back();
+		stack.pop_back();
+		// A position can be added by many of its neighbors before it is visited.
+		if (seen[pos.y * num_combos_width + pos.x])
+			continue;
 
-		ComboPosition pos2;
-		#define FLOOD_FILLER_CHECK(dx, dy)\
-			pos2 = pos + ComboPosition{dx, dy};\
-			if (std::find(seen.begin(), seen.end(), pos2) == seen.end() && check(pos2))\
-				queue.push_back(pos2);
+		seen[pos.y * num_combos_width + pos.x] = true;
+		found.push_back(pos);
 
-		FLOOD_FILLER_CHECK(0, 1);
-		FLOOD_FILLER_CHECK(0, -1);
-		FLOOD_FILLER_CHECK(1, 0);
-		FLOOD_FILLER_CHECK(-1, 0);
-
-		if (allow_diagonal)
+		for (int i = 0; i < (allow_diagonal ? 8 : 4); i++)
 		{
-			FLOOD_FILLER_CHECK(1, 1);
-			FLOOD_FILLER_CHECK(1, -1);
-			FLOOD_FILLER_CHECK(-1, 1);
-			FLOOD_FILLER_CHECK(-1, -1);
+			ComboPosition pos2 = pos + neighbors[i];
+			if (Map.isValidPosition(pos2) && !seen[pos2.y * num_combos_width + pos2.x] && check(pos2))
+				stack.push_back(pos2);
 		}
-
-		#undef FLOOD_FILLER_CHECK
 	}
 
-	return seen;
+	return found;
 }
 
 static void fill(int32_t targetcombo, int32_t targetcset, ComboPosition start_pos, bool allow_diagonal, bool only_cset)
@@ -8321,59 +8324,38 @@ static void fill_flag(int32_t targetflag, ComboPosition start_pos, bool allow_di
     	Map.DoSetFlagCommand(pos, Flag);
 }
 
-static void fill2(int32_t targetcombo, int32_t targetcset, ComboPosition pos, int32_t dir, int32_t diagonal, bool only_cset)
+// Fills every connected position, up to those that already have the selected combo or CSet.
+static void fill2(ComboPosition start_pos, bool allow_diagonal, bool only_cset)
 {
-	mapscr* scr = Map.Scr(pos, CurrentLayer);
-	if (!scr || !scr->is_valid())
-		return;
-
-	int cid = scr->data[pos.truncate()];
-	int cset = scr->cset[pos.truncate()];
-
-    if (!only_cset)
-    {
-        if (cid == targetcombo)
-            return;
-    }
-    
-    if (cset == targetcset)
-        return;
-
-	cid = Combo;
-    int8_t cs = CSet;
-	if(draw_mode == dm_cpool)
-	{
-		combo_pool const& pool = combo_pools[combo_pool_pos];
-		if(!pool.pick(cid,cs)) return;
-	}
-	
-    Map.DoSetComboCommand(pos, only_cset ? -1 : cid, cs);
-
 	int num_combos_width = 16 * Map.getViewSize();
 	int num_combos_height = 11 * Map.getViewSize();
 
-	if (pos.y > 0 && dir != down)
-        fill2(targetcombo, targetcset, pos + ComboPosition{0, -1}, up, diagonal, only_cset);
-    if (pos.y < num_combos_height-1 && dir != up)
-        fill2(targetcombo, targetcset, pos + ComboPosition{0, 1}, down, diagonal, only_cset);
-    if (pos.x > 0 && dir != right)
-        fill2(targetcombo, targetcset, pos + ComboPosition{-1, 0}, left, diagonal, only_cset);
-    if (pos.x < num_combos_width-1 && dir != left)
-        fill2(targetcombo, targetcset, pos + ComboPosition{1, 0}, right, diagonal, only_cset);
+	auto check = [&](ComboPosition pos){
+		if (pos.x < 0 || pos.y < 0 || pos.x >= num_combos_width || pos.y >= num_combos_height)
+			return false;
 
-    if (diagonal == 1)
-    {
-        if (pos.y > 0 && pos.x > 0 && dir != r_down)
-            fill2(targetcombo, targetcset, pos + ComboPosition{-1, -1}, l_up, diagonal, only_cset);
-        if (pos.y < num_combos_height-1 && pos.x < num_combos_width-1 && dir != l_up)
-            fill2(targetcombo, targetcset, pos + ComboPosition{1, 1}, r_down, diagonal, only_cset);
-        if (pos.x > 0 && pos.y < num_combos_height-1 && dir != r_up)
-            fill2(targetcombo, targetcset, pos + ComboPosition{-1, 1}, l_down, diagonal, only_cset);
-        if (pos.x < num_combos_width-1 && pos.y > 0 && dir != l_down)
-            fill2(targetcombo, targetcset, pos + ComboPosition{1, -1}, r_up, diagonal, only_cset);
-    }
+		mapscr* scr = Map.Scr(pos, CurrentLayer);
+		if (!scr || !scr->is_valid())
+			return false;
+
+		int c = pos.truncate();
+		return scr->cset[c] != CSet && (only_cset || scr->data[c] != Combo);
+	};
+	if (!check(start_pos))
+		return;
+
+	// Find the positions before drawing, because a combo pool can draw other combos and CSets than
+	// the ones this looks for.
+	for (auto& pos : flood_filler(start_pos, allow_diagonal, check))
+	{
+		int32_t cid = Combo;
+		int8_t cs = CSet;
+		if (draw_mode == dm_cpool && !combo_pools[combo_pool_pos].pick(cid, cs))
+			continue;
+
+		Map.DoSetComboCommand(pos, only_cset ? -1 : cid, cs);
+	}
 }
-
 
 enum SnapMode
 {
@@ -9172,7 +9154,7 @@ void fill2_4()
     mark_save_dirty();
 
     Map.StartListCommand();
-    fill2(Combo, CSet, pos, 255, 0, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
+    fill2(pos, false, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
     Map.FinishListCommand();
     refresh(rMAP+rSCRMAP);
 }
@@ -9187,7 +9169,7 @@ void fill2_8()
     mark_save_dirty();
 
     Map.StartListCommand();
-    fill2(Combo, CSet, pos, 255, 1, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
+    fill2(pos, true, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
     Map.FinishListCommand();
 
     refresh(rMAP+rSCRMAP);
