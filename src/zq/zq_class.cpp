@@ -3039,13 +3039,13 @@ void zmap::drawrow(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int3
 	
 	for(int32_t k=1; k<3; k++)
 	{
-		if(LayerMaskInt[k+1]!=0 && (k==1)?(layer->flags7&fLAYER2BG):(layer->flags7&fLAYER3BG))
+		if(LayerMaskInt[k+1]!=0 && (k==1 ? layer->flags7&fLAYER2BG : layer->flags7&fLAYER3BG))
 		{
 			layermap=layer->layermap[k]-1;
 			
 			if(layermap>-1 && layermap<map_count)
 			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[2-1];
+				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
 				
 				for(int32_t i=c; i<(c&0xF0)+16; i++)
 				{
@@ -3344,13 +3344,13 @@ void zmap::drawcolumn(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,i
 	
 	for(int32_t k=1; k<3; k++)
 	{
-		if(LayerMaskInt[k+1]!=0 && (k==1)?(layer->flags7&fLAYER2BG):(layer->flags7&fLAYER3BG))
+		if(LayerMaskInt[k+1]!=0 && (k==1 ? layer->flags7&fLAYER2BG : layer->flags7&fLAYER3BG))
 		{
 			layermap=layer->layermap[k]-1;
 			
 			if(layermap>-1 && layermap<map_count)
 			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[2-1];
+				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
 				
 				for(int32_t i=c; i<176; i+=16)
 				{
@@ -3623,13 +3623,13 @@ void zmap::drawblock(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,in
 	
 	for(int32_t k=1; k<3; k++)
 	{
-		if(LayerMaskInt[k+1]!=0 && (k==1)?(layer->flags7&fLAYER2BG):(layer->flags7&fLAYER3BG))
+		if(LayerMaskInt[k+1]!=0 && (k==1 ? layer->flags7&fLAYER2BG : layer->flags7&fLAYER3BG))
 		{
 			layermap=layer->layermap[k]-1;
 			
 			if(layermap>-1 && layermap<map_count)
 			{
-				layerscreen=layermap*MAPSCRS+layer->layerscreen[2-1];
+				layerscreen=layermap*MAPSCRS+layer->layerscreen[k];
 				
 				auto data = TheMaps[layerscreen].data[c];
 				auto cs = TheMaps[layerscreen].cset[c];
@@ -3655,7 +3655,7 @@ void zmap::drawblock(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,in
 	
 	for(int32_t k=0; k<2; k++)
 	{
-		if(LayerMaskInt[k+1]!=0)
+		if(LayerMaskInt[k+1]!=0 && !(k==1 && layer->flags7&fLAYER2BG))
 		{
 			layermap=layer->layermap[k]-1;
 			
@@ -3672,7 +3672,7 @@ void zmap::drawblock(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,in
 	
 	for(int32_t k=2; k<4; k++)
 	{
-		if(LayerMaskInt[k+1]!=0)
+		if(LayerMaskInt[k+1]!=0 && !(k==2 && layer->flags7&fLAYER3BG))
 		{
 			layermap=layer->layermap[k]-1;
 			

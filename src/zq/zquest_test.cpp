@@ -23,6 +23,8 @@
 
 namespace fs = std::filesystem;
 
+extern uint8_t ViewLayer2BG, ViewLayer3BG;
+
 static fs::path test_dir;
 
 void set_zquest_test_dir(std::string const& dir)
@@ -200,6 +202,125 @@ void test_load_is_saved()
 	assertTrue(autosaved);
 }
 
+// Screen 0x00 with a solid background layer 2 (screen 0x10) and layer 3 (screen 0x11). Its own
+// combos are blank. The tiles are one color, the same as the layer's number.
+struct BackgroundLayersFixture
+{
+	static constexpr int BLANK = 1;
+
+	BackgroundLayersFixture()
+	{
+		load(test_dir / "replays/classic_1st.qst");
+		for (int color = 0; color < 8; ++color)
+		{
+			int tile = 100 + color;
+			reset_tile(newtilebuf, tile, tf8Bit);
+			memset(newtilebuf[tile].data, color, 256);
+			auto& combo = combobuf[BLANK + color];
+			combo.clear();
+			combo.set_tile(tile);
+		}
+
+		for (int i = 0; i < 0x80; ++i)
+		{
+			TheMaps[i].zero_memory();
+			TheMaps[i].valid = mVALID;
+		}
+		fill(0x00, 0);
+		fill(0x10, 2);
+		fill(0x11, 3);
+		screen().flags7 = fLAYER2BG | fLAYER3BG;
+		set_layer(2, 0x10);
+		set_layer(3, 0x11);
+		set_view(false, false);
+		for (int& mask : LayerMaskInt)
+			mask = 1;
+	}
+
+	~BackgroundLayersFixture()
+	{
+		set_view(false, false);
+		for (int& mask : LayerMaskInt)
+			mask = 1;
+	}
+
+	mapscr& screen()
+	{
+		return TheMaps[0];
+	}
+
+	void fill(int screen, int color)
+	{
+		for (int i = 0; i < 176; ++i)
+			TheMaps[screen].data[i] = BLANK + color;
+	}
+
+	void set_layer(int layer, int layer_screen)
+	{
+		screen().layermap[layer - 1] = 1;
+		screen().layerscreen[layer - 1] = layer_screen;
+		screen().layeropacity[layer - 1] = 255;
+	}
+
+	void set_view(bool layer_2_bg, bool layer_3_bg)
+	{
+		ViewLayer2BG = layer_2_bg;
+		ViewLayer3BG = layer_3_bg;
+	}
+
+	template <typename Fn>
+	int draw(Fn fn)
+	{
+		BITMAP* bmp = create_bitmap_ex(8, 256, 176);
+		clear_bitmap(bmp);
+		fn(bmp);
+		int color = getpixel(bmp, 4, 4);
+		destroy_bitmap(bmp);
+		return color;
+	}
+
+	int draw_screen()
+	{
+		return draw([](BITMAP* bmp) { Map.draw(bmp, 0, 0, 0, 0, 0, -1); });
+	}
+
+	// The preview of a screen past the edge of the current one: a row, a column, and a corner.
+	void check_edges(int color)
+	{
+		assertEqual(draw([](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, 0, 0, 0, 0); }), color);
+		assertEqual(draw([](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, 0, 0, 0, 0); }), color);
+		assertEqual(draw([](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, 0, 0, 0, 0); }), color);
+	}
+};
+
+void test_edge_preview_background_layer_3()
+{
+	BackgroundLayersFixture f;
+	f.fill(0x10, 0);
+	assertEqual(f.draw_screen(), 3);
+	f.check_edges(3);
+}
+
+void test_edge_preview_hidden_background_layers()
+{
+	BackgroundLayersFixture f;
+	LayerMaskInt[2] = 0;
+	assertEqual(f.draw_screen(), 3);
+	f.check_edges(3);
+
+	LayerMaskInt[3] = 0;
+	assertEqual(f.draw_screen(), 0);
+	f.check_edges(0);
+}
+
+void test_edge_preview_background_layers_under_screen()
+{
+	BackgroundLayersFixture f;
+	f.fill(0x00, 1);
+	assertEqual(f.draw_screen(), 1);
+	f.check_edges(1);
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -210,6 +331,9 @@ TestResults test_zquest(bool verbose)
 		{ "import_errors", test_import_errors },
 		{ "reset_templates", test_reset_templates },
 		{ "load_is_saved", test_load_is_saved },
+		{ "edge_preview_background_layer_3", test_edge_preview_background_layer_3 },
+		{ "edge_preview_hidden_background_layers", test_edge_preview_hidden_background_layers },
+		{ "edge_preview_background_layers_under_screen", test_edge_preview_background_layers_under_screen },
 	};
 
 	for (auto& test : tests)
