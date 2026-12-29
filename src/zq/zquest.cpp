@@ -8212,13 +8212,7 @@ static void fill(int32_t targetcombo, int32_t targetcset, ComboPosition start_po
 	if (!scr)
 		return;
 
-	int num_combos_width = 16 * Map.getViewSize();
-	int num_combos_height = 11 * Map.getViewSize();
-
 	auto combo_positions = flood_filler(start_pos, allow_diagonal, [&](ComboPosition pos){
-		if (pos.x < 0 || pos.y < 0 || pos.x >= num_combos_width || pos.y >= num_combos_height)
-			return false;
-
 		mapscr* scr = Map.Scr(pos, CurrentLayer);
 		if (!scr || !scr->is_valid())
 			return false;
@@ -8303,13 +8297,7 @@ static void fill_flag(int32_t targetflag, ComboPosition start_pos, bool allow_di
 	if (!scr)
 		return;
 
-	int num_combos_width = 16 * Map.getViewSize();
-	int num_combos_height = 11 * Map.getViewSize();
-
 	auto combo_positions = flood_filler(start_pos, allow_diagonal, [&](ComboPosition pos){
-		if (pos.x < 0 || pos.y < 0 || pos.x >= num_combos_width || pos.y >= num_combos_height)
-			return false;
-
 		mapscr* scr = Map.Scr(pos, CurrentLayer);
 		if (!scr || !scr->is_valid())
 			return false;
@@ -8327,13 +8315,7 @@ static void fill_flag(int32_t targetflag, ComboPosition start_pos, bool allow_di
 // Fills every connected position, up to those that already have the selected combo or CSet.
 static void fill2(ComboPosition start_pos, bool allow_diagonal, bool only_cset)
 {
-	int num_combos_width = 16 * Map.getViewSize();
-	int num_combos_height = 11 * Map.getViewSize();
-
 	auto check = [&](ComboPosition pos){
-		if (pos.x < 0 || pos.y < 0 || pos.x >= num_combos_width || pos.y >= num_combos_height)
-			return false;
-
 		mapscr* scr = Map.Scr(pos, CurrentLayer);
 		if (!scr || !scr->is_valid())
 			return false;
@@ -9046,7 +9028,7 @@ void flood_flag()
 	refresh(rMAP+rSCRMAP);
 }
 
-void fill_4()
+static void fill_connected(bool allow_diagonal)
 {
 	ComboPosition pos = get_mapscreen_mouse_combo_pos();
 	mapscr* scr = Map.ScrMakeValid(pos, CurrentLayer);
@@ -9054,27 +9036,20 @@ void fill_4()
 		return;
 
 	int c = pos.truncate();
+	bool only_cset = key[KEY_LSHIFT] || key[KEY_RSHIFT];
 	if (draw_mode == dm_cpool || draw_mode == dm_auto
-		|| (scr->cset[c]!=CSet || (scr->data[c]!=Combo && !(key[KEY_LSHIFT]||key[KEY_RSHIFT]))))
+		|| scr->cset[c] != CSet || (scr->data[c] != Combo && !only_cset))
 	{
 		mark_save_dirty();
 
 		Map.StartListCommand();
-		if (draw_mode == dm_auto && (combo_autos[combo_auto_pos].getType() == AUTOCOMBO_FENCE ||
-			combo_autos[combo_auto_pos].getType() == AUTOCOMBO_Z4))
-		{
-			draw_autocombo_command(pos);
-		}
-		else
-		{
-			bool allow_diagonal = false;
-			fill(scr->data[c], scr->cset[c], pos, allow_diagonal, (key[KEY_LSHIFT] || key[KEY_RSHIFT]));
-		}
+		fill(scr->data[c], scr->cset[c], pos, allow_diagonal, only_cset);
 		Map.FinishListCommand();
 		refresh(rMAP+rSCRMAP);
 	}
 }
-void fill_4_flag()
+
+static void fill_flag_connected(bool allow_diagonal)
 {
 	ComboPosition pos = get_mapscreen_mouse_combo_pos();
 	mapscr* scr = Map.ScrMakeValid(pos, CurrentLayer);
@@ -9082,97 +9057,60 @@ void fill_4_flag()
 		return;
 
 	int flag = scr->sflag[pos.truncate()];
-    if (flag != Flag)
-    {
-        mark_save_dirty();
+	if (flag != Flag)
+	{
+		mark_save_dirty();
 
-        Map.StartListCommand();
-		bool allow_diagonal = false;
+		Map.StartListCommand();
 		fill_flag(flag, pos, allow_diagonal);
-        Map.FinishListCommand();
-        refresh(rMAP+rSCRMAP);
-    }
+		Map.FinishListCommand();
+		refresh(rMAP+rSCRMAP);
+	}
 }
+
+static void fill2_connected(bool allow_diagonal)
+{
+	ComboPosition pos = get_mapscreen_mouse_combo_pos();
+	mapscr* scr = Map.ScrMakeValid(pos, CurrentLayer);
+	if (!scr)
+		return;
+
+	mark_save_dirty();
+
+	Map.StartListCommand();
+	fill2(pos, allow_diagonal, key[KEY_LSHIFT] || key[KEY_RSHIFT]);
+	Map.FinishListCommand();
+	refresh(rMAP+rSCRMAP);
+}
+
+void fill_4()
+{
+	fill_connected(false);
+}
+
 void fill_8()
 {
-    ComboPosition pos = get_mapscreen_mouse_combo_pos();
-	mapscr* scr = Map.ScrMakeValid(pos, CurrentLayer);
-	if (!scr)
-		return;
-
-	int c = pos.truncate();
-    if (draw_mode == dm_cpool || draw_mode == dm_auto
-		|| (scr->cset[c] != CSet ||
-            (scr->data[c] != Combo &&
-             !(key[KEY_LSHIFT]||key[KEY_RSHIFT]))))
-    {
-        mark_save_dirty();
-
-        Map.StartListCommand();
-		if (draw_mode == dm_auto && (combo_autos[combo_auto_pos].getType() == AUTOCOMBO_FENCE ||
-			combo_autos[combo_auto_pos].getType() == AUTOCOMBO_Z4))
-		{
-			draw_autocombo_command(pos);
-		}
-		else
-		{
-			bool allow_diagonal = true;
-			fill(scr->data[c], scr->cset[c], pos, allow_diagonal, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
-		}
-        Map.FinishListCommand();
-
-        refresh(rMAP+rSCRMAP);
-    }
+	fill_connected(true);
 }
+
+void fill_4_flag()
+{
+	fill_flag_connected(false);
+}
+
 void fill_8_flag()
 {
-    ComboPosition pos = get_mapscreen_mouse_combo_pos();
-	mapscr* scr = Map.ScrMakeValid(pos, CurrentLayer);
-	if (!scr)
-		return;
-    
-	int flag = scr->sflag[pos.truncate()];
-    if (flag != Flag)
-    {
-        mark_save_dirty();
-
-        Map.StartListCommand();
-		bool allow_diagonal = true;
-        fill_flag(flag, pos, allow_diagonal);
-        Map.FinishListCommand();
-        refresh(rMAP+rSCRMAP);
-    }
+	fill_flag_connected(true);
 }
 
 void fill2_4()
 {
-    ComboPosition pos = get_mapscreen_mouse_combo_pos();
-	mapscr* scr = Map.ScrMakeValid(pos, CurrentLayer);
-	if (!scr)
-		return;
-    
-    mark_save_dirty();
-
-    Map.StartListCommand();
-    fill2(pos, false, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
-    Map.FinishListCommand();
-    refresh(rMAP+rSCRMAP);
+	fill2_connected(false);
 }
 
 void fill2_8()
 {
-    ComboPosition pos = get_mapscreen_mouse_combo_pos();
-	mapscr* scr = Map.ScrMakeValid(pos, CurrentLayer);
-	if (!scr)
-		return;
-    
-    mark_save_dirty();
-
-    Map.StartListCommand();
-    fill2(pos, true, (key[KEY_LSHIFT]||key[KEY_RSHIFT]));
-    Map.FinishListCommand();
-
-    refresh(rMAP+rSCRMAP);
+	fill2_connected(true);
 }
 
 static NewMenu fill_menu
