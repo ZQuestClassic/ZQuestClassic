@@ -189,13 +189,12 @@ void applyRuleset(int32_t newRuleset, byte *qrptr)
 				break;
 			case qr_OLD_STRING_EDITOR_MARGINS:
 			case qr_STRING_FRAME_OLD_WIDTH_HEIGHT:
-				//These get their own fix in 'onStrFix()'
+				//These get their own fix in 'onStrFix()', which 'ruletemplateFixCompat' does below
 				break;
 			default:
 				set_qr(i,0,qrptr);
 		}
 	}
-	onStrFix(true, qrptr);
 	applyRuleTemplateWithConfirmation(ruletemplateFixCompat, qrptr);
 	
 	//Set on things that should ALWAYS be on.
@@ -279,9 +278,6 @@ void applyRuleset(int32_t newRuleset, byte *qrptr)
 		qr_PAUSE_ICE_SLIDING_WHILE_ATTACKING, qr_CARRYABLE_NO_ACROSS_SCREEN,
 		qr_NO_SCROLL_WHILE_CARRYING,
 	};
-	static const int rMODERN_TMPL[] = {
-		ruletemplateFixCompat, ruletemplateNewSubscreen,
-	};
 	for(auto qr : rALWAYS_ON)
 		set_qr(qr, 1, qrptr);
 	switch(ruleset)
@@ -336,8 +332,7 @@ void applyRuleset(int32_t newRuleset, byte *qrptr)
 				set_qr(qr, 0, qrptr);
 			for(auto qr : rMODERN)
 				set_qr(qr, 1, qrptr);
-			for(auto tmpl : rMODERN_TMPL)
-				applyRuleTemplateWithConfirmation(tmpl, qrptr);
+			applyRuleTemplateWithConfirmation(ruletemplateNewSubscreen, qrptr);
 			break;
 		}
 	}
