@@ -1733,6 +1733,27 @@ void init_game_vars(bool is_cont_game = false)
 	update_viewport();
 }
 
+// In test mode, moves the Hero to the chosen return square if they are on the screen the test
+// starts on.
+static void move_hero_to_test_start()
+{
+	if (!use_testingst_start
+		|| currscr != testingqst_screen
+		|| currdmap != testingqst_dmap)
+		return;
+
+	int x = tmpscr->warpreturnx[testingqst_retsqr];
+	int y = tmpscr->warpreturny[testingqst_retsqr];
+	if (x == 0 && y == 0) // Not placed.
+	{
+		x = 16 * 8;
+		y = 16 * 5;
+	}
+
+	Hero.setX(x);
+	Hero.setY(y);
+}
+
 int32_t init_game()
 {
 	if (saves_current_selection() == -1)
@@ -2058,21 +2079,7 @@ int32_t init_game()
 	//ffscript_engine(true); Can't do this here! Global arrays haven't been allocated yet... ~Joe
 	
 	Hero.init();
-	if (use_testingst_start
-		&& currscr == testingqst_screen
-		&& currdmap == testingqst_dmap)
-	{
-		if (tmpscr->warpreturnx[testingqst_retsqr] != 0 || tmpscr->warpreturny[testingqst_retsqr] != 0)
-		{
-			Hero.setX(tmpscr->warpreturnx[testingqst_retsqr]);
-			Hero.setY(tmpscr->warpreturny[testingqst_retsqr]);
-		}
-		else
-		{
-			Hero.setX(16 * 8);
-			Hero.setY(16 * 5);
-		}
-	}
+	move_hero_to_test_start();
 	if(DMaps[currdmap].flags&dmfBUNNYIFNOPEARL)
 	{
 		int32_t itemid = current_item_id(itype_pearl);
@@ -2420,13 +2427,7 @@ int32_t cont_game()
 	loadlvlpal(DMaps[currdmap].color);
 	lighting(false,true);
 	Hero.init();
-	if (use_testingst_start
-		&& currscr == testingqst_screen
-		&& currdmap == testingqst_dmap)
-	{
-		Hero.setX(tmpscr->warpreturnx[testingqst_retsqr]);
-		Hero.setY(tmpscr->warpreturny[testingqst_retsqr]);
-	}
+	move_hero_to_test_start();
 	if(DMaps[currdmap].flags&dmfBUNNYIFNOPEARL)
 	{
 		int32_t itemid = current_item_id(itype_pearl);
