@@ -1876,7 +1876,7 @@ enum QR
 
 	// 'Old Lockblock Collision'
 	//
-	// Lockblocks behave as they used to if disabled; otherwise they operate similarly to chests.
+	// Enabling this rule brings back the old lockblock behavior. If this QR is disabled, lockblocks operate similarly to chests.
 	qr_OLD_LOCKBLOCK_COLLISION,
 
 	// 'Decorations -2 yoffset'
