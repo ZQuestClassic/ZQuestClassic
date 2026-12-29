@@ -7703,6 +7703,42 @@ void draw_autocombo_command(int32_t pos, int32_t cmd, int32_t arg)
 	}
 }
 
+// Whether Ctrl+Click flips the selected auto combo, instead of filling with it.
+static bool is_flippable_autocombo()
+{
+	int type = combo_autos[combo_auto_pos].getType();
+	return type == AUTOCOMBO_FENCE || type == AUTOCOMBO_Z4;
+}
+
+static void flip_autocombo()
+{
+	mapscr* draw_mapscr = Map.CurrScr();
+	if (CurrentLayer)
+		draw_mapscr = Map.AbsoluteScr(draw_mapscr->layermap[CurrentLayer-1]-1, draw_mapscr->layerscreen[CurrentLayer-1]);
+	if (!draw_mapscr)
+		return;
+
+	int32_t x = gui_mouse_x()-mapscreen_x-(showedges?(16*mapscreensize):0);
+	int32_t y = gui_mouse_y()-mapscreen_y-(showedges?(16*mapscreensize):0);
+	int32_t by = (y>>4)/(mapscreensize);
+	int32_t bx = (x>>4)/(mapscreensize);
+
+	mark_save_dirty();
+
+	if (!(draw_mapscr->valid&mVALID))
+	{
+		Map.CurrScr()->valid |= mVALID;
+		draw_mapscr->valid |= mVALID;
+		Map.setcolor(Color);
+	}
+
+	Map.StartListCommand();
+	draw_autocombo_command((by << 4) + bx);
+	Map.FinishListCommand();
+
+	refresh(rMAP+rSCRMAP);
+}
+
 int32_t get_autocombo_floating_cid(int32_t pos, bool clicked)
 {
 	combo_auto& ca = combo_autos[combo_auto_pos];
@@ -9184,18 +9220,10 @@ void fill_4()
         }
         
         Map.StartListCommand();
-		if (draw_mode == dm_auto && (combo_autos[combo_auto_pos].getType() == AUTOCOMBO_FENCE ||
-			combo_autos[combo_auto_pos].getType() == AUTOCOMBO_Z4))
-		{
-			draw_autocombo_command((by << 4) + bx);
-		}
-		else
-		{
-			bool filled_combos[176] = { false };
-			fill(drawmap, drawscr, draw_mapscr,
-				(draw_mapscr->data[(by << 4) + bx]),
-				(draw_mapscr->cset[(by << 4) + bx]), bx, by, 255, 0, (key[KEY_LSHIFT] || key[KEY_RSHIFT]), filled_combos);
-		}
+		bool filled_combos[176] = { false };
+		fill(drawmap, drawscr, draw_mapscr,
+			(draw_mapscr->data[(by << 4) + bx]),
+			(draw_mapscr->cset[(by << 4) + bx]), bx, by, 255, 0, (key[KEY_LSHIFT] || key[KEY_RSHIFT]), filled_combos);
         Map.FinishListCommand();
         refresh(rMAP+rSCRMAP);
     }
@@ -10559,7 +10587,9 @@ void domouse()
 				{
 					if (canfill)
 					{
-						switch (fill_type)
+						if (is_flippable_autocombo())
+							flip_autocombo();
+						else switch (fill_type)
 						{
 						case 0:
 							flood();
