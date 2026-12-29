@@ -1305,8 +1305,7 @@ static GUI::ListData miscRulesList
 		" If disabled, they will restore half a heart every 22 frames."},
 	{ "Show Time On Subscreen", qr_TIME,
 		"If enabled, current Game Time can be shown on the subscreen. This displays how long you've"
-		" been playing on that save file. Note that having cheats turned on will prevent the Game Time"
-		" from displaying, even if this quest rule is enabled."},
+		" been playing on that save file."},
 	{ "Healing Fairy Heart Circle Is Centered Around Player", qr_HEARTRINGFIX,
 		"If enabled, the circle of hearts that display around the player when they step on a Fairy"
 		" Circle will be centered around the Player. If disabled, they will center on the center of the"
