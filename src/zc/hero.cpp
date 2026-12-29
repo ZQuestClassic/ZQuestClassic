@@ -21433,7 +21433,7 @@ void HeroClass::checkpushblock()
 					doit = cmb.usrflags & cflag4;
 					break;
 			}
-			bool cancel_opp = (cmb.usrflags & cflag9);
+			bool cancel_opp = (cmb.usrflags & cflag8);
 			if(cmb.usrflags & cflag5) //Separate directions
 			{
 				int limit = cmb.attribytes[4+blockdir];
