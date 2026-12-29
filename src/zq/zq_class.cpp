@@ -2599,11 +2599,26 @@ static mapscr* _zmap_get_lyr_checked(int lyr, mapscr* basescr)
 	}
 	return nullptr;
 }
-// Fills what is behind a screen, if it can show.
+// Fills what is behind a screen.
 static void _zmap_fill_background(BITMAP* dest, int x, int y, int w, int h)
 {
-	if(LayerMaskInt[0]==0)
-		rectfill(dest, x, y, x+w-1, y+h-1, LayerDitherBG > -1 ? vc(LayerDitherBG) : 0);
+	rectfill(dest, x, y, x+w-1, y+h-1, LayerDitherBG > -1 ? vc(LayerDitherBG) : 0);
+}
+// The same, but with the dither pattern if there is one.
+static void _zmap_fill_background_dithered(BITMAP* dest, int x, int y, int w, int h)
+{
+	if(LayerDitherBG < 0 || LayerDitherSz <= 0)
+	{
+		_zmap_fill_background(dest, x, y, w, h);
+		return;
+	}
+	
+	rectfill(dest, x, y, x+w-1, y+h-1, 0);
+	int cl, ct, cr, cb;
+	get_clip_rect(dest, &cl, &ct, &cr, &cb);
+	add_clip_rect(dest, x, y, x+w-1, y+h-1);
+	ditherblit(dest, nullptr, vc(LayerDitherBG), dithChecker, LayerDitherSz);
+	set_clip_rect(dest, cl, ct, cr, cb);
 }
 static int _get_door_type(int door)
 {
@@ -2677,7 +2692,9 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 		return;
 	}
 	
-	_zmap_fill_background(dest, x, y, 256, 176);
+	// Otherwise what the caller drew (such as a dither pattern) is the background.
+	if(LayerMaskInt[0]==0)
+		_zmap_fill_background(dest, x, y, 256, 176);
 	
 	resize_mouse_pos=true;
 	if(XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
@@ -3012,7 +3029,11 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	
 	resize_mouse_pos=true;
 	
-	_zmap_fill_background(dest, x, y, cols*16, rows*16);
+	// Match what is behind the current screen: see `draw`.
+	if(LayerMaskInt[0]==0)
+		_zmap_fill_background(dest, x, y, cols*16, rows*16);
+	else
+		_zmap_fill_background_dithered(dest, x, y, cols*16, rows*16);
 	
 	mapscr* layers[7];
 	for(int lyr = 0; lyr < 7; ++lyr)

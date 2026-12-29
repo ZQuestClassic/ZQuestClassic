@@ -5,6 +5,7 @@
 #include "base/fonts.h"
 #include "base/misctypes.h"
 #include "base/zdefs.h"
+#include "drawing.h"
 #include "qst.h"
 #include "items.h"
 #include "base/packfile.h"
@@ -26,7 +27,7 @@
 namespace fs = std::filesystem;
 
 extern uint8_t ViewLayer2BG, ViewLayer3BG;
-extern int32_t LayerDitherBG;
+extern int32_t LayerDitherBG, LayerDitherSz;
 
 static fs::path test_dir;
 
@@ -481,6 +482,39 @@ void test_edge_preview_walkability_missing_layer()
 	f.check_edges(1);
 }
 
+// If the background layer is hidden or missing, the background color is behind the screen.
+void test_edge_preview_missing_background_layer()
+{
+	BackgroundLayersFixture f;
+	int old_dither_size = LayerDitherSz;
+	LayerDitherSz = 0;
+	for (int layer : {2, 3})
+	{
+		f.screen().flags7 = layer == 2 ? fLAYER2BG : fLAYER3BG;
+		LayerMaskInt[2] = LayerMaskInt[3] = 0;
+		LayerDitherBG = -1;
+		f.check_edges(0, 7);
+		LayerDitherBG = 5;
+		f.check_edges(vc(5), 7);
+	}
+
+	LayerMaskInt[2] = LayerMaskInt[3] = 1;
+	f.screen().layermap[1] = f.screen().layermap[2] = 0;
+	f.check_edges(vc(5), 7);
+
+	// With a dither pattern, it is behind the edges too.
+	bool has_color = false, has_gap = false;
+	for (int size = 1; size <= 5; ++size)
+	{
+		LayerDitherSz = size;
+		int expected = f.draw([&](BITMAP* bmp) { ditherblit(bmp, nullptr, vc(5), dithChecker, size); });
+		(expected == vc(5) ? has_color : has_gap) = true;
+		f.check_edges(expected, 7);
+	}
+	assertTrue(has_color && has_gap);
+	LayerDitherSz = old_dither_size;
+}
+
 // 'Layer 2/3 is Background' (in the View menu) swaps whether the layer is above or below the screen.
 void test_edge_preview_view_as_background()
 {
@@ -544,6 +578,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_overhead_combos", test_edge_preview_overhead_combos },
 		{ "edge_preview_walkability_missing_layer", test_edge_preview_walkability_missing_layer },
+		{ "edge_preview_missing_background_layer", test_edge_preview_missing_background_layer },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
 	};
