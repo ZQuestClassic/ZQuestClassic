@@ -1593,6 +1593,31 @@ static void init_game_vars(bool is_cont_game = false)
 	msgstr::init_string_vars();
 }
 
+// In test mode, moves the Hero to the chosen return square if they are on the screen the test
+// starts on.
+static void move_hero_to_test_start()
+{
+	if (!use_testingst_start
+		|| Hero.current_screen != testingqst_screen
+		|| cur_dmap != testingqst_dmap)
+		return;
+
+	int x = hero_scr->warpreturnx[testingqst_retsqr];
+	int y = hero_scr->warpreturny[testingqst_retsqr];
+	if (x == 0 && y == 0) // Not placed.
+	{
+		x = 16 * 8;
+		y = 16 * 5;
+	}
+
+	Hero.setX(x);
+	Hero.setY(y);
+	Hero.x += region_scr_dx*256;
+	Hero.y += region_scr_dy*176;
+	reset_viewport_follow();
+	update_viewport();
+}
+
 int32_t init_game()
 {
 	frame_timings_init(get_flag_bool("-frame-timings").value_or(false));
@@ -1912,26 +1937,7 @@ int32_t init_game()
 	else mark_visited(cur_screen);
 
 	Hero.init();
-	if (use_testingst_start
-		&& Hero.current_screen == testingqst_screen
-		&& cur_dmap == testingqst_dmap)
-	{
-		if (hero_scr->warpreturnx[testingqst_retsqr] != 0 || hero_scr->warpreturny[testingqst_retsqr] != 0)
-		{
-			Hero.setX(hero_scr->warpreturnx[testingqst_retsqr]);
-			Hero.setY(hero_scr->warpreturny[testingqst_retsqr]);
-		}
-		else
-		{
-			Hero.setX(16 * 8);
-			Hero.setY(16 * 5);
-		}
-
-		Hero.x += region_scr_dx*256;
-		Hero.y += region_scr_dy*176;
-		reset_viewport_follow();
-		update_viewport();
-	}
+	move_hero_to_test_start();
 
 	if(DMaps[cur_dmap].flags&dmfBUNNYIFNOPEARL)
 	{
@@ -2261,17 +2267,7 @@ int32_t cont_game()
 	loadlvlpal(DMaps[cur_dmap].color);
 	lighting(false,true);
 	Hero.init();
-	if (use_testingst_start
-		&& Hero.current_screen == testingqst_screen
-		&& cur_dmap == testingqst_dmap)
-	{
-		Hero.setX(hero_scr->warpreturnx[testingqst_retsqr]);
-		Hero.setY(hero_scr->warpreturny[testingqst_retsqr]);
-		Hero.x += region_scr_dx*256;
-		Hero.y += region_scr_dy*176;
-		reset_viewport_follow();
-		update_viewport();
-	}
+	move_hero_to_test_start();
 
 	if(DMaps[cur_dmap].flags&dmfBUNNYIFNOPEARL)
 	{
