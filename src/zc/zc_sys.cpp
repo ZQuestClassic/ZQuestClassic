@@ -3429,8 +3429,6 @@ int32_t onSaveMapPic()
 		return D_O_K;;
 	}
 
-	clear_to_color(_screen_draw_buffer, BLACK);
-
 	auto prev_viewport = viewport;
 	viewport.x = 0;
 	viewport.y = 0;
@@ -3456,6 +3454,7 @@ int32_t onSaveMapPic()
 
 			int xx = 0;
 			int yy = -playing_field_offset;
+			clear_bitmap(_screen_draw_buffer);
 			draw_screen_for_map_view(_screen_draw_buffer, screen_handles, xx, yy);
 			// There's no darkness here for these to be drawn above.
 			if (get_qr(qr_NEWDARK_L6))
