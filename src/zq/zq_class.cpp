@@ -914,10 +914,16 @@ int32_t zmap::save(const char *path)
 }
 
 
-bool zmap::ishookshottable(int32_t bx, int32_t by, int32_t i)
+// The combo of a layer, given all layers of a screen. A missing layer has combo 0.
+static newcombo const& _zmap_get_combo(mapscr* const* layers, int lyr, int pos)
+{
+	return combobuf[layers[lyr] ? layers[lyr]->data[pos] : 0];
+}
+
+static bool ishookshottable(mapscr* const* layers, int pos, int i)
 {
 	// Hookshots can be blocked by solid combos on all 3 ground layers.
-	const newcombo* c = &combobuf[MAPCOMBO(bx,by)];
+	const newcombo* c = &_zmap_get_combo(layers, 0, pos);
 	
 	if(c->type == cHOOKSHOTONLY || c->type == cLADDERHOOKSHOT)
 		return true;
@@ -926,7 +932,7 @@ bool zmap::ishookshottable(int32_t bx, int32_t by, int32_t i)
 	
 	for(int32_t k=0; k<2; k++)
 	{
-		c = &combobuf[MAPCOMBO2(k+1,bx,by)];
+		c = &_zmap_get_combo(layers, k+2, pos);
 		
 		if(c->type != cHOOKSHOTONLY && c->type != cLADDERHOOKSHOT && c->walk&(1<<i))
 		{
@@ -935,35 +941,6 @@ bool zmap::ishookshottable(int32_t bx, int32_t by, int32_t i)
 	}
 	
 	return true;
-}
-
-bool zmap::ishookshottable(int32_t map, int32_t screen, int32_t bx, int32_t by, int32_t i)
-{
-	// Hookshots can be blocked by solid combos on all 3 ground layers.
-	const newcombo* c = &combobuf[MAPCOMBO3(map, screen, -1, bx,by)];
-	
-	if(c->type == cHOOKSHOTONLY || c->type == cLADDERHOOKSHOT)
-		return true;
-	if (c->walk&(1<<i))
-		return false;
-	
-	for(int32_t k=0; k<2; k++)
-	{
-		c = &combobuf[MAPCOMBO3(map, screen, k+1,bx,by)];
-		
-		if(c->type != cHOOKSHOTONLY && c->type != cLADDERHOOKSHOT && c->walk&(1<<i))
-		{
-			return false;
-		}
-	}
-	
-	return true;
-}
-
-bool zmap::isstepable(int32_t combo)
-{
-    // This is kind of odd but it's true to the engine (see maps.cpp)
-    return (combo_class_buf[combobuf[combo].type].ladder_pass);
 }
 
 // Returns the letter of the warp combo.
@@ -1032,30 +1009,27 @@ void draw_platform(BITMAP* dest, int32_t x, int32_t y, int32_t c)
 	line(dest,x,y,x+15,y,c);
 }
 
-void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,int32_t layer)
+// Draws the walkability of a combo on layer 0, 1 or 2 of a screen, given all of its layers.
+static void put_walkflags_layered(BITMAP* dest, int x, int y, int pos, int lyr, mapscr* const* layers)
 {
-	int32_t cx = COMBOX(pos);
-	int32_t cy = COMBOY(pos);
-	
-	newcombo const& c = combobuf[ MAPCOMBO2(layer,cx,cy) ];
+	newcombo const& c = _zmap_get_combo(layers, lyr, pos);
 	
 	if (c.type == cBRIDGE && get_qr(qr_OLD_BRIDGE_COMBOS)) return;
 	
+	newcombo const& base = _zmap_get_combo(layers, 0, pos);
+	bool ladder_can_cross = combo_class_buf[base.type].ladder_pass;
 	int bridge_layer[4] = {-1, -1, -1, -1};
 	int max_bridge_layer = get_qr(qr_BRIDGES_ABOVE_2) ? 6 : 2;
-	bool water_layer = layer == -1
-		|| (layer == 0 && get_qr(qr_WATER_ON_LAYER_1))
-		|| (layer == 1 && get_qr(qr_WATER_ON_LAYER_2));
+	bool water_layer = lyr == 0
+		|| (lyr == 1 && get_qr(qr_WATER_ON_LAYER_1))
+		|| (lyr == 2 && get_qr(qr_WATER_ON_LAYER_2));
 	for(int32_t i=0; i<4; i++)
 	{
 		int32_t tx=((i&2)<<2)+x;
 		int32_t ty=((i&1)<<3)+y;
-		int32_t tx2=((i&2)<<2)+cx;
-		int32_t ty2=((i&1)<<3)+cy;
 		for (int32_t m = max_bridge_layer; m >= 0; --m)
 		{
-			int cid = MAPCOMBO2(m-1,tx2,ty2);
-			newcombo const& cmb = combobuf[cid];
+			newcombo const& cmb = _zmap_get_combo(layers, m, pos);
 			if (cmb.type == cBRIDGE)
 			{
 				if (get_qr(qr_OLD_BRIDGE_COMBOS))
@@ -1076,7 +1050,7 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 				}
 			}
 		}
-		if (bridge_layer[i]-1 >= (get_qr(qr_OLD_BRIDGE_COMBOS) ? layer : layer+1))
+		if (bridge_layer[i] >= (get_qr(qr_OLD_BRIDGE_COMBOS) ? lyr : lyr+1))
 			continue;
 		bool eff = c.walk & (1<<(i+4));
 		bool sol = c.walk & (1<<i);
@@ -1096,7 +1070,7 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 		}
 		if (sol && !solid_is_not_solid)
 		{
-			if(c.type==cLADDERHOOKSHOT && isstepable(MAPCOMBO(cx,cy)) && ishookshottable(cx,cy,i))
+			if(c.type==cLADDERHOOKSHOT && ladder_can_cross && ishookshottable(layers, pos, i))
 			{
 				for(int32_t k=0; k<8; k+=2)
 					for(int32_t j=0; j<8; j+=2)
@@ -1106,9 +1080,9 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 			{
 				int32_t color = COLOR_SOLID;
 				
-				if(isstepable(MAPCOMBO(cx,cy)) && (!get_qr(qr_NO_SOLID_SWIM) || (combo_class_buf[combobuf[MAPCOMBO(cx,cy)].type].water==0 && combo_class_buf[c.type].water==0)))
+				if(ladder_can_cross && (!get_qr(qr_NO_SOLID_SWIM) || (combo_class_buf[base.type].water==0 && combo_class_buf[c.type].water==0)))
 					color=vc(6);
-				else if((c.type==cHOOKSHOTONLY || c.type==cLADDERHOOKSHOT) && ishookshottable(cx,cy,i))
+				else if((c.type==cHOOKSHOTONLY || c.type==cLADDERHOOKSHOT) && ishookshottable(layers, pos, i))
 					color=vc(7);
 					
 				rectfill(dest,tx,ty,tx+7,ty+7,color);
@@ -1117,20 +1091,20 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 	}
 	
 	// Draw damage combos
-	newcombo const& c0 = combobuf[MAPCOMBO2(-1,cx,cy)];
-	newcombo const& c1 = combobuf[MAPCOMBO2(0,cx,cy)];
-	newcombo const& c2 = combobuf[MAPCOMBO2(1,cx,cy)];
+	newcombo const& c0 = _zmap_get_combo(layers, 0, pos);
+	newcombo const& c1 = _zmap_get_combo(layers, 1, pos);
+	newcombo const& c2 = _zmap_get_combo(layers, 2, pos);
 	newcombo const* combos[] = {&c0, &c1, &c2};
 	int types[] = {c0.type, c1.type, c2.type};
 	int dmg = 0;
-	for (int lyr = 2; lyr >= 0; --lyr)
+	for (int m = 2; m >= 0; --m)
 	{
 		for (int i = 0; i < 4; ++i)
 		{
-			if (bridge_layer[i] >= lyr)
+			if (bridge_layer[i] >= m)
 				continue;
 			int b = 1 << i;
-			if (combo_class_buf[types[lyr]].modify_hp_amount && ((combos[lyr]->walk >> 4) & b))
+			if (combo_class_buf[types[m]].modify_hp_amount && ((combos[m]->walk >> 4) & b))
 				dmg |= b;
 		}
 	}
@@ -1166,196 +1140,19 @@ void zmap::put_walkflags_layered(BITMAP *dest,int32_t x,int32_t y,int32_t pos,in
 		slope_info s(c, x, y);
 		s.draw(dest, 0, 0, COLOR_SLOPE);
 	}
-	auto fl0 = MAPFLAG2(-1,cx,cy);
-	auto fl1 = MAPFLAG2(0,cx,cy);
-	auto fl2 = MAPFLAG2(1,cx,cy);
-	if(fl0 == mfSIDEVIEWLADDER || fl1 == mfSIDEVIEWLADDER || fl2 == mfSIDEVIEWLADDER
-		|| c0.flag == mfSIDEVIEWLADDER || c1.flag == mfSIDEVIEWLADDER || c2.flag == mfSIDEVIEWLADDER)
+	auto has_flag = [&](int at, int flag)
 	{
-		bool top = false;
-		if(cy)
-		{
-			top = true;
-			if(combobuf[MAPCOMBO2(-1,cx,cy-16)].flag == mfSIDEVIEWLADDER
-				|| combobuf[MAPCOMBO2(0,cx,cy-16)].flag == mfSIDEVIEWLADDER
-				|| combobuf[MAPCOMBO2(1,cx,cy-16)].flag == mfSIDEVIEWLADDER
-				|| MAPFLAG2(-1,cx,cy-16) == mfSIDEVIEWLADDER
-				|| MAPFLAG2(0,cx,cy-16) == mfSIDEVIEWLADDER
-				|| MAPFLAG2(1,cx,cy-16) == mfSIDEVIEWLADDER)
-			{
-				top = false;
-			}
-		}
+		for (int i = 0; i < 3; ++i)
+			if (_zmap_get_combo(layers, i, at).flag == flag || (layers[i] && layers[i]->sflag[at] == flag))
+				return true;
+		return false;
+	};
+	if(has_flag(pos, mfSIDEVIEWLADDER))
+	{
+		bool top = pos >= 16 && !has_flag(pos - 16, mfSIDEVIEWLADDER);
 		draw_ladder(dest,x,y,COLOR_LADDER,top);
 	}
-	else if(fl0 == mfSIDEVIEWPLATFORM || fl1 == mfSIDEVIEWPLATFORM || fl2 == mfSIDEVIEWPLATFORM
-		|| c0.flag == mfSIDEVIEWPLATFORM || c1.flag == mfSIDEVIEWPLATFORM || c2.flag == mfSIDEVIEWPLATFORM)
-	{
-		draw_platform(dest,x,y,COLOR_LADDER);
-	}
-}
-
-void zmap::put_walkflags_layered_external(BITMAP *dest,int32_t x,int32_t y,int32_t pos,int32_t layer, int32_t map, int32_t screen)
-{
-	int32_t cx = COMBOX(pos);
-	int32_t cy = COMBOY(pos);
-	
-	if (screen < 0) return;
-	if (map < 0) return;
-	
-	newcombo const& c = combobuf[MAPCOMBO3(map, screen, layer, pos)];
-	
-	if (c.type == cBRIDGE && get_qr(qr_OLD_BRIDGE_COMBOS)) return;
-	
-	int bridge_layer[4] = {-1, -1, -1, -1};
-	int max_bridge_layer = get_qr(qr_BRIDGES_ABOVE_2) ? 6 : 2;
-	bool water_layer = layer == -1
-		|| (layer == 0 && get_qr(qr_WATER_ON_LAYER_1))
-		|| (layer == 1 && get_qr(qr_WATER_ON_LAYER_2));
-	for(int32_t i=0; i<4; i++)
-	{
-		int32_t tx=((i&2)<<2)+x;
-		int32_t ty=((i&1)<<3)+y;
-		int32_t tx2=((i&2)<<2)+cx;
-		int32_t ty2=((i&1)<<3)+cy;
-		for (int32_t m = max_bridge_layer; m >= 0; --m)
-		{
-			int cid = MAPCOMBO2(m-1,tx2,ty2);
-			newcombo const& cmb = combobuf[cid];
-			if (cmb.type == cBRIDGE)
-			{
-				if (get_qr(qr_OLD_BRIDGE_COMBOS))
-				{
-					if (!(cmb.walk & (1 << i)))
-					{
-						bridge_layer[i] = m;
-						break;
-					}
-				}
-				else
-				{
-					if (cmb.walk & (0x10 << i))
-					{
-						bridge_layer[i] = m;
-						break;
-					}
-				}
-			}
-		}
-		if (bridge_layer[i]-1 >= (get_qr(qr_OLD_BRIDGE_COMBOS) ? layer : layer+1))
-			continue;
-		bool eff = c.walk & (1<<(i+4));
-		bool sol = c.walk & (1<<i);
-		bool is_liquid = combo_class_buf[c.type].water != 0;
-		// A liquid's "Solid is Land" / "Solid is Shallow Liquid" flags make its solid quarters not solid.
-		bool solid_is_not_solid = is_liquid && sol && (c.usrflags & (cflag3|cflag4));
-		bool shallow = eff && (c.type == cSHALLOWWATER || (c.type == cWATER && sol && (c.usrflags & cflag4)));
-		bool deep = eff && is_liquid && !solid_is_not_solid && water_layer && get_qr(qr_DROWN);
-		
-		if (deep)
-			rectfill(dest,tx,ty,tx+7,ty+7,vc(11));
-		if (shallow)
-		{
-			for(int32_t k=0; k<8; k+=2)
-				for(int32_t j=0; j<8; j+=2)
-					if(((k+j)/2)%2) rectfill(dest,tx+k,ty+j,tx+k+1,ty+j+1,vc(11));
-		}
-		if (sol && !solid_is_not_solid)
-		{
-			if(c.type==cLADDERHOOKSHOT && isstepable(MAPCOMBO3(map, screen, layer, cx,cy)) && ishookshottable(map, screen, cx,cy,i) && layer < 0)
-			{
-				for(int32_t k=0; k<8; k+=2)
-					for(int32_t j=0; j<8; j+=2)
-						rectfill(dest,tx+k,ty+j,tx+k+1,ty+j+1,vc(6+((k+j)/2)%2));
-			}
-			else
-			{
-				int32_t color = COLOR_SOLID;
-				
-				if(isstepable(MAPCOMBO3(map, screen, -1, cx,cy)) && (!get_qr(qr_NO_SOLID_SWIM) || combo_class_buf[combobuf[MAPCOMBO3(map, screen, -1, cx,cy)].type].water==0))
-					color=vc(6);
-				else if((c.type==cHOOKSHOTONLY || c.type==cLADDERHOOKSHOT) && ishookshottable(map, screen, cx,cy,i))
-					color=vc(7);
-					
-				rectfill(dest,tx,ty,tx+7,ty+7,color);
-			}
-		}
-	}
-	
-	// Draw damage combos
-	newcombo const& c0 = combobuf[MAPCOMBO2(-1,cx,cy)];
-	newcombo const& c1 = combobuf[MAPCOMBO2(0,cx,cy)];
-	newcombo const& c2 = combobuf[MAPCOMBO2(1,cx,cy)];
-	newcombo const* combos[] = {&c0, &c1, &c2};
-	int types[] = {c0.type, c1.type, c2.type};
-	int dmg = 0;
-	for (int lyr = 2; lyr >= 0; --lyr)
-	{
-		for (int i = 0; i < 4; ++i)
-		{
-			if (bridge_layer[i] >= lyr)
-				continue;
-			int b = 1 << i;
-			if (combo_class_buf[types[lyr]].modify_hp_amount && ((combos[lyr]->walk >> 4) & b))
-				dmg |= b;
-		}
-	}
-			   
-	if(dmg)
-	{
-		if (dmg == 0xF)
-		{
-			for(int32_t k=0; k<16; k+=2)
-				for(int32_t j=0; j<16; j+=2)
-				if(((k+j)/2)%2)
-					rectfill(dest,x+k,y+j,x+k+1,y+j+1,vc(14));
-		}
-		else
-		{
-			for(int32_t i=0; i<4; i++)
-			{
-				if (dmg & (1<<i))
-				{
-					int32_t tx=((i&2)<<2)+x;
-					int32_t ty=((i&1)<<3)+y;
-					for(int32_t k=0; k<8; k+=2)
-						for(int32_t j=0; j<8; j+=2)
-						if(((k+j)/2)%2)
-							rectfill(dest,tx+k,ty+j,tx+k+1,ty+j+1,vc(14));
-				}
-			}
-		}
-	}
-	
-	if(c.type == cSLOPE)
-	{
-		slope_info s(c, x, y);
-		s.draw(dest, 0, 0, COLOR_SLOPE);
-	}
-	auto fl0 = MAPFLAG3(map,screen,-1,pos);
-	auto fl1 = MAPFLAG3(map,screen,0,pos);
-	auto fl2 = MAPFLAG3(map,screen,1,pos);
-	if(fl0 == mfSIDEVIEWLADDER || fl1 == mfSIDEVIEWLADDER || fl2 == mfSIDEVIEWLADDER
-		|| c0.flag == mfSIDEVIEWLADDER || c1.flag == mfSIDEVIEWLADDER || c2.flag == mfSIDEVIEWLADDER)
-	{
-		bool top = false;
-		if(cy)
-		{
-			top = true;
-			if(combobuf[MAPCOMBO3(map,screen,-1,cx,cy-16)].flag == mfSIDEVIEWLADDER
-				|| combobuf[MAPCOMBO3(map,screen,0,cx,cy-16)].flag == mfSIDEVIEWLADDER
-				|| combobuf[MAPCOMBO3(map,screen,1,cx,cy-16)].flag == mfSIDEVIEWLADDER
-				|| MAPFLAG3(map,screen,-1,cx,cy-16) == mfSIDEVIEWLADDER
-				|| MAPFLAG3(map,screen,0,cx,cy-16) == mfSIDEVIEWLADDER
-				|| MAPFLAG3(map,screen,1,cx,cy-16) == mfSIDEVIEWLADDER)
-			{
-				top = false;
-			}
-		}
-		draw_ladder(dest,x,y,COLOR_LADDER,top);
-	}
-	else if(fl0 == mfSIDEVIEWPLATFORM || fl1 == mfSIDEVIEWPLATFORM || fl2 == mfSIDEVIEWPLATFORM
-		|| c0.flag == mfSIDEVIEWPLATFORM || c1.flag == mfSIDEVIEWPLATFORM || c2.flag == mfSIDEVIEWPLATFORM)
+	else if(has_flag(pos, mfSIDEVIEWPLATFORM))
 	{
 		draw_platform(dest,x,y,COLOR_LADDER);
 	}
@@ -1964,201 +1761,6 @@ void zmap::check_alignments(BITMAP* dest,int32_t x,int32_t y,int32_t scr)
 	}
 }
 
-int32_t zmap::MAPCOMBO3(int32_t map, int32_t screen, int32_t layer, int32_t x,int32_t y)
-{
-	return MAPCOMBO3(map, screen, layer, COMBOPOS(x,y));
-}
-
-int32_t zmap::MAPCOMBO3(int32_t map, int32_t screen, int32_t layer, int32_t pos)
-{ 
-	if (map < 0 || screen < 0) return 0;
-	
-	if(pos>175 || pos < 0)
-		return 0;
-		
-	mapscr const* m = &TheMaps[(map*MAPSCRS)+screen];
-    
-	if (!m->is_valid()) return 0;
-	
-	int32_t mapid = (layer < 0 ? -1 : ((m->layermap[layer] - 1) * MAPSCRS + m->layerscreen[layer]));
-	
-	if (layer >= 0 && (mapid < 0 || mapid > MAXMAPS*MAPSCRS)) return 0;
-	
-	mapscr const* scr = ((mapid < 0 || mapid > MAXMAPS*MAPSCRS) ? m : &TheMaps[mapid]);
-    
-	if (!scr->is_valid()) return 0;
-		
-	return scr->data[pos];						// entire combo code
-}
-
-// Takes array index layer num., not actual layer num.
-int32_t zmap::MAPCOMBO2(int32_t lyr,int32_t x,int32_t y, int32_t map, int32_t scr)
-{
-    if(lyr<=-1) return MAPCOMBO(x,y,map,scr);
-    
-    if(map<0)
-        map=cursor.map;
-        
-    if(scr<0)
-        scr=cursor.screen;
-        
-    mapscr *screen1;
-    
-    if(prv_mode)
-    {
-        screen1=get_prvscr();
-    }
-    else
-    {
-        screen1=AbsoluteScr(cursor.map,cursor.screen);
-    }
-    
-    int32_t layermap;
-    layermap=screen1->layermap[lyr]-1;
-    
-    if(layermap<0 || layermap >= map_count) return 0;
-    
-    mapscr *layer;
-    
-    if(prv_mode)
-        layer = &prvlayers[lyr];
-    else
-        layer = AbsoluteScr(layermap,screen1->layerscreen[lyr]);
-        
-    int32_t pos = COMBOPOS(x,y);
-    
-    if(pos>175 || pos < 0)
-        return 0;
-        
-    return layer->data[pos];
-}
-
-int32_t zmap::MAPCOMBO(int32_t x,int32_t y, int32_t map, int32_t scr) //map=-1,scr=-1
-{
-    if(map<0)
-        map=cursor.map;
-        
-    if(scr<0)
-        scr=cursor.screen;
-        
-    mapscr *screen1;
-    
-    if(prv_mode)
-    {
-        screen1=get_prvscr();
-    }
-    else
-    {
-        screen1=AbsoluteScr(cursor.map,cursor.screen);
-    }
-    
-    x = vbound(x, 0, 16*16);
-    y = vbound(y, 0, 11*16);
-    int32_t combo = COMBOPOS(x,y);
-    
-    if(combo>175 || combo < 0)
-        return 0;
-        
-    return screen1->data[combo];
-}
-
-int32_t zmap::MAPFLAG3(int32_t map, int32_t screen, int32_t layer, int32_t x,int32_t y)
-{
-	return MAPFLAG3(map, screen, layer, COMBOPOS(x,y));
-}
-
-int32_t zmap::MAPFLAG3(int32_t map, int32_t screen, int32_t layer, int32_t pos)
-{ 
-	if (map < 0 || screen < 0) return 0;
-	
-	if(pos>175 || pos < 0)
-		return 0;
-		
-	mapscr const* m = &TheMaps[(map*MAPSCRS)+screen];
-    
-	if (!m->is_valid()) return 0;
-	
-	int32_t mapid = (layer < 0 ? -1 : ((m->layermap[layer] - 1) * MAPSCRS + m->layerscreen[layer]));
-	
-	if (layer >= 0 && (mapid < 0 || mapid > MAXMAPS*MAPSCRS)) return 0;
-	
-	mapscr const* scr = ((mapid < 0 || mapid > MAXMAPS*MAPSCRS) ? m : &TheMaps[mapid]);
-    
-	if (!scr->is_valid()) return 0;
-		
-	return scr->sflag[pos];						// entire combo code
-}
-
-int32_t zmap::MAPFLAG2(int32_t lyr,int32_t x,int32_t y, int32_t map, int32_t scr)
-{
-    if(lyr<=-1) return MAPFLAG(x,y,map,scr);
-    
-    if(map<0)
-        map=cursor.map;
-        
-    if(scr<0)
-        scr=cursor.screen;
-        
-    mapscr *screen1;
-    
-    if(prv_mode)
-    {
-        screen1=get_prvscr();
-    }
-    else
-    {
-        screen1=AbsoluteScr(cursor.map,cursor.screen);
-    }
-    
-    int32_t layermap;
-    layermap=screen1->layermap[lyr]-1;
-    
-    if(layermap<0 || layermap >= map_count) return 0;
-    
-    mapscr *layer;
-    
-    if(prv_mode)
-        layer = &prvlayers[lyr];
-    else
-        layer = AbsoluteScr(layermap,screen1->layerscreen[lyr]);
-        
-    int32_t combo = COMBOPOS(x,y);
-    
-    if(combo>175 || combo < 0)
-        return 0;
-        
-    return layer->sflag[combo];
-}
-
-int32_t zmap::MAPFLAG(int32_t x,int32_t y, int32_t map, int32_t scr) //map=-1,scr=-1
-{
-    if(map<0)
-        map=cursor.map;
-        
-    if(scr<0)
-        scr=cursor.screen;
-        
-    mapscr *screen1;
-    
-    if(prv_mode)
-    {
-        screen1=get_prvscr();
-    }
-    else
-    {
-        screen1=AbsoluteScr(cursor.map,cursor.screen);
-    }
-    
-    x = vbound(x, 0, 16*16);
-    y = vbound(y, 0, 11*16);
-    int32_t combo = COMBOPOS(x,y);
-    
-    if(combo>175 || combo < 0)
-        return 0;
-        
-    return screen1->sflag[combo];
-}
-
 void zmap::draw_darkness(BITMAP* dest, BITMAP* transdest)
 {
 	mapscr *layers[7];
@@ -2268,10 +1870,8 @@ static void _zmap_drawlayer_ohead(BITMAP* dest, int32_t x, int32_t y, mapscr* md
 			drawcombo(dest, ((i&15)<<4)+x, (i&0xF0)+y, data, md->cset[i], 0, 0, true, trans, dither);
 	}
 }
-static mapscr* _zmap_get_lyr_checked(int lyr, mapscr* basescr)
+static mapscr* _zmap_get_lyr(int lyr, mapscr* basescr)
 {
-	if(!LayerMaskInt[lyr])
-		return nullptr;
 	if(lyr == 0)
 		return basescr;
 	int layermap = basescr->layermap[lyr-1]-1;
@@ -2282,6 +1882,10 @@ static mapscr* _zmap_get_lyr_checked(int lyr, mapscr* basescr)
 		return &TheMaps[layerscreen];
 	}
 	return nullptr;
+}
+static mapscr* _zmap_get_lyr_checked(int lyr, mapscr* basescr)
+{
+	return LayerMaskInt[lyr] ? _zmap_get_lyr(lyr, basescr) : nullptr;
 }
 
 // The layer an FFC is drawn on, as `_zmap_draw_ffc_layer` numbers them.
@@ -2516,15 +2120,21 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	
 	if(flags&cWALK)
 	{
-		if(layers[0])
-			for(int32_t i=0; i<176; i++)
-				put_walkflags_layered(dest, ((i&15)<<4)+x, (i&0xF0)+y, i, -1);
-		
-		for(int32_t k=0; k<2; k++)
+		// Hidden layers aren't drawn, but still affect the others (bridges, for example).
+		mapscr* all_layers[7];
+		for(int lyr = 0; lyr < 7; ++lyr)
 		{
-			if(layers[k+1])
+			if(prv_mode && lyr > 0)
+				all_layers[lyr] = prvlayers[lyr-1].valid ? &prvlayers[lyr-1] : nullptr;
+			else
+				all_layers[lyr] = _zmap_get_lyr(lyr, basescr);
+		}
+		
+		for(int lyr = 0; lyr < 3; ++lyr)
+		{
+			if(layers[lyr])
 				for(int32_t i=0; i<176; i++)
-					put_walkflags_layered(dest, ((i&15)<<4)+x, (i&0xF0)+y, i, k);
+					put_walkflags_layered(dest, ((i&15)<<4)+x, (i&0xF0)+y, i, lyr, all_layers);
 		}
 		for(int32_t i=num_ffcs-1; i>=0; i--)
 		{
@@ -2779,13 +2389,17 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	
 	if(flags&cWALK)
 	{
+		mapscr* all_layers[7];
+		for(int lyr = 0; lyr < 7; ++lyr)
+			all_layers[lyr] = _zmap_get_lyr(lyr, basescr);
+		
 		for(int lyr = 0; lyr < 3; ++lyr)
 		{
 			if(LayerMaskInt[lyr]==0)
 				continue;
 			for_each_combo([&](int i, int cx, int cy)
 			{
-				put_walkflags_layered_external(dest, cx, cy, i, lyr-1, map, scr);
+				put_walkflags_layered(dest, cx, cy, i, lyr, all_layers);
 			});
 		}
 	}

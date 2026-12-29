@@ -53,6 +53,7 @@ extern script_data *subscreenscripts[NUMSCRIPTSSUBSCREEN];
 
 extern uint8_t ViewLayer2BG, ViewLayer3BG;
 extern int32_t LayerDitherBG;
+extern int32_t prv_mode;
 
 static fs::path test_dir;
 
@@ -850,6 +851,44 @@ void test_edge_preview_combo_flags()
 	}
 }
 
+// The walkability of a nearby screen has nothing to do with the combos of the current screen.
+void test_edge_preview_walkability()
+{
+	BackgroundLayersFixture f;
+	const int PLAIN = 1, DAMAGE = 5, BRIDGE = 6, SOLID = 7;
+	combobuf[f.BLANK + DAMAGE].type = cDAMAGE1;
+	combobuf[f.BLANK + DAMAGE].walk = 0xF0;
+	combobuf[f.BLANK + BRIDGE].type = cBRIDGE;
+	combobuf[f.BLANK + BRIDGE].walk = 0xF0;
+	combobuf[f.BLANK + SOLID].walk = 0xFF;
+	f.flags = cWALK;
+
+	const int current_screen = 0x20;
+	Map.setCurrMap(0);
+	f.fill(0x21, BRIDGE);
+	for (int combo : {PLAIN, DAMAGE, SOLID})
+	{
+		f.fill(0x00, combo);
+		f.fill(current_screen, combo);
+		Map.setCurrScr(0x00);
+		int expected = f.draw_screen();
+		assertEqual(expected == combo, combo == PLAIN);
+
+		Map.setCurrScr(current_screen);
+		for (int current_combo : {PLAIN, DAMAGE, SOLID})
+		{
+			f.fill(current_screen, current_combo);
+			TheMaps[current_screen].layermap[0] = 0;
+			f.check_edges(expected);
+
+			// With a bridge above it, on layer 1.
+			TheMaps[current_screen].layermap[0] = 1;
+			TheMaps[current_screen].layerscreen[0] = 0x21;
+			f.check_edges(expected);
+		}
+	}
+}
+
 // Only the topmost combo of a sideview ladder can be stood on, and has a line for that.
 void test_walkability_ladder_top()
 {
@@ -872,6 +911,72 @@ void test_walkability_ladder_top()
 	assertEqual(top, side);
 	assertEqual(middle, 1);
 	assertEqual(bottom, 1);
+}
+
+// Bridges make the combos below them walkable, even if the layer of the bridge is hidden.
+void test_walkability_bridges()
+{
+	BackgroundLayersFixture f;
+	const int BRIDGE = 6, SOLID = 7;
+	f.flags = cWALK;
+	f.screen().flags7 = 0;
+	f.fill(0x00, SOLID);
+	f.fill(0x10, BRIDGE);
+	combobuf[f.BLANK + SOLID].walk = 0xFF;
+	combobuf[f.BLANK + BRIDGE].type = cBRIDGE;
+	combobuf[f.BLANK + BRIDGE].walk = 0xF0;
+	for (int layer = 1; layer <= 6; ++layer)
+		LayerMaskInt[layer] = 0;
+
+	for (int layer = 1; layer <= 6; ++layer)
+	{
+		for (int i = 0; i < 6; ++i)
+			f.screen().layermap[i] = 0;
+		f.set_layer(layer, 0x10);
+		for (bool old_bridges : {false, true})
+		{
+			set_qr(qr_OLD_BRIDGE_COMBOS, old_bridges);
+			for (bool above_2 : {false, true})
+			{
+				set_qr(qr_BRIDGES_ABOVE_2, above_2);
+				int expected = layer <= 2 || above_2 ? SOLID : vc(4);
+				assertEqual(f.draw_screen(), expected);
+				f.check_edges(expected);
+			}
+		}
+	}
+}
+
+// When many screens are visible, each shows its own walkability and not the current screen's.
+void test_walkability_other_screens()
+{
+	BackgroundLayersFixture f;
+	const int PLAIN = 1, SOLID = 7;
+	combobuf[f.BLANK + SOLID].walk = 0xFF;
+	f.flags = cWALK;
+
+	const int current_screen = 0x20;
+	Map.setCurrMap(0);
+	for (int combo : {PLAIN, SOLID})
+	{
+		f.fill(0x00, combo);
+		Map.setCurrScr(0x00);
+		int expected = f.draw_screen();
+		assertEqual(expected == combo, combo == PLAIN);
+
+		f.fill(current_screen, combo == PLAIN ? SOLID : PLAIN);
+		Map.setCurrScr(current_screen);
+		assertEqual(f.draw_screen(), expected);
+
+		// Preview mode draws a copy of the screen.
+		Map.setCurrScr(0x00);
+		Map.set_prvscr(0, 0x00);
+		f.fill(0x00, combo == PLAIN ? SOLID : PLAIN);
+		prv_mode = 1;
+		int preview = f.draw_screen();
+		prv_mode = 0;
+		assertEqual(preview, expected);
+	}
 }
 
 // FFCs on layer -1 are below the screen. Only 'Draw Over' FFCs are above layer 5.
@@ -973,7 +1078,10 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
+		{ "edge_preview_walkability", test_edge_preview_walkability },
 		{ "walkability_ladder_top", test_walkability_ladder_top },
+		{ "walkability_bridges", test_walkability_bridges },
+		{ "walkability_other_screens", test_walkability_other_screens },
 		{ "ffc_layer_below_screen", test_ffc_layer_below_screen },
 		{ "ffc_on_background_layer", test_ffc_on_background_layer },
 	};
