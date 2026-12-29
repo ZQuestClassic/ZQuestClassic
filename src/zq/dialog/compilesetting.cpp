@@ -303,7 +303,7 @@ std::shared_ptr<GUI::Widget> CompileSettingsDlg::view()
 		qrs_grid->add(
 			Checkbox(
 				text = itm.text, hAlign = 0.0,
-				checked = get_qr(qr),
+				checked = get_bit(qst_cfg, qr),
 				onToggleFunc = [&, qr](bool state)
 				{
 					set_bit(qst_cfg, qr, state);
