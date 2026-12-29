@@ -69,6 +69,15 @@ std::shared_ptr<GUI::Widget> TestQstDialog::view()
 	test_init_data_names.clear();
 	int i = 1;
 	std::string qst_cfg_header = qst_cfg_header_from_path(filepath);
+
+	// The selected init data belongs to the quest it was selected for.
+	static std::string prev_qst_cfg_header;
+	if (qst_cfg_header != prev_qst_cfg_header)
+	{
+		prev_qst_cfg_header = qst_cfg_header;
+		test_init_data_val = 0;
+	}
+
 	while (strlen(zc_get_config(qst_cfg_header.c_str(), fmt::format("test_init_data_{}", i).c_str(), "")))
 	{
 		std::string init_data = zc_get_config(qst_cfg_header.c_str(), fmt::format("test_init_data_{}", i).c_str(), "");
@@ -80,6 +89,8 @@ std::shared_ptr<GUI::Widget> TestQstDialog::view()
 		init_data_list.add(name, i);
 		i += 1;
 	}
+	if (test_init_data_val > test_init_data.size())
+		test_init_data_val = 0;
 
 	return Window(
 		title = "Test Quest",
