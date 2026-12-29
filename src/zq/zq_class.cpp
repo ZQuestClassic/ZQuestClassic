@@ -3106,7 +3106,7 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	{
 		for(int lyr = 0; lyr < 3; ++lyr)
 		{
-			if(LayerMaskInt[lyr]==0)
+			if(!layers[lyr])
 				continue;
 			for_each_combo([&](int i, int cx, int cy)
 			{

@@ -469,6 +469,18 @@ void test_edge_preview_overhead_combos()
 	f.check_edges(f.draw_screen(), 7);
 }
 
+// A layer that a screen doesn't have is not made of combo 0.
+void test_edge_preview_walkability_missing_layer()
+{
+	BackgroundLayersFixture f;
+	f.fill(0x00, 1);
+	f.flags = cWALK;
+	combobuf[0].clear();
+	combobuf[0].walk = 0xFF;
+	assertEqual(f.draw_screen(), 1);
+	f.check_edges(1);
+}
+
 // 'Layer 2/3 is Background' (in the View menu) swaps whether the layer is above or below the screen.
 void test_edge_preview_view_as_background()
 {
@@ -531,6 +543,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_translucent_background_layer", test_edge_preview_translucent_background_layer },
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_overhead_combos", test_edge_preview_overhead_combos },
+		{ "edge_preview_walkability_missing_layer", test_edge_preview_walkability_missing_layer },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
 	};
