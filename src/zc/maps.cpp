@@ -4354,6 +4354,10 @@ void do_scrolling_layer(BITMAP *bmp, int32_t type, const screen_handle_t& screen
 
 	bool over = true, transp = false;
 	int layer = screen_handle.layer;
+
+	// In the old draw order normally nothing is under the bottommost background layer (only FFCs on
+	// layer -2 can be), so it is drawn opaque. In the new one, FFCs and script draws can be.
+	bool old_layer_draw_order = get_qr(qr_OLD_LAYER_DRAW_ORDER);
 	
 	switch(type ? type : layer)
 	{
@@ -4414,7 +4418,7 @@ void do_scrolling_layer(BITMAP *bmp, int32_t type, const screen_handle_t& screen
 					if(base_scr->layeropacity[layer-1]!=255)
 						transp = true;
 					
-					if(XOR(base_scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG))
+					if(old_layer_draw_order && XOR(base_scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG))
 						over = false;
 					
 					break;
@@ -4430,7 +4434,7 @@ void do_scrolling_layer(BITMAP *bmp, int32_t type, const screen_handle_t& screen
 					if(base_scr->layeropacity[layer-1]!=255)
 						transp = true;
 					
-					if(XOR(base_scr->flags7&fLAYER3BG, DMaps[cur_dmap].flags&dmfLAYER3BG)
+					if(old_layer_draw_order && XOR(base_scr->flags7&fLAYER3BG, DMaps[cur_dmap].flags&dmfLAYER3BG)
 						&& !XOR(base_scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG))
 						over = false;
 					

@@ -2490,13 +2490,13 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, lyr);
 	
 	if(XOR(basescr->flags7&fLAYER3BG,ViewLayer3BG))
-		_zmap_drawlayer(dest, x, y, layers[3], antiflags, basescr->layeropacity[3-1]!=255, XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG), HL_LAYER(3));
+		_zmap_drawlayer(dest, x, y, layers[3], antiflags, basescr->layeropacity[3-1]!=255, !olddraw || XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG), HL_LAYER(3));
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -3);
 	
 	if(!olddraw)
 	{
 		if(XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
-			_zmap_drawlayer(dest, x, y, layers[2], antiflags, false, true, HL_LAYER(2));
+			_zmap_drawlayer(dest, x, y, layers[2], antiflags, basescr->layeropacity[2-1]!=255, true, HL_LAYER(2));
 		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -2);
 	}
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -1);
