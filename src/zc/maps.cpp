@@ -5354,24 +5354,26 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 		cpos_force_update();
 		trig_trigger_groups();
 	}
+	// A special screen entered as a cave saves its state to the screen the cave is on (`homescr`), so it
+	// has none of its own to restore. One that was warped to directly does. During a scrolling warp,
+	// `homescr` is still the old screen here, and is set to the new one after.
+	bool has_state = scr < 0x80 || scr == oscr || screenscrolling;
+	int32_t state = has_state ? game->maps[(currmap*MAPSCRSNORMAL)+scr] : 0;
+	bool restores_secrets = has_state && canPermSecret(destdmap, scr);
 	if (!tmp)
 	{
-		// A special screen entered as a cave saves its state to the screen the cave is on (`homescr`), so
-		// it has none of its own to restore. One that was warped to directly does.
-		bool has_state = scr < 0x80 || scr == oscr;
-		bool restores_secrets = has_state && canPermSecret(destdmap, scr);
 		int32_t mi = (currmap*MAPSCRSNORMAL) + (has_state ? scr : oscr);
 		redo_light_triggers_mi = (game->maps[mi] & mLIGHTBEAM) && !restores_secrets ? mi : -1;
 	}
 
-	if(canPermSecret(destdmap,scr)/*||TheMaps[(currmap*MAPSCRS)+currscr].flags6&fTRIGGERFPERM*/)
+	if(restores_secrets/*||TheMaps[(currmap*MAPSCRS)+currscr].flags6&fTRIGGERFPERM*/)
 	{
-		if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mSECRET)			   // if special stuff done before
+		if(state&mSECRET)			   // if special stuff done before
 		{
 			hiddenstair(tmp,false);
 			hidden_entrance(tmp,false,false,-3);
 		}
-		if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mLIGHTBEAM) // if special stuff done before
+		if(state&mLIGHTBEAM) // if special stuff done before
 		{
 			for(size_t layer = 0; layer < 7; ++layer)
 			{
@@ -5394,33 +5396,36 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 	toggle_switches(game->lvlswitches[destlvl], true, tmpscr + tmp, tmpscr2);
 	toggle_gswitches_load(tmpscr+tmp, tmpscr2);
 	
-	if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mLOCKBLOCK)			  // if special stuff done before
+	if(state&mLOCKBLOCK)			  // if special stuff done before
 	{
 		remove_lockblocks(tmp);
 	}
 	
-	if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mBOSSLOCKBLOCK)		  // if special stuff done before
+	if(state&mBOSSLOCKBLOCK)		  // if special stuff done before
 	{
 		remove_bosslockblocks(tmp);
 	}
 	
-	if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mCHEST)			  // if special stuff done before
+	if(state&mCHEST)			  // if special stuff done before
 	{
 		remove_chests(tmp);
 	}
 	
-	if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mLOCKEDCHEST)			  // if special stuff done before
+	if(state&mLOCKEDCHEST)			  // if special stuff done before
 	{
 		remove_lockedchests(tmp);
 	}
 	
-	if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mBOSSCHEST)			  // if special stuff done before
+	if(state&mBOSSCHEST)			  // if special stuff done before
 	{
 		remove_bosschests(tmp);
 	}
 	
-	clear_xdoors(tmp, (currmap*MAPSCRSNORMAL)+scr);
-	clear_xstatecombos(tmp, (currmap*MAPSCRSNORMAL)+scr);
+	if (has_state)
+	{
+		clear_xdoors(tmp, (currmap*MAPSCRSNORMAL)+scr);
+		clear_xstatecombos(tmp, (currmap*MAPSCRSNORMAL)+scr);
+	}
 	
 	if(!tmp)
 	{
@@ -5449,7 +5454,7 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 				break;
 				
 			case dLOCKED:
-				if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&(1<<i))
+				if(state&(1<<i))
 				{
 					tmpscr[tmp].door[i]=dUNLOCKED;
 					//		  putit=false;
@@ -5458,7 +5463,7 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 				break;
 				
 			case dBOSS:
-				if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&(1<<i))
+				if(state&(1<<i))
 				{
 					tmpscr[tmp].door[i]=dOPENBOSS;
 					//		  putit=false;
@@ -5467,7 +5472,7 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 				break;
 				
 			case dBOMB:
-				if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&(1<<i))
+				if(state&(1<<i))
 				{
 					tmpscr[tmp].door[i]=dBOMBED;
 				}
