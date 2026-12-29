@@ -2686,14 +2686,14 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	{
 		return combo_class_buf[combobuf[scr->data[i]].type].overhead;
 	};
-	auto draw_layer = [&](int lyr)
+	auto draw_layer = [&](int lyr, bool over = true)
 	{
 		mapscr* md = layers[lyr];
 		if(!md) return;
 		bool trans = basescr->layeropacity[lyr-1]!=255;
 		for_each_combo([&](int i, int cx, int cy)
 		{
-			drawcombo(dest, cx, cy, md->data[i], md->cset[i], 0, 0, true, trans);
+			drawcombo(dest, cx, cy, md->data[i], md->cset[i], 0, 0, over, trans);
 		});
 	};
 	auto draw_layer_overhead = [&](int lyr)
@@ -2712,10 +2712,11 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	bool layer2_bg = XOR(basescr->flags7&fLAYER2BG, ViewLayer2BG);
 	bool layer3_bg = XOR(basescr->flags7&fLAYER3BG, ViewLayer3BG);
 	
+	// The old draw order draws the bottommost background layer opaque, as nothing can be under it.
 	if(olddraw && layer2_bg)
-		draw_layer(2);
+		draw_layer(2, false);
 	if(layer3_bg)
-		draw_layer(3);
+		draw_layer(3, !olddraw || layer2_bg);
 	if(!olddraw && layer2_bg)
 		draw_layer(2);
 	
