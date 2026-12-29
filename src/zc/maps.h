@@ -63,6 +63,7 @@ int32_t MAPCOMBOFLAGL(int32_t layer,int32_t x,int32_t y);
 int32_t getFFCAt(int32_t x, int32_t y);
 void eventlog_mapflags();
 
+bool are_light_triggers_done();
 void setmapflag(int32_t mi2, int32_t flag);
 void setmapflag(int32_t flag = 32); // 32 = mSPECIALITEM
 void unsetmapflag(int32_t mi2, int32_t flag, bool anyflag=false);

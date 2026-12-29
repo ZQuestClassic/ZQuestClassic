@@ -499,7 +499,7 @@ std::optional<mapscr> load_temp_mapscr_and_apply_secrets(int32_t map, int32_t sc
 		hiddenstair2(&scr, false);
 		hidden_entrance2(&scr, (mapscr*)NULL, false, -3, secrets_do_replay_comment);
 	}
-	if(flags & mLIGHTBEAM)
+	if((flags & mLIGHTBEAM) && canPermSecret(currdmap, screen))
 	{
 		for(size_t pos = 0; pos < 176; ++pos)
 		{
@@ -761,9 +761,22 @@ void eventlog_mapflags()
 	Z_eventlog("%s\n", oss.str().c_str());
 }
 
+// The screen (as an index of `game->maps`) whose light triggers were completed on an earlier visit, but
+// whose secrets weren't restored, so they must be completed again. -1 if that isn't the current screen.
+static int32_t redo_light_triggers_mi = -1;
+
+bool are_light_triggers_done()
+{
+	return getmapflag(mLIGHTBEAM) && redo_light_triggers_mi == -1;
+}
+
 // set specific flag
 void setmapflag(int32_t mi2, int32_t flag)
 {
+	// Once the light triggers are completed (or a script says so), they stay lit.
+	if ((flag & mLIGHTBEAM) && mi2 == redo_light_triggers_mi)
+		redo_light_triggers_mi = -1;
+
     byte cscr = mi2&((1<<7)-1);
     byte cmap = (mi2>>7);
     char buf[20];
@@ -5341,6 +5354,16 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 		cpos_force_update();
 		trig_trigger_groups();
 	}
+	if (!tmp)
+	{
+		// A special screen entered as a cave saves its state to the screen the cave is on (`homescr`), so
+		// it has none of its own to restore. One that was warped to directly does.
+		bool has_state = scr < 0x80 || scr == oscr;
+		bool restores_secrets = has_state && canPermSecret(destdmap, scr);
+		int32_t mi = (currmap*MAPSCRSNORMAL) + (has_state ? scr : oscr);
+		redo_light_triggers_mi = (game->maps[mi] & mLIGHTBEAM) && !restores_secrets ? mi : -1;
+	}
+
 	if(canPermSecret(destdmap,scr)/*||TheMaps[(currmap*MAPSCRS)+currscr].flags6&fTRIGGERFPERM*/)
 	{
 		if(game->maps[(currmap*MAPSCRSNORMAL)+scr]&mSECRET)			   // if special stuff done before

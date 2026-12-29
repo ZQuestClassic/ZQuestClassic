@@ -23674,7 +23674,7 @@ void HeroClass::handleSpotlights()
 	had_spotlight = lightbeam_present;
 	//Check triggers
 	bool hastrigs = false, istrigged = true;
-	bool alltrig = getmapflag(mLIGHTBEAM);
+	bool alltrig = are_light_triggers_done();
 	for(size_t layer = 0; layer < 7; ++layer)
 	{
 		mapscr* curlayer = FFCore.tempScreens[layer];
