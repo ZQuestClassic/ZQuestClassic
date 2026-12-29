@@ -24,6 +24,7 @@
 namespace fs = std::filesystem;
 
 extern uint8_t ViewLayer2BG, ViewLayer3BG;
+extern int32_t LayerDitherBG;
 
 static fs::path test_dir;
 
@@ -243,6 +244,7 @@ struct BackgroundLayersFixture
 		set_view(false, false);
 		for (int& mask : LayerMaskInt)
 			mask = 1;
+		LayerDitherBG = -1;
 	}
 
 	mapscr& screen()
@@ -425,6 +427,23 @@ void test_edge_preview_translucent_background_layer()
 	assertTrue(blends);
 }
 
+// The background color option shows where the screen is hidden.
+void test_edge_preview_background_color()
+{
+	BackgroundLayersFixture f;
+	f.screen().flags7 = 0;
+	LayerMaskInt[2] = LayerMaskInt[3] = 0;
+	for (int option : {-1, 5})
+	{
+		LayerDitherBG = option;
+		int color = option == -1 ? 0 : vc(option);
+
+		LayerMaskInt[0] = 0;
+		assertEqual(f.draw_screen(), color);
+		f.check_edges(color, 7);
+	}
+}
+
 // 'Layer 2/3 is Background' (in the View menu) swaps whether the layer is above or below the screen.
 void test_edge_preview_view_as_background()
 {
@@ -462,6 +481,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_hidden_screen", test_edge_preview_hidden_screen },
 		{ "edge_preview_background_layer_order", test_edge_preview_background_layer_order },
 		{ "edge_preview_translucent_background_layer", test_edge_preview_translucent_background_layer },
+		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 	};
 
