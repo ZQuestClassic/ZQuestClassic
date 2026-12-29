@@ -255,6 +255,7 @@ struct BackgroundLayersFixture
 			mask = 1;
 		LayerDitherBG = -1;
 		CurrentLayer = 0;
+		Map.setCurrScr(0x00);
 	}
 
 	mapscr& screen()
@@ -287,7 +288,8 @@ struct BackgroundLayersFixture
 		BITMAP* bmp = create_bitmap_ex(8, 256, 176);
 		clear_to_color(bmp, start_color);
 		fn(bmp);
-		int color = getpixel(bmp, 4, 4);
+		// Also inside the dithered overlays.
+		int color = getpixel(bmp, 4, 6);
 		destroy_bitmap(bmp);
 		return color;
 	}
@@ -454,6 +456,19 @@ void test_edge_preview_background_color()
 	}
 }
 
+// Overhead combos are drawn with the rest of layer 0, and again above the other layers. The
+// first time is opaque, which shows where they are transparent.
+void test_edge_preview_overhead_combos()
+{
+	BackgroundLayersFixture f;
+	f.screen().flags7 = 0;
+	LayerMaskInt[2] = LayerMaskInt[3] = 0;
+	for (int i = 0; i < 176; ++i)
+		f.screen().cset[i] = 2;
+	combobuf[f.BLANK].type = cOVERHEAD;
+	f.check_edges(f.draw_screen(), 7);
+}
+
 // 'Layer 2/3 is Background' (in the View menu) swaps whether the layer is above or below the screen.
 void test_edge_preview_view_as_background()
 {
@@ -515,6 +530,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_layer_order", test_edge_preview_background_layer_order },
 		{ "edge_preview_translucent_background_layer", test_edge_preview_translucent_background_layer },
 		{ "edge_preview_background_color", test_edge_preview_background_color },
+		{ "edge_preview_overhead_combos", test_edge_preview_overhead_combos },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
 	};

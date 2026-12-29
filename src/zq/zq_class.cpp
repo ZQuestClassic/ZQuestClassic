@@ -3064,9 +3064,7 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 		bool over = layer2_bg || layer3_bg;
 		for_each_combo([&](int i, int cx, int cy)
 		{
-			// Overhead combos are drawn below.
-			if(!is_overhead(basescr, i))
-				drawcombo(dest, cx, cy, basescr->data[i], basescr->cset[i], 0, 0, over);
+			drawcombo(dest, cx, cy, basescr->data[i], basescr->cset[i], 0, 0, over);
 		});
 	}
 	
