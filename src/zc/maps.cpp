@@ -4156,23 +4156,19 @@ void do_ffc_layer(BITMAP* bmp, int32_t layer, const screen_handle_t& screen_hand
 	y += playing_field_offset;
 
 	bool is_overhead = layer == -1000;
-	bool is_bg_layer = layer < 0 && !is_overhead;
-	int real_layer = is_bg_layer ? abs(layer) : layer;
+	bool is_layer2_bg = XOR(base_scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG);
+	bool is_layer3_bg = XOR(base_scr->flags7&fLAYER3BG, DMaps[cur_dmap].flags&dmfLAYER3BG);
 	for(int32_t i = (base_scr->numFFC()-1); i >= 0; --i)
 	{
 		if (base_scr->ffcs[i].data == 0)
 			continue;
-		if (is_bg_layer && base_scr->ffcs[i].layer == layer)
-			; // ffc is set negative, skip bg layer flag checks
-		else
-		{
-			if(real_layer == 2 && (is_bg_layer != XOR(base_scr->flags7&fLAYER2BG, DMaps[cur_dmap].flags&dmfLAYER2BG)))
-				continue;
-			else if (real_layer == 3 && (is_bg_layer != XOR(base_scr->flags7&fLAYER3BG, DMaps[cur_dmap].flags&dmfLAYER3BG)))
-				continue;
-			if (real_layer > -1 && base_scr->ffcs[i].layer != real_layer)
-				continue;
-		}
+
+		// FFCs on layers 2 and 3 move to the background along with their layer.
+		int ffc_layer = base_scr->ffcs[i].layer;
+		if ((ffc_layer == 2 && is_layer2_bg) || (ffc_layer == 3 && is_layer3_bg))
+			ffc_layer = -ffc_layer;
+		if (!is_overhead && ffc_layer != layer)
+			continue;
 
 		if (screenscrolling && (base_scr->ffcs[i].flags & ffc_carryover) != 0 && screen_handle.screen != scrolling_hero_screen)
 			continue; //If scrolling, only draw carryover ffcs from newscr and not oldscr.
