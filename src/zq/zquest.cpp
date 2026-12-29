@@ -8995,9 +8995,17 @@ void flood()
 				continue;
 
 			if (draw_mode == dm_auto)
+			{
 				draw_autocombo(pos, gui_mouse_b() & 2);
-			else
-				Map.DoSetComboCommand(pos, include_combos ? Combo : -1, CSet);
+				continue;
+			}
+
+			int32_t cid = Combo;
+			int8_t cs = CSet;
+			if (draw_mode == dm_cpool && !combo_pools[combo_pool_pos].pick(cid, cs))
+				continue;
+
+			Map.DoSetComboCommand(pos, include_combos ? cid : -1, cs);
 		}
 	}
 	Map.FinishListCommand();
