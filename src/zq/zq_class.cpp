@@ -920,24 +920,22 @@ static newcombo const& _zmap_get_combo(mapscr* const* layers, int lyr, int pos)
 	return combobuf[layers[lyr] ? layers[lyr]->data[pos] : 0];
 }
 
+// Whether a hookshot can cross a quarter of a combo. Matches `ishookshottable` in the player.
 static bool ishookshottable(mapscr* const* layers, int pos, int i)
 {
-	// Hookshots can be blocked by solid combos on all 3 ground layers.
-	const newcombo* c = &_zmap_get_combo(layers, 0, pos);
-	
-	if(c->type == cHOOKSHOTONLY || c->type == cLADDERHOOKSHOT)
+	int base_type = _zmap_get_combo(layers, 0, pos).type;
+	if(base_type == cHOOKSHOTONLY || base_type == cLADDERHOOKSHOT)
 		return true;
-	if (c->walk&(1<<i))
-		return false;
 	
-	for(int32_t k=0; k<2; k++)
+	// Hookshots can be blocked by solid combos on all 3 ground layers.
+	for(int lyr = 0; lyr < 3; ++lyr)
 	{
-		c = &_zmap_get_combo(layers, k+2, pos);
-		
-		if(c->type != cHOOKSHOTONLY && c->type != cLADDERHOOKSHOT && c->walk&(1<<i))
-		{
+		newcombo const& c = _zmap_get_combo(layers, lyr, pos);
+		// Hookshots can cross what a ladder can (such as water), except for ladder-only combos.
+		bool can_cross = c.type == cHOOKSHOTONLY
+			|| (combo_class_buf[c.type].ladder_pass && c.type != cLADDERONLY);
+		if((c.walk&(1<<i)) && !can_cross)
 			return false;
-		}
 	}
 	
 	return true;

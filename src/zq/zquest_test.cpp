@@ -979,6 +979,53 @@ void test_walkability_other_screens()
 	}
 }
 
+// A hookshot combo on layer 1 or 2 can't be crossed if another of layers 0 to 2 is solid.
+void test_walkability_hookshot()
+{
+	BackgroundLayersFixture f;
+	const int HOOKSHOT = 6, OTHER = 7;
+	f.flags = cWALK;
+	f.screen().flags7 = 0;
+	for (int layer : {1, 2, 3})
+		f.set_layer(layer, 0x10 + layer);
+	combobuf[f.BLANK + HOOKSHOT].type = cHOOKSHOTONLY;
+	combobuf[f.BLANK + HOOKSHOT].walk = 0xFF;
+	// Without this, solid water shows as being crossable by ladder.
+	set_qr(qr_NO_SOLID_SWIM, 1);
+
+	auto is_crossable = [&](int hookshot_layer, int other_layer, int other_type)
+	{
+		combobuf[f.BLANK + OTHER].type = other_type;
+		combobuf[f.BLANK + OTHER].walk = 0xFF;
+		for (int layer = 0; layer <= 3; ++layer)
+		{
+			int combo = layer == hookshot_layer ? HOOKSHOT : layer == other_layer ? OTHER : 0;
+			f.fill(layer == 0 ? 0x00 : 0x10 + layer, combo);
+			// Only show the hookshot combo. Hidden layers still count.
+			LayerMaskInt[layer] = layer == hookshot_layer;
+		}
+		int color = f.draw_screen();
+		assertTrue(color == vc(4) || color == vc(7));
+		return color == vc(7);
+	};
+
+	for (int layer : {1, 2})
+	{
+		assertTrue(is_crossable(layer, -1, cNONE));
+		assertTrue(!is_crossable(layer, 0, cNONE));
+		assertTrue(!is_crossable(layer, 3 - layer, cNONE));
+		assertTrue(is_crossable(layer, 3, cNONE));
+
+		// These don't block hookshots, even if solid.
+		for (int type : {cWATER, cHOOKSHOTONLY})
+			for (int other_layer : {0, 3 - layer})
+				assertTrue(is_crossable(layer, other_layer, type));
+		// On layer 0 these would show as being crossable by ladder too.
+		assertTrue(is_crossable(layer, 3 - layer, cLADDERHOOKSHOT));
+		assertTrue(!is_crossable(layer, 3 - layer, cLADDERONLY));
+	}
+}
+
 // FFCs on layer -1 are below the screen. Only 'Draw Over' FFCs are above layer 5.
 void test_ffc_layer_below_screen()
 {
@@ -1082,6 +1129,7 @@ TestResults test_zquest(bool verbose)
 		{ "walkability_ladder_top", test_walkability_ladder_top },
 		{ "walkability_bridges", test_walkability_bridges },
 		{ "walkability_other_screens", test_walkability_other_screens },
+		{ "walkability_hookshot", test_walkability_hookshot },
 		{ "ffc_layer_below_screen", test_ffc_layer_below_screen },
 		{ "ffc_on_background_layer", test_ffc_on_background_layer },
 	};
