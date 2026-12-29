@@ -5033,6 +5033,13 @@ void put_autocombo_engravings(BITMAP* dest, combo_auto const& ca, bool selected,
 	}
 }
 
+// Whether an FFC can be seen and edited while editing the current layer: it must be at or above
+// it. Layer 0 also covers the layers below it.
+static bool is_ffc_on_current_layer(ffcdata const& ff)
+{
+	return ff.layer >= CurrentLayer || CurrentLayer == 0 || (ff.flags&ffc_overlay);
+}
+
 static void draw_screenunit_map_screen2(VisibleScreen visible_screen)
 {
 	BITMAP* screen_bitmap = screen;
@@ -5223,7 +5230,7 @@ static void draw_screenunit_map_screen2(VisibleScreen visible_screen)
 		for(int32_t i=num_ffcs-1; i>=0; i--)
 		{
 			ffcdata& ff = ffscr->ffcs[i];
-			if(ff.data !=0 && (ff.layer >= CurrentLayer || (ff.flags&ffc_overlay)))
+			if(ff.data !=0 && is_ffc_on_current_layer(ff))
 			{
 				auto x = ff.x+edge_xoff;
 				auto y = ff.y+edge_yoff;
@@ -5461,7 +5468,7 @@ static void draw_screenunit_map_screen(VisibleScreen visible_screen)
 		for(int32_t i=num_ffcs-1; i>=0; i--)
 		{
 			ffcdata& ff = ffscr->ffcs[i];
-			if(ff.data !=0 && (ff.layer >= CurrentLayer || (!CurrentLayer && ff.layer < 0) || (ff.flags&ffc_overlay)))
+			if(ff.data !=0 && is_ffc_on_current_layer(ff))
 			{
 				auto x = ff.x+edge_xoff;
 				auto y = ff.y+edge_yoff;
@@ -9727,7 +9734,7 @@ void domouse()
 		bool did_ffttip = false;
 		int num_ffcs = scr->numFFC();
 		for(int32_t i=num_ffcs-1; i>=0; i--)
-			if(scr->ffcs[i].data !=0 && (scr->ffcs[i].layer >= CurrentLayer || (!CurrentLayer && scr->ffcs[i].layer < 0) || (scr->ffcs[i].flags&ffc_overlay)))
+			if(scr->ffcs[i].data !=0 && is_ffc_on_current_layer(scr->ffcs[i]))
 			{
 				int32_t ffx = scr->ffcs[i].x.getFloor() + active_visible_screen->dx * 256;
 				int32_t ffy = scr->ffcs[i].y.getFloor() + active_visible_screen->dy * 176;
@@ -10315,7 +10322,7 @@ void domouse()
 				// Move FFCs
 				int num_ffcs = scr->numFFC();
 				for(int32_t i=num_ffcs-1; i>=0; i--)
-					if(scr->ffcs[i].data !=0 && (scr->ffcs[i].layer >= CurrentLayer || (!CurrentLayer && scr->ffcs[i].layer < 0) || (scr->ffcs[i].flags&ffc_overlay)))
+					if(scr->ffcs[i].data !=0 && is_ffc_on_current_layer(scr->ffcs[i]))
 					{
 						int32_t ffx = scr->ffcs[i].x.getFloor() + active_visible_screen->dx * 256;
 						int32_t ffy = scr->ffcs[i].y.getFloor() + active_visible_screen->dy * 176;
@@ -10397,7 +10404,7 @@ void domouse()
 					if(clickedffc || !(scr->valid&mVALID))
 						continue;
 						
-					if(data!=0 && (scr->ffcs[i].layer >= CurrentLayer || (!CurrentLayer && scr->ffcs[i].layer < 0) || (scr->ffcs[i].flags&ffc_overlay)))
+					if(data!=0 && is_ffc_on_current_layer(scr->ffcs[i]))
 					{
 						int32_t ffx = scr->ffcs[i].x.getFloor() + active_visible_screen->dx * 256;
 						int32_t ffy = scr->ffcs[i].y.getFloor() + active_visible_screen->dy * 176;
