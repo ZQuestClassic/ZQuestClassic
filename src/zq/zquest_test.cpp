@@ -191,6 +191,15 @@ void test_reset_templates()
 	assertTrue(Map.reset_templates(false));
 }
 
+// An ordinary load isn't a change. (Headless, the bugfix popup is declined.)
+void test_load_is_saved()
+{
+	mark_save_dirty();
+	load(test_dir / "replays/classic_1st.qst");
+	assertTrue(saved);
+	assertTrue(autosaved);
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -200,6 +209,7 @@ TestResults test_zquest(bool verbose)
 		{ "defaults_apply", test_defaults_apply },
 		{ "import_errors", test_import_errors },
 		{ "reset_templates", test_reset_templates },
+		{ "load_is_saved", test_load_is_saved },
 	};
 
 	for (auto& test : tests)

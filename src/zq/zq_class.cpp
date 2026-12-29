@@ -6698,6 +6698,7 @@ int32_t load_quest(const char *filename, bool show_progress)
 			refresh(rALL);
 			refresh_pal();
 			set_rules(quest_rules);
+			// Callers must not set these again: the bugfix popup may change the quest.
 			saved = autosaved = true;
 			if(!(loading_file_new && zc_get_config("zquest","auto_filenew_bugfixes",1)))
 				popup_bugfix_dlg("dsa_compatrule");
