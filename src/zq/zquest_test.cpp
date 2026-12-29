@@ -841,6 +841,48 @@ void test_ffc_layer_below_screen()
 	assertEqual(f.draw_screen(), 3);
 }
 
+// An FFC on layer 2 or 3 moves below the screen when that layer is a background.
+void test_ffc_on_background_layer()
+{
+	BackgroundLayersFixture f;
+	for (int layer : {2, 3})
+	{
+		auto& ffc = f.screen().getFFC(0);
+		ffc.data = BackgroundLayersFixture::BLANK + 4;
+		ffc.txsz = ffc.tysz = 1;
+		ffc.layer = layer;
+		// Only the FFC's own layer, so that nothing else covers it.
+		LayerMaskInt[2] = layer == 2;
+		LayerMaskInt[3] = layer == 3;
+
+		for (bool old_draw_order : {false, true})
+		{
+			set_qr(qr_OLD_LAYER_DRAW_ORDER, old_draw_order);
+			for (int color : {0, 1})
+			{
+				f.fill(0x00, color);
+				int below = color == 0 ? 4 : 1;
+
+				f.screen().flags7 = 0;
+				f.set_view(false, false);
+				assertEqual(f.draw_screen(), 4);
+
+				// Only the FFC's own layer matters.
+				f.screen().flags7 = layer == 2 ? fLAYER2BG : fLAYER3BG;
+				assertEqual(f.draw_screen(), below);
+				f.screen().flags7 = layer == 2 ? fLAYER3BG : fLAYER2BG;
+				assertEqual(f.draw_screen(), 4);
+
+				f.screen().flags7 = 0;
+				f.set_view(layer == 2, layer == 3);
+				assertEqual(f.draw_screen(), below);
+				f.set_view(layer == 3, layer == 2);
+				assertEqual(f.draw_screen(), 4);
+			}
+		}
+	}
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -867,6 +909,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 		{ "ffc_layer_below_screen", test_ffc_layer_below_screen },
+		{ "ffc_on_background_layer", test_ffc_on_background_layer },
 	};
 
 	for (auto& test : tests)

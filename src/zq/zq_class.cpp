@@ -2284,6 +2284,19 @@ static mapscr* _zmap_get_lyr_checked(int lyr, mapscr* basescr)
 	return nullptr;
 }
 
+// The layer an FFC is drawn on, as `_zmap_draw_ffc_layer` numbers them.
+static int _zmap_get_ffc_layer(mapscr* basescr, ffcdata const& ff)
+{
+	if(ff.flags&ffc_overlay)
+		return -1000;
+	// These move to the background along with their layer.
+	if(ff.layer == 2 && XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
+		return -2;
+	if(ff.layer == 3 && XOR(basescr->flags7&fLAYER3BG,ViewLayer3BG))
+		return -3;
+	return ff.layer;
+}
+
 // TODO: remove flags? or use? I didn't try to figure it out.
 static void _zmap_draw_ffc_layer(BITMAP* dest,int32_t x,int32_t y,[[maybe_unused]] int32_t flags,mapscr* basescr, int32_t layer)
 {
@@ -2298,7 +2311,7 @@ static void _zmap_draw_ffc_layer(BITMAP* dest,int32_t x,int32_t y,[[maybe_unused
 				int32_t tx=(ff.x.getInt())+x;
 				int32_t ty=(ff.y.getInt())+y;
 				
-				if((ff.flags&ffc_overlay) ? layer == -1000 : layer == ff.layer)
+				if(layer == _zmap_get_ffc_layer(basescr, ff))
 				{
 					if(ff.flags&ffc_trans)
 						overcomboblocktranslucent(dest,tx,ty,ff.data, ff.cset, ff.txsz, ff.tysz,128);
