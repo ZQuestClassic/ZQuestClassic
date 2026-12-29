@@ -101,8 +101,7 @@ enum QR
 
 	// 'Show Time On Subscreen'
 	//
-	// If enabled, current Game Time can be shown on the subscreen. This displays how long you've been playing on that save file. Note that having
-	// cheats turned on will prevent the Game Time from displaying, even if this quest rule is enabled.
+	// If enabled, current Game Time can be shown on the subscreen. This displays how long you've been playing on that save file.
 	qr_TIME,
 
 	// 'Freeform Dungeons'
