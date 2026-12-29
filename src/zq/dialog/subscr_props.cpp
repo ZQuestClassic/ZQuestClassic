@@ -786,7 +786,7 @@ std::shared_ptr<GUI::Widget> SubscrPropDialog::view()
 							INFOBTN("If checked, the counter shows the Max value of the specified counter instead of the current value."),
 							CBOX(w->flags,SUBSCR_BTNCOUNTER_MAXCTR,"As Max",1),
 							INFOBTN("If checked, instead of showing the current OR max value, the current value AND max value are displayed, separated by a '/'."),
-							CBOX(w->flags,SUBSCR_COUNTER_MAXCTR,"As Fraction",1)
+							CBOX(w->flags,SUBSCR_BTNCOUNTER_FRACTION,"As Fraction",1)
 						)
 					)
 				);
