@@ -2,6 +2,7 @@
 // zeditor_handle_commands); tests/test_zeditor.py drives that.
 
 #include "base/combo.h"
+#include "base/fonts.h"
 #include "base/misctypes.h"
 #include "base/zdefs.h"
 #include "qst.h"
@@ -13,6 +14,7 @@
 #include "tiles.h"
 #include "base/colors.h"
 #include "zq/zq_class.h"
+#include "zq/zq_misc.h"
 #include "zq/zquest.h"
 
 #include <cstring>
@@ -209,8 +211,15 @@ struct BackgroundLayersFixture
 {
 	static constexpr int BLANK = 1;
 
+	// Which labels and overlays to draw (cFLAGS, cWALK, ...).
+	int flags = 0;
+
 	BackgroundLayersFixture()
 	{
+		// The labels need a font, which -test-zc doesn't otherwise set up.
+		if (!get_zc_font(font_z3smallfont))
+			a4fonts[font_z3smallfont] = font;
+
 		load(test_dir / "replays/classic_1st.qst");
 		for (int color = 0; color < 8; ++color)
 		{
@@ -245,6 +254,7 @@ struct BackgroundLayersFixture
 		for (int& mask : LayerMaskInt)
 			mask = 1;
 		LayerDitherBG = -1;
+		CurrentLayer = 0;
 	}
 
 	mapscr& screen()
@@ -284,15 +294,15 @@ struct BackgroundLayersFixture
 
 	int draw_screen()
 	{
-		return draw([](BITMAP* bmp) { Map.draw(bmp, 0, 0, 0, 0, 0, -1); });
+		return draw([&](BITMAP* bmp) { Map.draw(bmp, 0, 0, flags, 0, 0, -1); });
 	}
 
 	// The preview of a screen past the edge of the current one: a row, a column, and a corner.
 	void check_edges(int color, int start_color = 0)
 	{
-		assertEqual(draw([](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
-		assertEqual(draw([](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
-		assertEqual(draw([](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
 	}
 
 	// Draws each edge where it is on the whole screen, which it must match, and nothing past it.
@@ -464,6 +474,29 @@ void test_edge_preview_view_as_background()
 	}
 }
 
+// Combo flags only show for the layer that is being edited.
+void test_edge_preview_combo_flags()
+{
+	BackgroundLayersFixture f;
+	// The screen's combos are only drawn with their labels if there are no background layers.
+	f.screen().flags7 = 0;
+	f.fill(0x10, 0);
+	f.fill(0x11, 0);
+	f.fill(0x00, 1);
+	for (int i = 0; i < 176; ++i)
+		f.screen().sflag[i] = 3;
+	f.flags = cFLAGS;
+
+	CurrentLayer = 2;
+	assertEqual(f.draw_screen(), 1);
+	f.check_edges(1);
+
+	CurrentLayer = 0;
+	int label = f.draw_screen();
+	assertTrue(label != 1);
+	f.check_edges(label);
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -483,6 +516,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_translucent_background_layer", test_edge_preview_translucent_background_layer },
 		{ "edge_preview_background_color", test_edge_preview_background_color },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
+		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
 	};
 
 	for (auto& test : tests)
