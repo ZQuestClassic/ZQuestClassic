@@ -270,10 +270,10 @@ struct BackgroundLayersFixture
 	}
 
 	template <typename Fn>
-	int draw(Fn fn)
+	int draw(Fn fn, int start_color = 0)
 	{
 		BITMAP* bmp = create_bitmap_ex(8, 256, 176);
-		clear_bitmap(bmp);
+		clear_to_color(bmp, start_color);
 		fn(bmp);
 		int color = getpixel(bmp, 4, 4);
 		destroy_bitmap(bmp);
@@ -286,11 +286,11 @@ struct BackgroundLayersFixture
 	}
 
 	// The preview of a screen past the edge of the current one: a row, a column, and a corner.
-	void check_edges(int color)
+	void check_edges(int color, int start_color = 0)
 	{
-		assertEqual(draw([](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, 0, 0, 0, 0); }), color);
-		assertEqual(draw([](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, 0, 0, 0, 0); }), color);
-		assertEqual(draw([](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, 0, 0, 0, 0); }), color);
+		assertEqual(draw([](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, 0, 0, 0, 0); }, start_color), color);
 	}
 };
 
@@ -320,6 +320,16 @@ void test_edge_preview_background_layers_under_screen()
 	f.fill(0x00, 1);
 	assertEqual(f.draw_screen(), 1);
 	f.check_edges(1);
+}
+
+// Nothing that was already in the bitmap shows through when the screen itself is hidden.
+void test_edge_preview_hidden_screen()
+{
+	BackgroundLayersFixture f;
+	f.screen().flags7 = 0;
+	for (int& mask : LayerMaskInt)
+		mask = 0;
+	f.check_edges(0, 7);
 }
 
 // Background layer 3 is above layer 2.
@@ -372,6 +382,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_background_layer_3", test_edge_preview_background_layer_3 },
 		{ "edge_preview_hidden_background_layers", test_edge_preview_hidden_background_layers },
 		{ "edge_preview_background_layers_under_screen", test_edge_preview_background_layers_under_screen },
+		{ "edge_preview_hidden_screen", test_edge_preview_hidden_screen },
 		{ "edge_preview_background_layer_order", test_edge_preview_background_layer_order },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
 	};
