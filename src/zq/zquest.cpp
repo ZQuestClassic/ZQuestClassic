@@ -3396,7 +3396,7 @@ void scrolldown(int j)
 				}
 				else
 				{
-					combo_auto_listpos[j] = zc_min((MAXCOMBOALIASES - (sqr.w * sqr.h)), combo_pool_listpos[j] + (sqr.w * sqr.h));
+					combo_auto_listpos[j] = zc_min((MAXCOMBOALIASES - (sqr.w * sqr.h)), combo_auto_listpos[j] + (sqr.w * sqr.h));
 					clear_tooltip();
 				}
 
