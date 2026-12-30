@@ -95,7 +95,6 @@ public:
     double angle = 0; // TODO: bad for replays
     int32_t lasthit = 0, lasthitclk = 0;
     int32_t dummy_int[10] = {};
-    zfix dummy_fix[10];
     float dummy_float[10] = {};
     bool dummy_bool[10] = {};
     int32_t drawstyle = 0;                                          //0=normal, 1=translucent, 2=cloaked
@@ -263,7 +262,6 @@ public:
     zfix getX(int32_t j);
     zfix getY(int32_t j);
     int32_t getID(int32_t j);
-    int32_t getMisc(int32_t j);
 	int32_t getMax() {return max_sprites;}
 	void setMax(int32_t max) {max_sprites = (max < SLMAX ? max : SLMAX);}
     bool del(int32_t index, bool force = false, bool may_defer = true);
@@ -332,7 +330,6 @@ public:
 	void push(zfix bx,zfix by,int32_t d,int32_t f);
 	void push_new(zfix bx,zfix by,int32_t d,int32_t f,zfix spd);
 	bool check_hole() const;
-	bool check_trig() const;
 	bool check_side_fall(bool antigrav) const;
 	bool active() const;
 	virtual bool animate(int32_t index) override;

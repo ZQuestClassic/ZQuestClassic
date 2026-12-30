@@ -4542,12 +4542,6 @@ int32_t onConsole()
 	}
 }
 
-int32_t onClrConsoleOnReload()
-{
-	clearConsoleOnReload = !clearConsoleOnReload;
-	zc_set_config("CONSOLE","clear_console_on_reload",clearConsoleOnReload?1:0);
-	return D_O_K;
-}
 int32_t onClrConsoleOnLoad()
 {
 	clearConsoleOnLoad = !clearConsoleOnLoad;
@@ -4555,12 +4549,6 @@ int32_t onClrConsoleOnLoad()
 	return D_O_K;
 }
 
-
-int32_t onFrameSkip()
-{
-	FrameSkip = !FrameSkip;
-	return D_O_K;
-}
 
 int32_t onSaveDragResize()
 {
@@ -4906,11 +4894,6 @@ int32_t onGoToComplete()
 	return D_O_K;
 }
 
-int32_t onCredits()
-{
-	return D_O_K;
-}
-
 void call_zc_midi_dlg();
 int32_t onMIDICredits()
 {
@@ -5112,13 +5095,6 @@ int32_t onEpilepsy()
 
 bool rc = false;
 
-int32_t onLife()
-{
-	if (auto num = call_get_num("Life", game->get_life()/game->get_hp_per_heart(), game->get_maxlife()/game->get_hp_per_heart(), 1))
-		cheats_enqueue(Cheat::Life, *num * game->get_hp_per_heart());
-	return D_O_K;
-}
-
 int32_t onHeartC()
 {
 	if (auto num = call_get_num("Heart Containers", game->get_maxlife()/game->get_hp_per_heart(), 65535/game->get_hp_per_heart(), 1))
@@ -5139,13 +5115,6 @@ int32_t onMagicC()
 		if (auto num2 = call_get_num("Magic", game->get_magic()/game->get_mp_per_block(), *num, 0))
 			cheats_enqueue(Cheat::Magic, *num2 * game->get_mp_per_block());
 	}
-	return D_O_K;
-}
-
-int32_t onRupies()
-{
-	if (auto num = call_get_num("Rupees", game->get_rupies(), game->get_maxcounter(1), 0))
-		cheats_enqueue(Cheat::Rupies, *num);
 	return D_O_K;
 }
 
@@ -5718,20 +5687,6 @@ void updateShowBottomPixels()
 	}
 }
 
-void color_layer(RGB *src,RGB *dest,char r,char g,char b,char pos,int32_t from,int32_t to)
-{
-	PALETTE tmp;
-	
-	for(int32_t i=0; i<256; i++)
-	{
-		tmp[i].r=r;
-		tmp[i].g=g;
-		tmp[i].b=b;
-	}
-	
-	fade_interpolate(src,tmp,dest,pos,from,to);
-}
-
 void system_pal(bool force)
 {
 	if(is_sys_pal && !force) return;
@@ -6071,13 +6026,6 @@ int32_t get_emusic_volume()
 	if (!zcmusic)
 		return temp_volume;
 	return (temp_volume * zcmusic->fadevolume) / 10000;
-}
-
-int32_t get_zcmusicpos()
-{
-	int32_t debugtracething = zcmusic_get_curpos(zcmusic);
-	return debugtracething;
-	return 0;
 }
 
 void set_zcmusicpos(int32_t position)

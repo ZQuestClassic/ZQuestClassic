@@ -1260,12 +1260,6 @@ int32_t COMBOPOS_IN_SCREEN(int32_t x, int32_t y)
 {
 	return COMBOPOS(x % 256, y % 176);
 }
-int32_t COMBOPOS_B(int32_t x, int32_t y)
-{
-	if(unsigned(x) >= 256 || unsigned(y) >= 176)
-		return -1;
-	return (y & 0xF0) + (x >> 4);
-}
 int32_t COMBOX(int32_t pos)
 {
     return pos % 16 * 16;
@@ -1326,14 +1320,6 @@ rpos_t COMBOPOS_REGION_INDEX(const region_t& region, int32_t x, int32_t y)
 	y %= 11;
 	return static_cast<rpos_t>((scr_dx + scr_dy * region.screen_width)*176 + x + y * 16);
 }
-rpos_t COMBOPOS_REGION_INDEX(int32_t x, int32_t y)
-{
-	DCHECK(is_in_world_bounds(x, y));
-	if (!is_in_scrolling_region())
-		return (rpos_t)(x + y * 16);
-
-	return COMBOPOS_REGION_INDEX(cur_region, x, y);
-}
 std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(const region_t& region, rpos_t rpos)
 {
 	int scr_index = std::to_underlying(rpos) / 176;
@@ -1343,11 +1329,6 @@ std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(const region_t& region, rpos_t 
 	int x = scr_dx*16 + pos%16;
 	int y = scr_dy*11 + pos/16;
 	return {x, y};
-}
-std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(rpos_t rpos)
-{
-	DCHECK(is_valid_rpos(rpos));
-	return COMBOXY_REGION_INDEX(cur_region, rpos);
 }
 
 int32_t mapind(int32_t map, int32_t screen)
@@ -1364,37 +1345,9 @@ FONT *get_zc_font(int index);
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;
 extern movingblock mblock2;                                 //mblock[4]?
 
-void Z_message_d(const char *format,...)
-{
-#ifdef _DEBUG
-    char buf[512];
-    va_list ap;
-    va_start(ap, format);
-    vsprintf(buf, format, ap);
-    va_end(ap);
-    
-    al_trace("%s",buf);
-#else
-    format=format;
-#endif
-}
-
 
 
 bool checktrigger=false;
-
-void clear_dmap(word i)
-{
-	DMaps[i].clear();
-}
-
-void clear_dmaps()
-{
-    for(int32_t i=0; i<MAXDMAPS; i++)
-    {
-        clear_dmap(i);
-    }
-}
 
 int32_t isdungeon(int32_t dmap, int32_t screen)
 {
@@ -1453,20 +1406,6 @@ int32_t MAPCOMBOL(int32_t layer,int32_t x,int32_t y)
 
 	int pos = COMBOPOS_IN_SCREEN(x, y);
 	return m->data[pos];
-}
-
-int32_t MAPCSETL(int32_t layer,int32_t x,int32_t y)
-{
-	DCHECK(layer >= 1 && layer <= 6);
-	if (!is_in_world_bounds(x, y) || layer <= 0)
-		return 0;
-
-	mapscr* m = get_scr_for_world_xy_layer(x, y, layer);
-    if (!m->is_valid())
-		return 0;
-
-    int pos = COMBOPOS_IN_SCREEN(x, y);
-    return m->cset[pos];
 }
 
 int32_t MAPFLAGL(int32_t layer,int32_t x,int32_t y)
@@ -1586,34 +1525,6 @@ int32_t FFORCOMBO(int32_t x, int32_t y)
 		return ffc_handle->data();
 	
 	return MAPCOMBO(x,y);
-}
-
-int32_t FFORCOMBOTYPE(int32_t x, int32_t y)
-{
-	if (!MAPFFCOMBO(x,y) && has_bridge_above(x, y, 0))
-		return cNONE;
-	int32_t b=1;
-    
-	if(x&8) b<<=2;
-    
-	if(y&8) b<<=1;
-	newcombo const& cmb = combobuf[FFORCOMBO(x,y)];
-	if (cmb.type == cWATER && (cmb.usrflags&cflag4) && (cmb.walk&b)) return cSHALLOWWATER;
-	if (cmb.type == cWATER && (cmb.usrflags&cflag3) && (cmb.walk&b)) return cNONE;
-	return cmb.type;
-}
-
-int32_t FFORCOMBO_L(int32_t layer, int32_t x, int32_t y)
-{
-	if (auto ffc_handle = getFFCAt(x, y))
-		return ffc_handle->data();
-	
-	return layer ? MAPCOMBOL(layer, x, y) : MAPCOMBO(x,y);
-}
-
-int32_t FFORCOMBOTYPE_L(int32_t layer, int32_t x, int32_t y)
-{
-	return combobuf[FFORCOMBO_L(layer,x,y)].type;
 }
 
 int32_t MAPCOMBOFLAG(int32_t x,int32_t y)
@@ -1884,31 +1795,6 @@ int32_t MAPCOMBO3(int32_t map, int32_t screen, int32_t layer, int32_t x, int32_t
 	return MAPCOMBO3_impl(map, screen, layer, pos, secrets);
 }
 
-int32_t MAPCOMBO3(int32_t map, int32_t screen, int32_t layer, rpos_t rpos, bool secrets)
-{ 
-	DCHECK_LAYER_NEG1_INDEX(layer);
-	DCHECK(map >= 0 && screen >= 0);
-	DCHECK(is_valid_rpos(rpos));
-	
-	if (is_in_current_region(map, screen)) return MAPCOMBO(get_rpos_handle(rpos, layer + 1));
-	
-	// Screen is not currently loaded, so we have to load and trigger some secrets.
-	return MAPCOMBO3_impl(map, screen, layer, RPOS_TO_POS(rpos), secrets);
-}
-
-int32_t MAPCSET2(int32_t layer,int32_t x,int32_t y)
-{
-	DCHECK_LAYER_NEG1_INDEX(layer);
-	if (!is_in_world_bounds(x, y))
-		return 0;
-    if (layer == -1) return MAPCSET(x, y);
-
-	auto rpos_handle = get_rpos_handle_for_world_xy(x, y, layer + 1);
-	if (!rpos_handle.scr->is_valid()) return 0;
-	
-	return rpos_handle.cset();
-}
-
 int32_t MAPFLAG2(int32_t layer,int32_t x,int32_t y)
 {
 	DCHECK_LAYER_NEG1_INDEX(layer);
@@ -1920,18 +1806,6 @@ int32_t MAPFLAG2(int32_t layer,int32_t x,int32_t y)
 	if (!rpos_handle.scr->is_valid()) return 0;
 
 	return rpos_handle.sflag();
-}
-
-int32_t COMBOTYPE2(int32_t layer,int32_t x,int32_t y)
-{
-	if (has_bridge_above(x, y, layer+1))
-		return cNONE;
-	if(layer==-1) return COMBOTYPE(x,y);
-
-	auto rpos_handle = get_rpos_handle_for_world_xy(x, y, layer + 1);
-	if (!rpos_handle.scr->is_valid()) return 0;
-
-	return rpos_handle.ctype();
 }
 
 // Returns the flag for the combo at the given position.
@@ -2142,12 +2016,6 @@ void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag)
             }
         });
     }
-}
-
-void unsetmapflag_home(uint32_t flag, bool anyflag)
-{
-	int mi = mapind(cur_map, home_screen);
-    unsetmapflag_mi(origin_scr, mi, flag, anyflag);
 }
 
 void unsetmapflag(mapscr* scr, uint32_t flag, bool anyflag)
@@ -2512,10 +2380,6 @@ bool iswater_type(int32_t type)
     return (combo_class_buf[type].water!=0);
 }
 
-bool iswater(int32_t combo)
-{
-    return iswater_type(combobuf[combo].type) && !DRIEDLAKE;
-}
 int32_t iswaterexzq(int32_t combo, int32_t map, int32_t screen, int32_t layer, int32_t x, int32_t y, bool secrets, bool fullcheck, bool LayerCheck)
 {
 	return iswaterex(combo, map, screen, layer, x, y, secrets, fullcheck, LayerCheck);
@@ -3120,12 +2984,6 @@ void clear_combopos_combos(const screen_handles_t& screen_handles)
 	clear_combopos_combos_mi(screen_handles, mi);
 }
 
-bool remove_xdoors(const screen_handles_t& screen_handles, uint dir, uint ind, bool triggers)
-{
-	int screen = screen_handles[0].screen;
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
-	return remove_xdoors_mi(screen_handles, mi, dir, ind, triggers);
-}
 bool remove_xdoors_mi(const screen_handles_t& screen_handles, int32_t mi, uint dir, uint ind, bool triggers)
 {
 	bool didit=false;
@@ -4042,17 +3900,6 @@ void update_freeform_combos()
 	}
 }
 
-bool hitflag(int32_t x, int32_t y, int32_t flagtype, byte layers)
-{
-	for(int q = 0; q < 7; ++q)
-	{
-		if(layers&(1<<q)) //if layer is to be checked
-			if(MAPFLAG2(q-1,x,y)==flagtype||MAPCOMBOFLAG2(q-1,x,y)==flagtype) //matching flag
-				return true;
-	}
-	return false;
-}
-
 optional<int> nextscr(int screen, int dir)
 {
 	auto [m, s] = nextscr2(cur_map, screen, dir);
@@ -4657,29 +4504,6 @@ static void put_effectflags_a5(int32_t x, int32_t y, word cmbdat)
 	}
 }
 
-void draw_ladder_platform(BITMAP* dest, int32_t x, int32_t y, int32_t c)
-{
-	for(auto cx = 0; cx < 256; cx += 16)
-	{
-		for(auto cy = 0; cy < 176; cy += 16)
-		{
-			if(isSVLadder(cx,cy))
-			{
-				auto nx = cx+x, ny = cy+y;
-				if(cy && !isSVLadder(cx,cy-16))
-					line(dest,nx,ny,nx+15,ny,c);
-				rectfill(dest,nx,ny,nx+3,ny+15,c);
-				rectfill(dest,nx+12,ny,nx+15,ny+15,c);
-				rectfill(dest,nx+4,ny+2,nx+11,ny+5,c);
-				rectfill(dest,nx+4,ny+10,nx+11,ny+13,c);
-			}
-			else if(isSVPlatform(cx,cy))
-			{
-				line(dest,cx+x,cy+y,cx+x+15,cy+y,c);
-			}
-		}
-	}
-}
 void draw_ladder_platform_a5(int32_t x, int32_t y, ALLEGRO_COLOR c)
 {
 	for(auto cx = 0; cx < 256; cx += 16)
@@ -8929,17 +8753,6 @@ bool isFlowersType(int32_t type)
     return false;
 }
 
-bool isGenericType(int32_t type)
-{
-    switch(type)
-    {
-    case cTRIGGERGENERIC:
-        return true;
-    }
-    
-    return false;
-}
-
 bool isBushType(int32_t type)
 {
     switch(type)
@@ -8949,24 +8762,6 @@ bool isBushType(int32_t type)
     case cBUSHTOUCHY:
     case cBUSHNEXTTOUCHY:
 
-        return true;
-    }
-    
-    return false;
-}
-
-bool isSlashType(int32_t type)
-{
-    switch(type)
-    {
-    case cSLASH:
-    case cSLASHITEM:
-    case cSLASHTOUCHY:
-    case cSLASHITEMTOUCHY:
-    case cSLASHNEXT:
-    case cSLASHNEXTITEM:
-    case cSLASHNEXTTOUCHY:
-    case cSLASHNEXTITEMTOUCHY:
         return true;
     }
     

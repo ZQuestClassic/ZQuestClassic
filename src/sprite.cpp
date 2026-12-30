@@ -2054,16 +2054,6 @@ int32_t sprite_list::getID(int32_t j)
     return sprites[j]->id;
 }
 
-int32_t sprite_list::getMisc(int32_t j)
-{
-    if((j>=count)||(j<0))
-    {
-        return -1;
-    }
-    
-    return sprites[j]->misc;
-}
-
 bool sprite_list::del(int32_t index, bool force, bool may_defer)
 {
 	if(index<0||index>=count)

@@ -729,48 +729,6 @@ void weapon::seekEnemy(int32_t j)
     else                  dir=r_down;
 }
 
-int32_t weapon::seekEnemy2(int32_t j)
-{
-    angular = true;
-    zfix mindistance=(zfix)1000000;
-    zfix tempdistance;
-    
-    if((j==-1)||(j>=GuyCount()))
-    {
-        j=-1;
-        
-        for(int32_t i=0; i<GuyCount(); i++)
-        {
-            tempdistance=distance(dummy_fix[0],dummy_fix[1],GuyX(i),GuyY(i));
-            
-            if((tempdistance<mindistance)&&(GuyID(i)>=10) && !GuySuperman(i))
-            {
-                mindistance=tempdistance;
-                j=i;
-            }
-        }
-    }
-    
-    if(j==-1)
-    {
-        return j;
-    }
-    
-    angle = zc::math::ArcTan2(double(GuyY(j)-dummy_fix[1]),double(GuyX(j)-dummy_fix[0]));
-    doAutoRotate();
-    
-    if(angle==-PI || angle==PI) dir=left;
-    else if(angle==-PI/2) dir=up;
-    else if(angle==PI/2)  dir=down;
-    else if(angle==0)     dir=right;
-    else if(angle<-PI/2)  dir=l_up;
-    else if(angle<0)      dir=r_up;
-    else if(angle>PI/2)   dir=l_down;
-    else                  dir=r_down;
-    
-    return j;
-}
-
 void weapon::convertType(bool toLW)
 {
 	if (!replay_compat_weapon_convert_type_bug())
@@ -2873,20 +2831,6 @@ void weapon::load_weap_data(weapon_data const& data, optional<word>* out_wpnspr)
 	bounce_add = data.bounce_add;
 	viewport_suspend_range = data.viewport_suspend_range;
 	viewport_despawn_range = data.viewport_despawn_range;
-}
-
-bool weapon::isHeroWeapon()
-{
-	if ( isLWeapon > 0 ) return true;
-	if ( id < lwMax ) return true;
-	if ( id < wEnemyWeapons && isLWeapon > 0 ) return true;
-	return false;
-}
-bool weapon::isHeroMelee()
-{
-	if ( get_item_data(parentitem).type == itype_sword && id != wBeam )
-		return true;
-	return false;
 }
 
 

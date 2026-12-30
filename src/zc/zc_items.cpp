@@ -13,15 +13,6 @@
 extern sprite_list  guys;
 extern sprite_list  items;
 
-bool addfairy(zfix x, zfix y, int32_t misc3, int32_t id)
-{
-    addenemy(get_screen_for_world_xy(x.getInt(), y.getInt()),x,y,eITEMFAIRY,id);
-    ((enemy*)guys.spr(guys.Count()-1))->dstep=misc3;
-    ((enemy*)guys.spr(guys.Count()-1))->step=(misc3/100.0);
-    movefairy(x,y,id);
-    return true;
-}
-
 bool addfairynew(zfix x, zfix y, int32_t misc3, item &itemfairy)
 {
     addenemy(get_screen_for_world_xy(x.getInt(), y.getInt()),x,y,eITEMFAIRY,0);

@@ -310,7 +310,7 @@ bool SkipTitle = false;
 int32_t Maxfps = 0;
 double aspect_ratio = 0.75;
 int window_min_width = 320, window_min_height = 240;
-bool Playing, ViewingMap, FrameSkip=false, TransLayers = true,clearConsoleOnLoad = true,clearConsoleOnReload = true;
+bool Playing, ViewingMap, TransLayers = true,clearConsoleOnLoad = true,clearConsoleOnReload = true;
 bool GameLoaded = false;
 bool __debug=false,debug_enabled = false;
 bool refreshpal,blockpath = false,loaded_guys= false,
@@ -694,11 +694,6 @@ zctune tunes[MAXMIDIS] =
 	{ "Engine - Triforce",    0,  -1,  -1,  0,  168 },
 };
 
-void clearmsgnext(int32_t str)
-{
-	MsgStrings[str].nextstring = 0;
-}
-
 void dointro()
 {
     if(game->visited[cur_dmap]!=1 || (DMaps[cur_dmap].flags&dmfALWAYSMSG)!=0)
@@ -966,10 +961,6 @@ zfix  HeroFakeZ()
 {
     return Hero.getFakeZ();
 }
-int32_t  HeroHClk()
-{
-    return Hero.getHClk();
-}
 int32_t  HeroAction()
 {
     return Hero.getAction();
@@ -1047,10 +1038,6 @@ int32_t  GuyID(int32_t j)
 {
     return guys.getID(j);
 }
-int32_t  GuyMisc(int32_t j)
-{
-    return guys.getMisc(j);
-}
 bool  GuySuperman(int32_t j)
 {
     if((j>=guys.Count())||(j<0))
@@ -1091,25 +1078,6 @@ zfix HeroModifiedY()
 int32_t HeroDir()
 {
     return Hero.getDir();
-}
-void add_grenade(int32_t wx, int32_t wy, int32_t wz, int32_t size, int32_t parentid)
-{
-    // TODO(crash): check that .add succeeds.
-    if(size)
-    {
-        Lwpns.add(new weapon((zfix)wx,(zfix)wy,(zfix)wz,wSBomb,0,16*game->get_hero_dmgmult(),HeroDir(),
-                             -1, parentid));
-        Lwpns.spr(Lwpns.Count()-1)->id=wSBomb;
-    }
-    else
-    {
-        Lwpns.add(new weapon((zfix)wx,(zfix)wy,(zfix)wz,wBomb,0,4*game->get_hero_dmgmult(),HeroDir(),
-                             -1, parentid));
-        Lwpns.spr(Lwpns.Count()-1)->id=wBomb;
-    }
-    
-    Lwpns.spr(Lwpns.Count()-1)->clk=48;
-    Lwpns.spr(Lwpns.Count()-1)->misc=50;
 }
 
 zfix distance(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
@@ -2475,21 +2443,6 @@ void restart_level()
 	}
 }
 
-void show_ffscript_names()
-{
-	int32_t ypos = 8;
-	
-	for_every_ffc([&](const ffc_handle_t& ffc_handle) {
-		if(ypos > 224) return;
-
-		if (ffc_handle.ffc->scrconfig.script)
-		{
-			textout_shadowed_ex(framebuf,font, ffcmap[ffc_handle.ffc->scrconfig.script-1].scriptname.c_str(),2,ypos,WHITE,BLACK,-1);
-			ypos+=12;
-		}
-	});
-}
-
 void do_magic_casting()
 {
     static int32_t tempx, tempy;
@@ -3572,36 +3525,6 @@ static int32_t distributed_grey(RGB c)
 	return rg + weights_b[c.b];
 }
 
-void shiftColour(int32_t rshift, int32_t gshift, int32_t bshift, int32_t base)
-{
-	for(int32_t i=0; i <= 0xEF; i++)
-	{
-		if(base==baseUNIFORM){//Recolor the palette to uniform greyscale before tinting
-			int32_t grey = (RAMpal[i].r+RAMpal[i].g+RAMpal[i].b)/3;
-			RAMpal[i] = _RGB(grey,grey,grey);
-		} else if(base==baseDISTRIBUTED){//Recolor the palette to distributed greyscale before tinting
-			int32_t grey = distributed_grey(RAMpal[i]);
-			RAMpal[i] = _RGB(grey,grey,grey);
-		}
-		//Bit-shifting negatives throws errors. If negative, shift in the other direction.
-		if(rshift>=0){
-			RAMpal[i].r = zc_min(RAMpal[i].r >> rshift,255);
-		} else {
-			RAMpal[i].r = zc_min(RAMpal[i].r << -rshift,255);
-		}
-		if(gshift>=0){
-			RAMpal[i].g = zc_min(RAMpal[i].g >> gshift,255);
-		} else {
-			RAMpal[i].g = zc_min(RAMpal[i].g << -gshift,255);
-		}
-		if(bshift>=0){
-			RAMpal[i].b = zc_min(RAMpal[i].b >> bshift,255);
-		} else {
-			RAMpal[i].b = zc_min(RAMpal[i].b << -bshift,255);
-		}
-	}
-}
-
 void addColour(int32_t radd, int32_t gadd, int32_t badd, int32_t base)
 {
 	for(int32_t i=0; i <= 0xEF; i++)
@@ -3691,11 +3614,6 @@ void restoreTint(){
 void refreshTints()
 {
 	restoreTint();
-}
-
-int32_t getTint(int32_t color)
-{
-	return lastCustomTint[color];
 }
 
 bool screenIsScrolling()

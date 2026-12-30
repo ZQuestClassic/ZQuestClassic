@@ -634,10 +634,6 @@ control_scheme::control_scheme(string const& scheme_name) : control_scheme()
 {
 	load_from_section(scheme_name);
 }
-control_scheme::control_scheme(const char* scheme_name) : control_scheme()
-{
-	load_from_section(scheme_name);
-}
 
 void control_scheme::simplify()
 {

@@ -115,7 +115,6 @@ bool replay_is_exit_when_done();
 // exits once the batch is exhausted. Used to run many replays back-to-back in one
 // process, to catch global state that isn't reset between quests/games.
 void replay_enable_batch_when_done();
-bool replay_batch_any_failed();
 // Record that a batch replay failed without producing a normal result (e.g. it could not
 // be loaded), and exit the process with the batch's aggregate status.
 void replay_batch_note_failure();

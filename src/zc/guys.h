@@ -191,7 +191,6 @@ public:
 	// sclk: first byte is clk, second byte is dir
 	int32_t slide();
 	bool can_slide();
-	bool fslide();
 	bool overpit() const;
 	bool shadow_overpit() const;
 	virtual bool knockback(int32_t time, int32_t dir, int32_t speed);
@@ -202,7 +201,6 @@ public:
 	// grumble 0 = none, 4 = strongest appetite
 	void newdir(int32_t rate,int32_t homing,int32_t special);
 	void newdir();
-	zfix distance_left();
 	// keeps walking around
 	void constant_walk(int32_t rate,int32_t homing,int32_t special);
 	void constant_walk();
@@ -296,7 +294,6 @@ protected:
 	virtual int32_t defendNew(int32_t wpnId, int32_t *power, int32_t edef, byte unblockable);
 	//virtual int32_t defend_wdmg(int32_t wpnId, int32_t dmg, int32_t edef);
 	bool candamage(int32_t power, int32_t edef, byte unblockable);
-	int32_t defenditemclass(int32_t wpnId, int32_t *power);
 	int32_t defenditemclassNew(int32_t wpnId, int32_t *power, weapon *w, weapon* realweap = nullptr);
 	
 	bool dont_draw() const;
@@ -853,8 +850,7 @@ enemy* find_guy_first_for_id(int screen, int id, int mask);
 enemy* find_guy_nth_for_id(int screen, int id, int n, int mask);
 void kill_em_all();
 bool can_kill_em_all();
-// For Hero's hit detection. Don't count them if they are stunned or are guys.
-int32_t GuyHit(int32_t tx,int32_t ty,int32_t tz,int32_t txsz,int32_t tysz,int32_t tzsz);
+// For Hero's hit detection. Returns the first enemy hit, starting from index.
 int32_t GuyHitFrom(int32_t index,int32_t tx,int32_t ty,int32_t tz,int32_t txsz,int32_t tysz,int32_t tzsz);
 // For Hero's hit detection. Count them if they are dying.
 int32_t GuyHit(int32_t index,int32_t tx,int32_t ty,int32_t tz,int32_t txsz,int32_t tysz,int32_t tzsz);
@@ -862,11 +858,8 @@ bool hasMainGuy(int screen);
 void EatHero(int32_t index);
 void GrabHero(int32_t index);
 bool CarryHero();
-void movefairy(zfix &x,zfix &y,int32_t misc);
-void movefairy2(zfix x,zfix y,int32_t misc);
 void movefairynew(zfix &x,zfix &y,item const &itemfairy);
 void movefairynew2(zfix x,zfix y,item const &itemfairy);
-void killfairy(int32_t misc);
 int32_t getGuyIndex(const int32_t eid);
 void killfairynew(item const &itemfairy);
 int32_t addenemy(int32_t screen,int32_t x,int32_t y,int32_t id,int32_t clk);
@@ -882,7 +875,6 @@ void never_return(int32_t screen, int32_t index);
 bool hasBoss();
 bool slowguy(int32_t id);
 void load_default_enemies(mapscr* scr);
-bool can_side_load(int32_t id);
 bool scriptloadenemies(int screen);
 void loadenemies();
 void moneysign();

@@ -87,7 +87,6 @@ zfix  HeroX();
 zfix  HeroY();
 zfix  HeroZ();
 zfix  HeroFakeZ();
-int32_t  HeroHClk();
 int32_t  HeroDivineProtectionShieldClk();
 int32_t  HeroHoverClk();
 int32_t  HeroSwordClk();
@@ -109,12 +108,10 @@ zfix  HeroModifiedY();
 zfix  GuyX(int32_t j);
 zfix  GuyY(int32_t j);
 int32_t  GuyID(int32_t j);
-int32_t  GuyMisc(int32_t j);
 void StunGuy(int32_t j,int32_t stun);
 bool  GuySuperman(int32_t j);
 int32_t  GuyCount();
 int32_t  HeroDir();
-void add_grenade(int32_t wx, int32_t wy, int32_t wz, int32_t size, int32_t parentid);
 zfix distance(int32_t x1, int32_t y1, int32_t x2, int32_t y2);
 bool getClock();
 void setClock(bool state);
@@ -126,7 +123,6 @@ extern int32_t DMapEditorLastMaptileUsed;
 void do_dcounters();
 void game_loop();
 
-void clearmsgnext(int32_t str);
 void dointro();
 void init_dmap();
 int32_t  init_game();
@@ -150,7 +146,6 @@ extern int16_t lastCustomTint[4];
 bool isUserTinted();
 void isUserTinted(bool state);
 void addColour(int32_t radd, int32_t gadd, int32_t badd, int32_t base);
-void shiftColour(int32_t rshift, int32_t gshift, int32_t bshift, int32_t base);
 void doClearTint();
 void restoreTint();
 void refreshTints();
@@ -313,7 +308,7 @@ extern byte newconveyorclk;
 
 extern bool cheats_execute_goto, cheats_execute_light;
 extern bool Throttlefps, MenuOpen, ClickToFreeze, Paused, Saving, Advance, ShowFPS, Showpal,
-	Playing, ViewingMap, FrameSkip, TransLayers, clearConsoleOnLoad, clearConsoleOnReload, disableClickToFreeze,
+	Playing, ViewingMap, TransLayers, clearConsoleOnLoad, clearConsoleOnReload, disableClickToFreeze,
 	SaveDragResize, DragAspect, SaveWinPos, scaleForceInteger, stretchGame;
 extern int ShowGameTime;
 extern bool SkipTitle;

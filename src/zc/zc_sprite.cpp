@@ -507,30 +507,6 @@ bool movingblock::check_side_fall(bool antigrav) const
 	return !_walkflag(tx, ty, 2);
 }
 
-bool movingblock::check_trig() const
-{
-	auto rpos_handle = get_rpos_handle_for_world_xy(x, y, blockLayer);
-
-	if(fallclk || drownclk)
-		return false;
-	if(rpos_handle.sflag() == mfBLOCKTRIGGER || rpos_handle.cflag() == mfBLOCKTRIGGER)
-		return true;
-	else if(!get_qr(qr_BLOCKHOLE_SAME_ONLY))
-	{
-		auto maxLayer = get_qr(qr_PUSHBLOCK_LAYER_1_2) ? 2 : 0;
-		for(auto lyr = 0; lyr <= maxLayer; ++lyr)
-		{
-			if(lyr==blockLayer) continue;
-
-			auto rpos_handle_2 = get_rpos_handle_for_screen(rpos_handle.screen, lyr, rpos_handle.pos);
-			if(rpos_handle_2.sflag() == mfBLOCKTRIGGER
-				|| rpos_handle_2.cflag() == mfBLOCKTRIGGER)
-				return true;
-		}
-	}
-	return false;
-}
-
 bool movingblock::active() const
 {
 	return clk > 0 || fallclk || drownclk;

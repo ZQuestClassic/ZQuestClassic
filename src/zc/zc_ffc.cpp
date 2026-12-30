@@ -44,12 +44,6 @@ void zc_ffc_set(ffcdata& ffc, word data)
 	}
 }
 
-void zc_ffc_update(ffcdata& ffc, word data)
-{
-	if(ffc.data != data)
-		zc_ffc_set(ffc,data);
-}
-
 void zc_ffc_modify(ffcdata& ffc, int32_t amount)
 {
 	if(amount)

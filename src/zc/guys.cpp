@@ -3550,166 +3550,6 @@ int32_t enemy::defend(int32_t wpnId, int32_t *power, int32_t edef)
 	return -1;
 }
 
-// Defend against a particular item class.
-int32_t enemy::defenditemclass(int32_t wpnId, int32_t *power)
-{
-	int32_t def=-1;
-	
-	switch(wpnId)
-	{
-		// These first 2 are only used by Gohma... enemy::takehit() has complicated stun-calculation code for these.
-	case wBrang:
-		def = defend(wpnId, power, edefBRANG);
-		break;
-		
-	case wHookshot:
-		def = defend(wpnId, power, edefHOOKSHOT);
-		break;
-		
-		// Anyway...
-	case wBomb:
-		def = defend(wpnId, power, edefBOMB);
-		break;
-		
-	case wSBomb:
-		def = defend(wpnId, power, edefSBOMB);
-		break;
-		
-	case wArrow:
-		def = defend(wpnId, power, edefARROW);
-		break;
-		
-	case wFire:
-		def = defend(wpnId, power, edefFIRE);
-		break;
-		
-	case wWand:
-		def = defend(wpnId, power, edefWAND);
-		break;
-		
-	case wMagic:
-		def = defend(wpnId, power, edefMAGIC);
-		break;
-		
-	case wHammer:
-		def = defend(wpnId, power, edefHAMMER);
-		break;
-		
-	case wSword:
-		def = defend(wpnId, power, edefSWORD);
-		break;
-		
-	case wBeam:
-		def = defend(wpnId, power, edefBEAM);
-		break;
-		
-	case wRefBeam:
-		def = defend(wpnId, power, edefREFBEAM);
-		break;
-		
-	case wRefMagic:
-		def = defend(wpnId, power, edefREFMAGIC);
-		break;
-		
-	case wRefFireball:
-		def = defend(wpnId, power, edefREFBALL);
-		break;
-		
-	case wRefRock:
-		def = defend(wpnId, power, edefREFROCK);
-		break;
-		
-	case wStomp:
-		def = defend(wpnId, power, edefSTOMP);
-		break;
-		
-	case wCByrna:
-		def = defend(wpnId, power, edefBYRNA);
-		break;
-		
-	case wScript1:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT01);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript2:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT02);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript3:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT03);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript4:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT04);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript5:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT05);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript6:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT06);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript7:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT07);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript8:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT08);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript9:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT09);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wScript10:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefSCRIPT10);
-		else def = defend(wpnId, power,  edefSCRIPT);
-		break;
-	
-	case wWhistle:
-		if(QHeader.zelda_version > 0x250) def = defend(wpnId, power,  edefWhistle);
-		else break;
-		break;
-	
-	case wRefArrow:
-		def = defend(wpnId, power, edefREFARROW);
-		break;
-	case wRefFire:
-		def = defend(wpnId, power, edefREFFIRE);
-		break;
-	case wRefFire2:
-		def = defend(wpnId, power, edefREFFIRE2);
-		break;
-	
-	//!ZoriaRPG : We need some special cases here, to ensure that old script defs don;t break. 
-	//Probably best to do this from the qest file, loading the values of Script(generic) into each
-	//of the ten if the quest version is lower than N. 
-	//Either that, or we need a boolean flag to set int32_t he enemy editor, or by ZScript that changes this behaviour. 
-	//such as bool UseSeparatedScriptDefences. hah.
-	default:
-		//if(wpnId>=wScript1 && wpnId<=wScript10)
-		// {
-		 //   def = defend(wpnId, power, edefSCRIPT);
-		// }
-		// }
-		
-		break;
-	}
-	
-	return def;
-}
-
 // take damage or ignore it
 // 2 or -2: force wait a frame
 // < 0: damage (if any) dealt
@@ -5578,110 +5418,6 @@ bool enemy::can_slide()
 	return true;
 }
 
-bool enemy::fslide()
-{
-	if(sclk==0 || (hp<=0 && !immortal))
-		return false;
-		
-	if((sclk&255)==16 && !canmove(sclk>>8,(zfix)12,spw_floater,true))
-	{
-		sclk=0;
-		return false;
-	}
-
-	--sclk;
-	
-	switch(sclk>>8)
-	{
-	case up:
-		if(y<=16)
-		{
-			sclk=0;
-			return false;
-		}
-		
-		break;
-		
-	case down:
-		if(y>=world_h-16)
-		{
-			sclk=0;
-			return false;
-		}
-		
-		break;
-		
-	case left:
-		if(x<=16)
-		{
-			sclk=0;
-			return false;
-		}
-		
-		break;
-		
-	case right:
-		if(x>=world_w-16)
-		{
-			sclk=0;
-			return false;
-		}
-		
-		break;
-	}
-	hitdir = (sclk>>8);
-	switch(sclk>>8)
-	{
-	case up:
-		y-=4;
-		break;
-		
-	case down:
-		y+=4;
-		break;
-		
-	case left:
-		x-=4;
-		break;
-		
-	case right:
-		x+=4;
-		break;
-	}
-	
-	if(!canmove(sclk>>8,(zfix)0,spw_floater,true))
-	{
-		switch(sclk>>8)
-		{
-		case up:
-		case down:
-			if((int32_t(y)&15) > 7)
-				y = TRUNCATE_TILE(int32_t(y)) + 16;
-			else
-				y = TRUNCATE_TILE(int32_t(y));
-				
-			break;
-			
-		case left:
-		case right:
-			if((int32_t(x)&15) > 7)
-				x = TRUNCATE_TILE(int32_t(x)) + 16;
-			else
-				x = TRUNCATE_TILE(int32_t(x));
-				
-			break;
-		}
-		
-		sclk=0;
-		clk3=0;
-	}
-	
-	if((sclk&255)==0)
-		sclk=0;
-		
-	return true;
-}
-
 bool enemy::knockback(int32_t time, int32_t dir, int32_t speed)
 {
 	if((hp<=0 && !immortal)) return false; //No knocking back dead/mid-knockback enemies
@@ -5963,29 +5699,6 @@ ok:
 void enemy::newdir()
 {
 	newdir(4,0,spw_none);
-}
-
-zfix enemy::distance_left()
-{
-	int32_t a2=x.getInt();
-	int32_t b2=y.getInt();
-	
-	switch(dir)
-	{
-	case up:
-		return (zfix)(b2&0xF);
-		
-	case down:
-		return (zfix)(16-(b2&0xF));
-		
-	case left:
-		return (zfix)(a2&0xF);
-		
-	case right:
-		return (zfix)(16-(a2&0xF));
-	}
-	
-	return (zfix)0;
 }
 
 // keeps walking around
@@ -16739,25 +16452,6 @@ bool can_kill_em_all()
 	return false;
 }
 
-//This needs a quest rule, or enemy flag, Dying Enemy Doesn't  Hurt Hero
-// For Hero's hit detection. Don't count them if they are stunned or are guys.
-int32_t GuyHit(int32_t tx,int32_t ty,int32_t tz,int32_t txsz,int32_t tysz,int32_t tzsz)
-{
-	for(int32_t i=0; i<guys.Count(); i++)
-	{
-		if(guys.spr(i)->hit(tx,ty,tz,txsz,tysz,tzsz))
-		{
-			if(((enemy*)guys.spr(i))->stunclk==0 &&  ((enemy*)guys.spr(i))->frozenclock==0 && (!get_qr(qr_SAFEENEMYFADE) || ((enemy*)guys.spr(i))->fading != fade_flicker)
-					&&(((enemy*)guys.spr(i))->d->type != eeGUY || ((enemy*)guys.spr(i))->dmisc1))
-			{
-				return i;
-			}
-		}
-	}
-   
-	return -1;
-}
-
 int32_t GuyHitFrom(int32_t index,int32_t tx,int32_t ty,int32_t tz,int32_t txsz,int32_t tysz,int32_t tzsz)
 {
 	for(int32_t i=zc_max(0, index); i<guys.Count(); i++)
@@ -16844,29 +16538,6 @@ bool CarryHero()
 }
 
 // Move item with guy
-void movefairy(zfix &x,zfix &y,int32_t misc)
-{
-	int32_t i = guys.idFirst(eITEMFAIRY+0x1000*misc);
-	
-	if(i!=-1)
-	{
-		x = guys.spr(i)->x;
-		y = guys.spr(i)->y;
-	}
-}
-
-// Move guy with item (used by FFC scripts and hookshot-dragged fairies)
-void movefairy2(zfix x,zfix y,int32_t misc)
-{
-	int32_t i = guys.idFirst(eITEMFAIRY+0x1000*misc);
-	
-	if(i!=-1)
-	{
-		guys.spr(i)->x = x;
-		guys.spr(i)->y = y;
-	}
-}// Move item with guy
-
 void movefairynew(zfix &x,zfix &y, item const &itemfairy)
 {
 	enemy *fairy = (enemy *) guys.getByUID(itemfairy.fairyUID);
@@ -16888,12 +16559,6 @@ void movefairynew2(zfix x,zfix y, item const &itemfairy)
 		fairy->x = x;
 		fairy->y = y;
 	}
-}
-
-void killfairy(int32_t misc)
-{
-	int32_t i = guys.idFirst(eITEMFAIRY+0x1000*misc);
-	guys.del(i);
 }
 
 int32_t getGuyIndex(const int32_t eid)
@@ -18821,36 +18486,6 @@ static int32_t next_side_pos(side_load_state_t& sls, int32_t screen, bool random
 	if(sls.y==168)  dir=up;
 
 	return dir;
-}
-
-bool can_side_load(int32_t id)
-{
-	if( ((unsigned)(id&0xFFF)) > MAXGUYS-1 || id <= 0) 
-	{
-		return false;
-	}
-
-	id = id&0xFFF;
-
-	switch(guysbuf[id].type)
-	{
-	case eeTEK:
-	case eeLEV:
-	case eeAQUA:
-	case eeDONGO:
-	case eeMANHAN:
-	case eeGLEEOK:
-	case eeDIG:
-	case eeGHOMA:
-	case eeLANM:
-	case eePATRA:
-	case eeGANON:
-	case eePROJECTILE:
-		return false;
-		break;
-	}
-	
-	return true;
 }
 
 // For each entry in `visited`, the screens whose enemies were loaded while there. A region is one

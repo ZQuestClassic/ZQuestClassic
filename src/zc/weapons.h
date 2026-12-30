@@ -23,7 +23,6 @@ private:
     weapon(weapon const&) = default;
     void seekHero();
     void seekEnemy(int32_t j);
-    int32_t seekEnemy2(int32_t j);
 
 // How close the weapon can get to the edge of the screen before
 	// being deleted (or bouncing, in the case of boomerangs)
@@ -126,8 +125,6 @@ public:
      int32_t wpn_misc_d[FFSCRIPT_MISC] = {};
     //! End weapon editor. -Z
     
-    bool isHeroWeapon();
-    bool isHeroMelee();
     
     //Used only by ffscript! No not make readable by scripts!
     byte ScriptGenerated = 0; //Used to permit creating HeroClass weapons, or other weapon types that the engine does not control.

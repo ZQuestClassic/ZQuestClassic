@@ -54,7 +54,6 @@ extern bounded_vec<word, itemdata> itemsbuf;
 extern const itemdata nil_item;
 
 extern int32_t fairy_cnt;
-bool addfairy(zfix x, zfix y, int32_t misc3, int32_t id);
 bool addfairynew(zfix x, zfix y, int32_t misc3, item &itemfairy);
 bool can_drop(item const* itm);
 int32_t item_pits(zfix& x, zfix& y, int32_t& fallclk);

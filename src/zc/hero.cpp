@@ -922,11 +922,6 @@ int32_t HeroClass::gethitHeroUID(int32_t type)
 	return lastHitBy[type][0];
 }
 
-void HeroClass::set_defence(int32_t type, int32_t v)
-{
-	defence[type] = v;
-}
-
 int32_t HeroClass::get_defence(int32_t type)
 {
 	if(unsigned(type) >= wMax)
@@ -970,30 +965,6 @@ int32_t HeroClass::getStepRate()
 void HeroClass::setStepRate(int32_t newrate)
 {
     steprate = newrate;
-}
-int32_t HeroClass::getSwimUpRate()
-{
-    return game->get_sideswim_up();
-}
-void HeroClass::setSwimUpRate(int32_t newrate)
-{
-    game->set_sideswim_up(newrate);
-}
-int32_t HeroClass::getSwimSideRate()
-{
-    return game->get_sideswim_side();
-}
-void HeroClass::setSwimSideRate(int32_t newrate)
-{
-    game->set_sideswim_side(newrate);
-}
-int32_t HeroClass::getSwimDownRate()
-{
-    return game->get_sideswim_down();
-}
-void HeroClass::setSwimDownRate(int32_t newrate)
-{
-    game->set_sideswim_down(newrate);
 }
 
 
@@ -1155,53 +1126,17 @@ zfix  HeroClass::getFakeZ()
 {
     return fakez;
 }
-zfix  HeroClass::getFall()
-{
-    return fall;
-}
 zfix  HeroClass::getJump()
 {
     return fall / -100;
-}
-zfix  HeroClass::getFakeFall()
-{
-    return fakefall;
 }
 zfix  HeroClass::getFakeJump()
 {
     return fakefall / -100;
 }
-zfix  HeroClass::getXOfs()
-{
-    return xofs;
-}
 zfix  HeroClass::getYOfs()
 {
     return yofs;
-}
-void HeroClass::setXOfs(int32_t newxofs)
-{
-    xofs=newxofs;
-}
-void HeroClass::setYOfs(int32_t newyofs)
-{
-    yofs=newyofs;
-}
-int32_t  HeroClass::getHXOfs()
-{
-    return hxofs;
-}
-int32_t  HeroClass::getHYOfs()
-{
-    return hyofs;
-}
-int32_t  HeroClass::getHXSz()
-{
-    return hit_width;
-}
-int32_t  HeroClass::getHYSz()
-{
-    return hit_height;
 }
 zfix  HeroClass::getClimbCoverX()
 {
@@ -1526,18 +1461,6 @@ void HeroClass::setJump(zfix new_jump)
 {
 	setFall(new_jump*-100);
 }
-void HeroClass::setFakeJump(zfix new_jump)
-{
-	setFakeFall(new_jump*-100);
-}
-void HeroClass::setClimbCoverX(int32_t new_x)
-{
-    climb_cover_x=new_x;
-}
-void HeroClass::setClimbCoverY(int32_t new_y)
-{
-    climb_cover_y=new_y;
-}
 int32_t  HeroClass::getLStep()
 {
     return lstep;
@@ -1557,10 +1480,6 @@ int32_t  HeroClass::getAttackClk()
 void  HeroClass::setAttackClk(int32_t new_clk)
 {
     attackclk=new_clk;
-}
-void HeroClass::setCharging(int32_t new_charging)
-{
-    charging=new_charging;
 }
 int32_t  HeroClass::getSwordClk()
 {
@@ -1616,10 +1535,6 @@ int32_t  HeroClass::getHitDir()
 void HeroClass::setHitDir(int32_t newdir)
 {
     hitdir = newdir;
-}
-int32_t  HeroClass::getClk()
-{
-    return clk;
 }
 int32_t  HeroClass::getPushing()
 {
@@ -23289,61 +23204,6 @@ static std::pair<int32_t, int32_t> next_screen_xy(int32_t x, int32_t y, int32_t 
 	return {std::clamp(x, 0, 255), std::clamp(y, 0, 175)};
 }
 
-int32_t HeroClass::nextcombo(int32_t cx, int32_t cy, int32_t cdir)
-{
-    switch(cdir)
-    {
-    case up:
-        cy-=16;
-        break;
-        
-    case down:
-        cy+=16;
-        break;
-        
-    case left:
-        cx-=16;
-        break;
-        
-    case right:
-        cx+=16;
-        break;
-    }
-    
-    // off the screen
-    if(cx<0 || cy<0 || cx>=world_w || cy>=world_h)
-    {
-		auto [map, screen] = nextscr2(cdir);
-		if (map == -1)
-			return 0;
-        
-        switch(cdir)
-        {
-        case up:
-            cy=160;
-            break;
-            
-        case down:
-            cy=0;
-            break;
-            
-        case left:
-            cx=240;
-            break;
-            
-        case right:
-            cx=0;
-            break;
-        }
-		
-		auto [lx, ly] = next_screen_xy(cx, cy, cdir);
-		int32_t cmb = COMBOPOS(lx, ly);
-		return get_canonical_scr(map, screen)->data[cmb];
-    }
-    
-    return MAPCOMBO(cx,cy);
-}
-
 int32_t HeroClass::nextflag(int32_t cx, int32_t cy, int32_t cdir, bool comboflag)
 {
     switch(cdir)
@@ -30197,17 +30057,6 @@ void verifyBothWeapons()
 int32_t selectSword()
 {
 	return current_item_id(itype_sword);
-}
-
-// Adding code here for allowing hardcoding a button to a specific itemclass.
-int32_t selectItemclass(int32_t itemclass)
-{
-    int32_t ret = current_item_id(itemclass);
-    
-    if(ret == -1)
-        ret = 0;
-        
-    return ret;
 }
 
 // Used for the 'Pickup Hearts' item pickup condition.

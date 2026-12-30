@@ -407,7 +407,6 @@ public:
 	void moveOld(int32_t d2);
 	void moveOld2(int32_t d2, int32_t forceRate = -1);
 	int32_t hithero(int32_t hit, int32_t force_hdir = -1);
-	int32_t  nextcombo(int32_t cx,int32_t cy,int32_t cdir);
 	int32_t  nextflag(int32_t cx,int32_t cy,int32_t cdir, bool comboflag);
 	bool nextcombo_wf(int32_t d);
 	bool nextcombo_solid(int32_t d);
@@ -602,18 +601,9 @@ public:
 	zfix  getY();
 	zfix  getZ();
 	zfix  getFakeZ();
-	zfix  getFall();
 	zfix  getJump();
-	zfix  getFakeFall();
 	zfix  getFakeJump();
-	zfix  getXOfs();
 	zfix  getYOfs();
-	void setXOfs(int32_t newxofs);
-	void setYOfs(int32_t newyofs);
-	int32_t  getHXOfs();
-	int32_t  getHYOfs();
-	int32_t  getHXSz();
-	int32_t  getHYSz();
 	zfix  getClimbCoverX();
 	zfix  getClimbCoverY();
 	int32_t  getLadderX();
@@ -630,12 +620,8 @@ public:
 	void setFall(zfix new_fall);
 	void setFakeFall(zfix new_fall);
 	void setJump(zfix new_jump);
-	void setFakeJump(zfix new_jump);
-	void setClimbCoverX(int32_t new_x);
-	void setClimbCoverY(int32_t new_y);
 	int32_t  getLStep();
 	int32_t  getCharging();
-	void setCharging(int32_t new_charging);
 	bool isCharged();
 	int32_t  getAttackClk();
 	void  setAttackClk(int32_t new_clk);
@@ -651,7 +637,6 @@ public:
 	void setDir(int32_t new_dir);
 	int32_t  getHitDir();
 	void setHitDir(int32_t new_dir);
-	int32_t  getClk();
 	int32_t  getPushing();
 	void reset_swordcharge();
 	void reset_hookshot();
@@ -691,7 +676,6 @@ public:
 	
 	void sethitHeroUID(int32_t type, int32_t screen);
 	void ClearhitHeroUIDs();
-	void set_defence(int32_t def, int32_t v);
 	int32_t get_defence(int32_t def);
 	int32_t gethitHeroUID(int32_t type);
 	
@@ -708,12 +692,6 @@ public:
 	void setBigHitbox(bool newbighitbox);
 	int32_t getStepRate();
 	void setStepRate(int32_t newrate);
-	int32_t getSwimUpRate();
-	void setSwimUpRate(int32_t newrate);
-	int32_t getSwimSideRate();
-	void setSwimSideRate(int32_t newrate);
-	int32_t getSwimDownRate();
-	void setSwimDownRate(int32_t newrate);
 
 	
 	
@@ -769,7 +747,6 @@ int32_t getWpnPressed(int32_t wpn);
 int32_t getRocsPressed();
 bool isItmPressed(int32_t itmid);
 int32_t selectSword();
-int32_t selectItemclass(int32_t itemclass);
 void selectNextAWpn(int32_t type);
 void selectNextBWpn(int32_t type);
 void selectNextXWpn(int32_t type);

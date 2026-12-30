@@ -70,7 +70,6 @@ struct control_scheme
 	
 	control_scheme();
 	control_scheme(string const& section_name);
-	control_scheme(const char* section_name);
 	
 	void simplify();
 	bool save() const;

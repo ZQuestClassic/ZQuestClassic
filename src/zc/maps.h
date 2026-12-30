@@ -131,8 +131,6 @@ ZC_FORCE_INLINE rpos_t POS_TO_RPOS(int32_t pos, int32_t screen)
 
 // Converts world coordinates to a combo pos (0-175). Input must be a valid screen coordinate.
 int32_t COMBOPOS(int32_t x, int32_t y);
-// Bounded - if input is not within the bounds of a single screen, returns -1.
-int32_t COMBOPOS_B(int32_t x, int32_t y);
 // Converts world coordinates to a combo pos (0-175) within the screen that contains them, such as
 // the one get_scr_for_world_xy returns. Input must be a valid world coordinate, and the result is
 // only meaningful for that screen's combos.
@@ -147,12 +145,10 @@ rpos_t COMBOPOS_REGION_B(int32_t x, int32_t y);
 std::pair<int32_t, int32_t> COMBOXY_REGION(rpos_t rpos);
 int32_t COMBOX_REGION(rpos_t rpos);
 int32_t COMBOY_REGION(rpos_t rpos);
-// Same as COMBOXY_REGION, but not multiplied by 16.
-rpos_t COMBOPOS_REGION_INDEX(int32_t x, int32_t y);
-std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(rpos_t rpos);
 
 // Same as above, but for the given region instead of the current one.
 rpos_t COMBOPOS_REGION(const region_t& region, int32_t x, int32_t y);
+// Same as COMBOXY_REGION, but not multiplied by 16.
 rpos_t COMBOPOS_REGION_INDEX(const region_t& region, int32_t x, int32_t y);
 std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(const region_t& region, rpos_t rpos);
 
@@ -341,8 +337,6 @@ ffc_id_t get_ffc_id(const ffcdata* ffc);
 std::pair<int32_t, int32_t> translate_screen_coordinates_to_world(int screen, int x, int y);
 std::pair<int32_t, int32_t> translate_screen_coordinates_to_world(int screen);
 
-void clear_dmap(word i);
-void clear_dmaps();
 int32_t count_dmaps();
 int32_t isdungeon();
 int32_t isdungeon(int32_t screen);
@@ -358,26 +352,19 @@ int32_t MAPFFCOMBOFLAG(int32_t x,int32_t y);
 int32_t COMBOTYPE(int32_t x,int32_t y);
 int32_t FFCOMBOTYPE(int32_t x, int32_t y);
 int32_t FFORCOMBO(int32_t x, int32_t y);
-int32_t FFORCOMBOTYPE(int32_t x, int32_t y);
-int32_t FFORCOMBO_L(int32_t layer, int32_t x, int32_t y);
-int32_t FFORCOMBOTYPE_L(int32_t layer, int32_t x, int32_t y);
 int32_t MAPCOMBO2(int32_t layer,int32_t x,int32_t y);
 void handle_region_load_trigger();
 void handle_region_unload_trigger();
 std::optional<mapscr> load_temp_mapscr_and_apply_secrets(int32_t map, int32_t screen, int32_t layer, bool secrets, bool secrets_do_replay_comment = true);
 int32_t MAPCOMBO3(int32_t map, int32_t screen, int32_t layer, int32_t x, int32_t y, bool secrets = false);
-int32_t MAPCOMBO3(int32_t map, int32_t screen, int32_t layer, rpos_t rpos, bool secrets = false);
-int32_t MAPCSET2(int32_t layer,int32_t x,int32_t y);
 int32_t MAPFLAG2(int32_t layer,int32_t x,int32_t y);
 int32_t MAPCOMBOFLAG2(int32_t layer,int32_t x,int32_t y);
-int32_t COMBOTYPE2(int32_t layer,int32_t x,int32_t y);
 
 bool HASFLAG(int32_t flag, int32_t layer, rpos_t rpos);
 bool HASFLAG_ANY(int32_t flag, rpos_t rpos);
 
 //specific layers 1 to 6 -Z
 int32_t MAPCOMBOL(int32_t layer,int32_t x,int32_t y);
-int32_t MAPCSETL(int32_t layer,int32_t x,int32_t y);
 int32_t MAPFLAGL(int32_t layer,int32_t x,int32_t y);
 int32_t COMBOTYPEL(int32_t layer,int32_t x,int32_t y);
 int32_t MAPCOMBOFLAGL(int32_t layer,int32_t x,int32_t y);
@@ -391,7 +378,6 @@ void setmapflag_mi(int32_t mi, uint32_t flag);
 void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag);
 void unsetmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag, bool anyflag=false);
 void unsetmapflag_mi(int32_t mi, uint32_t flag, bool anyflag=false);
-void unsetmapflag_home(uint32_t flag = 32,bool anyflag = false);
 void unsetmapflag(mapscr* scr, uint32_t flag, bool anyflag = false);
 bool getmapflag(int32_t screen, uint32_t flag);
 bool getmapflag(mapscr* scr, uint32_t flag);
@@ -419,7 +405,6 @@ void update_combo_cycling();
 bool isSVLadder(int32_t x, int32_t y);
 bool isSVPlatform(int32_t x, int32_t y);
 bool checkSVLadderPlatform(int32_t x, int32_t y);
-bool iswater(int32_t combo);
 int32_t iswaterex_z3(int32_t combo, int32_t layer, int32_t x, int32_t y, bool secrets = true, bool fullcheck = false, bool LayerCheck = true, bool ShallowCheck = false, bool hero = true, optional<combined_handle_t>* out_handle = nullptr);
 int32_t iswaterex(int32_t combo, int32_t map, int32_t screen, int32_t layer, int32_t x, int32_t y, bool secrets = true, bool fullcheck = false, bool LayerCheck = true, bool ShallowCheck = false, bool hero = true, optional<combined_handle_t>* out_handle = nullptr);
 int32_t iswaterexzq(int32_t combo, int32_t map, int32_t screen, int32_t layer, int32_t x, int32_t y, bool secrets = true, bool fullcheck = false, bool LayerCheck = true);
@@ -441,8 +426,6 @@ int get_icy(int x, int y, int type);
 bool isGrassType(int32_t type);
 bool isFlowersType(int32_t type);
 bool isBushType(int32_t type);
-bool isGenericType(int32_t type);
-bool isSlashType(int32_t type);
 bool isCuttableNextType(int32_t type);
 bool isTouchyType(int32_t type);
 bool isCuttableType(int32_t type);
@@ -463,7 +446,6 @@ void clear_xstatecombos_mi(const std::array<screen_handle_t, 7>& screen_handles,
 void clear_combopos_combos_mi(const screen_handles_t& screen_handles, int mi);
 void clear_combopos_combos(const screen_handles_t& screen_handles);
 
-bool remove_xdoors(const std::array<screen_handle_t, 7>& screen_handles, uint dir, uint ind, bool triggers = false);
 bool remove_xdoors_mi(const std::array<screen_handle_t, 7>& screen_handles, int32_t mi, uint dir, uint ind, bool triggers);
 void clear_xdoors(const std::array<screen_handle_t, 7>& screen_handles, bool triggers = false);
 void clear_xdoors_mi(const std::array<screen_handle_t, 7>& screen_handles, int32_t mi, bool triggers = false);
@@ -502,7 +484,6 @@ void update_slopes();
 bool has_bridge_at(int x, int y, int layer);
 bool has_bridge_above(int x, int y, int target_layer);
 bool trigger_secrets_if_flag(int32_t x, int32_t y, int32_t flag, bool setflag);
-bool hitflag(int32_t x, int32_t y, int32_t flagtype, byte layers = 0b0000001);
 optional<int> nextscr(int screen, int dir);
 optional<int> nextscr_mi(int mi, int dir);
 std::pair<int32_t, int32_t> nextscr2(int32_t dir);

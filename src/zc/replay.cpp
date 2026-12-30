@@ -2910,11 +2910,6 @@ void replay_enable_batch_when_done()
 	batch_when_done = true;
 }
 
-bool replay_batch_any_failed()
-{
-	return batch_any_failed;
-}
-
 void replay_batch_note_failure()
 {
 	batch_any_failed = true;
