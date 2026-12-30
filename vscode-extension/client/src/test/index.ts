@@ -1,6 +1,6 @@
+import * as fs from 'fs';
 import * as path from 'path';
 import * as Mocha from 'mocha';
-import { glob } from 'glob';
 import * as mochaExpect from 'mocha-expect-snapshot';
 
 export async function run(): Promise<void> {
@@ -23,7 +23,7 @@ export async function run(): Promise<void> {
 
 	const testsRoot = __dirname;
 
-	const files = await glob.glob('**.test.js', { cwd: testsRoot });
+	const files = fs.readdirSync(testsRoot).filter(f => f.endsWith('.test.js'));
 	// Add files to the test suite
 	files.forEach(f => mocha.addFile(path.resolve(testsRoot, f)));
 	try {
