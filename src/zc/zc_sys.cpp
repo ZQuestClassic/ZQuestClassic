@@ -3119,7 +3119,7 @@ void draw_lens_over(BITMAP *dest)
 	do_primitives(dest, SPLAYER_LENS_OVER);
 }
 
-void draw_wavy(BITMAP *source, BITMAP *target, int32_t amplitude, bool interpol)
+void draw_wavy(BITMAP *source, BITMAP *target, int32_t amplitude)
 {
 	static BITMAP *wavebuf = create_bitmap_ex(8,288,240-original_playing_field_offset);
 	zalleg_update_bmp_size(&wavebuf, 288, 240 - original_playing_field_offset);
@@ -3136,22 +3136,12 @@ void draw_wavy(BITMAP *source, BITMAP *target, int32_t amplitude, bool interpol)
 	
 	for(int32_t j=0; j<viewport.visible_height(show_bottom_8px); j++)
 	{
-		if(j&1 && interpol)
-		{
-			// Add 288*2048 to ensure it's never negative. It'll get modded out.
-			ofs=288*2048+int32_t(zc::math::Sin((double(i+j)*2*PI/amp2))*amplitude);
-		}
-		else
-		{
-			ofs=288*2048-int32_t(zc::math::Sin((double(i+j)*2*PI/amp2))*amplitude);
-		}
+		// Add 288*2048 to ensure it's never negative. It'll get modded out.
+		ofs=288*2048-int32_t(zc::math::Sin((double(i+j)*2*PI/amp2))*amplitude);
 		
-		if(ofs)
+		for(int32_t k=0; k<256; k++)
 		{
-			for(int32_t k=0; k<256; k++)
-			{
-				target->line[j+original_playing_field_offset][k]=wavebuf->line[j][(k+ofs+16)%288];
-			}
+			target->line[j+original_playing_field_offset][k]=wavebuf->line[j][(k+ofs+16)%288];
 		}
 	}
 }
@@ -3304,7 +3294,7 @@ void updatescr(bool allowwavy)
 	
 	if(wavy && Playing && allowwavy)
 	{
-		draw_wavy(framebuf, wavybuf, wavy,false);
+		draw_wavy(framebuf, wavybuf, wavy);
 	}
 	
 	if(clearwavy)
@@ -5093,8 +5083,6 @@ int32_t onEpilepsy()
 	return D_O_K;
 }
 
-bool rc = false;
-
 int32_t onHeartC()
 {
 	if (auto num = call_get_num("Heart Containers", game->get_maxlife()/game->get_hp_per_heart(), 65535/game->get_hp_per_heart(), 1))
@@ -5994,15 +5982,11 @@ void System()
 	{
 		music_resume();
 		resume_all_sfx();
-		
-		if(rc)
-			ringcolor(false);
 	}
 	exit_sys_pal();
 	
 	eat_buttons();
 	
-	rc=false;
 	clear_keybuf();
 
 	zc_init_apply_cheat_delta();
