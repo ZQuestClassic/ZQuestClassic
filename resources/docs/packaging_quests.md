@@ -54,7 +54,7 @@ Only PNG is supported, and it must be 32bpp ARGB.
 
 Supported in: 3.0
 
-If a PNG is present at `assets/logo.png`, it will be used on the save select screen.
+If a PNG is present at `assets/logo.png`, it will be used on the title screen and the save select screen.
 
 ## Title Background
 
@@ -72,4 +72,4 @@ The title screen does not show when using `-standalone`.
 
 Supported in: 3.0
 
-If a MP3 is present at `assets/title_music.mp3`, it will be used on the save select screen.
+If a MP3 is present at `assets/title_music.mp3`, it will be used on the title screen.
