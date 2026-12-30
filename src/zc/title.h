@@ -22,5 +22,5 @@ bool prompt_for_quest_path(std::string current_qstpath);
 save_t* get_unset_save_slot();
 void titlescreen(int32_t lsave);
 void game_over(int32_t type);
-void save_game(bool savepoint);
+void save_game();
 bool save_game(bool savepoint, int32_t type);

@@ -1333,7 +1333,7 @@ std::optional<int32_t> game_run_command(word command)
 			}
 			if(scriptCanSave)
 			{
-				save_game(false);
+				save_game();
 				scriptCanSave=false;
 			}
 			break;

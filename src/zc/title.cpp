@@ -2354,17 +2354,10 @@ void game_over(int32_t type)
 	}
 }
 
-void save_game(bool savepoint)
+void save_game()
 {
 	//run save scripts
 	FFCore.runOnSaveEngine();
-	if(savepoint)
-	{
-		game->set_continue_scrn(Hero.current_screen >= 0x80 ? home_screen : Hero.current_screen);
-		game->set_continue_dmap(cur_dmap);
-		lastentrance_dmap = cur_dmap;
-		lastentrance = game->get_continue_scrn();
-	}
 	
 	game->save_objects(ZScriptVersion::gc_arrays());
 	

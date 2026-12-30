@@ -108,7 +108,7 @@ optional<byte> SaveMenu::run(optional<byte> cursor, bool continue_point) const
 				else
 				{
 					// Otherwise just save it here.
-					save_game(false);
+					save_game();
 				}
 			}
 		}

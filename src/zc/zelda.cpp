@@ -4738,16 +4738,16 @@ reload_for_replay_file:
 				
 				if(Quit==qSAVE)
 				{
-					save_game(false);
+					save_game();
 				}
 				else if(Quit==qSAVECONT)
 				{
-					save_game(false);
+					save_game();
 					Quit = qCONT;
 				}
 				else if (pending_save_from_save_menu)
 				{
-					save_game(false);
+					save_game();
 				}
 				pending_save_from_save_menu = false;
 				
