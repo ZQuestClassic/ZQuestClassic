@@ -292,6 +292,17 @@ def load_measured_fps() -> tuple[dict[str, int], int]:
     return fps_by_name, statistics.median_high(fps_by_name.values())
 
 
+# The speed each quest's uploaded replays ran at in CI, by quest hash, and the
+# median of them. scripts/replay_uploads.py splits its shards by this. It is by
+# quest because uploaded replays come and go, and those of a quest run at about
+# the same speed. From the same snapshot as the above.
+@functools.cache
+def load_measured_quest_fps() -> tuple[dict[str, int], int]:
+    data = json.loads(measured_fps_path.read_text('utf-8'))
+    fps_by_quest = data['uploads_fps_by_quest']
+    return fps_by_quest, statistics.median_high(fps_by_quest.values())
+
+
 # Shards are balanced by this, and --max_duration turns into a frame count by
 # it. A replay that was never measured (a new one, or one from outside the test
 # suite) gets the median of those that were.

@@ -159,7 +159,7 @@ os.sys.path.append(str((root_dir / 'tests').absolute()))
 import replay_helpers
 import replay_uploads_coverage
 
-from replays import ReplayTestResults
+from replays import ReplayTestResults, load_measured_quest_fps
 
 channel = 'main'
 updated_suffx = f'-updated-{channel}.zplay'
@@ -263,7 +263,7 @@ parser.add_argument(
 )
 parser.add_argument(
     '--shard',
-    help='Run only this part of the replays, ex: 2/4. Shards hold whole quests, and are balanced by frame count (by file size when not --only_known_good)',
+    help='Run only this part of the replays, ex: 2/4. Shards hold whole quests, and are balanced by how long they should take (by file size when not --only_known_good)',
 )
 parser.add_argument(
     '--extra_args',
@@ -958,7 +958,9 @@ def run_replays():
         # Shard first, so each shard downloads only what it runs.
         if args.shard:
             costs = {
-                key: assert_frames.get(key, known_good[key]['frames'])
+                key: estimate_seconds(
+                    key, assert_frames.get(key, known_good[key]['frames'])
+                )
                 for key in wanted_keys
             }
             wanted_keys = get_shard(wanted_keys, costs, args.shard)
@@ -1260,6 +1262,15 @@ def prepare_known_good_replays(wanted_keys: list[str]) -> list[str]:
     return keys
 
 
+# How long CI takes to run this many frames of a known good replay, going by how
+# fast its quest ran there before (tests/replay_fps.json). Quests differ too much
+# to go by frames alone: some run at 5000 fps, others at under 1000. A quest that
+# was never measured gets the median.
+def estimate_seconds(key: str, frames: int) -> float:
+    fps_by_quest, default = load_measured_quest_fps()
+    return frames / fps_by_quest.get(key.split('/')[0], default)
+
+
 # Splits the replays into `count` shards that take about as long as each
 # other, going by each replay's cost, and returns the one at `index`
 # (1-based). Same greedy packing as
@@ -1267,10 +1278,8 @@ def prepare_known_good_replays(wanted_keys: list[str]) -> list[str]:
 # but of whole quests: a quest's replays stay together, so that only one shard
 # has to download its qst.
 #
-# The cost of a known good replay is its frame count. Quests differ a lot in
-# how fast a frame runs, but balancing by measured time came out no better:
-# the slowest shard is the one holding the longest replay either way.
-def get_shard(keys: list[str], costs: dict[str, int], shard: str) -> list[str]:
+# The cost of a known good replay is how long it should take (estimate_seconds).
+def get_shard(keys: list[str], costs: dict[str, float], shard: str) -> list[str]:
     index, count = (int(s) for s in shard.split('/'))
     if index > count or index <= 0 or count <= 0:
         raise ValueError('invalid --shard')

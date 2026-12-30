@@ -410,14 +410,21 @@ jobs:
           ${{ inputs.ref && format('--tested-ref {0}', inputs.ref) || '' }}
 
       # This shard's results and, when the compare step ran, the baseline build's
-      # and a summary of what failed for the report.
+      # and a summary of what failed for the report. A run of this workflow started by
+      # hand also keeps how fast the replays ran when they pass, for
+      # tests/update_replay_fps.py. Not when another workflow calls this one, even if
+      # that was started by hand: their report expects only the shards that failed.
       - name: Archive test results
-        if: failure()
+        if: (github.event_name == 'workflow_dispatch' && !inputs.from-ci-workflow && !inputs.only-replay-uploads) || failure()
         shell: bash
         run: |
           cd .tmp
           dirs=""
-          [[ -d replay_uploads_test_results ]] && dirs="$dirs replay_uploads_test_results"
+          if [[ "${{ job.status }}" == "success" ]] ; then
+            [[ -f replay_uploads_test_results/test_results.json ]] && dirs="replay_uploads_test_results/test_results.json"
+          elif [[ -d replay_uploads_test_results ]] ; then
+            dirs="replay_uploads_test_results"
+          fi
           [[ -d replay_uploads_baseline/test_results ]] && dirs="$dirs replay_uploads_baseline/test_results"
           [[ -d replay_uploads_summary ]] && dirs="$dirs replay_uploads_summary"
           if [[ -n "$dirs" ]] ; then
@@ -427,10 +434,12 @@ jobs:
       # Not named replays-*: the compare report collects those as test suite shards.
       - name: Upload test results
         uses: actions/upload-artifact@v7
-        if: failure()
+        if: (github.event_name == 'workflow_dispatch' && !inputs.from-ci-workflow && !inputs.only-replay-uploads) || failure()
         with:
           name: replay-uploads-${{ inputs.runs-on }}-${{ inputs.arch }}-${{ inputs.compiler }}-${{ matrix.shard_index }}-of-${{ matrix.num_shards }}
           path: ${{ github.workspace }}/.tmp/replay_uploads_test_results.tar
+          # Re-running a failed shard uploads it again.
+          overwrite: true
 
   # Its own job, so the unit tests run alongside the replay shards.
   unit-tests:

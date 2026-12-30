@@ -1,7 +1,9 @@
 # uv run pytest tests/test_replay_harness.py
 
+import json
 import os
 import sys
+import tarfile
 
 from pathlib import Path
 
@@ -557,6 +559,27 @@ def test_measured_fps_file_is_valid():
         assert name.endswith('.zplay'), name
         assert isinstance(fps, int) and fps > 0, name
 
+    fps_by_quest, default = replays_module.load_measured_quest_fps()
+    assert default > 0
+    for quest, fps in fps_by_quest.items():
+        assert update_replay_fps.get_uploaded_quest(f'{quest}/a.zplay') == quest
+        assert isinstance(fps, int) and fps > 0, quest
+
+
+def test_find_test_results_skips_uploads_baseline(tmp_path):
+    with tarfile.open(tmp_path / 'replay_uploads_test_results.tar', 'w') as tar:
+        for folder in (
+            'replay_uploads_test_results',
+            'replay_uploads_baseline/test_results',
+        ):
+            path = tmp_path / 'src' / folder / 'results.json'
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({'from': folder}))
+            tar.add(path, f'{folder}/test_results.json')
+    assert update_replay_fps.find_test_results(tmp_path) == [
+        {'from': 'replay_uploads_test_results'}
+    ]
+
 
 def test_measure_fps():
     def run(name, frame, duration, success=True):
@@ -581,6 +604,29 @@ def test_measure_fps():
         'retried.zplay': 3000,
         'b.zplay': 250,
     }
+
+
+def test_measure_quest_fps():
+    def run(name, frame, duration, success=True):
+        return {'name': name, 'frame': frame, 'duration': duration, 'success': success}
+
+    a, b = 'A' * 32, 'B' * 32
+    test_results = [
+        {
+            'runs': [
+                [
+                    run(f'{a}/1-updated-main.zplay', 6000, 2000),
+                    run(f'{a}/2-updated-main.zplay', 1000, 5000),
+                    run(f'{b}/1-updated-main.zplay', 100, 5000, success=False),
+                    run('suite.zplay', 8000, 2000),
+                ]
+            ]
+        },
+        # Another run of the same replay, on a slower runner.
+        {'runs': [[run(f'{a}/1-updated-main.zplay', 6000, 3000)]]},
+    ]
+    assert update_replay_fps.measure_quest_fps(test_results) == {a: 1300}
+    assert update_replay_fps.measure_fps(test_results) == {'suite.zplay': 4000}
 
 
 # ---------------------------------------------------------------------------

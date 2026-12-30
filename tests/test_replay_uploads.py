@@ -226,6 +226,14 @@ class TestReplayUploads(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replay_uploads.get_shard(keys, costs, shard)
 
+    def test_estimate_seconds(self):
+        with mock.patch.object(
+            replay_uploads, 'load_measured_quest_fps', lambda: ({'A': 500}, 2000)
+        ):
+            self.assertEqual(replay_uploads.estimate_seconds('A/1.zplay', 1000), 2)
+            # Never measured.
+            self.assertEqual(replay_uploads.estimate_seconds('B/1.zplay', 1000), 0.5)
+
     def test_prepare_skips_replays_without_their_quest(self):
         qst_path = self.work_dir / 'database.qst'
         qst_path.write_bytes(b'a quest')
