@@ -41,16 +41,24 @@ folder at the end, which allows you to overwrite whatever you want.
 
 If certain assets are found in ZC's folder, ZC will use them instead of default assets. To provide your own asset for whatever feature, add it to the `My Game_extra` folder as indicated.
 
+Each feature lists the versions of ZC that support it. Other versions ignore the file.
+
 ## Icons
 
-If a PNG is present at `assets/icon.png`, it will be used as the icon for the exe.
+Supported in: 2.55, 3.0
+
+If a PNG is present at `icon.png`, it will be used as the icon for the exe.
 Only PNG is supported, and it must be 32bpp ARGB.
 
 ## Logo
 
+Supported in: 3.0
+
 If a PNG is present at `assets/logo.png`, it will be used on the save select screen.
 
 ## Title Background
+
+Supported in: 3.0
 
 If a PNG is present at `assets/title_background.png`, it will be used as the background of the title screen,
 in place of the default one (and of any holiday one).
@@ -61,5 +69,7 @@ with the same proportions, such as 1024x896.
 The title screen does not show when using `-standalone`.
 
 ## Title Music
+
+Supported in: 3.0
 
 If a MP3 is present at `assets/title_music.mp3`, it will be used on the save select screen.
