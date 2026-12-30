@@ -115,6 +115,13 @@ jobs:
           git commit -am "Add coverage for $GITHUB_SHA"
           git push origin HEAD:data/coverage
 
+      - name: Add data files to the report
+        run: |
+          python scripts/add_coverage_data.py \
+            --json tests/.coverage/coverage.json \
+            --report tests/.coverage/report \
+            --commit "$GITHUB_SHA"
+
       - uses: actions/upload-artifact@v7
         with:
           name: coverage-html-report
