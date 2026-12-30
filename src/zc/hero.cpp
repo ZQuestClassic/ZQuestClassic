@@ -3682,23 +3682,6 @@ void passiveitem_script(int32_t id, bool doRun = false)
 	}
 }
 
-void HeroClass::reposition_sword()
-{
-	weapon *swd = nullptr;
-	for (int32_t i = 0; i < Lwpns.Count(); i++)
-	{
-		swd = (weapon*)Lwpns.spr(i);
-
-		if (swd->id == (attack == wSword ? wSword : wWand))
-		{
-			int32_t itype = (attack == wFire ? itype_candle : attack == wCByrna ? itype_cbyrna : attack == wWand ? itype_wand : attack == wHammer ? itype_hammer : attack == wBugNet ? itype_bugnet : itype_sword);
-			int32_t item_id = (valid_item_id(directWpn) && itemsbuf.get(directWpn).type == itype) ? directWpn : current_item_id(itype);
-			positionSword(swd, item_id);
-			break;
-		}
-	}
-}
-
 // separate case for sword/wand/hammer/slashed weapons only
 // the main weapon checking is in the global function check_collisions()
 bool HeroClass::checkstab()
@@ -25001,7 +24984,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 {
 	if (!scr) scr = hero_scr;
 
-	byte reposition_sword_postwarp = 0;
 	if (index < 0)
 	{
 		return false;
@@ -25188,10 +25170,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 			}
 			
 			reset_hookshot();
-			if(reposition_sword_postwarp)
-			{
-				reposition_sword();
-			}
 			stepforward(diagonalMovement?5:6, false);
 		}
 		else                                                  // item room
@@ -25237,10 +25215,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 			}
 			
 			reset_hookshot();
-			if(reposition_sword_postwarp)
-			{
-				reposition_sword();
-			}
 			lighting(false, true);
 			set_engine_invis(false);
 			stepforward(diagonalMovement?16:18, false);
@@ -25324,10 +25298,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		set_respawn_point();
 		trySideviewLadder();
 		reset_hookshot();
-		if(reposition_sword_postwarp)
-		{
-			reposition_sword();
-		}
 		set_engine_invis(false);
 		stepforward(diagonalMovement?16:18, false);
 		newscr_clk=global_frame;
@@ -25448,10 +25418,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		ffscript_engine(true);
 	
 		reset_hookshot();
-		if(reposition_sword_postwarp)
-		{
-			reposition_sword();
-		}
 
 		if(isdungeon())
 		{
@@ -25531,10 +25497,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		scr = hero_scr;
 
 		reset_hookshot();
-		if(reposition_sword_postwarp)
-		{
-			reposition_sword();
-		}
 		if(!intradmap)
 		{
 			init_dmap();
@@ -25815,10 +25777,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 			// effect drew without the Hero) would be lost when the game loop restarts too.
 			run_pending_offscreen_script_draws();
 		}
-		if(reposition_sword_postwarp)
-		{
-			reposition_sword();
-		}
 		if (updatemusic)
 		{
 			playLevelMusic();
@@ -25977,10 +25935,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 			{
 				openscreen();
 			}
-			if(reposition_sword_postwarp)
-			{
-				reposition_sword();
-			}
 			show_subscreen_life=true;
 			show_subscreen_numbers=true;
 			playLevelMusic();
@@ -25992,10 +25946,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		}
 		else
 		{
-			if(reposition_sword_postwarp)
-			{
-				reposition_sword();
-			}
 			didpit=false;
 			update_subscreens();
 			warp_sound = 0;
@@ -26008,10 +25958,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 		update_subscreens();
 		warp_sound = 0;
 		is_warping = false;
-		if(reposition_sword_postwarp)
-		{
-			reposition_sword();
-		}
 		return false;
 	}
 	
@@ -26177,10 +26123,6 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 						"Insta-Warp");
 						
 	eventlog_mapflags();
-	if(reposition_sword_postwarp)
-	{
-		reposition_sword();
-	}
 	FFCore.clear_combo_scripts();
 	if (!intradmap || get_qr(qr_WARPS_RESTART_DMAPSCRIPT))
 	{
