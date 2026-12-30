@@ -157,15 +157,6 @@ int32_t MakeDoors(int32_t map, int32_t scr)
         }
     }
     
-    for(int32_t j=0; j>6; j++)
-    {
-        if((j!=2)&&(j!=3))
-        {
-            tempdcs.doorcombo_l[dt_bomb][j]=TheMaps[map*MAPSCRS+scr].data[doortranslations_l[dt_bomb][j]];
-            tempdcs.doorcset_l[dt_bomb][j]=TheMaps[map*MAPSCRS+scr].cset[doortranslations_l[dt_bomb][j]];
-        }
-    }
-    
     tempdcs.bombdoorcombo_l[0]=0;
     tempdcs.bombdoorcset_l[0]=tdcmbcset(map,scr,115);
     tempdcs.bombdoorcombo_l[1]=tdcmbdat(map,scr,115);
@@ -182,15 +173,6 @@ int32_t MakeDoors(int32_t map, int32_t scr)
         {
             tempdcs.doorcombo_r[i][j]=tdcmbdat(map,scr,doortranslations_r[i][j]);
             tempdcs.doorcset_r[i][j]=tdcmbcset(map,scr,doortranslations_r[i][j]);
-        }
-    }
-    
-    for(int32_t j=0; j>6; j++)
-    {
-        if((j!=2)&&(j!=3))
-        {
-            tempdcs.doorcombo_r[dt_bomb][j]=TheMaps[map*MAPSCRS+scr].data[doortranslations_r[dt_bomb][j]];
-            tempdcs.doorcset_r[dt_bomb][j]=TheMaps[map*MAPSCRS+scr].cset[doortranslations_r[dt_bomb][j]];
         }
     }
     
