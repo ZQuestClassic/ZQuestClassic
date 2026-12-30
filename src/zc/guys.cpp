@@ -4271,9 +4271,9 @@ void enemy::drawzcboss(BITMAP *dest)
 }
 
 
-// similar to the overblock function--can do up to a 32x32 sprite
+// similar to the overblock function--draws a 32x32 sprite, from a 2x2 block of tiles
 //will this play nicely with scripttile, solely using the modifications in sprite::draw()?
-void enemy::drawblock(BITMAP *dest,int32_t mask)
+void enemy::drawblock(BITMAP *dest)
 {
 	int32_t thold=tile;
 	int32_t t1=tile;
@@ -4281,67 +4281,32 @@ void enemy::drawblock(BITMAP *dest,int32_t mask)
 	int32_t t3=tile+1;
 	int32_t t4=tile+21;
 	
-	switch(mask)
+	if(flip&1)
 	{
-	case 1:
-		enemy::drawzcboss(dest);
-		break;
-		
-	case 3:
-		if(flip&2)
-			zc_swap(t1,t2);
-			
-		tile=t1;
-		enemy::drawzcboss(dest);
-		tile=t2;
-		yofs+=16;
-		enemy::drawzcboss(dest);
-		yofs-=16;
-		break;
-		
-	case 5:
-		t2=tile+1;
-		
-		if(flip&1)
-			zc_swap(t1,t2);
-			
-		tile=t1;
-		enemy::drawzcboss(dest);
-		tile=t2;
-		xofs+=16;
-		enemy::drawzcboss(dest);
-		xofs-=16;
-		break;
-		
-	case 15:
-		if(flip&1)
-		{
-			zc_swap(t1,t3);
-			zc_swap(t2,t4);
-		}
-		
-		if(flip&2)
-		{
-			zc_swap(t1,t2);
-			zc_swap(t3,t4);
-		}
-		
-		tile=t1;
-		enemy::drawzcboss(dest);
-		tile=t2;
-		yofs+=16;
-		enemy::drawzcboss(dest);
-		yofs-=16;
-		tile=t3;
-		xofs+=16;
-		enemy::drawzcboss(dest);
-		tile=t4;
-		yofs+=16;
-		enemy::drawzcboss(dest);
-		xofs-=16;
-		yofs-=16;
-		break;
+		zc_swap(t1,t3);
+		zc_swap(t2,t4);
 	}
+	
+	if(flip&2)
+	{
+		zc_swap(t1,t2);
+		zc_swap(t3,t4);
+	}
+	
+	tile=t1;
+	enemy::drawzcboss(dest);
+	tile=t2;
+	yofs+=16;
+	enemy::drawzcboss(dest);
+	yofs-=16;
+	tile=t3;
+	xofs+=16;
+	enemy::drawzcboss(dest);
+	tile=t4;
+	yofs+=16;
+	enemy::drawzcboss(dest);
+	xofs-=16;
+	yofs-=16;
 	
 	tile=thold;
 }
@@ -9854,7 +9819,7 @@ void eBoulder::draw(BITMAP *dest)
 		dir=tempdir;
 		xofs-=8;
 		yofs-=8;
-		drawblock(dest,15);
+		drawblock(dest);
 		xofs+=8;
 		yofs+=8;
 		//    enemy::draw(dest);
@@ -12393,7 +12358,7 @@ void eAquamentus::draw(BITMAP *dest)
 		}
 		else
 		{
-			drawblock(dest,15);
+			drawblock(dest);
 		}
 	}
 	else
@@ -12830,7 +12795,7 @@ void eBigDig::draw(BITMAP *dest)
 		update_enemy_frame();
 		xofs-=8;
 		yofs-=8;
-		drawblock(dest,15);
+		drawblock(dest);
 		xofs+=8;
 		yofs+=8;
 		return;
@@ -12901,7 +12866,7 @@ void eBigDig::draw(BITMAP *dest)
 	
 	xofs-=8;
 	yofs-=8;
-	drawblock(dest,15);
+	drawblock(dest);
 	xofs+=8;
 	yofs+=8;
 }
@@ -13139,12 +13104,12 @@ void eGanon::draw(BITMAP *dest)
 			{
 				int odraw = drawstyle;
 				drawstyle = 2;
-				drawblock(dest,15);
+				drawblock(dest);
 				drawstyle = odraw;
 			}
 			else
 			{
-				drawblock(dest,15);
+				drawblock(dest);
 			}
 			break;
 		
@@ -13155,12 +13120,12 @@ void eGanon::draw(BITMAP *dest)
 			{
 				int odraw = drawstyle;
 				drawstyle = 2;
-				drawblock(dest,15);
+				drawblock(dest);
 				drawstyle = odraw;
 			}
 			else
 			{
-				drawblock(dest,15);
+				drawblock(dest);
 			}
 			break;
 		}
@@ -13177,7 +13142,7 @@ void eGanon::draw(BITMAP *dest)
 		[[fallthrough]];
 	case 1:
 	case 3:
-		drawblock(dest,15);
+		drawblock(dest);
 		break;
 		
 	case 4:
@@ -14275,7 +14240,7 @@ void eManhandla::draw(BITMAP *dest)
 			tile+=(f2*2);
 			xofs-=8;
 			yofs-=8;
-			drawblock(dest,15);
+			drawblock(dest);
 			xofs+=8;
 			yofs+=8;
 		}
@@ -14638,7 +14603,7 @@ void eGleeok::draw(BITMAP *dest)
 		}
 	}
 	
-	enemy::drawblock(dest,15);
+	enemy::drawblock(dest);
 }
 
 void eGleeok::draw2(BITMAP *dest)
@@ -16196,7 +16161,7 @@ void ePatraBS::draw(BITMAP *dest)
 		tile+=(2*(clk&3));
 		xofs-=8;
 		yofs-=8;
-		drawblock(dest,15);
+		drawblock(dest);
 		xofs+=8;
 		yofs+=8;
 	}

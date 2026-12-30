@@ -298,8 +298,8 @@ protected:
 	
 	bool dont_draw() const;
 	virtual void drawzcboss(BITMAP *dest);
-	// similar to the overblock function--can do up to a 32x32 sprite
-	void drawblock(BITMAP *dest,int32_t mask);
+	// similar to the overblock function--draws a 32x32 sprite, from a 2x2 block of tiles
+	void drawblock(BITMAP *dest);
 	void masked_draw(BITMAP *dest,int32_t mx,int32_t my,int32_t mw,int32_t mh);
 	virtual void init_size_flags();
 	
