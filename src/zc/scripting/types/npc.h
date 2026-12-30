@@ -15,7 +15,6 @@ public:
 	
 	static int32_t getNPCIndex(const int32_t eid);
 	
-	static int32_t getNPCDMisc(const byte a);
 	
 	static bool hasHero();
 	

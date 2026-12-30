@@ -21693,7 +21693,6 @@ void FFScript::init([[maybe_unused]] bool for_continue)
 	{
 		FF_UserMidis[q] = 0;
 	}
-	subscreen_scroll_speed = 0; //make a define for a default and read quest override! -Z
 	kb_typing_mode = false;
 	initIncludePaths();
 }
@@ -21750,11 +21749,6 @@ void FFScript::initIncludePaths()
 		safe_al_trace(includePaths.at(q).c_str());
 		al_trace("\n");
 	}
-}
-
-int32_t FFScript::getQRBit(int32_t rule)
-{
-	return ( get_qr(rule) ? 1 : 0 );
 }
 
 int32_t FFScript::getTime(int32_t type)

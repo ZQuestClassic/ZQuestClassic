@@ -73,7 +73,6 @@ inline script_object_base* get_script_object_fast(uint32_t id)
 		return obj;
 	return get_script_object(id);
 }
-const std::map<uint32_t, std::unique_ptr<script_object_base>>& get_script_objects();
 void own_script_object(script_object_base* object, ScriptType type, int i);
 void own_script_object(script_object_base* object, sprite* sprite);
 void free_script_object(uint32_t id);

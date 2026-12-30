@@ -504,11 +504,6 @@ script_object_base* get_script_object_checked(uint32_t id)
 	return object;
 }
 
-const std::map<uint32_t, std::unique_ptr<script_object_base>>& get_script_objects()
-{
-	return script_objects;
-}
-
 // Runs the object's ZScript destructor, at most once ever. The object is kept
 // alive (and guarded against re-entrant deletion) while it runs.
 static bool run_destructor(script_object_base* object)

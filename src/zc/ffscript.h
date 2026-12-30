@@ -457,7 +457,6 @@ int32_t ScrollingData[SZ_SCROLLDATA];
 std::vector<int32_t> eventData;
 ZCSubscreen* queued_subscreen;
 
-int32_t getQRBit(int32_t rule);
 void setHeroAction(int32_t a);
 int32_t getHeroAction();
 int32_t getTime(int32_t type); //get system RTC Information.
@@ -467,7 +466,6 @@ void do_graphics_getpixel();
 void set_mapscreenflag_state(mapscr *m, int32_t flagid, bool state);
 int32_t get_mapscreenflag_state(mapscr *m, int32_t flagid);
 
-void clearRunningItemScripts();
 bool itemScriptEngine();
 void npcScriptEngineOnWaitdraw();
 bool itemScriptEngineOnWaitdraw();
@@ -502,9 +500,7 @@ void do_arraycpy(const bool a, const bool b);
 void AlloffLimited(int32_t flagset);
 void do_xlen(const bool v);
 double ln(double temp);
-double Log2( double n );
 int32_t numDigits(int32_t number);
-int32_t Log10(double temp);
 double LogToBase(double x, double base);
 void do_xtoi(const bool v);
 void do_ilen(const bool v);
@@ -512,7 +508,6 @@ void do_atoi(const bool v);
 void do_atol(const bool v);
 bool isNumber(char chr);
 int32_t ilen(char *p);
-int32_t atox(char *ip_str);
 void do_LowerToUpper(const bool v);
 void do_UpperToLower(const bool v);
 void do_ConvertCase(const bool v);
@@ -542,8 +537,6 @@ int32_t getHeroOFlip(int32_t index1, int32_t index2);
 
 int32_t IsBlankTile(int32_t i);
 int32_t Is8BitTile(int32_t i);
-
-defWpnSprite getDefWeaponSprite(int32_t wpnid);
 
 int32_t Distance(double x1, double y1, double x2, double y2);
 int32_t Distance(double x1, double y1, double x2, double y2, int32_t scale);
@@ -724,13 +717,9 @@ int32_t enemy_removal_point[6];
 byte nostepforward;
 byte temp_no_stepforward; 
 
-byte subscreen_scroll_speed;
-
 bool log_stack_trace_zasm_frames;
 bool log_stack_trace_on_trace;
 
-void setSubscreenScrollSpeed(byte n);
-int32_t getSubscreenScrollSpeed();
 void do_fx_zap(const bool v);
 void do_fx_wavy(const bool v);
 void do_greyscale(const bool v);
@@ -752,7 +741,6 @@ void reset_script_engine_data(ScriptType type, int index = 0);
 void clear_script_engine_data(ScriptType type, int index = 0);
 void clear_script_state(ScriptType type, int index);
 void clear_script_engine_data_of_type(ScriptType type);
-refInfo& ref(ScriptType type, int index);
 void clear_ref(ScriptType type, int index);
 byte& doscript(ScriptType type, int index = 0);
 bool& waitdraw(ScriptType type, int index = 0);
@@ -771,7 +759,6 @@ int32_t GetDefaultWeaponSFX(int32_t wpn_id);
 
 int32_t GetQuestVersion();
 int32_t GetQuestBuild();
-int32_t GetQuestSectionVersion(int32_t section);
 
 void do_loadnpc_by_script_uid(const bool v);
 void do_loaditem_by_script_uid(const bool v);
@@ -795,7 +782,6 @@ static void do_openscreenshape();
 static void do_closescreenshape();
 static void do_wavyin();
 static void do_wavyout();
-static void do_triggersecret(const bool v);
 
 	//Change Save/Continue and Retry screen settings:
 	static void FFSetSaveScreenSetting();
@@ -817,13 +803,11 @@ static void do_triggersecret(const bool v);
 	static void do_setMusic_volume(int32_t m);
 	static void do_setDIGI_volume(int32_t m);
 	static void do_setSFX_volume(int32_t m);
-	static void do_setSFX_pan(int32_t m);
 	
 	static int32_t do_getMIDI_volume();
 	static int32_t do_getMusic_volume();
 	static int32_t do_getDIGI_volume();
 	static int32_t do_getSFX_volume();
-	static int32_t do_getSFX_pan();
 	
 	static void do_loadmessagedata(const bool v);
 	static void do_createmessagedata();
@@ -1086,7 +1070,6 @@ struct JitScriptRef
 std::optional<JitScriptRef> script_ref_for_register_jit(int reg);
 
 int32_t get_combopos_ref(const rpos_handle_t& rpos_handle);
-int32_t get_combopos_ref(rpos_t rpos, int32_t layer);
 rpos_t combopos_ref_to_rpos(int32_t combopos_ref);
 int32_t combopos_ref_to_layer(int32_t combopos_ref);
 
@@ -1175,7 +1158,6 @@ int32_t get_total_mi();
 int get_mouse_state(int index);
 
 bool pc_overflow(dword pc, bool print_err = true);
-bool check_stack(uint32_t sp);
 
 // To run the -debug-print-register-deps command, which prints the generated tables in
 // components/zasm/table.cpp, define DEBUG_REGISTER_DEPS for every file - not just here, since

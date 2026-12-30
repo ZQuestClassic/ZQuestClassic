@@ -10762,12 +10762,6 @@ void bmp_do_drawtriangle3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, 
 }
 
 
-bool is_layer_transparent(const mapscr& m, int32_t layer)
-{
-	layer = vbound(layer, 0, 5);
-	return m.layeropacity[layer] == 128;
-}
-
 mapscr *getmapscreen(int32_t map_index, int32_t screen, int32_t layer)   //returns NULL for invalid or non-existent layer
 {
 	mapscr *base_scr;

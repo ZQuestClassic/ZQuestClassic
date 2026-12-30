@@ -82,11 +82,6 @@ const CommandMetadata& zasm_get_command_meta(int command)
 	return command_meta_cache[command];
 }
 
-const std::vector<uint8_t>& zasm_get_register_dependency_mask_cache()
-{
-	return register_dependency_mask_cache;
-}
-
 bool StructuredZasm::is_modern_function_calling() const
 {
 	// UNKNOWN is included b/c scripts like "global init" don't typically have any function calls,

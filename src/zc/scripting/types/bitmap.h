@@ -73,7 +73,6 @@ struct script_bitmaps
 	user_bitmap& get(int32_t id);
 };
 
-user_bitmap* checkBitmap(int32_t ref);
 // The most a script-created bitmap can be in either direction. Keeps the byte count within an
 // int, which create_bitmap_ex needs.
 #define MAX_SCRIPT_BITMAP_SIZE 32767

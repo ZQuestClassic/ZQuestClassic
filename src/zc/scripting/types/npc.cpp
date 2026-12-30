@@ -45,47 +45,6 @@ int32_t GuyH::getNPCIndex(const int32_t eid)
 	return -1;
 }
 
-int32_t GuyH::getNPCDMisc(const byte a)
-{
-	switch(a)
-	{
-		case 0: return tempenemy->dmisc1;
-		case 1: return tempenemy->dmisc2;
-		case 2: return tempenemy->dmisc3;
-		case 3: return tempenemy->dmisc4;
-		case 4: return tempenemy->dmisc5;
-		case 5: return tempenemy->dmisc6;
-		case 6: return tempenemy->dmisc7;
-		case 7: return tempenemy->dmisc8;
-		case 8: return tempenemy->dmisc9;
-		case 9: return tempenemy->dmisc10;
-		case 10: return tempenemy->dmisc11;
-		case 11: return tempenemy->dmisc12;
-		case 12: return tempenemy->dmisc13;
-		case 13: return tempenemy->dmisc14;
-		case 14: return tempenemy->dmisc15;
-		case 15: return tempenemy->dmisc16;
-		case 16: return tempenemy->dmisc17;
-		case 17: return tempenemy->dmisc18;
-		case 18: return tempenemy->dmisc19;
-		case 19: return tempenemy->dmisc20;
-		case 20: return tempenemy->dmisc21;
-		case 21: return tempenemy->dmisc22;
-		case 22: return tempenemy->dmisc23;
-		case 23: return tempenemy->dmisc24;
-		case 24: return tempenemy->dmisc25;
-		case 25: return tempenemy->dmisc26;
-		case 26: return tempenemy->dmisc27;
-		case 27: return tempenemy->dmisc28;
-		case 28: return tempenemy->dmisc29;
-		case 29: return tempenemy->dmisc30;
-		case 30: return tempenemy->dmisc31;
-		case 31: return tempenemy->dmisc32;
-	}
-	
-	return 0;
-}
-
 bool GuyH::hasHero()
 {
 	if(tempenemy->type == eeWALLM)

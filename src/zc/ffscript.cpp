@@ -446,12 +446,6 @@ FONT *get_zc_font(int index);
 int32_t earlyretval = -1;
 static std::vector<word> combo_id_cache;
 
-int32_t CScriptDrawingCommands::GetCount()
-{
-	al_trace("current number of draws is: %d\n", count);
-	return count;
-}
-
 static ffcdata* get_ffc(ffc_id_t ffc_id)
 {
 	return &get_scr_for_region_index_offset(ffc_id / MAXFFCS)->getFFC(ffc_id % MAXFFCS);
@@ -558,61 +552,6 @@ int32_t FFScript::ilen(char *p)
 		ret++;
 	for(; FFCore.isNumber(p[pos + ret]); ++ret);
 	return ret;
-}
-
-int32_t FFScript::atox(char *ip_str)
-{
-	char tmp[2]={'2','\0'};
-	int32_t op_val=0, i=0, ip_len = strlen(ip_str);
-
-	if(strncmp(ip_str, "0x", 2) == 0)
-	{
-		ip_str +=2;
-		ip_len -=2;
-	}
-
-	for(i=0;i<ip_len;i++)
-	{
-		op_val *= 0x10;
-		switch(ip_str[i])
-		{
-			case 'a':
-			op_val += 0xa;
-			break;
-			case 'b':
-			op_val += 0xb;
-			break;
-			case 'c':
-			op_val += 0xc;
-			break;
-			case 'd':
-			op_val += 0xd;
-			break;
-			case 'e':
-			op_val += 0xe;
-			break;
-			case 'f':
-			op_val += 0xf;
-			break;
-			case '0':
-			case '1':
-			case '2':
-			case '3':
-			case '4':
-			case '5':
-			case '6':
-			case '7':
-			case '8':
-			case '9':
-			tmp[0] = ip_str[i];
-			op_val += atoi(tmp);
-			break;
-			default :
-			op_val += 0x0;
-			break;
-		}
-	}
-	return op_val;
 }
 
 char runningItemScripts[256] = {0};
@@ -1134,11 +1073,6 @@ void FFScript::clear_script_engine_data_of_type(ScriptType type)
 	deallocateAllScriptOwnedOfType(type);
 	expire_internal_script_arrays(type);
 	std::erase_if(scriptEngineDatas, [&](auto& kv) { return kv.first.first == type; });
-}
-
-refInfo& FFScript::ref(ScriptType type, int index)
-{
-	return get_script_engine_data(type, index).ref;
 }
 
 void FFScript::clear_ref(ScriptType type, int index)
@@ -2941,18 +2875,6 @@ static void do_get_script_index_by_name(const std::map<std::string, int>& name_t
 ///----------------------------------------------------------------------------------------------------//
 //                                       ASM Functions                                                 //
 ///----------------------------------------------------------------------------------------------------//
-
-bool check_stack(uint32_t sp)
-{
-	if (sp >= MAX_STACK_SIZE)
-	{
-		log_stack_overflow_error();
-		ri->overflow = true;
-		return false;
-	}
-
-	return true;
-}
 
 void retstack_push(int32_t val)
 {
@@ -7759,33 +7681,6 @@ void FFScript::do_adjustsfxvolume(const bool v)
 }
 	
 
-void stop_sfx(const bool v)
-{
-	int32_t ID = SH::get_arg(sarg1, v) / 10000;
-	int32_t sfx = (int32_t)ID;
-	if(BC::checkSFXID(ID) != SH::_NoError)
-		return;
-	stop_sfx(sfx);
-}
-
-void pause_sfx(const bool v)
-{
-	int32_t ID = SH::get_arg(sarg1, v) / 10000;
-	int32_t sfx = (int32_t)ID;
-	if(BC::checkSFXID(ID) != SH::_NoError)
-		return;
-	pause_sfx(sfx);
-}
-
-void resume_sfx(const bool v)
-{
-	int32_t ID = SH::get_arg(sarg1, v) / 10000;
-	int32_t sfx = (int32_t)ID;
-	if(BC::checkSFXID(ID) != SH::_NoError)
-		return;
-	resume_sfx(sfx);
-}
-
 
 
 bool FFScript::can_change_music_within_region()
@@ -10557,10 +10452,6 @@ int32_t FFScript::GetQuestBuild()
 {
 	return QHeader.build;
 }
-int32_t FFScript::GetQuestSectionVersion([[maybe_unused]] int32_t section)
-{
-	return QHeader.zelda_version;
-}
 
 int32_t FFScript::GetDefaultWeaponSprite(int32_t wpn_id)
 {
@@ -10821,48 +10712,6 @@ void FFScript::do_wavyin() { run_script_screen_effect(wavyin); }
 void FFScript::do_wavyout() { run_script_screen_effect([]{ wavyout(false); }); }
 
 
-void FFScript::do_triggersecret(const bool v)
-{
-	int32_t ID = vbound((SH::get_arg(sarg1, v) / 10000), 0, 255);
-	mapscr *s = hero_scr;
-	//Convert a flag type to a secret type.
-	int32_t ft = combo_trigger_flag_to_secret_combo_index(ID);
-	if (ft != -1)
-	{		
-		for(int32_t iter=0; iter<2; ++iter)
-		{
-			for ( int32_t q = 0; q < 176; q++ ) 
-			{		
-				//Placed flags
-				if ( iter == 1 )
-				{
-					if ( s->sflag[q] == ID ) {
-						auto rpos_handle = get_rpos_handle_for_screen(s->screen, 0, q);
-						screen_combo_modify_preroutine(rpos_handle);
-						s->data[q] = s->secretcombo[ft];
-						s->cset[q] = s->secretcset[ft];
-						s->sflag[q] = s->secretflag[ft];
-						screen_combo_modify_postroutine(rpos_handle);
-					}
-				}
-				//Inherent flags
-				else
-				{
-					if ( combobuf[s->data[q]].flag == ID ) {
-						auto rpos_handle = get_rpos_handle_for_screen(s->screen, 0, q);
-						screen_combo_modify_preroutine(rpos_handle);
-						s->data[q] = s->secretcombo[ft];
-						s->cset[q] = s->secretcset[ft];
-						screen_combo_modify_postroutine(rpos_handle);
-					}
-					
-				}
-			}
-		}
-	}
-	
-}
-
 void FFScript::do_setMIDI_volume(int32_t m)
 {
 	master_volume(-1,(vbound(m,0,255)));
@@ -10879,10 +10728,6 @@ void FFScript::do_setSFX_volume(int32_t m)
 {
 	sfx_volume = m;
 }
-void FFScript::do_setSFX_pan(int32_t m)
-{
-	pan_style = vbound(m,0,3);
-}
 int32_t FFScript::do_getMIDI_volume()
 {
 	return ((int32_t)midi_volume);
@@ -10898,10 +10743,6 @@ int32_t FFScript::do_getDIGI_volume()
 int32_t FFScript::do_getSFX_volume()
 {
 	return ((int32_t)sfx_volume);
-}
-int32_t FFScript::do_getSFX_pan()
-{
-	return ((int32_t)pan_style);
 }
 
 
@@ -10945,11 +10786,6 @@ bool FFScript::GetItemMessagePlayed(int32_t itm)
 {
 	if (invalid_item_id(itm)) return false;
 	return game->item_messages_played.get(itm);
-}
-
-int32_t FFScript::getQRBit(int32_t rule)
-{
-	return ( get_qr(rule) ? 1 : 0 );
 }
 
 void FFScript::setHeroAction(int32_t a)
@@ -11025,9 +10861,7 @@ void FFScript::init(bool for_continue)
 	{
 		FF_UserMidis[q] = 0;
 	}
-	subscreen_scroll_speed = 0; //make a define for a default and read quest override! -Z
 	kb_typing_mode = false;
-	//clearRunningItemScripts();
 	ScrollingScreensAll.clear();
 	memset(ScrollingData, 0, sizeof(int32_t) * SZ_SCROLLDATA);
 	ScrollingData[SCROLLDATA_DIR] = -1;
@@ -11058,16 +10892,6 @@ void FFScript::SetFFEngineFlag(int32_t flag, bool state)
 {
 	if ( state ) { coreflags |= flag; }
 	else coreflags &= ~flag;
-}
-
-void FFScript::setSubscreenScrollSpeed(byte n)
-{
-	subscreen_scroll_speed = n;
-}
-
-int32_t FFScript::getSubscreenScrollSpeed()
-{
-	return (int32_t)subscreen_scroll_speed;
 }
 
 void FFScript::do_greyscale([[maybe_unused]] const bool v)
@@ -11251,11 +11075,6 @@ void FFScript::do_warp_ex_array()
 ///////////////////////////////
 //* SCRIPT ENGINE FUNCTIONS *//
 ////////////////////////////////////////////////////////////////////////////
-
-void FFScript::clearRunningItemScripts()
-{
-	//for ( byte q = 0; q < 256; q++ ) runningItemScripts[q] = 0;
-}
 
 
 void FFScript::warpScriptCheck()
@@ -12256,13 +12075,6 @@ void FFScript::do_xtoi2()
 	set_register(sarg1, (util::zc_xtoi(strA.c_str()) * 10000));
 }
 
-// Calculates log2 of number.  
-double FFScript::Log2( double n )  
-{  
-    // log(n)/log(2) is log2.
-    return zc::math::Ln( (double)n ) / zc::math::Ln( (double)2 );
-}
-
 //xtoa, convert hex number to hex ascii
 void FFScript::do_xtoa()
 {
@@ -12546,16 +12358,6 @@ void FFScript::do_strnicmp()
 /////////////////////
 /// MATHS HELPERS ///
 /////////////////////
-
-//Returns the log of val to the base 10. Any value <= 0 will return 0.
-int32_t FFScript::Log10(double temp)
-{
-	int32_t ret = 0;
-	if(temp > 0)
-		ret = int32_t(zc::math::Log10(temp) * 10000.0);
-	else ret = 0;
-	return ret;
-}
 
 //Returns the number of digits in a given integer. 
 int32_t FFScript::numDigits(int32_t number)
@@ -13628,88 +13430,6 @@ int32_t FFScript::getHeroOTile(int32_t index1, int32_t index2)
 	}
 }
 
-defWpnSprite FFScript::getDefWeaponSprite(int32_t wpnid)
-{
-	switch(wpnid)
-	{
-		case wNone: return ws_0;
-		case wSword: return ws_0;
-		case wBeam: return wsBeam;
-		case wBrang : return wsBrang;
-		case wBomb: return wsBomb;
-		case wSBomb: return wsSBomb;
-		case wLitBomb: return wsBombblast;
-		case wLitSBomb: return wsBombblast;
-		case wArrow: return wsArrow;
-		case wRefArrow: return wsArrow;
-		case wFire: return wsFire;
-		case wRefFire: return wsFire;
-		case wRefFire2: return wsFire;
-		case wWhistle: return wsUnused45;
-		case wBait: return wsBait;
-		case wWand: return wsWandHandle;
-		case wMagic: return wsMagic;
-		case wCatching: return wsUnused45;
-		case wWind: return wsWind;
-		case wRefMagic: return wsRefMagic;
-		case wRefFireball: return wsRefFireball;
-		case wRefRock: return wsRock;
-		case wHammer: return wsHammer;
-		case wHookshot: return wsHookshotHead;
-		case wHSHandle: return wsHookshotHandle;
-		case wHSChain: return wsHookshotChainH;
-		case wSSparkle: return wsSilverSparkle;
-		case wFSparkle: return wsGoldSparkle;
-		case wSmack: return wsHammerSmack;
-		case wPhantom: return wsUnused45;
-		case wCByrna: return wsByrnaCane;
-		case wRefBeam: return wsRefBeam;
-		case wStomp: return wsUnused45;
-		case lwMax: return wsUnused45;
-		case wScript1: 
-		case wScript2:
-		case wScript3:
-		case wScript4:
-		case wScript5:
-		case wScript6:
-		case wScript7:
-		case wScript8:
-		case wScript9:
-		case wScript10: return ws_0;
-		case wIce: return wsIce; //new
-		case wFlame: return wsEFire2; //new
-		//not implemented; t/b/a
-		case wSound:
-		case wThrown: 
-		case wPot:
-		case wLit:
-		case wBombos:
-		case wEther:
-		case wQuake:
-		case wSword180:
-		case wSwordLA:  return wsUnused45;
-	
-		case ewFireball: return wsFireball2;
-		case ewArrow: return wsEArrow;
-		case ewBrang: return wsBrang;
-		case ewSword: return wsEBeam;
-		case ewRock: return wsRock;
-		case ewMagic: return wsEMagic;
-		case ewBomb: return wsEBomb;
-		case ewSBomb: return wsESbomb;
-		case ewLitBomb: return wsEBombblast;
-		case ewLitSBomb: return wsESbombblast;
-		case ewFireTrail: return wsEFiretrail;
-		case ewFlame: return wsEFire;
-		case ewWind: return wsEWind;
-		case ewFlame2: return wsEFire2;
-		case ewFlame2Trail: return wsEFiretrail2;
-		case ewIce: return wsIce;
-		case ewFireball2: return wsFireball2;
-		default: return wsUnused45;
-	}
-};
-
 void FFScript::do_loadlweapon_by_script_uid(const bool v)
 {
 	int32_t uid = SH::get_arg(sarg1, v);
@@ -13912,11 +13632,6 @@ int command_to_cmp(int command, int arg)
 int32_t get_combopos_ref(const rpos_handle_t& rpos_handle)
 {
 	return rpos_handle.layer * region_num_rpos + (int)rpos_handle.rpos;
-}
-
-int32_t get_combopos_ref(rpos_t rpos, int32_t layer)
-{
-	return layer * region_num_rpos + (int)rpos;
 }
 
 rpos_t combopos_ref_to_rpos(int32_t combopos_ref)

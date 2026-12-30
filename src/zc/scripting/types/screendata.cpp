@@ -139,12 +139,10 @@ int32_t screendata_get_register(int32_t reg)
 				ri->lwpnref() = Lwpns.spr(Lwpns.Count() - 1)->getUID();
 
 				weapon *w = (weapon*)Lwpns.spr(Lwpns.Count()-1); //last created
-				//w->LOADGFX(FFCore.getDefWeaponSprite(ID)); //What the fuck Zoria, this broke old quests...
 				w->ScriptGenerated = 1;
 				w->isLWeapon = 1;
 				if(ID == wWind) w->specialinfo = 1;
 				//weapon *w = (weapon*)Lwpns.spr(Lwpns.Count()-1); //last created
-				//w->LOADGFX(FFCore.getDefWeaponSprite(ID)); //not needed here because this has access to wpn->prent
 			}
 			else
 			{

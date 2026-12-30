@@ -153,11 +153,6 @@ void jit_set_enabled(bool enabled)
 #endif
 }
 
-bool jit_log_is_enabled()
-{
-	return jit_log_enabled;
-}
-
 // The D-register cache (jit_x64.cpp) keeps D0..D7 in virtual registers within a
 // compiled function instead of loading from / storing to ri->d[] around every
 // use, eliminating a lot of redundant memory traffic in the emitted code.

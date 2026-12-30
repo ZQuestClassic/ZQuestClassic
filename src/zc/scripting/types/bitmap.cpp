@@ -21,11 +21,6 @@ void scripting_log_error_with_context(std::string text);
 
 UserDataContainer<user_bitmap, MAX_USER_BITMAPS> user_bitmaps = {script_object_type::bitmap, "bitmap"};
 
-user_bitmap* checkBitmap(int32_t ref)
-{
-	return user_bitmaps.check(ref);
-}
-
 user_bitmap* checkBitmap(int32_t ref, bool req_valid, bool skipError)
 {
 	switch (ref - 10)

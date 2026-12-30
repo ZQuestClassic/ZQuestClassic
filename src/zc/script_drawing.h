@@ -347,7 +347,6 @@ public:
     
     CScriptDrawingCommands() : count(0), commands() {}
     ~CScriptDrawingCommands() {}
-    int32_t GetCount();
     void Dispose()
     {
         bitmap_pool.Dispose();

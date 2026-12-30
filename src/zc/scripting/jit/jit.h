@@ -29,7 +29,6 @@ ZC_FORMAT_PRINTF(1, 2)
 void jit_error(const char *format, ...);
 bool jit_is_enabled();
 void jit_set_enabled(bool enabled);
-bool jit_log_is_enabled();
 bool jit_is_use_cached_regs_enabled();
 bool jit_should_precompile();
 JittedScriptInstance* jit_create_script_instance(script_data* script, refInfo* ri);
