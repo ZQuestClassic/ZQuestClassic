@@ -78,6 +78,12 @@ def get_uploaded_quest(name: str) -> str | None:
     return match[1] if match else None
 
 
+# Speeds are kept to the nearest 10: they vary by far more than that from one
+# run to the next. Never 0, which nothing could be divided by.
+def round_fps(fps: float) -> int:
+    return max(10, round(fps / 10) * 10)
+
+
 # Every run that says something about how fast its replay is.
 def get_measurable_runs(test_results: list[dict]):
     for test_result in test_results:
@@ -95,9 +101,7 @@ def measure_fps(test_results: list[dict]) -> dict[str, int]:
     for run in get_measurable_runs(test_results):
         if get_uploaded_quest(run['name']):
             continue
-        fps = round(run['frame'] * 1000 / run['duration'])
-        if fps > 0:
-            fps_by_name[run['name']] = fps
+        fps_by_name[run['name']] = round_fps(run['frame'] * 1000 / run['duration'])
     return fps_by_name
 
 
@@ -110,11 +114,10 @@ def measure_quest_fps(test_results: list[dict]) -> dict[str, int]:
         if quest:
             frames, duration = totals.get(quest, (0, 0))
             totals[quest] = (frames + run['frame'], duration + run['duration'])
-    fps_by_quest = {
-        quest: round(frames * 1000 / duration)
+    return {
+        quest: round_fps(frames * 1000 / duration)
         for quest, (frames, duration) in totals.items()
     }
-    return {quest: fps for quest, fps in fps_by_quest.items() if fps > 0}
 
 
 def main():

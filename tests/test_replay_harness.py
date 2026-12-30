@@ -557,13 +557,13 @@ def test_measured_fps_file_is_valid():
     assert default > 0
     for name, fps in fps_by_name.items():
         assert name.endswith('.zplay'), name
-        assert isinstance(fps, int) and fps > 0, name
+        assert isinstance(fps, int) and fps > 0 and fps % 10 == 0, name
 
     fps_by_quest, default = replays_module.load_measured_quest_fps()
     assert default > 0
     for quest, fps in fps_by_quest.items():
         assert update_replay_fps.get_uploaded_quest(f'{quest}/a.zplay') == quest
-        assert isinstance(fps, int) and fps > 0, quest
+        assert isinstance(fps, int) and fps > 0 and fps % 10 == 0, quest
 
 
 def test_find_test_results_skips_uploads_baseline(tmp_path):
@@ -604,6 +604,15 @@ def test_measure_fps():
         'retried.zplay': 3000,
         'b.zplay': 250,
     }
+
+
+def test_round_fps():
+    assert [update_replay_fps.round_fps(fps) for fps in (3, 53, 1459, 3200)] == [
+        10,
+        50,
+        1460,
+        3200,
+    ]
 
 
 def test_measure_quest_fps():
