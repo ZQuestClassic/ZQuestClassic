@@ -83,11 +83,13 @@ The weekly report (`.github/workflows/coverage.yml`) also plays back the known g
 
 Coverage reports are hosted at https://zquestclassic.github.io/ZQuestClassic/coverage and are updated automatically. The totals of every report since 2022 are in `totals.csv` in the [`data/coverage`](https://github.com/ZQuestClassic/ZQuestClassic/tree/data/coverage) branch.
 
-The data behind the latest report is hosted next to it, for programs to use (`scripts/add_coverage_data.py` makes these):
+The data behind the latest report is hosted next to it, for programs to use (`scripts/add_coverage_data.py` makes these, and the chart on the main page):
 
-- [`coverage.json.gz`](https://zquestclassic.github.io/ZQuestClassic/coverage/coverage.json.gz): the hit counts of every line, branch and function, in [gcovr's JSON format](https://gcovr.com/en/7.2/output/json.html)
+- [`coverage.json.gz`](https://zquestclassic.github.io/ZQuestClassic/coverage/coverage.json.gz): the hit counts of every line, branch and function (each instantiation of a template apart), in [gcovr's JSON format](https://gcovr.com/en/8.9/output/json.html)
 - [`lines.json`](https://zquestclassic.github.io/ZQuestClassic/coverage/lines.json): only the hit counts of the lines, as `{file: {line number: count}}`
 - [`commit.json`](https://zquestclassic.github.io/ZQuestClassic/coverage/commit.json): the commit that the line numbers are for. The generated parser files (`y.tab.cpp`, `lex.yy.cpp`) aren't in the repo, so their lines only match the build that was measured
+
+The report is gcovr's, with changes to it in `scripts/customize_coverage_report.py` and `scripts/coverage_report/`. A function counts once in the report, but once for each instantiation of a template in `totals.csv`, as it always has.
 
 ### Which code a replay runs
 

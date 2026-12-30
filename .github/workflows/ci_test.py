@@ -460,6 +460,7 @@ def coverage(ctx: CiContext, args):
     logger.info("Generating coverage report...")
     env = os.environ.copy()
     env['GCOV'] = "llvm-cov-14 gcov"
+    env['COVERAGE_JSON_ONLY'] = '1'
     run_cmd("bash tests/generate_coverage_report.sh", env=env)
 
 

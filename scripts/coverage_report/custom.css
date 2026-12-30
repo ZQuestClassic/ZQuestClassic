@@ -1,0 +1,59 @@
+
+/* From here on: scripts/coverage_report/custom.css */
+
+/* The header shows gcovr's sponsor, Boost. Show our name instead. */
+.sidebar-logo .boost-wordmark, .sidebar-library { display: none; }
+.sidebar-logo::before { content: "ZQuest Classic"; font-size: 18px; font-weight: 600; color: var(--text-primary); }
+.sidebar.collapsed:not(.hover-expand) .sidebar-logo::before { content: "ZC"; }
+
+/* The column repeats what the color of the line says. */
+.source-table .col-tla, .col-toggle[data-col="tla"] { display: none; }
+
+/* A link to the hovered line on GitHub (see custom.js). */
+.source-table .col-lineno { position: relative; }
+.zc-line-link { position: absolute; left: 4px; top: 0; bottom: 0; display: flex; align-items: center; color: var(--text-secondary); }
+.zc-line-link:hover { color: var(--accent-blue); }
+
+.zc-details { margin-bottom: 16px; }
+.zc-details .summary-card-body { align-items: stretch; flex-wrap: wrap; gap: 16px 32px; }
+.zc-history { flex: 3 1 480px; min-width: 0; }
+.zc-links { flex: 1 1 260px; }
+.zc-details p, .zc-details ul { margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+.zc-details ul { padding-left: 18px; }
+.zc-details p:last-child { margin-bottom: 0; }
+.zc-details a { color: var(--accent-blue); }
+
+.zc-chart {
+	--series-1: #338ced;
+	--series-2: #e76624;
+	position: relative;
+	height: 150px;
+	margin-bottom: 8px;
+}
+:root[data-theme="light"] .zc-chart { --series-1: #257de0; --series-2: #f47230; }
+.zc-chart svg { display: block; width: 100%; height: 100%; }
+.zc-chart text { font-size: 12px; fill: var(--text-secondary); }
+.zc-chart .zc-grid { stroke: var(--border-color); stroke-width: 1; }
+.zc-chart .zc-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.zc-chart .zc-crosshair { stroke: var(--text-secondary); stroke-width: 1; visibility: hidden; }
+.zc-tooltip {
+	position: absolute;
+	top: 0;
+	display: none;
+	padding: 8px 10px;
+	font-size: 12px;
+	white-space: nowrap;
+	pointer-events: none;
+	color: var(--text-secondary);
+	background: var(--bg-tertiary);
+	border: 1px solid var(--border-color);
+	border-radius: 6px;
+}
+.zc-tooltip strong { color: var(--text-primary); }
+.zc-key { display: inline-block; width: 12px; height: 2px; margin-right: 6px; vertical-align: middle; }
+
+/* The main page fits everything in the window, and the list of files gets what is left over.
+   Keep some of it visible in a small window, and scroll the page instead. */
+.main-content:not(.source-page) .content-wrapper { overflow-y: auto; }
+.main-content:not(.source-page) .summary-section { flex-shrink: 0; }
+.main-content:not(.source-page) .main-section { flex-shrink: 0; min-height: 420px; }

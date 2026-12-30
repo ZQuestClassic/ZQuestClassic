@@ -90,7 +90,12 @@ jobs:
       - run: cp -r coverage-json/generated-source-files/* src/
 
       - name: Generate coverage report
-        run: bash tests/generate_coverage_report.sh --add-tracefile "coverage-json/**/coverage.json"
+        run: |
+          args=()
+          for path in coverage-json/*/coverage.json; do
+            args+=(--add-tracefile "$path")
+          done
+          bash tests/generate_coverage_report.sh "${args[@]}"
         env:
           GCOV: llvm-cov-14 gcov
 
@@ -115,12 +120,14 @@ jobs:
           git commit -am "Add coverage for $GITHUB_SHA"
           git push origin HEAD:data/coverage
 
-      - name: Add data files to the report
+      - name: Add history and data files to the report
         run: |
           python scripts/add_coverage_data.py \
             --json tests/.coverage/coverage.json \
+            --summary tests/.coverage/summary.json \
             --report tests/.coverage/report \
-            --commit "$GITHUB_SHA"
+            --commit "$GITHUB_SHA" \
+            ${{ github.ref == 'refs/heads/main' && '--history coverage-history/totals.csv' || '' }}
 
       - uses: actions/upload-artifact@v7
         with:

@@ -22,16 +22,18 @@ from pathlib import Path
 gui_folders = ('src/zq/', 'src/gui/', 'src/dialog/', 'src/zc/dialog/', 'src/launcher/')
 
 
-def get_non_gui_line_percent(files: list[dict]) -> float:
+def get_non_gui_lines(files: list[dict]) -> tuple[int, int]:
+    """Returns how many lines are covered, and the total."""
+
     files = [f for f in files if not f['filename'].startswith(gui_folders)]
-    covered = sum(f['line_covered'] for f in files)
-    return round(100 * covered / sum(f['line_total'] for f in files), 2)
+    return sum(f['line_covered'] for f in files), sum(f['line_total'] for f in files)
 
 
 def create_row(summary: dict, commit: str, date: datetime) -> dict:
     def percent(kind: str):
         return round(100 * summary[f'{kind}_covered'] / summary[f'{kind}_total'], 2)
 
+    non_gui_covered, non_gui_total = get_non_gui_lines(summary['files'])
     return {
         'date_utc': date.strftime('%Y-%m-%d %H:%M:%S'),
         'commit': commit,
@@ -45,7 +47,7 @@ def create_row(summary: dict, commit: str, date: datetime) -> dict:
         'line_pct': percent('line'),
         'function_pct': percent('function'),
         'branch_pct': percent('branch'),
-        'non_gui_line_pct': get_non_gui_line_percent(summary['files']),
+        'non_gui_line_pct': round(100 * non_gui_covered / non_gui_total, 2),
     }
 
 
