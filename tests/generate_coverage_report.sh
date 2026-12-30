@@ -26,6 +26,7 @@ gcovr \
   -v \
   --html-details tests/.coverage/report/index.html \
   --json tests/.coverage/coverage.json \
+  --json-summary tests/.coverage/summary.json \
   --html-title "ZQuest Classic Coverage Report" \
   --html-theme blue \
   --sort uncovered-percent \

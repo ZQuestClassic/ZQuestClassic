@@ -74,7 +74,8 @@ jobs:
   upload-coverage:
     needs: ["collect-coverage"]
     runs-on: ubuntu-22.04
-    # Pushes the report to the gh-pages branch.
+    # Pushes the report to the gh-pages branch, and its totals to the
+    # data/coverage branch.
     permissions:
       contents: write
 
@@ -93,6 +94,27 @@ jobs:
         run: bash tests/generate_coverage_report.sh --add-tracefile "coverage-json/**/coverage.json"
         env:
           GCOV: llvm-cov-14 gcov
+
+      # The history of the totals. Only for main, so that a manual run on another
+      # branch doesn't add to it.
+      - name: Checkout coverage history
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@v7
+        with:
+          ref: data/coverage
+          path: coverage-history
+      - name: Add to coverage history
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python scripts/add_coverage_totals.py \
+            --summary tests/.coverage/summary.json \
+            --csv coverage-history/totals.csv \
+            --commit "$GITHUB_SHA"
+          cd coverage-history
+          git config user.name "github-actions-bot"
+          git config user.email "support+actions@github.com"
+          git commit -am "Add coverage for $GITHUB_SHA"
+          git push origin HEAD:data/coverage
 
       - name: Install Node.js 18.x
         uses: actions/setup-node@v7

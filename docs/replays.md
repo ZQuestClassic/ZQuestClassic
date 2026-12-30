@@ -81,7 +81,7 @@ TODO: there's a lot more to say about how it actually works. replay versions, zp
 
 The weekly report (`.github/workflows/coverage.yml`) also plays back the known good uploaded replays, each for the frames CI asserts.
 
-Coverage reports are hosted at https://zquestclassic.github.io/ZQuestClassic/coverage and are updated automatically.
+Coverage reports are hosted at https://zquestclassic.github.io/ZQuestClassic/coverage and are updated automatically. The totals of every report since 2022 are in `totals.csv` in the [`data/coverage`](https://github.com/ZQuestClassic/ZQuestClassic/tree/data/coverage) branch.
 
 ### Which code a replay runs
 
