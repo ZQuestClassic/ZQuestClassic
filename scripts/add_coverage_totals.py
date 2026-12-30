@@ -17,6 +17,16 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+# The editor and the dialogs. Hardly any test drives these, and they are about a third of
+# the lines, so the rest also gets a percentage of its own.
+gui_folders = ('src/zq/', 'src/gui/', 'src/dialog/', 'src/zc/dialog/', 'src/launcher/')
+
+
+def get_non_gui_line_percent(files: list[dict]) -> float:
+    files = [f for f in files if not f['filename'].startswith(gui_folders)]
+    covered = sum(f['line_covered'] for f in files)
+    return round(100 * covered / sum(f['line_total'] for f in files), 2)
+
 
 def create_row(summary: dict, commit: str, date: datetime) -> dict:
     def percent(kind: str):
@@ -35,6 +45,7 @@ def create_row(summary: dict, commit: str, date: datetime) -> dict:
         'line_pct': percent('line'),
         'function_pct': percent('function'),
         'branch_pct': percent('branch'),
+        'non_gui_line_pct': get_non_gui_line_percent(summary['files']),
     }
 
 
