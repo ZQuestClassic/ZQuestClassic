@@ -215,12 +215,12 @@ int32_t writeoneitem(PACKFILE *f, word i)
 	}
 	if(!p_iputw(section_version,f))
 	{
-		new_return(2);
+		return 0;
 	}
 	
 	if(!write_deprecated_section_cversion(section_version,f))
 	{
-		new_return(3);
+		return 0;
 	}
 	
 	if (write_single_item(f, i))

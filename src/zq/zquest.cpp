@@ -2409,22 +2409,17 @@ void savesomedmaps([[maybe_unused]] const char *prompt, [[maybe_unused]] int32_t
 			return;
 
 		PACKFILE *f=zalleg_pack_fopen_password(temppath,F_WRITE, "");
-		if(f)
-		{
-			if(!writesomedmaps(f,first_dmap_id,last_dmap_id,MAXDMAPS))
-			{
-				char name[PATH_MAX];
-				extract_name(temppath,name,FILENAMEALL);
-				InfoDialog("Error",fmt::format("Unable to load {}",name)).show();
-			}
-			else
-			{
-				char name[PATH_MAX];
-				extract_name(temppath,name,FILENAMEALL);
-				InfoDialog("Success!",fmt::format("Saved {}",name)).show();
-			}
-		}
-		pack_fclose(f);
+		bool saved = f && writesomedmaps(f,first_dmap_id,last_dmap_id,MAXDMAPS);
+		// Closing writes what is left in the buffer, which can fail too.
+		if(f && pack_fclose(f))
+			saved = false;
+
+		char name[PATH_MAX];
+		extract_name(temppath,name,FILENAMEALL);
+		if(saved)
+			InfoDialog("Success!",fmt::format("Saved {}",name)).show();
+		else
+			InfoDialog("Error",fmt::format("Unable to save {}",name)).show();
 	}
 }
 
@@ -13349,33 +13344,33 @@ int32_t writesomedmaps(PACKFILE *f, int32_t first, int32_t last, int32_t max)
 	}
 	if(!p_iputw(section_version,f))
 	{
-		new_return(2);
+		return 0;
 	}
     
 	if(!write_deprecated_section_cversion(section_version, f))
 	{
-		new_return(3);
+		return 0;
 	}
 	//max possible at this time
 	if(!p_iputl(max,f))
 	{
-		new_return(4);
+		return 0;
 	}
 	//first id written
 	if(!p_iputl(first,f))
 	{
-		new_return(5);
+		return 0;
 	}
 	//last id written
 	if(!p_iputl(last,f))
 	{
-		new_return(6);
+		return 0;
 	}
 	int32_t count = last-first;
 	//number written
 	if(!p_iputl(count,f))
 	{
-		new_return(7);
+		return 0;
 	}
 	
    
@@ -13383,8 +13378,8 @@ int32_t writesomedmaps(PACKFILE *f, int32_t first, int32_t last, int32_t max)
 	{
 		if ( i > max ) break;
 	
-		if (int ret = write_one_dmap(f, i))
-			return ret;
+		if (write_one_dmap(f, i))
+			return 0;
 	}
 
 	return 1;

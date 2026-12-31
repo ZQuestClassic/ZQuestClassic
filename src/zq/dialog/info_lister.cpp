@@ -523,13 +523,15 @@ void ItemListerDialog::save()
 		return;
 	
 	PACKFILE *f=zalleg_pack_fopen_password(temppath,F_WRITE,"");
-	if(!f) return;
-	if (!writeoneitem(f,selected_val))
+	bool saved = f && writeoneitem(f,selected_val);
+	// Closing writes what is left in the buffer, which can fail too.
+	if (f && pack_fclose(f))
+		saved = false;
+	if (!saved)
 	{
 		Z_error("Could not write to .zitem packfile %s\n", temppath);
 		InfoDialog("ZItem Error", "Could not save the specified item.").show();
 	}
-	pack_fclose(f);
 }
 bool ItemListerDialog::load()
 {
