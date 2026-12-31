@@ -1,16 +1,21 @@
 // Exercises the title screen's reload paths (`Quit == qRELOAD`, standalone mode), which
 // replays cannot reach: they run in test mode, which skips titlescreen() entirely.
+// Also covers the save icon it shows.
 //
 // Run with `zplayer -test-zc <tests dir>`.
 
 #include "gamedata.h"
 #include "base/zapp.h"
+#include "core/misctypes.h"
 #include "core/zdefs.h"
+#include "items.h"
 #include "test_runner/test_runner.h"
+#include "tiles.h"
 #include "zc/saves.h"
 #include "zc/title.h"
 #include "zc/zelda.h"
 #include "zconfig.h"
+#include <algorithm>
 #include <filesystem>
 #include <fmt/format.h>
 
@@ -264,5 +269,108 @@ TestResults test_title_standalone_quest_path([[maybe_unused]] bool verbose)
 		launch(quest, "launch from a new path");
 
 	cleanup();
+	return tr;
+}
+
+// The save icon on the title screen is one of four tiles, picked by the level of the best ring
+// owned when saving. The last one is for level 4 and higher.
+TestResults test_title_save_icon([[maybe_unused]] bool verbose)
+{
+	TestResults tr{};
+
+	int test_zc_arg = zapp_check_switch("-test-zc", {"test_dir"});
+	std::string test_dir = zapp_get_arg_string(test_zc_arg + 1);
+
+	init_zplayer_for_test();
+
+	gamedata* saved = new gamedata();
+	saved->header.qstpath = test_dir + "/replays/playground/playground.qst";
+	saved->set_quest(0xFF);
+	saved->set_name("Hero");
+	save_t* save = saves_create_test_slot(saved, "");
+
+	tr.total++;
+	if (auto r = saves_select(save); !r)
+	{
+		fmt::println("failed: saves_select: {}", r.error());
+		tr.failed++;
+		return tr;
+	}
+
+	tr.total++;
+	if (init_game())
+	{
+		fmt::println("failed: the game did not start");
+		tr.failed++;
+		return tr;
+	}
+
+	int ring_id = -1;
+	for (int i = 0; i < itemsbuf.capacity(); i++)
+	{
+		if (itemsbuf.get(i).type != itype_ring)
+			continue;
+
+		game->set_item_no_flush(i, false);
+		if (ring_id == -1)
+			ring_id = i;
+	}
+
+	tr.total++;
+	if (ring_id == -1)
+	{
+		fmt::println("failed: the quest has no ring");
+		tr.failed++;
+		return tr;
+	}
+
+	bool prev_disable_save_to_disk = disable_save_to_disk;
+	disable_save_to_disk = true;
+	int prev_level = itemsbuf[ring_id].level;
+	int prev_icons[4];
+	std::copy_n(QMisc.icons, 4, prev_icons);
+
+	// Give each icon a tile filled with its own color.
+	const int first_tile = 1000;
+	tiledata prev_tiles[4];
+	byte pixels[4][256];
+	for (int i = 0; i < 4; i++)
+	{
+		std::fill_n(pixels[i], 256, i + 1);
+		prev_tiles[i] = newtilebuf[first_tile + i];
+		newtilebuf[first_tile + i].format = tf4Bit;
+		newtilebuf[first_tile + i].data = pixels[i];
+		QMisc.icons[i] = first_tile + i;
+	}
+
+	auto check_icon = [&] (int level, int expected) {
+		itemsbuf[ring_id].level = level;
+		saves_write();
+
+		tr.total++;
+		int color = save->game->header.icon[0] & 15;
+		if (color != expected + 1)
+		{
+			fmt::println("failed: ring level {} did not use icon {} (color={})", level, expected, color);
+			tr.failed++;
+		}
+	};
+
+	check_icon(1, 0);
+	game->set_item_no_flush(ring_id, true);
+	check_icon(0, 0);
+	check_icon(1, 0);
+	check_icon(2, 1);
+	check_icon(3, 2);
+	check_icon(4, 3);
+	check_icon(5, 3);
+	check_icon(10, 3);
+
+	for (int i = 0; i < 4; i++)
+		newtilebuf[first_tile + i] = prev_tiles[i];
+	std::copy_n(prev_icons, 4, QMisc.icons);
+	itemsbuf[ring_id].level = prev_level;
+	disable_save_to_disk = prev_disable_save_to_disk;
+
 	return tr;
 }
