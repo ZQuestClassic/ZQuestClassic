@@ -446,6 +446,15 @@ void test_import_errors()
 	assertTrue(!load_subscreen(path.c_str(), loaded));
 	assertEqual(loaded.name, sub.name);
 
+	// Cut off before and after the section version.
+	write_header(ID_GRAPHICSPACK, std::nullopt);
+	assertTrue(!load_zgp(path.c_str()));
+	write_header(ID_GRAPHICSPACK, V_GRAPHICSPACK);
+	assertTrue(!load_zgp(path.c_str()));
+
+	assertTrue(save_zgp(path.c_str()));
+	assertTrue(load_zgp(path.c_str()));
+
 	fs::remove(path);
 }
 
