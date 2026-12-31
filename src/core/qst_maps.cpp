@@ -126,7 +126,7 @@ int32_t MakeDoors(int32_t map, int32_t scr)
     tempdcs.bombdoorcombo_u[1]=tdcmbdat(map,scr,58);
     tempdcs.bombdoorcset_u[1]=tdcmbcset(map,scr,58);
     tempdcs.walkthroughcombo[0]=tdcmbdat(map,scr,34);
-    tempdcs.walkthroughcset[0]=tdcmbdat(map,scr,34);
+    tempdcs.walkthroughcset[0]=tdcmbcset(map,scr,34);
     
     //down
     for(int32_t i=0; i<9; i++)
@@ -144,7 +144,7 @@ int32_t MakeDoors(int32_t map, int32_t scr)
     tempdcs.bombdoorcombo_d[1]=tdcmbdat(map,scr,122);
     tempdcs.bombdoorcset_d[1]=tdcmbcset(map,scr,122);
     tempdcs.walkthroughcombo[1]=tdcmbdat(map,scr,34);
-    tempdcs.walkthroughcset[1]=tdcmbdat(map,scr,34);
+    tempdcs.walkthroughcset[1]=tdcmbcset(map,scr,34);
     
     //left
     //        TheMaps[i*MAPSCRS+j].warpdmap=TheOldMap.warpdmap;
@@ -164,7 +164,7 @@ int32_t MakeDoors(int32_t map, int32_t scr)
     tempdcs.bombdoorcombo_l[2]=0;
     tempdcs.bombdoorcset_l[2]=tdcmbcset(map,scr,115);
     tempdcs.walkthroughcombo[2]=tdcmbdat(map,scr,34);
-    tempdcs.walkthroughcset[2]=tdcmbdat(map,scr,34);
+    tempdcs.walkthroughcset[2]=tdcmbcset(map,scr,34);
     
     //right
     for(int32_t i=0; i<9; i++)
@@ -183,7 +183,7 @@ int32_t MakeDoors(int32_t map, int32_t scr)
     tempdcs.bombdoorcombo_r[2]=0;
     tempdcs.bombdoorcset_r[2]=tdcmbcset(map,scr,124);
     tempdcs.walkthroughcombo[3]=tdcmbdat(map,scr,34);
-    tempdcs.walkthroughcset[3]=tdcmbdat(map,scr,34);
+    tempdcs.walkthroughcset[3]=tdcmbcset(map,scr,34);
     
     int32_t k;
     
