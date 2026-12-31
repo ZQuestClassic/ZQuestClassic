@@ -2381,10 +2381,8 @@ void savesomedmaps(const char *prompt,int32_t initialval)
 			first_dmap_id = swap;			
 		}
 		if(!prompt_for_new_file_compat("Export DMaps (.zdmap)","zdmap",NULL,datapath,false))
-		
-		
-		mark_save_dirty();
-	    
+			return;
+
 		PACKFILE *f=pack_fopen_password(temppath,F_WRITE, "");
 		if(f)
 		{
