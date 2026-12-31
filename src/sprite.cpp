@@ -2306,8 +2306,9 @@ bool sprite_list::del(int32_t j, bool force, bool may_defer)
 		lastSpriteRequested=0;
 	}
 	
-	delete_or_defer(sprites[j]);
-	
+	// Remove it from the list first: deleting it can run a script (the destructor of an object it
+	// owns), which can use and change the list.
+	sprite* spr = sprites[j];
 	for(int32_t i=j; i<count-1; i++)
 	{
 		sprites[i]=sprites[i+1];
@@ -2316,6 +2317,7 @@ bool sprite_list::del(int32_t j, bool force, bool may_defer)
 	
 	--count;
 	if(j<=active_iterator) --active_iterator;
+	delete_or_defer(spr);
 	//checkConsistency();
 	return true;
 }
