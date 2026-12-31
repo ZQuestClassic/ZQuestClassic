@@ -648,7 +648,7 @@ void SemanticAnalyzer::caseDataDeclExtraArray(
 		ASTExpr& size = **it;
 
 		// Make sure each size can cast to float.
-		if (!size.getReadType(scope, this)->canCastTo(DataType::FLOAT, scope))
+		if (!size.getReadType(scope, this)->canCastTo(DataType::FLOAT, *scope))
 		{
 			handleError(CompileError::NonIntegerArraySize(&host));
 			return;

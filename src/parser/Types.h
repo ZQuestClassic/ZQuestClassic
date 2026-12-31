@@ -224,6 +224,8 @@ namespace ZScript
 			bool legacy_arrays_opt = *lookupOption(scope, CompileOption::OPT_LEGACY_ARRAYS) != 0;
 			return canCastTo(target, legacy_arrays_opt);
 		};
+		// A pointer converts to a bool without a warning. Make passing one an error.
+		bool canCastTo(DataType const& target, const Scope* scope) const = delete;
 		virtual DataType const& getShared(DataType const& target, Scope const* scope) const = 0;
 		virtual bool canHoldObject() const {return getScriptObjectTypeId() != script_object_type::none;}
 		bool isObject() const {
