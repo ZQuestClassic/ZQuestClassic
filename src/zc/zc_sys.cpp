@@ -6324,6 +6324,7 @@ enum
 	MENUID_MISC_QUEST_DIR,
 	MENUID_MISC_CONSOLE,
 	MENUID_MISC_CLEAR_CONSOLE_ON_LOAD,
+	MENUID_MISC_CLEAR_CONSOLE_ON_RELOAD,
 };
 static NewMenu misc_menu
 {
@@ -6342,6 +6343,7 @@ static NewMenu misc_menu
 	{ "Save ZC Configuration", OnSaveZCConfig },
 	{ "Show Console", onConsole, MENUID_MISC_CONSOLE },
 	{ "Clear Console on Qst Load", onClrConsoleOnLoad, MENUID_MISC_CLEAR_CONSOLE_ON_LOAD },
+	{ "Clear Console on Qst Reload", onClrConsoleOnReload, MENUID_MISC_CLEAR_CONSOLE_ON_RELOAD },
 	{ "Clear Directory Cache", OnnClearQuestDir },
 };
 
@@ -6827,6 +6829,7 @@ void System()
 			
 			misc_menu.select_uid(MENUID_MISC_CONSOLE, console_enabled);
 			misc_menu.select_uid(MENUID_MISC_CLEAR_CONSOLE_ON_LOAD, clearConsoleOnLoad);
+			misc_menu.select_uid(MENUID_MISC_CLEAR_CONSOLE_ON_RELOAD, clearConsoleOnReload);
 			
 			bool nocheat = (replay_is_replaying() || !Playing
 				|| (!maxcheat && !zcheats.flags && !get_debug() && DEVLEVEL < 2 && !zqtesting_mode && !devpwd()));
