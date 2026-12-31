@@ -458,6 +458,13 @@ void test_import_errors()
 	fs::remove(path);
 }
 
+// Runs for every new quest, and shows an error if it fails.
+void test_reset_templates()
+{
+	load(test_dir / "replays/classic_1st/classic_1st.qst");
+	assertTrue(Map.reset_templates(false));
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -471,6 +478,7 @@ TestResults test_zquest(bool verbose)
 		{ "initd_to_variables", test_initd_to_variables },
 		{ "initd_conversion_needs_user_mapping", test_initd_conversion_needs_user_mapping },
 		{ "import_errors", test_import_errors },
+		{ "reset_templates", test_reset_templates },
 	};
 
 	for (auto& test : tests)
