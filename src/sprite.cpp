@@ -1943,8 +1943,7 @@ bool SpriteSorter::operator()(sprite* s1, sprite* s2) const
 	return uid_1 < uid_2;
 }
 
-sprite_list::sprite_list() : count(0), active_iterator(-1), max_sprites(255) {}
-
+// Deletes a sprite that is not in a list. If it is running its logic or script, that finishes first.
 static void delete_or_defer(sprite* spr)
 {
 	if (spr->defer_delete)
@@ -1952,6 +1951,8 @@ static void delete_or_defer(sprite* spr)
 	else
 		delete spr;
 }
+
+sprite_list::sprite_list() : count(0), active_iterator(-1), max_sprites(255) {}
 
 void sprite_list::clear(bool force)
 {
@@ -2008,24 +2009,23 @@ bool sprite_list::add(sprite *s)
 bool sprite_list::remove(sprite *s)
 {
 	if(s->ignore_delete) return false;
-    int32_t j=0;
-    
-    for(; j<count; j++)
-        if(sprites[j] == s)
-            goto gotit;
-            
-    return false;
+	int32_t index = find(s);
+	if (index == -1)
+		return false;
 
-gotit:
+	remove_at(index);
+	return true;
+}
 
-    for(int32_t i=j; i<count-1; i++)
-    {
-        sprites[i]=sprites[i+1];
-    }
-    
-    --count;
-    if(j<=active_iterator) --active_iterator;
-    return true;
+void sprite_list::remove_at(int32_t index)
+{
+	for(int32_t i=index; i<count-1; i++)
+	{
+		sprites[i]=sprites[i+1];
+	}
+	
+	--count;
+	if(index<=active_iterator) --active_iterator;
 }
 
 zfix sprite_list::getX(int32_t j)
@@ -2058,44 +2058,26 @@ int32_t sprite_list::getID(int32_t j)
     return sprites[j]->id;
 }
 
-bool sprite_list::del(int32_t index, bool force, bool may_defer)
+bool sprite_list::del(int32_t index, bool force)
 {
 	if(index<0||index>=count)
 		return false;
 	
 	if(!force && sprites[index]->ignore_delete) return false;
 
-	// If this sprite is currently running its `animate` function, just mark it for deletion
-	// to avoid crashing. This allows the sprite to finish its logic even after being told to
-	// go away.
-	if(may_defer && active_iterator == index)
-	{
-		delete_active_iterator = true;
-		// Remove from list so fewer things interact with it.
-		// TODO: better to remove by index.
-		remove(sprites[index]);
-		return false;
-	}
-	
 	// Remove it from the list first: deleting it can run a script (the destructor of an object it
 	// owns), which can use and change the list.
 	sprite* spr = sprites[index];
-	for(int32_t i=index; i<count-1; i++)
-	{
-		sprites[i]=sprites[i+1];
-	}
-	
-	--count;
-	if(index<=active_iterator) --active_iterator;
+	remove_at(index);
 	delete_or_defer(spr);
 	return true;
 }
 
-bool sprite_list::del(sprite* spr, bool force, bool may_defer)
+bool sprite_list::del(sprite* spr, bool force)
 {
 	int index = find(spr);
 	if (index == -1) return false;
-	return del(index, force, may_defer);
+	return del(index, force);
 }
 
 void sprite_list::draw(BITMAP* dest,bool lowfirst)
@@ -2245,12 +2227,7 @@ static bool is_sprite_in_view(sprite* spr)
 
 void sprite_list::animate()
 {
-	active_iterator = 0;
-
-	while(active_iterator<count)
-	{
-		sprite* spr = sprites[active_iterator];
-
+	forEachRemovable([&](sprite* spr, int32_t index) {
 #ifdef IS_PLAYER
 		spr->is_within_freeze_viewport = !is_in_scrolling_region() || is_sprite_in_view(spr);
 #endif
@@ -2275,9 +2252,7 @@ void sprite_list::animate()
 		if (!freeze_sprite)
 		{
 			setCurObject(spr);
-			auto tmp_iter = active_iterator;
-
-			bool should_remove = spr->animate(active_iterator) || delete_active_iterator;
+			bool should_remove = spr->animate(index) || spr->delete_deferred;
 
 #ifdef IS_PLAYER
 			// Check despawn ranges. Note that weapon has some complicated lifecycle reasons for being excluded here,
@@ -2308,26 +2283,16 @@ void sprite_list::animate()
 					replay_step_comment(fmt::format("enemy died {}", guy_string[as_enemy->id&0xFFF]));
 				}
 #endif
-				if (delete_active_iterator)
-				{
-					delete_or_defer(spr);
-					delete_active_iterator = false;
-				}
-				else
-				{
-					del(active_iterator, false, false);
-				}
+				if (!spr->delete_deferred)
+					del(active_iterator);
 			}
-			else if(tmp_iter == active_iterator)
+			else if(index == active_iterator)
 			{
 				spr->post_animate();
 			}
 			setCurObject(NULL);
 		}
-		
-		++active_iterator;
-	}
-	active_iterator = -1;
+	});
 }
 
 void sprite_list::solid_push(solid_object* pusher)
@@ -2338,12 +2303,7 @@ void sprite_list::solid_push(solid_object* pusher)
 
 void sprite_list::run_script(int32_t mode)
 {
-	active_iterator = 0;
-
-	while(active_iterator<count)
-	{
-		sprite* spr = sprites[active_iterator];
-
+	forEachRemovable([&](sprite* spr, int32_t) {
 		bool freeze_sprite = false;
 		if (spr->can_freeze_from_holdup)
 			freeze_sprite = freeze_holdup;
@@ -2353,18 +2313,8 @@ void sprite_list::run_script(int32_t mode)
 #endif
 
 		if (!freeze_sprite)
-		{
 			spr->run_script(mode);
-			if (delete_active_iterator)
-			{
-				delete_or_defer(spr);
-				delete_active_iterator = false;
-			}
-		}
-
-		++active_iterator;
-	}
-	active_iterator = -1;
+	});
 }
 
 void sprite_list::check_conveyor()
@@ -2528,6 +2478,18 @@ void sprite_list::forEach(std::function<bool(sprite&)> proc)
 		if(proc(*sprites[q]))
 			return;
 	}
+}
+
+void sprite_list::forEachRemovable(std::function<void(sprite*, int32_t index)> proc)
+{
+	// Removing a sprite at or before `active_iterator` moves it back, so that none are skipped.
+	for (active_iterator = 0; active_iterator < count; ++active_iterator)
+	{
+		sprite* spr = sprites[active_iterator];
+		DeferSpriteDelete defer(spr);
+		proc(spr, active_iterator);
+	}
+	active_iterator = -1;
 }
 
 void sprite::explode(int32_t type)
