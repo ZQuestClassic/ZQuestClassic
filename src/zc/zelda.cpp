@@ -3492,12 +3492,12 @@ void game_loop()
 		else if(freeze_message)
 		{
 			FFCore.runGenericPassiveEngine(SCR_TIMING_POST_ITEMSPRITE_ANIMATE);
-			for(int32_t i=0; i<guys.Count(); i++)
+			if (!FFCore.system_suspend[susptGUYS])
 			{
-				if(((enemy*)guys.spr(i))->ignore_msg_freeze())
-				{
-					if ( !FFCore.system_suspend[susptGUYS] ) guys.spr(i)->animate(i);
-				}
+				guys.forEachRemovable([](sprite* spr, int32_t index) {
+					if (((enemy*)spr)->ignore_msg_freeze())
+						spr->animate(index);
+				});
 			}
 			FFCore.runGenericPassiveEngine(SCR_TIMING_POST_NPC_ANIMATE);
 		}
