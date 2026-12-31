@@ -41236,7 +41236,7 @@ j_command:
 	return RUNSCRIPT_OK;
 }
 
-script_data* load_scrdata(ScriptType type, word script, int32_t i)
+script_data* load_scrdata(ScriptType type, word script)
 {
 	if (script >= script_table_size(type))
 		return nullptr;
@@ -41245,25 +41245,13 @@ script_data* load_scrdata(ScriptType type, word script, int32_t i)
 		case ScriptType::FFC:
 			return ffscripts[script];
 		case ScriptType::NPC:
-		{
-			int id = guys.spr(GuyH::getNPCIndex(i))->script;
-			return unsigned(id) < NUMSCRIPTGUYS ? guyscripts[id] : nullptr;
-		}
+			return guyscripts[script];
 		case ScriptType::Lwpn:
-		{
-			int id = Lwpns.spr(LwpnH::getLWeaponIndex(i))->weaponscript;
-			return unsigned(id) < NUMSCRIPTWEAPONS ? lwpnscripts[id] : nullptr;
-		}
+			return lwpnscripts[script];
 		case ScriptType::Ewpn:
-		{
-			int id = Ewpns.spr(EwpnH::getEWeaponIndex(i))->weaponscript;
-			return unsigned(id) < NUMSCRIPTWEAPONS ? ewpnscripts[id] : nullptr;
-		}
+			return ewpnscripts[script];
 		case ScriptType::ItemSprite:
-		{
-			int id = items.spr(ItemH::getItemIndex(i))->script;
-			return unsigned(id) < NUMSCRIPTSITEMSPRITE ? itemspritescripts[id] : nullptr;
-		}
+			return itemspritescripts[script];
 		case ScriptType::Item:
 			return itemscripts[script];
 		case ScriptType::Global:

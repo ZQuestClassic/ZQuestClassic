@@ -15,7 +15,7 @@ extern bool script_funcrun;
 extern std::string* destructstr;
 
 void destroy_object_arr(int32_t ptr);
-script_data* load_scrdata(ScriptType type, word script, int32_t i);
+script_data* load_scrdata(ScriptType type, word script);
 
 
 // For the script types whose RunScript "index" identifies a dmap/subscreen context rather than a
@@ -112,7 +112,7 @@ void scr_func_exec::clear()
 void scr_func_exec::execute()
 {
 	static int32_t static_stack[MAX_STACK_SIZE];
-	script_data* sc_data = load_scrdata(type,script,i);
+	script_data* sc_data = load_scrdata(type,script);
 	if(!pc || !sc_data || !sc_data->valid())
 		return;
 	
@@ -172,7 +172,7 @@ std::optional<dword> find_destructor_pc(const script_data* sc_data, const std::s
 
 bool scr_func_exec::validate()
 {
-	script_data* sc_data = load_scrdata(type,script,i);
+	script_data* sc_data = load_scrdata(type,script);
 	if(!pc || !sc_data || !sc_data->valid()) // Destructor is null or points to bad script
 		return false;
 
