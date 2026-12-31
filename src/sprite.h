@@ -126,7 +126,7 @@ public:
 	
 	int32_t ignore_delete;
 	// While `defer_delete` is set, a sprite_list that deletes this sprite only removes it from the list
-	// and sets `delete_deferred`. Whoever set `defer_delete` must then delete the sprite.
+	// and sets `delete_deferred`. See DeferSpriteDelete.
 	bool defer_delete = false;
 	bool delete_deferred = false;
     
@@ -194,17 +194,41 @@ enum //run_script modes
 
 #define SLMAX 255*(511*4)+1
 
+// Use this around code that runs a sprite's logic or script, which can remove that sprite from its
+// sprite_list. The sprite is then deleted at the end of this object's scope, instead of right away.
+class DeferSpriteDelete
+{
+public:
+	explicit DeferSpriteDelete(sprite* spr) : spr(spr), was_deferred(spr->defer_delete)
+	{
+		spr->defer_delete = true;
+	}
+	~DeferSpriteDelete()
+	{
+		spr->defer_delete = was_deferred;
+		if (!was_deferred && spr->delete_deferred)
+			delete spr;
+	}
+	DeferSpriteDelete(const DeferSpriteDelete&) = delete;
+	DeferSpriteDelete& operator=(const DeferSpriteDelete&) = delete;
+
+private:
+	sprite* spr;
+	bool was_deferred;
+};
+
 class sprite_list
 {
     sprite *sprites[SLMAX];
     int32_t count;
 	int32_t active_iterator;
-    bool delete_active_iterator;
 	int32_t max_sprites;
     map<int32_t, int32_t> containedUIDs;
     // Cache requests from scripts
     mutable int32_t lastUIDRequested;
     mutable sprite* lastSpriteRequested;
+
+	void remove_at(int32_t index);
     
 public:
     sprite_list();
@@ -224,7 +248,7 @@ public:
     int32_t getMisc(int32_t j);
 	int32_t getMax() {return max_sprites;}
 	void setMax(int32_t max) {max_sprites = (max < SLMAX ? max : SLMAX);}
-    bool del(int32_t j, bool force = false, bool may_defer = true);
+    bool del(int32_t j, bool force = false);
     void draw(BITMAP* dest,bool lowfirst);
     void drawshadow(BITMAP* dest,bool translucent, bool lowfirst);
     void draw2(BITMAP* dest,bool lowfirst);
@@ -258,6 +282,9 @@ public:
     int32_t idLast(int32_t id);
     
 	void forEach(std::function<bool(sprite&)> proc);
+	// Like forEach, but `proc` can remove any sprite from the list, including the one it was called
+	// with (which is deleted after `proc` returns). Don't nest calls for the same list.
+	void forEachRemovable(std::function<void(sprite*, int32_t index)> proc);
 	
 private:
 
