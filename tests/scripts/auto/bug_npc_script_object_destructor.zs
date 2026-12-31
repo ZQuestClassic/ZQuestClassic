@@ -54,6 +54,7 @@ npc script bug_npc_script_object_destructor_owner
 
 		// If this enemy is gone, its script still goes on until it waits.
 		ObjectDestructorTracked object2 = new ObjectDestructorTracked();
+		Test::AssertEqual(object->value, 7, "the first object is intact");
 		Test::AssertEqual(object2->value, 7, "the second object is intact");
 		object_destructor_resumes += 1;
 

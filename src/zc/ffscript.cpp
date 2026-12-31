@@ -40100,7 +40100,6 @@ j_command:
 			
 			case NPCKICKBUCKET:
 			{
-				FFScript::deallocateAllScriptOwned(ScriptType::NPC, ri->guyref);
 				if(type == ScriptType::NPC && ri->guyref == i)
 				{
 					FFCore.do_npc_delete();

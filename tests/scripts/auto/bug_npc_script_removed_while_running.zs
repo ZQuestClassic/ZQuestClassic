@@ -13,13 +13,15 @@ npc script bug_npc_script_removed_while_running_loader
 {
 	void run()
 	{
-		int value = 10;
+		int values[4] = {1, 2, 3, 4};
 		Screen->Enemy[0] = NPC_KEESE1;
 		Screen->SpawnScreenEnemies();
 
 		// This enemy is gone now, but its script goes on until it waits.
-		Test::AssertEqual(value, 10, "the script's variable is intact");
-		printf("resumed with value %d\n", value);
+		int sum = 0;
+		for (int i = 0; i < 4; i++)
+			sum += values[i];
+		Test::AssertEqual(sum, 10, "the script's array is intact");
 		removed_while_running_resumes += 1;
 
 		Waitframe();
