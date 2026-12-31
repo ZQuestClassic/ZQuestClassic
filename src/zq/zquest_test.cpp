@@ -184,6 +184,13 @@ void test_import_errors()
 	fs::remove(path);
 }
 
+// Runs for every new quest, and shows an error if it fails.
+void test_reset_templates()
+{
+	load(test_dir / "replays/classic_1st.qst");
+	assertTrue(Map.reset_templates(false));
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -192,6 +199,7 @@ TestResults test_zquest(bool verbose)
 	struct { const char* name; void (*fn)(); } tests[] = {
 		{ "defaults_apply", test_defaults_apply },
 		{ "import_errors", test_import_errors },
+		{ "reset_templates", test_reset_templates },
 	};
 
 	for (auto& test : tests)

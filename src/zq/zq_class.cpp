@@ -299,6 +299,47 @@ bool zmap::clearall(bool validate)
     return true;
 }
 
+static bool read_template_screens(PACKFILE* f)
+{
+	word version, build, sversion, dummyw, num_maps;
+	dword section_size;
+
+	get_version_and_build(f, &version, &build);
+	if (!find_section(f, ID_MAPS))
+		return false;
+
+	if (!p_igetw(&sversion, f))
+		return false;
+	if (!p_igetw(&dummyw, f))
+		return false;
+	if (!p_igetl(&section_size, f))
+		return false;
+	if (!p_igetw(&num_maps, f))
+		return false;
+
+	auto read_map = [&](mapscr* template_screens){
+		if (version > 12)
+		{
+			// Unused map header.
+			byte unused[24];
+			if (!pfread(unused, sizeof(unused), f))
+				return false;
+		}
+
+		mapscr unused_scr;
+		for (int i = 0; i < MAPSCRS; i++)
+		{
+			bool is_template = i == MAPSCRSNORMAL || i == MAPSCRSNORMAL + 1;
+			mapscr* scr = is_template ? &template_screens[i - MAPSCRSNORMAL] : &unused_scr;
+			if (readmapscreen(f, &header, scr, sversion) != 0)
+				return false;
+		}
+		return true;
+	};
+
+	return read_map(&TheMaps[128]) && read_map(&TheMaps[MAPSCRS + 128]);
+}
+
 bool zmap::reset_templates(bool validate)
 {
     //why are we doing this?
@@ -307,164 +348,14 @@ bool zmap::reset_templates(bool validate)
         return false;
     }
     
-    //int32_t ret;
-    word version, build, dummy, sversion=0;
-	byte dummyc;
-	word dummyw;
-    //int32_t section_size;
-    word temp_map_count;
-    mapscr temp_mapscr;
-    PACKFILE *f=NULL;
-    
-//  setPackfilePassword(datapwd);
-    f=open_quest_template(&header, "modules/classic/default.qst", validate);
-    get_version_and_build(f, &version, &build);
-    
-    if(!find_section(f, ID_MAPS))
-    {
-//	  setPackfilePassword(NULL);
-        return false;
-    }
-    
-    //section version info
-    if(!p_igetw(&sversion,f))
-    {
-        return false;
-    }
-    
-    if(!p_igetw(&dummy,f))
-    {
-        return false;
-    }
-    
-    //section size
-    dword dummy_size;
-    if(!p_igetl(&dummy_size,f))
-    {
-        return false;
-    }
-    
-    //finally...  section data
-    if(!p_igetw(&temp_map_count,f))
-    {
-        return false;
-    }
-    
-    if(version>12)
-    {
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-        
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-        
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-    }
-    
-    for(int32_t i=0; i<MAPSCRSNORMAL; ++i)
-    {
-        readmapscreen(f, &header, &temp_mapscr, sversion);
-    }
-    
-    readmapscreen(f, &header, &TheMaps[128], sversion);
-    readmapscreen(f, &header, &TheMaps[129], sversion);
-    
-    for(int32_t i=0; i<(MAPSCRS-(MAPSCRSNORMAL+2)); ++i)
-    {
-        readmapscreen(f, &header, &temp_mapscr, sversion);
-    }
-    
-    if(version>12)
-    {
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-        
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_igetw(&dummyw,f))
-            return qe_invalid;
-        
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-        
-        if(!p_getc(&dummyc,f))
-            return qe_invalid;
-    }
-    
-    for(int32_t i=0; i<MAPSCRSNORMAL; ++i)
-    {
-        readmapscreen(f, &header, &temp_mapscr, sversion);
-    }
-    
-    readmapscreen(f, &header, &TheMaps[MAPSCRS+128], sversion);
-    readmapscreen(f, &header, &TheMaps[MAPSCRS+129], sversion);
-    
-    pack_fclose(f);
-	clear_quest_tmpfile();
+	PACKFILE* f = open_quest_template(&header, "modules/classic/default.qst", validate);
+	if (!f)
+		return false;
 
-    return true;
+	bool success = read_template_screens(f);
+	pack_fclose(f);
+	clear_quest_tmpfile();
+	return success;
 }
 
 bool zmap::clearmap(bool newquest)
