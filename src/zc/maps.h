@@ -595,3 +595,5 @@ void clear_screen_states();
 void screen_item_set_state(int screen, ScreenItemState state);
 
 void mark_visited(int screen);
+
+int32_t get_conveyor(int32_t x, int32_t y, bool check_rates);

@@ -2,6 +2,7 @@
 
 #include <expected>
 #include "base/win_encoding.h"
+#include "zc/ffscript.h"
 #include "zc/zc_sys.h"
 
 #include <fmt/format.h>
@@ -12,8 +13,6 @@ namespace fs = std::filesystem;
 
 extern refInfo *ri;
 extern int32_t(*stack)[MAX_STACK_SIZE];
-void log_stack_overflow_error();
-void log_call_limit_error();
 
 void SH::write_stack_oob()
 {

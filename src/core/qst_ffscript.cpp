@@ -6,7 +6,6 @@
 #include "zc/ffscript.h"
 
 extern const byte* legacy_skip_flags;
-extern void setZScriptVersion(int32_t s_version);
 extern std::string zScript;
 
 namespace {

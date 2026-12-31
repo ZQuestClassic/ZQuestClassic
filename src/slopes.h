@@ -69,3 +69,6 @@ zfix check_slope(solid_object* o, bool onlyNew = false);
 slope_object const& get_slope(solid_object* o, bool onlyNew = false);
 bool slide_slope(solid_object* obj, zfix& dx, zfix& dy, zfix& ID);
 void slope_push_int(slope_info const& s, solid_object* obj, zfix& dx, zfix& dy, bool onplatform = false, bool fallthrough = false);
+
+// Implemented by each app.
+ffcdata* slopes_getFFC(int id);

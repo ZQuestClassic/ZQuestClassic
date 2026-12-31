@@ -40,7 +40,6 @@
 #include <chrono>
 
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;
-extern void setZScriptVersion(int32_t s_version);
 
 bool read_ext_zinfo = false, read_zinfo = false;
 bool loadquest_report = false;

@@ -1,3 +1,5 @@
+#include "zc/scripting/types/game.h"
+
 #include "core/dmap.h"
 #include "base/general.h"
 #include "core/handles.h"
@@ -948,13 +950,13 @@ void game_set_register(int32_t reg, int32_t value)
 	}
 }
 
-void do_showsavescreen()
+static void do_showsavescreen()
 {
 	bool didsaved = save_game(false, 0);
 	set_register(sarg1, didsaved ? 10000 : 0);
 }
 
-void do_loaditemdata(const bool v)
+static void do_loaditemdata(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -988,7 +990,7 @@ static void do_loadtmpscrforcombopos(const bool v)
 	set_register(sarg1, create_mapdata_temp_ref(mapdata_type::TemporaryCurrentScreen, get_screen_for_rpos(rpos), layer));
 }
 
-void do_get_enh_music_filename(const bool v)
+static void do_get_enh_music_filename(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	int32_t arrayptr = get_register(sarg2);
@@ -1002,7 +1004,7 @@ void do_get_enh_music_filename(const bool v)
 	ArrayH::setArray(arrayptr, path);
 }
 
-void do_get_enh_music_track(const bool v)
+static void do_get_enh_music_track(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1015,7 +1017,7 @@ void do_get_enh_music_track(const bool v)
 		set_register(sarg1, 0);
 }
 
-void do_set_dmap_enh_music([[maybe_unused]] const bool v)
+static void do_set_dmap_enh_music([[maybe_unused]] const bool v)
 {
 	int32_t ID   = SH::read_stack(ri->sp + 2) / 10000;
 	int32_t arrayptr = SH::read_stack(ri->sp + 1);
@@ -1033,7 +1035,7 @@ void do_set_dmap_enh_music([[maybe_unused]] const bool v)
 	}
 }
 
-void do_combotile(const bool v)
+static void do_combotile(const bool v)
 {
 	int32_t combo = SH::get_arg(sarg2, v) / 10000;
 	

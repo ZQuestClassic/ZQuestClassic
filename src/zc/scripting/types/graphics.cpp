@@ -89,7 +89,7 @@ static ArrayRegistrar ISBLANKTILE_registrar(ISBLANKTILE, []{
 	return &impl;
 }());
 
-void do_settilepixel()
+static void do_settilepixel()
 {
 	int32_t tile = SH::read_stack(ri->sp + 3) / 10000;
 	int32_t x = SH::read_stack(ri->sp + 2) / 10000;
@@ -110,7 +110,7 @@ void do_settilepixel()
 	register_blank_tile(tile);
 }
 
-void do_gettilepixel()
+static void do_gettilepixel()
 {
 	int32_t tile = SH::read_stack(ri->sp + 3) / 10000;
 	int32_t x = SH::read_stack(ri->sp + 2) / 10000;

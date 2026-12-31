@@ -15,7 +15,7 @@
 #include "zc/zelda.h"
 #include <fstream>
 
-void do_load_and_quit_command(const char* quest_path, bool jit_precompile)
+static void do_load_and_quit_command(const char* quest_path, bool jit_precompile)
 {
 	byte skip_flags[] = {0, 0, 0, 0};
 	int ret = loadquest(quest_path,&QHeader,&QMisc,tunes+ZC_MIDI_COUNT,false,skip_flags,true,false,0xFF);
@@ -32,7 +32,7 @@ void do_load_and_quit_command(const char* quest_path, bool jit_precompile)
 	zapp_exit(0);
 }
 
-void do_extract_zasm_command(const char* quest_path)
+static void do_extract_zasm_command(const char* quest_path)
 {
 	byte skip_flags[] = {0, 0, 0, 0};
 	int ret = loadquest(quest_path,&QHeader,&QMisc,tunes+ZC_MIDI_COUNT,false,skip_flags,false,false,0xFF);

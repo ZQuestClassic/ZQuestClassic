@@ -6,7 +6,6 @@
 
 void draw_arrow_horz(BITMAP *dest, int c, int x, int y, int w, bool left, bool center);
 extern int32_t zq_screen_w, zq_screen_h;
-void ttip_uninstall_all();
 
 static bool quit_all_menu = false;
 static bool really_quit_all_menu = false;

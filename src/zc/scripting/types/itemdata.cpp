@@ -1589,7 +1589,7 @@ static ArrayRegistrar IDATAFLAGS_registrar(IDATAFLAGS, []{
 	return &impl;
 }());
 
-void item_display_name(const bool setter)
+static void item_display_name(const bool setter)
 {
 	int32_t ID = GET_REF(itemdataref);
 	if(invalid_item_id(ID))
@@ -1605,7 +1605,7 @@ void item_display_name(const bool setter)
 	}
 }
 
-void item_shown_name()
+static void item_shown_name()
 {
 	int32_t ID = GET_REF(itemdataref);
 	if(invalid_item_id(ID))
@@ -1614,7 +1614,7 @@ void item_shown_name()
 	ArrayH::setArray(arrayptr, itemsbuf.get(ID).get_name());
 }
 
-void do_getitemname()
+static void do_getitemname()
 {
 	int32_t arrayptr = get_register(sarg1);
 	auto itmid = GET_REF(itemdataref);

@@ -8,7 +8,6 @@
 #include "dialog/info.h"
 
 extern bool reload_fonts;
-void load_size_poses();
 
 void call_zc_options_dlg()
 {

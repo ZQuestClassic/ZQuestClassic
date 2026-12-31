@@ -1723,6 +1723,19 @@ foreach(target IN LISTS zc_targets)
 	endif()
 endforeach()
 
+# A function that is only used in its own file must be static, and any other must be declared in a
+# header. Otherwise, when its callers move to another file they can silently call something else with
+# the same name instead (once it is static, -Wunused-function reports it). The warning can't tell if
+# the declaration is in a header: one by hand in the same file also satisfies it.
+# TODO: turn this on for the rest of the code.
+if(WANT_ERROR_CHECKING AND CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT EMSCRIPTEN)
+	file(GLOB_RECURSE zc_player_sources CONFIGURE_DEPENDS src/zc/*.cpp)
+	# The entry points of tests are declared where they are called, in src/zc/commands.cpp.
+	list(FILTER zc_player_sources EXCLUDE REGEX "_test\\.cpp$")
+	set_property(SOURCE ${zc_player_sources}
+		APPEND PROPERTY COMPILE_OPTIONS -Werror=missing-prototypes)
+endif()
+
 # Disable warnings for generated file.
 if(WIN32)
 	set_source_files_properties(src/parser/lex.yy.cpp PROPERTIES COMPILE_FLAGS /W0)

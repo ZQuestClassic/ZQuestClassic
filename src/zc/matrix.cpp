@@ -3,7 +3,7 @@
 #include "zalleg/render.h"
 #include "zc/matrix.h"
 #include "zc/render.h"
-FONT* get_zc_font(int index);
+#include "zc/zc_sys.h"
 
 #define MAX_COLS      256
 #define MAX_TRACERS   MAX_COLS * 2
@@ -42,8 +42,6 @@ static void UpdateErasers();
 static void UpdateColumns();
 static void DrawLetter(int32_t x, int32_t y, int32_t color);
 static void DrawEraser(int32_t x, int32_t y, int32_t type);
-
-void refresh_pal_mouse();
 
 void screen_saver(int32_t speed, int32_t density)
 {

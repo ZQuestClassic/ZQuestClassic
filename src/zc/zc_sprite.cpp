@@ -45,7 +45,7 @@ void sprite::handle_sprlighting()
 	handle_lighting(x0, y0 + playing_field_offset, glowShape, glowRad, dir, darkscr_bmp);
 }
 
-bool is_conveyor(int32_t type)
+static bool is_conveyor(int32_t type)
 {
 	auto& cc = combo_class_buf[type];
 	return cc.conveyor_x_speed || cc.conveyor_y_speed;

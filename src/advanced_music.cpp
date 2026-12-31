@@ -7,7 +7,6 @@
 #include "zalleg/packfile.h"
 #include <fmt/format.h>
 
-void mark_save_dirty();
 extern ZCMUSIC* zcmusic;
 extern ZCMIXER* zcmixer;
 

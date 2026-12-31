@@ -61,9 +61,6 @@ extern int32_t draw_screen_clip_rect_x2;
 extern int32_t draw_screen_clip_rect_y1;
 extern int32_t draw_screen_clip_rect_y2;
 
-bool is_conveyor(int32_t type);
-int32_t get_conveyor(int32_t x, int32_t y, bool check_rates);
-
 int32_t hero_count = -1;
 extern int32_t hero_animation_speed; //lower is faster animation
 static int32_t z3step = 2;
@@ -151,7 +148,7 @@ zfix HeroClass::get_standing_z_state() const
 	return ret;
 }
 
-bool item_error()
+static bool item_error()
 {
 	if(QMisc.miscsfx[sfxERROR])
 		sfx(QMisc.miscsfx[sfxERROR]);
@@ -407,14 +404,14 @@ int32_t getCurrentShield(bool requireActive)
 	if(!requireActive) return current_item_id(itype_shield,false,true);
 	return -1;
 }
-int32_t getCurrentActiveShield()
+static int32_t getCurrentActiveShield()
 {
 	int32_t id = Hero.active_shield_id;
 	if(id > -1 && usingActiveShield(id))
 		return id;
 	return -1;
 }
-int32_t refreshActiveShield()
+static int32_t refreshActiveShield()
 {
 	int32_t id = -1;
 	if (getInput(btnB, INPUT_DRUNK | INPUT_HERO_ACTION))
@@ -465,7 +462,7 @@ int32_t refreshActiveShield()
     return id;
 }
 
-bool nomove_action(int action)
+static bool nomove_action(int action)
 {
 	switch(action)
 	{
@@ -522,7 +519,7 @@ void HeroClass::set_liftflags(int liftid)
 	SETFLAG(liftflags, LIFTFL_DROP_ON_HIT, itm.flags & item_flag5);
 }
 
-int32_t get_grav_boots_id()
+static int32_t get_grav_boots_id()
 {
 	if (Hero.last_grav_boots_id > -1)
 		return Hero.last_grav_boots_id;;
@@ -973,7 +970,7 @@ void HeroClass::herostep()
     lstep = lstep<((zinit.heroAnimationStyle==las_bszelda)?27:11) ? lstep+1 : 0;
 }
 
-bool is_moving()
+static bool is_moving()
 {
 	return getInput(btnUp, INPUT_DRUNK | INPUT_HERO_ACTION) || getInput(btnDown, INPUT_DRUNK | INPUT_HERO_ACTION) || getInput(btnLeft, INPUT_DRUNK | INPUT_HERO_ACTION) || getInput(btnRight, INPUT_DRUNK | INPUT_HERO_ACTION);
 }
@@ -3661,7 +3658,7 @@ void collectitem_script(int32_t id)
 		//runningItemScripts[id] = 0;
 	}
 }
-void passiveitem_script(int32_t id, bool doRun = false)
+static void passiveitem_script(int32_t id, bool doRun = false)
 {
 	if (invalid_item_id(id))
 		return;
@@ -5934,7 +5931,7 @@ int32_t HeroClass::compareDir(int32_t other)
 	return ret;
 }
 
-bool compareShield(int32_t cmpdir, itemdata const& shield)
+static bool compareShield(int32_t cmpdir, itemdata const& shield)
 {
 	bool standard = !(shield.flags&item_flag9) || usingActiveShield();
 	if(standard) //Use standard sides, either a passive shield, or a held active shield
@@ -7504,7 +7501,7 @@ static size_t find_bottle_for_slot(size_t slot, bool unowned=false)
 	return found_unowned;
 }
 
-int32_t getPushDir(int32_t flag)
+static int32_t getPushDir(int32_t flag)
 {
 	switch(flag)
 	{
@@ -7523,7 +7520,7 @@ int32_t getPushDir(int32_t flag)
 	return -1;
 }
 
-void post_item_collect();
+static void post_item_collect();
 
 bool HeroClass::handle_portal_collide(portal* p)
 {
@@ -13177,7 +13174,7 @@ bool isRaftFlag(int32_t flag)
     return (flag==mfRAFT || flag==mfRAFT_BRANCH || flag==mfRAFT_BOUNCE);
 }
 
-void handle_lens_triggers(int32_t l_id)
+static void handle_lens_triggers(int32_t l_id)
 {
 	bool enabled = valid_item_id(l_id) && (itemsbuf.get(l_id).flags & item_flag6);
 	TriggerData lens_trigger = TriggerData([&](combo_trigger const& trig){
@@ -17956,7 +17953,7 @@ bool HeroClass::scr_canmove(zfix dx, zfix dy, bool kb, bool ign_sv, int* canladd
 	}
 	return ret;
 }
-bool handle_movestate(std::function<bool()> proc)
+static bool handle_movestate(std::function<bool()> proc)
 {
 	zfix ox = Hero.x, oy = Hero.y;
 	auto oladderx = Hero.ladderx;
@@ -17976,7 +17973,7 @@ bool handle_movestate(std::function<bool()> proc)
 	return ret;
 }
 
-zfix handle_movestate_zfix(std::function<zfix()> proc)
+static zfix handle_movestate_zfix(std::function<zfix()> proc)
 {
 	zfix ox = Hero.x, oy = Hero.y;
 	auto oladderx = Hero.ladderx;
@@ -21410,7 +21407,7 @@ bool usekey(int32_t num)
 }
 
 
-bool islockeddoor(int32_t x, int32_t y, int32_t lock)
+static bool islockeddoor(int32_t x, int32_t y, int32_t lock)
 {
     mapscr* scr = get_scr_for_world_xy(x, y);
     auto [offx, offy] = translate_screen_coordinates_to_world(scr->screen);
@@ -24872,7 +24869,7 @@ int32_t selectWlevel(int32_t d)
 }
 
 // Would someone tell the Dodongos to shut their yaps?!
-void kill_enemy_sfx()
+static void kill_enemy_sfx()
 {
     for(int32_t i=0; i<guys.Count(); i++)
     {
@@ -30608,7 +30605,7 @@ void takeitem(int32_t id)
     }
 }
 
-void post_item_collect()
+static void post_item_collect()
 {
 	std::vector<int32_t> &ev = FFCore.eventData;
 	ev.clear();

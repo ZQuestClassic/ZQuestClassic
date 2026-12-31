@@ -27,6 +27,7 @@
 #include "core/mapscr.h"
 #include "core/qrs.h"
 #include "core/dmap.h"
+#include "core/fonts.h"
 #include "core/msgstr.h"
 #include "core/misctypes.h"
 #include "core/initdata.h"
@@ -441,8 +442,6 @@ script_bitmaps scb;
 user_rng nulrng;
 zc_randgen script_rnggens[MAX_USER_RNGS];
 
-FONT *get_zc_font(int index);
-
 int32_t earlyretval = -1;
 static std::vector<word> combo_id_cache;
 
@@ -477,7 +476,7 @@ std::tuple<byte,int8_t,byte,word> from_subref(dword ref)
 	return { sub, type-1, pg, ind };
 }
 
-std::tuple<ZCSubscreen*,SubscrPage*,SubscrWidget*,byte> load_subscreen_ref(dword ref)
+static std::tuple<ZCSubscreen*,SubscrPage*,SubscrWidget*,byte> load_subscreen_ref(dword ref)
 {
 	auto [sub,ty,pg,ind] = from_subref(ref);
 	ZCSubscreen* sbscr = nullptr;
@@ -520,12 +519,12 @@ std::pair<ZCSubscreen*,byte> load_subdata(dword ref)
 	auto [sub,_pg,_widg,ty] = load_subscreen_ref(ref);
 	return { sub, ty };
 }
-std::pair<SubscrPage*,byte> load_subpage(dword ref)
+static std::pair<SubscrPage*,byte> load_subpage(dword ref)
 {
 	auto [_sub,pg,_widg,ty] = load_subscreen_ref(ref);
 	return { pg, ty };
 }
-std::pair<SubscrWidget*,byte> load_subwidg(dword ref)
+static std::pair<SubscrWidget*,byte> load_subwidg(dword ref)
 {
 	auto [_sub,_pg,widg,ty] = load_subscreen_ref(ref);
 	return { widg, ty };
@@ -2909,11 +2908,11 @@ optional<int32_t> retstack_pop()
 	return (*ret_stack)[--ri->retsp];
 }
 
-void stack_push(int32_t val)
+static void stack_push(int32_t val)
 {
 	SH::write_stack(--ri->sp, val);
 }
-void stack_push(int32_t val, size_t count)
+static void stack_push(int32_t val, size_t count)
 {
 	// The pushes fill the slots from sp - count to sp - 1. So count can't be more than sp, and sp
 	// can't be past MAX_STACK_SIZE, the empty stack (SETR can set SP to anything).
@@ -2931,13 +2930,13 @@ void stack_push(int32_t val, size_t count)
 	}
 }
 
-int32_t stack_pop()
+static int32_t stack_pop()
 {
 	const int32_t val = SH::read_stack(ri->sp);
 	++ri->sp;
 	return val;
 }
-int32_t stack_pop(size_t count)
+static int32_t stack_pop(size_t count)
 {
 	ri->sp += count;
 	const int32_t val = SH::read_stack(ri->sp-1);
@@ -3067,24 +3066,24 @@ void do_set(int reg, int value)
 	set_register(reg, value);
 }
 
-void do_set_command(const bool v)
+static void do_set_command(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v);
 	do_set(sarg1, temp);
 }
 
-void do_push(const bool v)
+static void do_push(const bool v)
 {
 	const int32_t value = SH::get_arg(sarg1, v);
 	stack_push(value);
 }
-void do_push_varg(const bool v)
+static void do_push_varg(const bool v)
 {
 	const int32_t value = SH::get_arg(sarg1, v);
 	ri->zs_vargs_stack.back().push_back(value);
 }
 
-void do_push_vargs(const bool v)
+static void do_push_vargs(const bool v)
 {
 	if(sarg2 < 1) return;
 	ZASM_CHECK(sarg2 <= MAX_ZSCRIPT_INT);
@@ -3093,63 +3092,63 @@ void do_push_vargs(const bool v)
 	vec.insert(vec.end(), sarg2, value);
 }
 
-void do_pop()
+static void do_pop()
 {
 	set_register(sarg1, stack_pop());
 }
 
-void do_peek()
+static void do_peek()
 {
 	set_register(sarg1, SH::read_stack(ri->sp));
 }
 
-void do_peekat(const bool v)
+static void do_peekat(const bool v)
 {
 	auto offs = SH::get_arg(sarg2,v);
 	set_register(sarg1, SH::read_stack(ri->sp+offs));
 }
 
-void do_writeat(const bool v1, const bool v2)
+static void do_writeat(const bool v1, const bool v2)
 {
 	auto val = SH::get_arg(sarg1,v1);
 	auto offs = SH::get_arg(sarg2,v2);
 	SH::write_stack(ri->sp+offs, val);
 }
 
-void do_pops() // Pop past a bunch of stuff at once. Useful for clearing the stack.
+static void do_pops() // Pop past a bunch of stuff at once. Useful for clearing the stack.
 {
 	set_register(sarg1, stack_pop(sarg2));
 }
 
-void do_pushs(const bool v) // Push a bunch of the same thing. Useful for filling the stack.
+static void do_pushs(const bool v) // Push a bunch of the same thing. Useful for filling the stack.
 {
 	if(sarg2 < 1) return;
 	const int value = SH::get_arg(sarg1, v);
 	stack_push(value, sarg2);
 }
 
-void do_loadi()
+static void do_loadi()
 {
 	const int32_t stackoffset = get_register(sarg2) / 10000;
 	const int32_t value = SH::read_stack(stackoffset);
 	set_register(sarg1, value);
 }
 
-void do_storei()
+static void do_storei()
 {
 	const int32_t stackoffset = get_register(sarg2) / 10000;
 	const int32_t value = get_register(sarg1);
 	SH::write_stack(stackoffset, value);
 }
 
-void do_loadd()
+static void do_loadd()
 {
 	const int32_t stackoffset = (sarg2+GET_D(rSFRAME)) / 10000;
 	const int32_t value = SH::read_stack(stackoffset);
 	set_register(sarg1, value);
 }
 
-void do_load()
+static void do_load()
 {
 	const int32_t stackoffset = GET_D(rSFRAME) + sarg2;
 	const int32_t value = SH::read_stack(stackoffset);
@@ -3173,14 +3172,14 @@ static void do_load_internal_array_ref()
 	set_register(sarg1, array ? array->id : 0);
 }
 
-void do_stored(const bool v)
+static void do_stored(const bool v)
 {
 	const int32_t stackoffset = (sarg2+GET_D(rSFRAME)) / 10000;
 	const int32_t value = SH::get_arg(sarg1, v);
 	SH::write_stack(stackoffset, value);
 }
 
-void do_store(const bool v)
+static void do_store(const bool v)
 {
 	const int32_t stackoffset = GET_D(rSFRAME) + sarg2;
 	const int32_t value = SH::get_arg(sarg1, v);
@@ -3212,7 +3211,7 @@ void script_store_object(uint32_t offset, uint32_t new_id)
 		script_object_ref_dec(id);
 }
 
-void do_store_object(const bool v)
+static void do_store_object(const bool v)
 {
 	const int32_t stackoffset = GET_D(rSFRAME) + sarg2;
 	const int32_t new_id = SH::get_arg(sarg1, v);
@@ -3290,7 +3289,7 @@ void script_remove_object_ref(int32_t offset)
 	ri->stack_pos_is_object.erase(offset);
 }
 
-void do_comp(bool v, const bool inv = false)
+static void do_comp(bool v, const bool inv = false)
 {
 	bool v2 = false;
 	if(inv) zc_swap(v,v2);
@@ -3299,7 +3298,7 @@ void do_comp(bool v, const bool inv = false)
 	ri->cmp_strcache = nullopt;
 }
 
-void do_internal_strcmp()
+static void do_internal_strcmp()
 {
 	int32_t arrayptr_a = get_register(sarg1);
 	int32_t arrayptr_b = get_register(sarg2);
@@ -3310,7 +3309,7 @@ void do_internal_strcmp()
 	ri->cmp_strcache = strcmp(strA.c_str(), strB.c_str());
 }
 
-void do_internal_stricmp()
+static void do_internal_stricmp()
 {
 	int32_t arrayptr_a = get_register(sarg1);
 	int32_t arrayptr_b = get_register(sarg2);
@@ -3321,7 +3320,7 @@ void do_internal_stricmp()
 	ri->cmp_strcache = stricmp(strA.c_str(), strB.c_str());
 }
 
-void do_resize_array()
+static void do_resize_array()
 {
 	int32_t size = vbound(get_register(sarg2) / 10000, 0, 214748);
 	dword ptrval = get_register(sarg1);
@@ -3329,7 +3328,7 @@ void do_resize_array()
 	am.resize(size);
 }
 
-void do_own_array(int arrindx, ScriptType scriptType, const int32_t UID)
+static void do_own_array(int arrindx, ScriptType scriptType, const int32_t UID)
 {
 	// Since 3.0, arrays are script objects: ownership adds a reference that is
 	// released when the owning script ends, like every other Own() function.
@@ -3408,7 +3407,7 @@ void do_own_array(int arrindx, sprite* spr)
 	else Z_scripterrlog_force_trace("Tried to 'OwnArray()' an invalid array '%d'\n", arrindx);
 }
 
-void do_destroy_array()
+static void do_destroy_array()
 {
 	if (ZScriptVersion::gc_arrays())
 	{
@@ -3548,14 +3547,14 @@ script_object_type get_object_type_from_sarg(int32_t arg)
 	return script_object_type::none;
 }
 
-void do_allocatemem(bool v, const bool local, ScriptType type, const uint32_t UID)
+static void do_allocatemem(bool v, const bool local, ScriptType type, const uint32_t UID)
 {
 	int32_t size = SH::get_arg(sarg2, v) / 10000;
 	uint32_t id = allocatemem(size, local, type, UID, get_object_type_from_sarg(sarg3));
 	set_register(sarg1, id);
 }
 
-void do_deallocatemem()
+static void do_deallocatemem()
 {
 	const int32_t ptrval = get_register(sarg1) / 10000;
 	
@@ -3565,7 +3564,7 @@ void do_deallocatemem()
 ///----------------------------------------------------------------------------------------------------//
 //Mathematical
 
-void do_add(const bool v)
+static void do_add(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v);
 	int32_t temp2 = get_register(sarg1);
@@ -3573,7 +3572,7 @@ void do_add(const bool v)
 	set_register(sarg1, temp2 + temp);
 }
 
-void do_sub(bool v, const bool inv = false)
+static void do_sub(bool v, const bool inv = false)
 {
 	bool v2 = false;
 	if(inv) zc_swap(v,v2);
@@ -3583,7 +3582,7 @@ void do_sub(bool v, const bool inv = false)
 	set_register(destreg, temp2 - temp);
 }
 
-void do_mult(const bool v)
+static void do_mult(const bool v)
 {
 	int64_t temp = SH::get_arg(sarg2, v);
 	int32_t temp2 = get_register(sarg1);
@@ -3591,7 +3590,7 @@ void do_mult(const bool v)
 	set_register(sarg1, int32_t((temp * temp2) / 10000));
 }
 
-void do_div(bool v, const bool inv = false)
+static void do_div(bool v, const bool inv = false)
 {
 	bool v2 = false;
 	if(inv) zc_swap(v,v2);
@@ -3610,7 +3609,7 @@ void do_div(bool v, const bool inv = false)
 	}
 }
 
-void do_mod(bool v, const bool inv = false)
+static void do_mod(bool v, const bool inv = false)
 {
 	bool v2 = false;
 	if(inv) zc_swap(v,v2);
@@ -3629,7 +3628,7 @@ void do_mod(bool v, const bool inv = false)
 	set_register(destreg, temp == -1 ? 0 : temp2 % temp);
 }
 
-void do_trig(const bool v, const byte type)
+static void do_trig(const bool v, const byte type)
 {
 	double rangle = zslong_degrees_to_radians(SH::get_arg(sarg2, v));
 	
@@ -3649,7 +3648,7 @@ void do_trig(const bool v, const byte type)
 	}
 }
 
-void do_degtorad()
+static void do_degtorad()
 {
 	double rangle = zslong_degrees_to_radians(SH::get_arg(sarg2, false));
 	rangle += rangle < 0?-0.00005:0.00005;
@@ -3657,14 +3656,14 @@ void do_degtorad()
 	set_register(sarg1, int32_t(rangle * 10000.0));
 }
 
-void do_radtodeg()
+static void do_radtodeg()
 {
 	// One multiply: see zslong_to_double.
 	static const double radians_arg_to_degrees_arg = 180.0 / PI;
 	set_register(sarg1, int32_t(SH::get_arg(sarg2, false) * radians_arg_to_degrees_arg));
 }
 
-void do_asin(const bool v)
+static void do_asin(const bool v)
 {
 	double temp = zslong_to_double(SH::get_arg(sarg2, v));
 	
@@ -3677,7 +3676,7 @@ void do_asin(const bool v)
 	}
 }
 
-void do_acos(const bool v)
+static void do_acos(const bool v)
 {
 	double temp = zslong_to_double(SH::get_arg(sarg2, v));
 	
@@ -3690,7 +3689,7 @@ void do_acos(const bool v)
 	}
 }
 
-void do_arctan()
+static void do_arctan()
 {
 	double xpos = zslong_to_double(GET_D(rINDEX));
 	double ypos = zslong_to_double(GET_D(rINDEX2));
@@ -3698,13 +3697,13 @@ void do_arctan()
 	set_register(sarg1, int32_t(zc::math::ArcTan2(ypos, xpos) * 10000.0));
 }
 
-void do_abs(const bool v)
+static void do_abs(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg1, v);
 	set_register(sarg1, abs(temp));
 }
 
-void do_log10(const bool v)
+static void do_log10(const bool v)
 {
 	double temp = zslong_to_double(SH::get_arg(sarg1, v));
 	
@@ -3717,7 +3716,7 @@ void do_log10(const bool v)
 	}
 }
 
-void do_naturallog(const bool v)
+static void do_naturallog(const bool v)
 {
 	double temp = zslong_to_double(SH::get_arg(sarg1, v));
 	
@@ -3730,31 +3729,31 @@ void do_naturallog(const bool v)
 	}
 }
 
-void do_min(const bool v)
+static void do_min(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v);
 	int32_t temp2 = get_register(sarg1);
 	set_register(sarg1, zc_min(temp2, temp));
 }
 
-void do_max(const bool v)
+static void do_max(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v);
 	int32_t temp2 = get_register(sarg1);
 	
 	set_register(sarg1, zc_max(temp2, temp));
 }
-void do_wrap_rad(const bool v)
+static void do_wrap_rad(const bool v)
 {
 	SET_D(rEXP1, wrap_zslong_rad(SH::get_arg(sarg1, v)));
 }
-void do_wrap_deg(const bool v)
+static void do_wrap_deg(const bool v)
 {
 	SET_D(rEXP1, wrap_zslong_deg(SH::get_arg(sarg1, v)));
 }
 
 
-void do_rnd(const bool v)
+static void do_rnd(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 
@@ -3766,13 +3765,13 @@ void do_rnd(const bool v)
 		set_register(sarg1, 0); // Just return 0. (Do not log an error)
 }
 
-void do_srnd(const bool v)
+static void do_srnd(const bool v)
 {
 	uint32_t seed = SH::get_arg(sarg1, v); //Do not `/10000`- allow the decimal portion to be used! -V
 	zc_game_srand(seed);
 }
 
-void do_srndrnd()
+static void do_srndrnd()
 {
 	//Randomize the seed to the current system time, + or - the product of 2 random numbers.
 	int32_t seed = time(0) + ((zc_rand() * int64_t(zc_rand())) * (zc_rand(1) ? 1 : -1));
@@ -3789,7 +3788,7 @@ void FFScript::getRTC()
 }
 
 
-void do_factorial(const bool v)
+static void do_factorial(const bool v)
 {
 	int32_t temp;
 	
@@ -3814,7 +3813,7 @@ void do_factorial(const bool v)
 	set_register(sarg1, temp2 * 10000);
 }
 
-void do_power(bool v, const bool inv = false)
+static void do_power(bool v, const bool inv = false)
 {
 	bool v2 = false;
 	if(inv) zc_swap(v,v2);
@@ -3831,7 +3830,7 @@ void do_power(bool v, const bool inv = false)
 	set_register(destreg, int32_t(zc::math::Pow(temp2, temp) * 10000.0));
 }
 
-void do_lpower(bool v, const bool inv = false)
+static void do_lpower(bool v, const bool inv = false)
 {
 	bool v2 = false;
 	if(inv) zc_swap(v,v2);
@@ -3849,7 +3848,7 @@ void do_lpower(bool v, const bool inv = false)
 }
 
 //could use recursion or something to avoid truncation.
-void do_ipower(const bool v)
+static void do_ipower(const bool v)
 {
 	double sarg2val = double(SH::get_arg(sarg2, v));
 	if ( sarg2val == 0 )
@@ -3870,7 +3869,7 @@ void do_ipower(const bool v)
 	set_register(sarg1, int32_t(zc::math::Pow(temp2, temp) * 10000.0));
 }
 
-void do_sqroot(const bool v)
+static void do_sqroot(const bool v)
 {
 	double temp = zslong_to_double(SH::get_arg(sarg2, v));
 	
@@ -3887,110 +3886,110 @@ void do_sqroot(const bool v)
 ///----------------------------------------------------------------------------------------------------//
 //Bitwise
 
-void do_and(const bool v)
+static void do_and(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (temp2 & temp) * 10000);
 }
 
-void do_and32(const bool v)
+static void do_and32(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v);
 	int32_t temp2 = get_register(sarg1);
 	set_register(sarg1, (temp2 & temp));
 }
 
-void do_or(const bool v)
+static void do_or(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (temp2 | temp) * 10000);
 }
 
-void do_or32(const bool v)
+static void do_or32(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v);
 	int32_t temp2 = get_register(sarg1);
 	set_register(sarg1, (temp2 | temp));
 }
 
-void do_xor(const bool v)
+static void do_xor(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (temp2 ^ temp) * 10000);
 }
 
-void do_xor32(const bool v)
+static void do_xor32(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v);
 	int32_t temp2 = get_register(sarg1);
 	set_register(sarg1, (temp2 ^ temp));
 }
 
-void do_nand(const bool v)
+static void do_nand(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (~(temp2 & temp)) * 10000);
 }
 
-void do_nor(const bool v)
+static void do_nor(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (~(temp2 | temp)) * 10000);
 }
 
-void do_xnor(const bool v)
+static void do_xnor(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (~(temp2 ^ temp)) * 10000);
 }
 
-void do_not(const bool v)
+static void do_not(const bool v)
 {
 	// Never implemented
 	int32_t temp = SH::get_arg(sarg2, v);
 	set_register(sarg1, !temp);
 }
 
-void do_bitwisenot(const bool v)
+static void do_bitwisenot(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg1, v) / 10000;
 	set_register(sarg1, (~temp) * 10000);
 }
 
-void do_bitwisenot32(const bool v)
+static void do_bitwisenot32(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg1, v);
 	set_register(sarg1, (~temp));
 }
 
-void do_lshift(const bool v)
+static void do_lshift(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (temp2 << temp) * 10000);
 }
 
-void do_lshift32(const bool v)
+static void do_lshift32(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1);
 	set_register(sarg1, (temp2 << temp));
 }
 
-void do_rshift(const bool v)
+static void do_rshift(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1) / 10000;
 	set_register(sarg1, (temp2 >> temp) * 10000);
 }
 
-void do_rshift32(const bool v)
+static void do_rshift32(const bool v)
 {
 	int32_t temp = SH::get_arg(sarg2, v) / 10000;
 	int32_t temp2 = get_register(sarg1);
@@ -4000,7 +3999,7 @@ void do_rshift32(const bool v)
 ///----------------------------------------------------------------------------------------------------//
 //Casting
 
-void do_boolcast(const bool isFloat)
+static void do_boolcast(const bool isFloat)
 {
 	set_register(sarg1, (get_register(sarg1) ? (isFloat ? 1 : 10000) : 0));
 }
@@ -4087,7 +4086,7 @@ bool is_valid_array(int32_t ptr)
 	}
 }
 
-void do_isvalidarray()
+static void do_isvalidarray()
 {
 	int32_t ptr = get_register(sarg1);
 	
@@ -6223,7 +6222,7 @@ static const char* get_classic_only_draw_layer_name(int layer)
 // One error per originating line of script code. Cleared by FFScript::init.
 static std::set<std::tuple<ScriptType, word, int32_t>> warned_classic_only_draw_layers;
 
-void clear_classic_only_draw_layer_warnings()
+static void clear_classic_only_draw_layer_warnings()
 {
 	warned_classic_only_draw_layers.clear();
 }
@@ -7742,64 +7741,64 @@ int32_t script_arraysize(int32_t arrayptr)
 	return ArrayH::getSize(arrayptr) * 10000;
 }
 
-void do_arraysize()
+static void do_arraysize()
 {
 	SET_D(rEXP1, script_arraysize(get_register(sarg1)));
 }
 
-void do_tobyte()
+static void do_tobyte()
 {
 	int32_t b1 = get_register(sarg1) / 10000;
 	byte b2 = b1;
 	set_register(sarg1, b2 * 10000);
 }
 
-void do_tosignedbyte()
+static void do_tosignedbyte()
 {
 	int32_t b1 = get_register(sarg1) / 10000;
 	signed char b2 = b1;
 	set_register(sarg1, b2 * 10000);
 }
 
-void do_tointeger()
+static void do_tointeger()
 {
 	int32_t b1 = get_register(sarg1) / 10000;
 	set_register(sarg1, b1 * 10000);
 }
 
-void do_floor()
+static void do_floor()
 {
 	set_register(sarg1, zslongToFix(get_register(sarg1)).doFloor().getZLong());
 }
 
-void do_trunc()
+static void do_trunc()
 {
 	set_register(sarg1, zslongToFix(get_register(sarg1)).doTrunc().getZLong());
 }
 
-void do_ceiling()
+static void do_ceiling()
 {
 	set_register(sarg1, zslongToFix(get_register(sarg1)).doCeil().getZLong());
 }
 
-void do_round()
+static void do_round()
 {
 	set_register(sarg1, zslongToFix(get_register(sarg1)).doRound().getZLong());
 }
 
-void do_roundaway()
+static void do_roundaway()
 {
 	set_register(sarg1, zslongToFix(get_register(sarg1)).doRoundAway().getZLong());
 }
 
-void do_toword()
+static void do_toword()
 {
 	int32_t b1 = get_register(sarg1) / 10000;
 	word b2 = b1;
 	set_register(sarg1, b2 * 10000);
 }
 
-void do_toshort()
+static void do_toshort()
 {
 	int32_t b1 = get_register(sarg1) / 10000;
 	int16_t b2 = b1;
@@ -7855,13 +7854,13 @@ int32_t FFScript::Is8BitTile(int32_t i)
 	return newtilebuf[i].format == tf8Bit ? 1 : 0;
 }
 
-void do_readpod(const bool v)
+static void do_readpod(const bool v)
 {
 	int32_t indx = SH::get_arg(sarg2, v) / 10000;
 	int32_t val = array_get_element(GET_D(rINDEX), indx, can_neg_array);
 	set_register(sarg1, val);
 }
-void do_writepod(const bool v1, const bool v2)
+static void do_writepod(const bool v1, const bool v2)
 {
 	int32_t indx = SH::get_arg(sarg1, v1) / 10000;
 	int32_t val = SH::get_arg(sarg2, v2);
@@ -7921,13 +7920,13 @@ void jit_writepodarr(int32_t id, int32_t pc)
 	if (!vec) return;
 	ArrayH::setArray(id, vec->size(), vec->data(), false);
 }
-void do_writepodstr()
+static void do_writepodstr()
 {
 	if(!sargstr) return;
 	uint32_t id = get_register(sarg1);
 	ArrayH::setArray(id, *sargstr);
 }
-void do_writepodarr()
+static void do_writepodarr()
 {
 	if(!sargvec) return;
 
@@ -8046,7 +8045,7 @@ static void markGlobalRegisters()
 	}
 }
 
-void goto_err(char const* opname)
+static void goto_err(char const* opname)
 {
 	auto i = curScriptIndex;
 	const char* type_str = ScriptTypeToString(curScriptType);
@@ -10962,7 +10961,7 @@ void FFScript::do_fx_wavy(const bool v)
 	else FFScript::do_wavyin();
 }
 
-string get_filestr(const bool relative, bool is_file) //Used for 'FileSystem' functions.
+static string get_filestr(const bool relative, bool is_file) //Used for 'FileSystem' functions.
 {
 	int32_t strptr = get_register(sarg1);
 	string user_path;
@@ -13326,7 +13325,7 @@ void FFScript::do_cleartrace()
 	trace_mid_line = false;
 }
 
-string inttobase(word base, int32_t x, word mindigits)
+static string inttobase(word base, int32_t x, word mindigits)
 {
 	static const char coeff[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 	

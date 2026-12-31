@@ -2,8 +2,6 @@
 #include "core/zdefs.h"
 #include "core/combo.h"
 
-void cpos_update_cache(int32_t oldid, int32_t newid);
-
 void cpos_info::push(int dir, bool cancel)
 {
 	if(unsigned(dir) < 4)

@@ -35,3 +35,6 @@ struct cpos_info
 	void updateInfo(cpos_info const& other);
 	void clearInfo();
 };
+
+// Implemented by each app.
+void cpos_update_cache(int32_t oldid, int32_t newid);

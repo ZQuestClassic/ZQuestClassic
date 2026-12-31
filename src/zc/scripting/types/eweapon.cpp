@@ -743,7 +743,7 @@ void eweapon_set_register(int32_t reg, int32_t value)
 	}
 }
 
-void do_ewpnmakeangular()
+static void do_ewpnmakeangular()
 {
 	if(EwpnH::loadWeapon(GET_REF(ewpnref)) == SH::_NoError)
 	{
@@ -794,7 +794,7 @@ void do_ewpnmakeangular()
 	}
 }
 
-void do_ewpnmakedirectional()
+static void do_ewpnmakedirectional()
 {
 	// This reads the eweapon from REFLWPN on purpose. Older compilers emit a stray
 	// EWPNMAKEDIRECTIONAL after every eweapon->MakeAngular(), which must stay a no-op.
@@ -810,7 +810,7 @@ void do_ewpnmakedirectional()
 	}
 }
 
-void do_ewpnusesprite(const bool v)
+static void do_ewpnusesprite(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -821,7 +821,7 @@ void do_ewpnusesprite(const bool v)
 		EwpnH::getWeapon()->LOADGFX(ID);
 }
 
-void do_isvalidewpn()
+static void do_isvalidewpn()
 {
 	int32_t WID = get_register(sarg1);
 

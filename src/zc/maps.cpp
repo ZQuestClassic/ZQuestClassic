@@ -20,6 +20,7 @@ using std::set;
 
 #include "core/qrs.h"
 #include "core/dmap.h"
+#include "core/fonts.h"
 #include "core/mapscr.h"
 #include "core/misctypes.h"
 #include "core/initdata.h"
@@ -1339,8 +1340,6 @@ int32_t mapind(mapscr* scr, bool check_home)
 {
 	return mapind(scr->map, check_home && scr->screen >= 0x80 ? home_screen : scr->screen);
 }
-
-FONT *get_zc_font(int index);
 
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;
 extern movingblock mblock2;                                 //mblock[4]?
@@ -4039,7 +4038,7 @@ void bombdoor(int32_t x,int32_t y)
     }
 }
 
-void draw_cmb(BITMAP* dest, int32_t x, int32_t y, int32_t cid, int32_t cset,
+static void draw_cmb(BITMAP* dest, int32_t x, int32_t y, int32_t cid, int32_t cset,
 	bool over, bool transp)
 {
 	auto& cmb = combobuf[cid];
@@ -4055,7 +4054,7 @@ void draw_cmb(BITMAP* dest, int32_t x, int32_t y, int32_t cid, int32_t cset,
 	}
 	else putcombo(dest, x, y, cid, cset);
 }
-void draw_cmb_pos(BITMAP* dest, int32_t x, int32_t y, rpos_t rpos, int32_t cid,
+static void draw_cmb_pos(BITMAP* dest, int32_t x, int32_t y, rpos_t rpos, int32_t cid,
 	int32_t cset, byte layer, bool over, bool transp)
 {
 	if (rpos != rpos_t::None)
@@ -4166,7 +4165,7 @@ void do_ffc_layer(BITMAP* bmp, int32_t layer, const screen_handle_t& screen_hand
 		base_scr->ffcs[i].draw_ffc(bmp, x, y, is_overhead);
 	}
 }
-void _do_current_ffc_layer(BITMAP* bmp, int32_t layer)
+static void _do_current_ffc_layer(BITMAP* bmp, int32_t layer)
 {
 	if(!show_ffcs) return;
 	for_every_base_screen_in_region([&](mapscr* base_scr, unsigned int, unsigned int) {
@@ -4504,7 +4503,7 @@ static void put_effectflags_a5(int32_t x, int32_t y, word cmbdat)
 	}
 }
 
-void draw_ladder_platform_a5(int32_t x, int32_t y, ALLEGRO_COLOR c)
+static void draw_ladder_platform_a5(int32_t x, int32_t y, ALLEGRO_COLOR c)
 {
 	for(auto cx = 0; cx < 256; cx += 16)
 	{
@@ -6272,7 +6271,7 @@ void putdoor(mapscr* scr, BITMAP *dest, int32_t side, int32_t door, bool redraw,
 	}
 }
 
-void putcombo_not_zero(BITMAP *dest, int32_t x, int32_t y, int32_t combo, int32_t cset)
+static void putcombo_not_zero(BITMAP *dest, int32_t x, int32_t y, int32_t combo, int32_t cset)
 {
 	if(combo!=0)
 	{
@@ -6280,7 +6279,7 @@ void putcombo_not_zero(BITMAP *dest, int32_t x, int32_t y, int32_t combo, int32_
 	}
 }
 
-void overcombo_not_zero(BITMAP *dest, int32_t x, int32_t y, int32_t combo, int32_t cset)
+static void overcombo_not_zero(BITMAP *dest, int32_t x, int32_t y, int32_t combo, int32_t cset)
 {
     if(combo!=0)
     {

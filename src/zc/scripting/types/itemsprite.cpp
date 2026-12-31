@@ -1168,7 +1168,7 @@ void itemsprite_set_register(int32_t reg, int32_t value)
 	}
 }
 
-void do_isvaliditem()
+static void do_isvaliditem()
 {
 	int32_t IID = get_register(sarg1);
 	//int32_t ct = items.Count();

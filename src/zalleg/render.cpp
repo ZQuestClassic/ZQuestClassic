@@ -11,7 +11,6 @@
 using namespace std::chrono_literals;
 
 unsigned char info_opacity = 255;
-bool use_linear_bitmaps();
 ALLEGRO_COLOR AL5_INVIS = al_map_rgba(0,0,0,0),
 	AL5_BLACK = al_map_rgb(0,0,0),
 	AL5_WHITE = al_map_rgb(255,255,255),

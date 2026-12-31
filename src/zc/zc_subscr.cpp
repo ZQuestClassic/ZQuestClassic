@@ -28,7 +28,7 @@ extern int32_t directItemX;
 int current_subscr_pos = sspUP;
 static bool opening_subscr_show_bottom_8px;
 
-void put_active_subscr(int32_t y, int32_t pos)
+static void put_active_subscr(int32_t y, int32_t pos)
 {
 	// Active subscreens do not yet get to use those 8 extra pixels. Until then,
 	// draw 8 black pixels at the top (as the active subscreen will move an additional
@@ -41,7 +41,7 @@ void put_active_subscr(int32_t y, int32_t pos)
     show_custom_subscreen(framebuf, CURRENT_ACTIVE_SUBSCREEN, 0, y, game->should_show_time(), pos);
 }
 
-void draw_subscrs(BITMAP* dest, int x, int y, bool showtime, int pos)
+static void draw_subscrs(BITMAP* dest, int x, int y, bool showtime, int pos)
 {
 	int distance = opening_subscr_show_bottom_8px ? 176 : 168;
 	if(get_qr(qr_OLD_SUBSCR))
@@ -56,7 +56,7 @@ void draw_subscrs(BITMAP* dest, int x, int y, bool showtime, int pos)
 	}
 }
 
-bool run_active_subscript(bool waitdraw)
+static bool run_active_subscript(bool waitdraw)
 {
 	if (new_subscreen_active && new_subscreen_active->scrconfig.script && FFCore.doscript(ScriptType::EngineSubscreen, sstACTIVE)
 		&& (!waitdraw || FFCore.waitdraw(ScriptType::EngineSubscreen, sstACTIVE)))
@@ -76,7 +76,7 @@ bool run_active_subscript(bool waitdraw)
 	}
 	return false;
 }
-void dosubscr()
+static void dosubscr()
 {
 	PALETTE temppal;
 	

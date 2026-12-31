@@ -558,7 +558,7 @@ static void start_cutscene_camera_effect(const combined_handle_t& handle)
 	});
 }
 
-void do_cutscene_effect(const combined_handle_t& handle)
+static void do_cutscene_effect(const combined_handle_t& handle)
 {
 	auto& cmb = handle.combo();
 
@@ -991,7 +991,7 @@ bool play_combo_string(int str, optional<int> screen)
 	return true;
 }
 
-void trigger_string(combo_trigger const& trig, bool success, optional<int> screen)
+static void trigger_string(combo_trigger const& trig, bool success, optional<int> screen)
 {
 	play_combo_string((success ? trig.trig_msgstr : trig.fail_msgstr)/10000L, screen);
 }
@@ -1001,7 +1001,7 @@ void trigger_sign(newcombo const& cmb, optional<int> screen)
 	play_combo_string(cmb.c_attributes[0].getTrunc(), screen);
 }
 
-bool trigger_warp(const combined_handle_t& handle)
+static bool trigger_warp(const combined_handle_t& handle)
 {
 	auto& cmb = handle.combo();
 	if(!isWarpType(cmb.type)) return false;
@@ -1774,7 +1774,7 @@ bool trigger_stepfx(const combined_handle_t& handle, bool stepped)
 	return true;
 }
 
-bool trigger_switchhookblock(const combined_handle_t& handle)
+static bool trigger_switchhookblock(const combined_handle_t& handle)
 {
 	if(Hero.switchhookclk) return false;
 	
@@ -1864,7 +1864,7 @@ static weapon* fire_shooter_wpn(newcombo const& cmb, zfix& wx, zfix& wy, bool an
 	return wpn;
 }
 
-bool trigger_shooter(newcombo const& cmb, zfix wx, zfix wy)
+static bool trigger_shooter(newcombo const& cmb, zfix wx, zfix wy)
 {
 	if(cmb.type != cSHOOTER) return false;
 	if(!cmb.c_attributes[9].getTrunc()) return false; //no weapon
@@ -1992,7 +1992,7 @@ bool trigger_shooter(newcombo const& cmb, zfix wx, zfix wy)
 		sfx(shotsfx);
 	return true;
 }
-bool trigger_shooter(const combined_handle_t& handle)
+static bool trigger_shooter(const combined_handle_t& handle)
 {
 	auto [x, y] = handle.xy();
 	return trigger_shooter(handle.combo(), x, y);
@@ -2282,7 +2282,7 @@ bool force_combopos_trigger_any(const combined_handle_t& handle, int mi)
 static bool triggering_generic_secrets = false;
 static bool triggering_generic_switchstate = false;
 
-void do_weapon_fx(weapon* w, combo_trigger const& trig)
+static void do_weapon_fx(weapon* w, combo_trigger const& trig)
 {
 	if(!w) return;
 	if(trig.trigger_flags.get(TRIGFLAG_KILLWPN))
@@ -2300,7 +2300,7 @@ void do_weapon_fx(weapon* w, combo_trigger const& trig)
 	SETFLAG(w->misc_wflags, wflags, ignite_state);
 }
 
-int32_t get_cmb_trigctrcost(combo_trigger const& trig)
+static int32_t get_cmb_trigctrcost(combo_trigger const& trig)
 {
 	int32_t ctrcost = trig.trigctramnt;
 	if(!ctrcost) return ctrcost;
@@ -3671,7 +3671,7 @@ void trig_trigger_groups()
 
 //COMBOTYPE POS STUFF
 
-void handle_cpos_type(byte combo_type, cpos_info& timer, const rpos_handle_t& rpos_handle)
+static void handle_cpos_type(byte combo_type, cpos_info& timer, const rpos_handle_t& rpos_handle)
 {
 	switch(combo_type)
 	{

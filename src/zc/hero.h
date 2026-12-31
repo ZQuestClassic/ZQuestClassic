@@ -759,6 +759,7 @@ bool canget(int32_t id);
 void dospecialmoney(mapscr* scr, int32_t index);
 void getitem(int32_t id, bool nosound=false, bool doRunPassive=false);
 void takeitem(int32_t id);
+void collectitem_script(int32_t id);
 void red_shift();
 void slide_in_color(int32_t color);
 

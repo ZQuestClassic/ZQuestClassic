@@ -344,3 +344,7 @@ void init_favorites();
 #define TILESET_SCR_BUGFIX     0x10
 // What File > New uses unless the user changes it.
 #define TILESET_NEW_QUEST_DEFAULTS (TILESET_CLEARHEADER|TILESET_BUGFIX|TILESET_SCR_BUGFIX)
+
+// Implemented by each app.
+void setZScriptVersion(int32_t s_version);
+void mark_save_dirty();

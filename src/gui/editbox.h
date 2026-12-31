@@ -55,3 +55,6 @@ bool do_box_edit(DIALOG* dlg, std::function<bool(int)> proc, string& str, string
 bool do_box_edit(DIALOG* dlg, std::function<bool(int)> proc, FILE* f, string const& title, bool wrap, char const* helpfile = nullptr);
 
 void do_box_setup(DIALOG* dlg);
+
+// Implemented by each app.
+std::string get_box_cfg_hdr(int num);

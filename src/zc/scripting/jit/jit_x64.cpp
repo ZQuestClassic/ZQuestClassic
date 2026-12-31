@@ -1403,7 +1403,6 @@ static void compile_single_command(CompilationState& state, x86::Compiler& cc, c
 			x86::Gp offset = immutable_add_constant(cc, sframe, arg1);
 
 			InvokeNode *invokeNode;
-			void script_remove_object_ref(int32_t offset);
 			cc.invoke(&invokeNode, script_remove_object_ref, FuncSignature::build<void, int32_t>(state.calling_convention));
 			invokeNode->setArg(0, offset);
 		}
@@ -1425,7 +1424,6 @@ static void compile_single_command(CompilationState& state, x86::Compiler& cc, c
 			x86::Gp val = get_z_register(state, cc, arg1);
 
 			InvokeNode *invokeNode;
-			void script_store_object(uint32_t offset, uint32_t new_id);
 			cc.invoke(&invokeNode, script_store_object, FuncSignature::build<void, uint32_t, uint32_t>(state.calling_convention));
 			invokeNode->setArg(0, offset);
 			invokeNode->setArg(1, val);

@@ -1403,7 +1403,7 @@ static ArrayRegistrar SCREEN_FFCS_registrar(SCREEN_FFCS, []{
 	return &impl;
 }());
 
-void do_issolid()
+static void do_issolid()
 {
 	int32_t x = int32_t(GET_D(rINDEX) / 10000);
 	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
@@ -1411,7 +1411,7 @@ void do_issolid()
 	set_register(sarg1, (_walkflag(x, y, 1) ? 10000 : 0));
 }
 
-void do_issolid_layer()
+static void do_issolid_layer()
 {
 	int32_t x = int32_t(GET_D(rINDEX) / 10000);
 	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
@@ -1427,7 +1427,7 @@ void do_issolid_layer()
 	}
 }
 
-void do_setsidewarp()
+static void do_setsidewarp()
 {
 	int32_t warp   = SH::read_stack(ri->sp + 3) / 10000;
 	int32_t scrn = SH::read_stack(ri->sp + 2) / 10000;
@@ -1464,7 +1464,7 @@ void do_setsidewarp()
 		scr->sidewarptype[warp] = type;
 }
 
-void do_settilewarp()
+static void do_settilewarp()
 {
 	int32_t warp   = SH::read_stack(ri->sp + 3) / 10000;
 	int32_t scrn = SH::read_stack(ri->sp + 2) / 10000;
@@ -1501,7 +1501,7 @@ void do_settilewarp()
 		scr->tilewarptype[warp] = type;
 }
 
-void do_getsidewarpdmap(const bool v)
+static void do_getsidewarpdmap(const bool v)
 {
 	int32_t warp = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1514,7 +1514,7 @@ void do_getsidewarpdmap(const bool v)
 	set_register(sarg1, get_script_screen()->sidewarpdmap[warp]*10000);
 }
 
-void do_getsidewarpscr(const bool v)
+static void do_getsidewarpscr(const bool v)
 {
 	int32_t warp = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1527,7 +1527,7 @@ void do_getsidewarpscr(const bool v)
 	set_register(sarg1, get_script_screen()->sidewarpscr[warp]*10000);
 }
 
-void do_getsidewarptype(const bool v)
+static void do_getsidewarptype(const bool v)
 {
 	int32_t warp = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1540,7 +1540,7 @@ void do_getsidewarptype(const bool v)
 	set_register(sarg1, get_script_screen()->sidewarptype[warp]*10000);
 }
 
-void do_gettilewarpdmap(const bool v)
+static void do_gettilewarpdmap(const bool v)
 {
 	int32_t warp = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1553,7 +1553,7 @@ void do_gettilewarpdmap(const bool v)
 	set_register(sarg1, get_script_screen()->tilewarpdmap[warp]*10000);
 }
 
-void do_gettilewarpscr(const bool v)
+static void do_gettilewarpscr(const bool v)
 {
 	int32_t warp = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1566,7 +1566,7 @@ void do_gettilewarpscr(const bool v)
 	set_register(sarg1, get_script_screen()->tilewarpscr[warp]*10000);
 }
 
-void do_gettilewarptype(const bool v)
+static void do_gettilewarptype(const bool v)
 {
 	int32_t warp = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1579,7 +1579,7 @@ void do_gettilewarptype(const bool v)
 	set_register(sarg1, get_script_screen()->tilewarptype[warp]*10000);
 }
 
-void do_layerscreen()
+static void do_layerscreen()
 {
 	int32_t layer = (get_register(sarg2) / 10000) - 1;
 	mapscr* scr = get_script_screen();
@@ -1590,7 +1590,7 @@ void do_layerscreen()
 		set_register(sarg1, scr->layerscreen[layer] * 10000);
 }
 
-void do_layermap()
+static void do_layermap()
 {
 	int32_t layer = (get_register(sarg2) / 10000) - 1;
 	mapscr* scr = get_script_screen();
@@ -1601,7 +1601,7 @@ void do_layermap()
 		set_register(sarg1, scr->layermap[layer] * 10000);
 }
 
-void do_triggersecrets(int screen)
+static void do_triggersecrets(int screen)
 {
 	if (!is_in_current_region(screen))
 	{
@@ -1616,7 +1616,7 @@ void do_triggersecrets(int screen)
 	trigger_secrets_for_screen(TriggerSource::Script, screen, false);
 }
 
-void do_clearsprites(const bool v)
+static void do_clearsprites(const bool v)
 {
 	int32_t spritelist = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1652,7 +1652,7 @@ void do_clearsprites(const bool v)
 	}
 }
 
-void do_loadlweapon(const bool v)
+static void do_loadlweapon(const bool v)
 {
 	int32_t index = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1665,7 +1665,7 @@ void do_loadlweapon(const bool v)
 	}
 }
 
-void do_loadeweapon(const bool v)
+static void do_loadeweapon(const bool v)
 {
 	int32_t index = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1677,7 +1677,7 @@ void do_loadeweapon(const bool v)
 	}
 }
 
-void do_loaditem(const bool v)
+static void do_loaditem(const bool v)
 {
 	int32_t index = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1689,7 +1689,7 @@ void do_loaditem(const bool v)
 	}
 }
 
-void do_loadnpc(const bool v)
+static void do_loadnpc(const bool v)
 {
 	int32_t index = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1713,7 +1713,7 @@ static int script_spawn_screen()
 	return cur_screen;
 }
 
-void do_createlweapon(const bool v)
+static void do_createlweapon(const bool v)
 {
 	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1756,7 +1756,7 @@ void do_createlweapon(const bool v)
 	}
 }
 
-void do_createeweapon(const bool v)
+static void do_createeweapon(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1791,7 +1791,7 @@ void do_createeweapon(const bool v)
 	}
 }
 
-void do_createitem(const bool v)
+static void do_createitem(const bool v)
 {
 	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1813,7 +1813,7 @@ void do_createitem(const bool v)
 	}
 }
 
-void do_createnpc(const bool v)
+static void do_createnpc(const bool v)
 {
 	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1845,7 +1845,7 @@ void do_createnpc(const bool v)
 	}
 }
 
-void do_message(const bool v)
+static void do_message(const bool v)
 {
 	const int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -1862,7 +1862,7 @@ void do_message(const bool v)
 		msgstr::do_new(get_script_screen(), ID);
 }
 
-void do_set_rendertarget(bool)
+static void do_set_rendertarget(bool)
 {
 	int32_t target = int32_t(SH::read_stack(ri->sp) / 10000);
 	zscriptDrawingRenderTarget->SetCurrentRenderTarget(target);

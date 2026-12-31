@@ -11,7 +11,6 @@
 #include "zc/ffscript.h"
 #endif
 
-void mark_save_dirty();
 vector<ZCSFX> quest_sounds;
 
 zcsfx_exception::zcsfx_exception(string const& msg) :

@@ -614,7 +614,7 @@ byte bszboomflip[4] = {0,2,3,1};
 
 //light up the screen if there is at least one "lit" weapon
 //otherwise darken the screen
-void checkLightSources(bool perm = false)
+static void checkLightSources(bool perm = false)
 {
 	int32_t isPerm = 0;
 	if(perm)isPerm=3;
@@ -639,7 +639,7 @@ void checkLightSources(bool perm = false)
     lighting(false,false,isPerm);
 }
 
-void getdraggeditem(int32_t j)
+static void getdraggeditem(int32_t j)
 {
     item *it=(item*)items.spr(j);
     
@@ -3081,8 +3081,6 @@ bool weapon::blocked(int32_t xOffset, int32_t yOffset)
     return false;
 }
 
-
-void collectitem_script(int32_t id);
 
 static const int bombxoff[] = {-16, -8, -8, 0,  8,  8, 16};
 static const int bombyoff[] = {  0,-16, 16, 0,-16, 16,  0};

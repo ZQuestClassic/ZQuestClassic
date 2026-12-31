@@ -337,7 +337,6 @@ int32_t d_editbox_proc(int32_t msg, DIALOG *d, int32_t c)
 	return ret;
 }
 
-std::string get_box_cfg_hdr(int num);
 int32_t d_timer_proc(int32_t, DIALOG *, int32_t);
 extern int32_t zq_screen_w, zq_screen_h;
 

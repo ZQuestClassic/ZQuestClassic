@@ -23,6 +23,7 @@
 #include "drawing.h"
 #include "fontsdat.h"
 #include "gamedata.h"
+#include "gui/editbox.h"
 #include "gui/jwin.h"
 #include "init.h"
 #include "iter.h"
@@ -30,6 +31,7 @@
 #include "pal.h"
 #include "particles.h"
 #include "play_midi.h"
+#include "slopes.h"
 #include "subscr.h"
 #include "tiles.h"
 #include "zalleg/colors.h"
@@ -187,7 +189,7 @@ bool trip=false;
 extern byte midi_suspended;
 extern int32_t paused_midi_pos;
 
-bool doThrottle()
+static bool doThrottle()
 {
 #ifdef ALLEGRO_MACOSX
 	int toggle_key = KEY_BACKQUOTE;
@@ -196,15 +198,6 @@ bool doThrottle()
 #endif
 	return (Throttlefps ^ (zc_get_system_key(toggle_key)!=0))
 		|| (get_qr(qr_NOFASTMODE) && !replay_is_replaying());
-}
-
-int32_t onHelp()
-{
-    return D_O_K;
-}
-int32_t d_dropdmaplist_proc(int32_t ,DIALOG *,int32_t)
-{
-    return D_O_K;
 }
 
 
@@ -381,7 +374,7 @@ void setZScriptVersion(int32_t s_version)
     ZScriptVersion::setVersion(s_version);
 }
 
-void initZScriptArrayRAM(bool firstplay)
+static void initZScriptArrayRAM(bool firstplay)
 {
     for(int i = 0; i < NUM_ZSCRIPT_ARRAYS; i++)
     {
@@ -400,7 +393,7 @@ void initZScriptArrayRAM(bool firstplay)
 	}
 }
 
-void initZScriptGlobalRAM()
+static void initZScriptGlobalRAM()
 {
 	for (int32_t q = 0; q < NUMSCRIPTGLOBAL; ++q)
 	{
@@ -545,7 +538,7 @@ int32_t SaveScreenSettings[24] = {
 	0, 			0, 			0 }; //BG, Text, Cursor CSet, Sound, UseTile, Misc
 char SaveScreenText[7][32]={"CONTINUE", "SAVE AND QUIT", "QUIT WITHOUT SAVING", "DON'T SAVE", "SAVE AND QUIT", "SAVE", "QUIT" };
 
-void ResetSaveScreenSettings()
+static void ResetSaveScreenSettings()
 {
 	SaveScreenSettings[SAVESC_TEXT_CONTINUE_COLOUR] = QMisc.colors.msgtext; 
 	SaveScreenSettings[SAVESC_TEXT_SAVE_COLOUR] = QMisc.colors.msgtext; 
@@ -740,7 +733,7 @@ void set_debug(bool d)
     return;
 }
 
-void hit_close_button()
+static void hit_close_button()
 {
     close_button_quit=true;
     return;
@@ -1099,7 +1092,7 @@ void CatchBrang()
     Hero.Catch();
 }
 
-int8_t smart_vercmp(char const* a, char const* b)
+static int8_t smart_vercmp(char const* a, char const* b)
 {
 	// TODO: Attempting to make this not overflow given version
 	// string data may not be null terminated.
@@ -1440,7 +1433,7 @@ static int get_continue_life()
 }
 
 // Sets globals to their default values.
-void init_game_vars(bool is_cont_game = false)
+static void init_game_vars(bool is_cont_game = false)
 {
 	new_subscreen_map = new_subscreen_active = new_subscreen_passive = new_subscreen_overlay = nullptr;
 	subscreen_open = false;
@@ -2443,7 +2436,7 @@ void restart_level()
 	}
 }
 
-void do_magic_casting()
+static void do_magic_casting()
 {
     static int32_t tempx, tempy;
     static byte herotilebuf[256];
@@ -2755,7 +2748,7 @@ void do_magic_casting()
     }
 }
 
-void update_hookshot()
+static void update_hookshot()
 {
     int32_t hs_x, hs_y, hs_z,hs_dx, hs_dy;
     bool check_hs=false;
@@ -4884,7 +4877,7 @@ reload_for_replay_file:
 	}
 }
 
-void remove_installed_timers()
+static void remove_installed_timers()
 {
     al_trace("Removing timers. \n");
     Z_remove_timers();
@@ -5043,7 +5036,7 @@ extern "C" void get_shareable_url()
 }
 #endif
 
-bool checkCost(int32_t ctr, int32_t amnt)
+static bool checkCost(int32_t ctr, int32_t amnt)
 {
 	if(!game) return true;
 	if(amnt <= 0) return true;
@@ -5102,7 +5095,7 @@ bool checkmagiccost(int32_t itemid, bool checkTime)
 	return ret;
 }
 
-void payCost(int32_t ctr, int32_t amnt, int32_t tmr, bool ignoreTimer)
+static void payCost(int32_t ctr, int32_t amnt, int32_t tmr, bool ignoreTimer)
 {
 	if(!game) return;
 	if(!amnt) return;

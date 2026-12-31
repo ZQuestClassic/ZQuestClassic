@@ -12,12 +12,6 @@
 #include <algorithm>
 #include <utility>
 
-void zq_push_unfrozen_dialogs(size_t value);
-void zq_pop_unfrozen_dialogs();
-
-bool is_reserved_key(int c);
-bool is_reserved_keycombo(int c, int modflag);
-
 static std::set<int> held_mod_keys;
 static const int mod_keys[] =
 {

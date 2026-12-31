@@ -351,3 +351,6 @@ std::pair<int, int> zc_get_mouse();
 RenderTreeItem& gui_mouse_target();
 int window_mouse_x();
 int window_mouse_y();
+
+// Implemented by each app.
+bool use_linear_bitmaps();

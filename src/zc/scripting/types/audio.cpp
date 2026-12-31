@@ -212,7 +212,7 @@ static ArrayRegistrar MUSICUPDATEFLAGS_registrar(MUSICUPDATEFLAGS, []{
 	return &impl;
 }());
 
-void do_sfx(const bool v)
+static void do_sfx(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	
@@ -229,22 +229,7 @@ static void do_sound_op(const bool v, void (*op)(int32_t))
 		op(ID);
 }
 
-void do_end_sound(const bool v)
-{
-	do_sound_op(v, stop_sfx);
-}
-
-void do_pause_sound(const bool v)
-{
-	do_sound_op(v, pause_sfx);
-}
-
-void do_resume_sound(const bool v)
-{
-	do_sound_op(v, resume_sfx);
-}
-
-void do_sfx_ex(const bool restart)
+static void do_sfx_ex(const bool restart)
 {
 	int32_t ID = SH::read_stack(ri->sp + 4) / 10000;
 	zfix vol = vbound(zslongToFix(SH::read_stack(ri->sp + 3)), 0_zf, 100_zf);
@@ -283,7 +268,7 @@ static int get_sfx_completion()
 	return int32_t(res);
 }
 
-void do_get_sfx_completion()
+static void do_get_sfx_completion()
 {
 	int32_t ID = get_register(sarg1) / 10000;
 	if (replay_is_active())
@@ -292,7 +277,7 @@ void do_get_sfx_completion()
 	set_register(sarg1, value);
 }
 
-void do_midi(bool v)
+static void do_midi(bool v)
 {
 	int32_t MIDI = SH::get_arg(sarg1, v) / 10000;
 	
@@ -302,7 +287,7 @@ void do_midi(bool v)
 		jukebox(MIDI + MIDIOFFSET_ZSCRIPT);
 }
 
-void do_enh_music(bool v)
+static void do_enh_music(bool v)
 {
 	int32_t arrayptr = SH::get_arg(sarg1, v);
 	int32_t track = (SH::get_arg(sarg2, v) / 10000)-1;
@@ -322,7 +307,7 @@ void do_enh_music(bool v)
 	}
 }
 
-void do_enh_music_crossfade()
+static void do_enh_music_crossfade()
 {
 	int32_t arrayptr = SH::read_stack(ri->sp + 5);
 	int32_t track = SH::read_stack(ri->sp + 4) / 10000;
@@ -383,27 +368,27 @@ std::optional<int32_t> audio_run_command(word command)
 			break;
 
 		case ENDSOUNDR:
-			do_end_sound(false);
+			do_sound_op(false, stop_sfx);
 			break;
 
 		case ENDSOUNDV:
-			do_end_sound(true);
+			do_sound_op(true, stop_sfx);
 			break;
 
 		case PAUSESOUNDR:
-			do_pause_sound(false);
+			do_sound_op(false, pause_sfx);
 			break;
 
 		case PAUSESOUNDV:
-			do_pause_sound(true);
+			do_sound_op(true, pause_sfx);
 			break;
 
 		case RESUMESOUNDR:
-			do_resume_sound(false);
+			do_sound_op(false, resume_sfx);
 			break;
 
 		case RESUMESOUNDV:
-			do_resume_sound(true);
+			do_sound_op(true, resume_sfx);
 			break;
 
 		case PAUSESFX:

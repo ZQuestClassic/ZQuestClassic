@@ -27,3 +27,5 @@ private:
 	void generate_lists();
 	void refresh_edit_buttons();
 };
+
+bool edit_controls_dialog();

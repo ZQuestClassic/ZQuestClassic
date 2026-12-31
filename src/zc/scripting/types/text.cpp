@@ -12,13 +12,13 @@ extern int32_t sarg2;
 
 ///----------------------------------------------------------------------------------------------------//
 //Text ptr functions
-void do_fontheight()
+static void do_fontheight()
 {
 	int32_t font = get_register(sarg1)/10000;
 	SET_D(rEXP1, text_height(get_zc_font(font))*10000);
 }
 
-void do_strwidth()
+static void do_strwidth()
 {
 	int32_t strptr = get_register(sarg1);
 	int32_t font = get_register(sarg2)/10000;
@@ -27,7 +27,7 @@ void do_strwidth()
 	SET_D(rEXP1, text_length(get_zc_font(font), the_string.c_str())*10000);
 }
 
-void do_charwidth()
+static void do_charwidth()
 {
 	char chr = get_register(sarg1)/10000;
 	int32_t font = get_register(sarg2)/10000;

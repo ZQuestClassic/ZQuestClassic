@@ -84,8 +84,6 @@ void draw_slopes_a5(int32_t x, int32_t y, ALLEGRO_COLOR col)
 		p.second.get_info().draw_a5(x,y,col);
 }
 
-ffcdata* slopes_getFFC(int id);
-
 slope_info slope_object::get_info() const
 {
 	word cid;

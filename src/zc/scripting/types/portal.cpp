@@ -234,7 +234,7 @@ void portal_set_register(int32_t reg, int32_t value)
 	}
 }
 
-void do_portalusesprite()
+static void do_portalusesprite()
 {
 	int32_t ID = get_register(sarg1) / 10000;
 	

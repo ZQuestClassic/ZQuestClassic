@@ -27,3 +27,4 @@ private:
 	void refresh_screen();
 };
 
+void call_warp_cheat_picker();

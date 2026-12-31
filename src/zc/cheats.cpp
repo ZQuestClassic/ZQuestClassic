@@ -3,6 +3,7 @@
 #include "zc/hero.h"
 #include "zc/guys.h"
 #include "zc/zc_init.h"
+#include "zc/zc_sys.h"
 #include "core/initdata.h"
 #include "init.h"
 #include "zinfo.h"
@@ -486,10 +487,6 @@ void cheats_execute_queued()
     }
 }
 
-int32_t onGoToComplete();
-int32_t onHeartC();
-int32_t onMagicC();
-int32_t onMaxBombs();
 void cheats_hit_bind(Cheat cheat)
 {
 	switch(cheat)

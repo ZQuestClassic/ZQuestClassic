@@ -22,3 +22,4 @@ private:
 	std::shared_ptr<GUI::Label> vol_labels[3];
 };
 
+void call_volume_dialog();

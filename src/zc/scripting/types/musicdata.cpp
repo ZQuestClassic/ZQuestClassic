@@ -6,8 +6,6 @@
 #include "zc/scripting/zasm_check.h"
 #include "zc/zc_sys.h"
 
-void music_stop();
-
 extern refInfo *ri;
 extern int32_t sarg1;
 extern int32_t sarg2;

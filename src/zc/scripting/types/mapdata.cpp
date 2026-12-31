@@ -2050,7 +2050,7 @@ static ArrayRegistrar MAPDATAFFINITIALISED_registrar(MAPDATAFFINITIALISED, []{
 	return &impl;
 }());
 
-mapscr* GetScrollingMapscr(int layer, int x, int y)
+static mapscr* GetScrollingMapscr(int layer, int x, int y)
 {
 	if (!screenscrolling)
 		return nullptr;
@@ -2067,7 +2067,7 @@ mapscr* GetScrollingMapscr(int layer, int x, int y)
 	return m;
 }
 
-void do_mapdataissolid()
+static void do_mapdataissolid()
 {
 	int32_t x = int32_t(GET_D(rINDEX) / 10000);
 	int32_t y = int32_t(GET_D(rINDEX2) / 10000);
@@ -2117,7 +2117,7 @@ void do_mapdataissolid()
 	}
 }
 
-void do_mapdataissolid_layer()
+static void do_mapdataissolid_layer()
 {
 	int32_t x = int32_t(GET_D(rINDEX) / 10000);
 	int32_t y = int32_t(GET_D(rINDEX2) / 10000);

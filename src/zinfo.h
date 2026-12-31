@@ -66,3 +66,7 @@ extern zinfo ZI;
 
 int32_t writezinfo(PACKFILE *f, zinfo const& z);
 int32_t readzinfo(PACKFILE *f, zinfo& z, zquestheader const& hdr);
+
+// Implemented by each app.
+std::string getComboTypeHelpText(int32_t id);
+std::string getMapFlagHelpText(int32_t id);

@@ -11,9 +11,6 @@
 #include "dialog/info.h"
 
 
-std::string getComboTypeHelpText(int32_t id);
-std::string getMapFlagHelpText(int32_t id);
-
 const char *itemclass_help_string_defaults[itype_max] =
 {
 	"The Hero's standard weapon. When wielded, it can stab, slash and fire beams. It is used to perform several scroll techniques, too.",

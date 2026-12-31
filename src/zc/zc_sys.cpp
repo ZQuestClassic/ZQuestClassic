@@ -41,7 +41,14 @@
 #include "zc/render.h"
 #include "base/zc_math.h"
 #include "base/zapp.h"
+#include "gui/button.h"
 #include "zc/dialog/control_binding.h"
+#include "zc/dialog/control_schemes.h"
+#include "zc/dialog/volume_dlg.h"
+#include "zc/dialog/warp_cheat_picker.h"
+#include "zc/dialog/zc_midi_dlg.h"
+#include "zc/dialog/zc_options.h"
+#include "zc/dialog/zc_screen_saver.h"
 #include "metadata/metadata.h"
 #include "zc/zelda.h"
 #include "zc/saves.h"
@@ -115,7 +122,7 @@ extern TopMenu the_player_menu;
 #define getcwd _getcwd
 #endif
 
-bool zc_key_pressed();
+static bool zc_key_pressed();
 
 void zc_exit(int code)
 {
@@ -271,11 +278,6 @@ void large_dialog(DIALOG *d, float RESIZE_AMT)
 char cfg_sect[] = "zeldadx"; //We need to rename this.
 char sfx_sect[] = "Volume";
 
-int32_t d_dummy_proc(int32_t,DIALOG *,int32_t)
-{
-	return D_O_K;
-}
-
 bool is_reserved_key(int c)
 {
 	switch(c)
@@ -291,7 +293,7 @@ bool is_reserved_keycombo(int c, int modflag)
 		return true;
 	return false;
 }
-bool checkcheat(Cheat cheat)
+static bool checkcheat(Cheat cheat)
 {
 	if(active_control_scheme->cheatkeys[cheat][0] && zc_readkey(active_control_scheme->cheatkeys[cheat][0]))
 		return true; //Main key pressed
@@ -423,7 +425,7 @@ void save_game_configs()
 
 // Timers
 
-void fps_callback()
+static void fps_callback()
 {
 	lastfps=framecnt;
 	framecnt=0;
@@ -602,7 +604,7 @@ void ensure_default_sfx()
 	}
 }
 
-void null_quest()
+static void null_quest()
 {
 	std::string title_assets_path = "modules/classic/title_gfx.dat";
 	if (get_last_loaded_qstpath() == title_assets_path)
@@ -1330,7 +1332,7 @@ void dismiss_black_fade()
 	refreshpal=true;
 }
 
-int32_t choose_opening_shape()
+static int32_t choose_opening_shape()
 {
 	// First, count how many bits are set
 	int32_t numBits=0;
@@ -1888,7 +1890,7 @@ void flushItemCache(bool justcost)
 }
 
 // This is used often, so it should be as direct as possible.
-int _c_item_id_internal(int itemtype, bool checkmagic, bool jinx_check, bool check_bunny)
+static int _c_item_id_internal(int itemtype, bool checkmagic, bool jinx_check, bool check_bunny)
 {
 	bool use_cost_cache = replay_version_check(19);
 	if(jinx_check)
@@ -3119,7 +3121,7 @@ void draw_lens_over(BITMAP *dest)
 	do_primitives(dest, SPLAYER_LENS_OVER);
 }
 
-void draw_wavy(BITMAP *source, BITMAP *target, int32_t amplitude)
+static void draw_wavy(BITMAP *source, BITMAP *target, int32_t amplitude)
 {
 	static BITMAP *wavebuf = create_bitmap_ex(8,288,240-original_playing_field_offset);
 	zalleg_update_bmp_size(&wavebuf, 288, 240 - original_playing_field_offset);
@@ -3146,7 +3148,7 @@ void draw_wavy(BITMAP *source, BITMAP *target, int32_t amplitude)
 	}
 }
 
-void draw_fuzzy(int32_t fuzz)
+static void draw_fuzzy(int32_t fuzz)
 // draws from right half of scrollbuf to framebuf
 {
 	int32_t firstx, firsty, xstep, ystep, i, y, dx, dy;
@@ -3330,7 +3332,7 @@ void updatescr(bool allowwavy)
 //----------------------------------------------------------------
 
 static PALETTE syspal;
-int32_t onGUISnapshot()
+static int32_t onGUISnapshot()
 {
 	char buf[200];
 	int32_t num=0;
@@ -3350,7 +3352,7 @@ int32_t onGUISnapshot()
 	return D_O_K;
 }
 
-int32_t onNonGUISnapshot()
+static int32_t onNonGUISnapshot()
 {
 	PALETTE temppal;
 	get_palette(temppal);
@@ -3381,7 +3383,7 @@ int32_t onNonGUISnapshot()
 	return D_O_K;
 }
 
-int32_t onSnapshot()
+static int32_t onSnapshot()
 {
 	if(zc_getkey(KEY_LSHIFT, true)||zc_getkey(KEY_RSHIFT, true))
 	{
@@ -3395,7 +3397,7 @@ int32_t onSnapshot()
 	return D_O_K;
 }
 
-int32_t onSaveMapPic()
+static int32_t onSaveMapPic()
 {
 	char buf[200];
 	int32_t num=0;
@@ -3526,13 +3528,13 @@ void f_Quit(int32_t type)
 
 //----------------------------------------------------------------
 
-int32_t onNoWalls()
+static int32_t onNoWalls()
 {
 	cheats_enqueue(Cheat::Walls);
 	return D_O_K;
 }
 
-int32_t onIgnoreSideview()
+static int32_t onIgnoreSideview()
 {
 	cheats_enqueue(Cheat::IgnoreSideView);
 	return D_O_K;
@@ -3563,24 +3565,24 @@ int32_t input_idle()
 	return idle_count;
 }
 
-int32_t onGoFast()
+static int32_t onGoFast()
 {
 	cheats_enqueue(Cheat::Fast);
 	return D_O_K;
 }
 
-int32_t onKillCheat()
+static int32_t onKillCheat()
 {
 	cheats_enqueue(Cheat::Kill);
 	return D_O_K;
 }
 
-int32_t onSecretsCheat()
+static int32_t onSecretsCheat()
 {
 	cheats_enqueue(Cheat::TrigSecrets);
 	return D_O_K;
 }
-int32_t onSecretsCheatPerm()
+static int32_t onSecretsCheatPerm()
 {
 	cheats_enqueue(Cheat::TrigSecretsPerm);
 	return D_O_K;
@@ -3693,14 +3695,13 @@ int32_t onShowInfoOpacity()
 	return D_O_K;
 }
 
-int32_t onLightSwitch()
+static int32_t onLightSwitch()
 {
 	cheats_enqueue(Cheat::Light);
 	return D_O_K;
 }
 
-int32_t onGoTo();
-int32_t onGoToComplete();
+static int32_t onGoTo();
 
 bool handle_close_btn_quit()
 {
@@ -4429,7 +4430,7 @@ int32_t TriforceCount()
 	return c;
 }
 
-int32_t onCustomGame()
+static int32_t onCustomGame()
 {
 	auto save = get_unset_save_slot();
 	if (!save)
@@ -4444,45 +4445,45 @@ int32_t onCustomGame()
 	return D_CLOSE;
 }
 
-int32_t onContinue()
+static int32_t onContinue()
 {
 	return D_CLOSE;
 }
 
-int32_t onThrottleFPS()
+static int32_t onThrottleFPS()
 {
 	Throttlefps = !Throttlefps;
 	zc_set_config(cfg_sect,"throttlefps", (int32_t)Throttlefps);
 	return D_O_K;
 }
 
-int32_t onWinPosSave()
+static int32_t onWinPosSave()
 {
 	SaveWinPos = !SaveWinPos;
 	zc_set_config(cfg_sect,"save_window_position",(int32_t)SaveWinPos);
 	return D_O_K;
 }
-int32_t onIntegerScaling()
+static int32_t onIntegerScaling()
 {
 	scaleForceInteger = !scaleForceInteger;
 	zc_set_config("zeldadx","scaling_force_integer",(int)scaleForceInteger);
 	return D_O_K;
 }
-int32_t onStretchGame()
+static int32_t onStretchGame()
 {
 	stretchGame = !stretchGame;
 	zc_set_config("zeldadx","stretch_game_area",stretchGame?1:0);
 	return D_O_K;
 }
 
-int32_t onClickToFreeze()
+static int32_t onClickToFreeze()
 {
 	ClickToFreeze = !ClickToFreeze;
 	zc_set_config(cfg_sect,"clicktofreeze", (int32_t)ClickToFreeze);
 	return D_O_K;
 }
 
-int32_t OnSaveZCConfig()
+static int32_t OnSaveZCConfig()
 {
 	if (alert_confirm("Save Configuration",
 		"Are you sure that you wish to save your present configuration settings?"
@@ -4494,7 +4495,7 @@ int32_t OnSaveZCConfig()
 	else return D_O_K;
 }
 
-int32_t OnnClearQuestDir()
+static int32_t OnnClearQuestDir()
 {
 	auto current_path = fs::current_path() / "quests";
 	if (alert_confirm("Clear Current Directory Cache",
@@ -4512,7 +4513,7 @@ int32_t OnnClearQuestDir()
 	else return D_O_K;
 }
 
-int32_t onConsole()
+static int32_t onConsole()
 {
 	if ( !console_enabled )
 	{
@@ -4532,7 +4533,7 @@ int32_t onConsole()
 	}
 }
 
-int32_t onClrConsoleOnLoad()
+static int32_t onClrConsoleOnLoad()
 {
 	clearConsoleOnLoad = !clearConsoleOnLoad;
 	zc_set_config("CONSOLE","clear_console_on_load",clearConsoleOnLoad?1:0);
@@ -4540,56 +4541,56 @@ int32_t onClrConsoleOnLoad()
 }
 
 
-int32_t onSaveDragResize()
+static int32_t onSaveDragResize()
 {
 	SaveDragResize = !SaveDragResize;
 	zc_set_config(cfg_sect,"save_drag_resize",(int32_t)SaveDragResize);
 	return D_O_K;
 }
 
-int32_t onDragAspect()
+static int32_t onDragAspect()
 {
 	DragAspect = !DragAspect;
 	zc_set_config(cfg_sect,"drag_aspect",(int32_t)DragAspect);
 	return D_O_K;
 }
 
-int32_t onTransLayers()
+static int32_t onTransLayers()
 {
 	TransLayers = !TransLayers;
 	zc_set_config(cfg_sect,"translayers",(int32_t)TransLayers);
 	return D_O_K;
 }
 
-int32_t onNESquit()
+static int32_t onNESquit()
 {
 	NESquit = !NESquit;
 	zc_set_config(cfg_sect,"fastquit",(int32_t)NESquit);
 	return D_O_K;
 }
 
-int32_t onVolKeys()
+static int32_t onVolKeys()
 {
 	volkeys = !volkeys;
 	zc_set_config(sfx_sect,"volkeys",(int32_t)volkeys);
 	return D_O_K;
 }
 
-int32_t onShowFPS()
+static int32_t onShowFPS()
 {
 	ShowFPS = !ShowFPS;
 	zc_set_config(cfg_sect,"showfps",(int32_t)ShowFPS);
 	return D_O_K;
 }
 
-int32_t onShowTime()
+static int32_t onShowTime()
 {
 	ShowGameTime = !ShowGameTime;
 	zc_set_config(cfg_sect,"showtime",ShowGameTime);
 	return D_O_K;
 }
 
-bool is_Fkey(int32_t k)
+static bool is_Fkey(int32_t k)
 {
 	switch(k)
 	{
@@ -4611,7 +4612,7 @@ bool is_Fkey(int32_t k)
 	return false;
 }
 
-int32_t onToggleRecordingNewSaves()
+static int32_t onToggleRecordingNewSaves()
 {
 	if (zc_get_config("zeldadx", "replay_new_saves", false))
 	{
@@ -4626,7 +4627,7 @@ int32_t onToggleRecordingNewSaves()
 }
 
 #ifdef HAS_CURL
-int32_t onToggleAutoUploadReplays()
+static int32_t onToggleAutoUploadReplays()
 {
 	if (zc_get_config("zeldadx", "replay_upload", false))
 	{
@@ -4644,7 +4645,7 @@ int32_t onToggleAutoUploadReplays()
 	return D_O_K;
 }
 
-int32_t onUploadReplays()
+static int32_t onUploadReplays()
 {
 	if (alert_confirm("Upload replays",
 		"Upload your replays now to assist in development?"))
@@ -4655,7 +4656,7 @@ int32_t onUploadReplays()
 	return D_O_K;
 }
 
-int32_t onUploadSingleReplay()
+static int32_t onUploadSingleReplay()
 {
 	if (Playing || saveslot == -1)
 	{
@@ -4689,7 +4690,7 @@ int32_t onUploadSingleReplay()
 	return D_O_K;
 }
 
-int32_t onClearUploadCache()
+static int32_t onClearUploadCache()
 {
 	if (alert_confirm("Upload replays",
 		"Clear the upload cache?\nThis simply deletes replays/state.json. There's no harm in doing this, but likely is not necessary."))
@@ -4700,13 +4701,13 @@ int32_t onClearUploadCache()
 }
 #endif
 
-int32_t onToggleSnapshotAllFrames()
+static int32_t onToggleSnapshotAllFrames()
 {
 	replay_set_snapshot_all_frames(!replay_is_snapshot_all_frames());
 	return D_O_K;
 }
 
-int32_t onStopReplayOrRecord()
+static int32_t onStopReplayOrRecord()
 {
 	if (replay_is_replaying())
 	{
@@ -4774,22 +4775,22 @@ static int32_t handle_on_load_replay(ReplayMode mode)
 	return D_O_K;
 }
 
-int32_t onLoadReplay()
+static int32_t onLoadReplay()
 {
 	return handle_on_load_replay(ReplayMode::Replay);
 }
 
-int32_t onLoadReplayAssert()
+static int32_t onLoadReplayAssert()
 {
 	return handle_on_load_replay(ReplayMode::Assert);
 }
 
-int32_t onLoadReplayUpdate()
+static int32_t onLoadReplayUpdate()
 {
 	return handle_on_load_replay(ReplayMode::Update);
 }
 
-int32_t onSaveReplay()
+static int32_t onSaveReplay()
 {
 	if (replay_get_mode() == ReplayMode::Record)
 	{
@@ -4856,8 +4857,7 @@ static NewMenu replay_menu
 #endif
 };
 
-void call_warp_cheat_picker();
-int32_t onGoTo()
+static int32_t onGoTo()
 {
 	call_warp_cheat_picker();
 	return D_O_K;
@@ -4884,14 +4884,13 @@ int32_t onGoToComplete()
 	return D_O_K;
 }
 
-void call_zc_midi_dlg();
-int32_t onMIDICredits()
+static int32_t onMIDICredits()
 {
 	call_zc_midi_dlg();
 	return D_O_K;
 }
 
-int32_t onAbout()
+static int32_t onAbout()
 {
 	char buf1[80]={0};
 	std::ostringstream oss;
@@ -4908,7 +4907,7 @@ int32_t onAbout()
 	return D_O_K;
 }
 
-int32_t onQuest()
+static int32_t onQuest()
 {
 	string title_str = QHeader.title[0] ? fmt::format("\n--- Title ---\n{}\n", QHeader.title) : "Untitled Quest\n";
 	string author_str = QHeader.author[0] ? fmt::format("\n--- Author ---\n{}\n", QHeader.author) : "No Author Listed\n";
@@ -4919,7 +4918,7 @@ int32_t onQuest()
 }
 
 void call_vidmode_dlg();
-int32_t onVidMode()
+static int32_t onVidMode()
 {
 	call_vidmode_dlg();
 	return D_O_K;
@@ -4930,15 +4929,13 @@ int32_t onVidMode()
 //Added an extra statement, so that if the key is cleared to 0, the cleared
 //keybinding status need not be unique. -Z ( 1st April, 2019 )
 
-bool edit_controls_dialog();
-int32_t onControls()
+static int32_t onControls()
 {
 	edit_controls_dialog();
 	return D_O_K;
 }
 
-void call_volume_dialog();
-int32_t onSound()
+static int32_t onSound()
 {
 	call_volume_dialog();
 	return D_O_K;
@@ -5050,28 +5047,28 @@ int32_t onExit()
 	return D_O_K;
 }
 
-int32_t onDebug()
+static int32_t onDebug()
 {
 	if(debug_enabled)
 		set_debug(!get_debug());
 	return D_O_K;
 }
 
-int32_t onHeartBeep()
+static int32_t onHeartBeep()
 {
 	heart_beep=!heart_beep;
 	zc_set_config(cfg_sect,"heart_beep",heart_beep);
 	return D_O_K;
 }
 
-int32_t onSaveIndicator()
+static int32_t onSaveIndicator()
 {
 	use_save_indicator = use_save_indicator ? 0 : 1;
 	zc_set_config(cfg_sect,"save_indicator",use_save_indicator);
 	return D_O_K;
 }
 
-int32_t onEpilepsy()
+static int32_t onEpilepsy()
 {
 	if (alert_confirm("Epilepsy Flash Reduction",
 		"Enabling this will reduce the intensity of flashing and screen wave effects."
@@ -5116,23 +5113,23 @@ int32_t onMaxBombs()
 	return D_O_K;
 }
 
-int32_t onRefillLife()
+static int32_t onRefillLife()
 {
 	cheats_enqueue(Cheat::Life, game->get_maxlife());
 	return D_O_K;
 }
-int32_t onRefillMagic()
+static int32_t onRefillMagic()
 {
 	cheats_enqueue(Cheat::Magic, game->get_maxmagic());
 	return D_O_K;
 }
-int32_t onClock()
+static int32_t onClock()
 {
 	cheats_enqueue(Cheat::Clock);
 	return D_O_K;
 }
 
-int32_t onQstPath()
+static int32_t onQstPath()
 {
 	char initial_path[2048];
 	chop_path(qstdir);
@@ -5153,7 +5150,7 @@ int32_t onQstPath()
 }
 
 #include "zc/dialog/cheat_dialog.h"
-int32_t onCheat()
+static int32_t onCheat()
 {
 	call_setcheat_dialog();
 	game->set_cheat(maxcheat);
@@ -5161,7 +5158,7 @@ int32_t onCheat()
 	return D_O_K;
 }
 
-int32_t onCheatRupies()
+static int32_t onCheatRupies()
 {
 	cheats_enqueue(Cheat::Rupies, game->get_maxcounter(1));
 	return D_O_K;
@@ -5179,8 +5176,7 @@ int32_t onCheatBombs()
 	return D_O_K;
 }
 
-void call_screen_saver_settings();
-int32_t onScreenSaver()
+static int32_t onScreenSaver()
 {
 	call_screen_saver_settings();
 	return D_O_K;
@@ -5253,7 +5249,6 @@ static NewMenu window_menu
 	{ "Save Position Changes", onWinPosSave, MENUID_WINDOW_SAVE_POS },
 	{ "Stretch Game Area", onStretchGame, MENUID_WINDOW_STRETCH },
 };
-void call_zc_options_dlg();
 enum
 {
 	MENUID_OPTIONS_PAUSE_BG,
@@ -6363,7 +6358,7 @@ void load_control_state()
 
 // Returns true if any game key is pressed. This is needed because keypressed()
 // doesn't detect modifier keys and control_state[] can be modified by scripts.
-bool zc_key_pressed()
+static bool zc_key_pressed()
 //may also need to use zc_getrawkey
 {
 	if((zc_getrawkey(active_control_scheme->keys[btnUp], true)||((active_control_scheme->analog_movement && (STICK_1_Y.d1 || STICK_1_Y.pos - STICK_1_Y_OFFSET< -STICK_PRECISION)) || joybtn(active_control_scheme->joystick_index, active_control_scheme->btns[btnUp]))) ||

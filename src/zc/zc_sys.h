@@ -184,6 +184,11 @@ int32_t onShowTriggerProx();
 int32_t onShowTriggerLog();
 int32_t onShowViewportFollow();
 int32_t onShowInfoOpacity();
+int32_t onGoToComplete();
+int32_t onHeartC();
+int32_t onMagicC();
+int32_t onMaxBombs();
+void refresh_pal_mouse();
 
 
 #ifdef ALLEGRO_LINUX_GP2X

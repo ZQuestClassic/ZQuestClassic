@@ -11,6 +11,9 @@ class GuiMenu;
 
 void close_all_menu();
 
+// Implemented by each app.
+void ttip_uninstall_all();
+
 #define MENU_DRAWFLAG_HIGHLIGHT  0x01
 #define MENU_DRAWFLAG_SHIFTSUBTX 0x02
 #define MENU_DRAWFLAG_INVFRAME   0x04

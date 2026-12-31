@@ -30,3 +30,5 @@ private:
 	
 	void refresh_status();
 };
+
+void call_zc_midi_dlg();

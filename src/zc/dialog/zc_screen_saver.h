@@ -22,3 +22,4 @@ private:
 	bool enabled;
 };
 
+void call_screen_saver_settings();

@@ -81,7 +81,7 @@ char *guy_string[eMAXGUYS];
 #define IGNORE_SIDEVIEW_PLATFORMS (editorflags & ENEMY_FLAG14)
 #define OFFGRID_ENEMY (editorflags & ENEMY_FLAG15)
 
-void do_fix(zfix& coord, int32_t val, bool nearest_half = false)
+static void do_fix(zfix& coord, int32_t val, bool nearest_half = false)
 {
 	int32_t c = coord.getInt();
 	if(nearest_half)
@@ -103,7 +103,7 @@ static bool OUTOFBOUNDS(int32_t id, int32_t x, int32_t y)
 	return false;
 }
 
-bool NEWOUTOFBOUNDS(int32_t x, int32_t y, int32_t z)
+static bool NEWOUTOFBOUNDS(int32_t x, int32_t y, int32_t z)
 {
 	return 
 	(
@@ -342,7 +342,7 @@ bool enemy::flyerblocked(int32_t dx, int32_t dy, int32_t special, bool isKB)
 			 (pit_blocks && ispitfall(dx,dy))));
 }
 // Returns true iff a combo type or flag precludes enemy movement.
-bool groundblocked(int32_t dx, int32_t dy, guydata const& gd)
+static bool groundblocked(int32_t dx, int32_t dy, guydata const& gd)
 {
 	int32_t c = COMBOTYPE(dx,dy);
 	bool pit_blocks = !(gd.moveflags & move_can_pitwalk);
@@ -360,7 +360,7 @@ bool groundblocked(int32_t dx, int32_t dy, guydata const& gd)
 }
 
 // Returns true iff enemy is floating and blocked by a combo type or flag.
-bool flyerblocked(int32_t dx, int32_t dy, int32_t special, guydata const& gd)
+static bool flyerblocked(int32_t dx, int32_t dy, int32_t special, guydata const& gd)
 {
 	bool pit_blocks = (!(gd.moveflags & move_can_pitwalk) && !(gd.moveflags & move_can_pitfall));
 	bool water_blocks = !(gd.moveflags & move_can_waterwalk);
@@ -2246,7 +2246,7 @@ int32_t weaponToDefence(int32_t wid)
 	}
 }
 
-int32_t getDefType(weapon *w)
+static int32_t getDefType(weapon *w)
 {
 	int32_t id = getWeaponID(w);
 	int32_t edef = weaponToDefence(id);
@@ -16356,7 +16356,7 @@ void enemy_scored(int32_t index)
 	((enemy*)guys.spr(index))->scored=true;
 }
 
-void addguy(int32_t x,int32_t y,int32_t id,int32_t clk,bool mainguy,mapscr* parentscr)
+static void addguy(int32_t x,int32_t y,int32_t id,int32_t clk,bool mainguy,mapscr* parentscr)
 {
 	guy *g = new guy((zfix)x,(zfix)y,id,get_qr(qr_NOGUYPOOF)?0:clk,mainguy);
 	if (isdungeon(g->screen_spawned))
@@ -17478,7 +17478,7 @@ bool isjumper(int32_t id)
 }
 
 
-bool isfixedtogrid(int32_t id)
+static bool isfixedtogrid(int32_t id)
 {
 	if( ((unsigned)(id&0xFFF)) > MAXGUYS-1 || id <= 0) 
 	{
@@ -18651,7 +18651,7 @@ static void side_load_enemies(mapscr* scr)
 	}
 }
 
-bool is_starting_pos(mapscr* scr, int32_t i, int32_t x, int32_t y, int32_t t)
+static bool is_starting_pos(mapscr* scr, int32_t i, int32_t x, int32_t y, int32_t t)
 { 
 	if(scr->enemy[i]<1||scr->enemy[i]>=MAXGUYS) //Hackish fix for crash in Waterford.st on screen 0x65 of dmap 0 (map 1).
 	{
@@ -18726,12 +18726,12 @@ bool is_starting_pos(mapscr* scr, int32_t i, int32_t x, int32_t y, int32_t t)
 	return true;
 }
 
-bool is_ceiling_pattern(int32_t i)
+static bool is_ceiling_pattern(int32_t i)
 {
 	return (i==pCEILING || i==pCEILINGR);
 }
 
-rpos_t placeenemy(mapscr* scr, int32_t i, int32_t offx, int32_t offy)
+static rpos_t placeenemy(mapscr* scr, int32_t i, int32_t offx, int32_t offy)
 {
 	std::vector<rpos_t> freeposcache;
 	
@@ -18752,7 +18752,7 @@ rpos_t placeenemy(mapscr* scr, int32_t i, int32_t offx, int32_t offy)
 	return rpos_t::None;
 }
 
-void spawnEnemy(mapscr* scr, int& pos, int& clk, int offx, int offy, int& fastguys, int& i, int& guycnt, int& loadcnt)
+static void spawnEnemy(mapscr* scr, int& pos, int& clk, int offx, int offy, int& fastguys, int& i, int& guycnt, int& loadcnt)
 {
 	int screen = scr->screen;
 	int x = 0;

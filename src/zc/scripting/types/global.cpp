@@ -93,7 +93,7 @@ void global_set_register([[maybe_unused]] int32_t reg, [[maybe_unused]] int32_t 
 	ZASM_NOTREACHED();
 }
 
-void do_copytile(const bool v, const bool v2)
+static void do_copytile(const bool v, const bool v2)
 {
 	int32_t tile = SH::get_arg(sarg1, v) / 10000;
 	int32_t tile2 = SH::get_arg(sarg2, v2) / 10000;
@@ -105,7 +105,7 @@ void do_copytile(const bool v, const bool v2)
 	copy_tile(newtilebuf, tile, tile2, false);
 }
 
-void do_swaptile(const bool v, const bool v2)
+static void do_swaptile(const bool v, const bool v2)
 {
 	int32_t tile = SH::get_arg(sarg1, v) / 10000;
 	int32_t tile2 = SH::get_arg(sarg2, v2) / 10000;
@@ -117,7 +117,7 @@ void do_swaptile(const bool v, const bool v2)
 	copy_tile(newtilebuf, tile, tile2, true);
 }
 
-void do_overlaytile(const bool v, const bool v2)
+static void do_overlaytile(const bool v, const bool v2)
 {
 	int32_t tile = SH::get_arg(sarg1, v) / 10000;
 	int32_t tile2 = SH::get_arg(sarg2, v2) / 10000;
@@ -130,7 +130,7 @@ void do_overlaytile(const bool v, const bool v2)
 	overlay_tile(newtilebuf, tile, tile2, 0, false);
 }
 
-void do_fliprotatetile(const bool v, const bool v2)
+static void do_fliprotatetile(const bool v, const bool v2)
 {
 	int32_t tile = SH::get_arg(sarg1, v) / 10000;
 	int32_t tile2 = SH::get_arg(sarg2, v2) / 10000;
@@ -142,7 +142,7 @@ void do_fliprotatetile(const bool v, const bool v2)
 	//fliprotatetile
 }
 
-void do_shifttile(const bool v, const bool v2)
+static void do_shifttile(const bool v, const bool v2)
 {
 	int32_t tile = SH::get_arg(sarg1, v) / 10000;
 	int32_t tile2 = SH::get_arg(sarg2, v2) / 10000;
@@ -154,7 +154,7 @@ void do_shifttile(const bool v, const bool v2)
 	//shifttile
 }
 
-void do_cleartile(const bool v)
+static void do_cleartile(const bool v)
 {
 	int32_t tile = SH::get_arg(sarg1, v) / 10000;
 	

@@ -771,7 +771,7 @@ void lweapon_set_register(int32_t reg, int32_t value)
 	}
 }
 
-void do_isvalidlwpn()
+static void do_isvalidlwpn()
 {
 	int32_t WID = get_register(sarg1);
 	//int32_t ct = Lwpns.Count();
@@ -792,7 +792,7 @@ void do_isvalidlwpn()
 	set_register(sarg1, 0);
 }
 
-void do_lwpnmakeangular()
+static void do_lwpnmakeangular()
 {
 	if(LwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
 	{
@@ -843,7 +843,7 @@ void do_lwpnmakeangular()
 	}
 }
 
-void do_lwpnmakedirectional()
+static void do_lwpnmakedirectional()
 {
 	if(LwpnH::loadWeapon(GET_REF(lwpnref)) == SH::_NoError)
 	{
@@ -856,7 +856,7 @@ void do_lwpnmakedirectional()
 	}
 }
 
-void do_lwpnusesprite(const bool v)
+static void do_lwpnusesprite(const bool v)
 {
 	int32_t ID = SH::get_arg(sarg1, v) / 10000;
 	

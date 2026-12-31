@@ -1483,7 +1483,7 @@ static ArrayRegistrar LINKHITBY_registrar(LINKHITBY, []{
 	return &impl;
 }());
 
-void do_warp(bool v)
+static void do_warp(bool v)
 {
 	int32_t dmapid = SH::get_arg(sarg1, v) / 10000;
 	int32_t screen = SH::get_arg(sarg2, v) / 10000;
@@ -1513,7 +1513,7 @@ void do_warp(bool v)
 	Hero.ffwarp = true;
 }
 
-void do_pitwarp(bool v)
+static void do_pitwarp(bool v)
 {
 	int32_t dmapid = SH::get_arg(sarg1, v) / 10000;
 	int32_t screen = SH::get_arg(sarg2, v) / 10000;
@@ -1545,7 +1545,7 @@ void do_pitwarp(bool v)
 	Hero.ffpit = true;
 }
 
-void do_selectweapon(bool v, int32_t btn)
+static void do_selectweapon(bool v, int32_t btn)
 {
 	switch(btn)
 	{

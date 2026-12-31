@@ -1921,7 +1921,7 @@ void npc_set_register(int32_t reg, int32_t value)
 	}
 }
 
-void do_isvalidnpc()
+static void do_isvalidnpc()
 {
 	int32_t UID = get_register(sarg1);
 	//for ( int32_t j = guys.Count()-1; j >= 0; --j )

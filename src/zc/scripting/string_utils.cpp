@@ -11,8 +11,6 @@ extern int32_t sarg1;
 extern int32_t sarg2;
 extern int32_t sarg3;
 
-vector<int> clear_vargs_back();
-
 namespace {
 
 bool is_valid_format(char c)
