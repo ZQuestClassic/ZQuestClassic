@@ -16336,7 +16336,7 @@ void esPatraBS::draw(BITMAP *dest)
 void addEwpn(int32_t x,int32_t y,int32_t z,int32_t id,int32_t type,int32_t power,int32_t dir, int32_t parentid, byte script_generated, int32_t fakez)
 {
 	if(id>wEnemyWeapons || (id >= wScript1 && id <= wScript10))
-		Ewpns.add(new weapon((zfix)x,(zfix)y,(zfix)z,id,type,power,dir, -1, parentid, script_generated));
+		Ewpns.add(new weapon((zfix)x,(zfix)y,(zfix)z,id,type,power,dir, -1, parentid, false, script_generated));
 	if (fakez > 0)
 		if (auto ew = last_ewpn())
 			ew->fakez = fakez;
