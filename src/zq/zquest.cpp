@@ -912,7 +912,7 @@ void refresh_recent_menu()
 		do_RecentQuest_4, do_RecentQuest_5, do_RecentQuest_6,
 		do_RecentQuest_7, do_RecentQuest_8, do_RecentQuest_9
 	};
-	static MenuItem nilitem("---",nullptr,nullopt,true);
+	static MenuItem nilitem("---",nullptr,nullopt,MFL_DIS);
 	for(auto q = 0; q < 10; ++q)
 	{
 		MenuItem& mit = *recent_menu.at(q);
@@ -10565,15 +10565,15 @@ void domouse()
 								Combo = draw_mapscr->data[c];
 								if(AutoBrush)
 									BrushWidth = BrushHeight = 1;
-							}, nullopt, !draw_mapscr },
+							}, nullopt, draw_mapscr ? 0 : MFL_DIS },
 						{ "Scroll to Combo", [&]()
 							{
 								First[current_combolist] = scrollto_cmb(draw_mapscr->data[c]);
-							}, nullopt, !draw_mapscr },
+							}, nullopt, draw_mapscr ? 0 : MFL_DIS },
 						{ "Open Combo Page", [&]()
 							{
 								open_combo_pages(draw_mapscr->data[c]);
-							}, nullopt, !draw_mapscr },
+							}, nullopt, draw_mapscr ? 0 : MFL_DIS },
 						{ "Open Tile Page", [&]()
 							{
 								onGotoTiles(combobuf[draw_mapscr->data[c]].o_tile);
@@ -10581,7 +10581,7 @@ void domouse()
 						{ "Edit Combo", [&]()
 							{
 								edit_combo(draw_mapscr->data[c],true,draw_mapscr->cset[c]);
-							}, nullopt, !draw_mapscr },
+							}, nullopt, draw_mapscr ? 0 : MFL_DIS },
 						{},
 						{ "Replace All", [&](){replace(combo_pos);} },
 						{ "Draw Block", &draw_block_menu },
@@ -10623,7 +10623,7 @@ void domouse()
 								set_ffc_data.x = ((int((x-startxint)/mapscreen_single_scale)&(~0x0007)) % 256);
 								set_ffc_data.y = ((int((y-startyint)/mapscreen_single_scale)&(~0x0007)) % 176);
 								Map.DoSetFFCCommand(Map.getCurrMap(), active_visible_screen->screen, earliestfreeffc, set_ffc_data);
-							}, nullopt, dis_paste_ffc });
+							}, nullopt, dis_paste_ffc ? MFL_DIS : 0 });
 					}
 					draw_rc_menu.add_sep();
 					draw_rc_menu.add({ "Screen", &rc_menu_screen });

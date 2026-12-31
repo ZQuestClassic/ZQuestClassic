@@ -126,13 +126,13 @@ void SubscrListEditDialog::rclick_menu(size_t cur_type, int mx, int my)
 					else vec[si] = vec[ci];
 					mark_save_dirty();
 				}
-			}, nullopt, ci<0 },
+			}, nullopt, ci<0 ? MFL_DIS : 0 },
 		{ "&Save", [&]()
 			{
 				if(!prompt_for_new_file_compat("Export Subscreen (.sub)","sub",NULL,datapath,false))
 					return;
 				save_subscreen(temppath, vec[si]);
-			}, nullopt, newslot },
+			}, nullopt, newslot ? MFL_DIS : 0 },
 		{ "&Load", [&]()
 			{
 				if(!prompt_for_existing_file_compat("Import Subscreen (.sub)","sub",NULL,datapath,false))

@@ -5510,7 +5510,7 @@ TopMenu the_player_menu
 {
 	{ "&Game", &game_menu },
 	{ "&Settings", &settings_menu },
-	{ "&Cheat", &cheat_menu, MENUID_PLAYER_CHEAT, true },
+	{ "&Cheat", &cheat_menu, MENUID_PLAYER_CHEAT, MFL_DIS },
 	{ "&Replay", &replay_menu },
 	{ "&ZC", &misc_menu },
 #ifndef __EMSCRIPTEN__
