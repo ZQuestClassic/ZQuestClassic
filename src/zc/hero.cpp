@@ -24989,12 +24989,8 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 	is_warping = true;
 	for (int32_t q = 0; q < Lwpns.Count(); ++q)
 	{
-		weapon* swd = NULL;
-		swd = (weapon*)Lwpns.spr(q);
-		if (swd->id == (attack == wSword ? wSword : wWand))
-		{
-			Lwpns.del(q);
-		}
+		if (Lwpns.spr(q)->id == (attack == wSword ? wSword : wWand) && Lwpns.del(q))
+			--q;
 	}
 
 	attackclk = charging = spins = tapping = 0;
