@@ -113,7 +113,7 @@ int32_t itemsprite_get_register(int32_t reg)
 				auto const& fairy_item = itemsbuf.get(s->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(s->fairyUID);
+					enemy* fairy = get_enemy_by_uid(s->fairyUID);
 					x = fairy ? fairy->x : s->x;
 				}
 				else
@@ -138,7 +138,7 @@ int32_t itemsprite_get_register(int32_t reg)
 				auto const& fairy_item = itemsbuf.get(s->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(s->fairyUID);
+					enemy* fairy = get_enemy_by_uid(s->fairyUID);
 					y = fairy ? fairy->y : s->y;
 				}
 				else
@@ -605,7 +605,7 @@ void itemsprite_set_register(int32_t reg, int32_t value)
 				auto const& fairy_item = itemsbuf.get(s->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(s->fairyUID);
+					enemy* fairy = get_enemy_by_uid(s->fairyUID);
 					if (fairy)
 						fairy->x = s->x;
 				}
@@ -621,7 +621,7 @@ void itemsprite_set_register(int32_t reg, int32_t value)
 				auto const& fairy_item = itemsbuf.get(s->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(s->fairyUID);
+					enemy* fairy = get_enemy_by_uid(s->fairyUID);
 					if (fairy)
 						fairy->y = s->y;
 				}

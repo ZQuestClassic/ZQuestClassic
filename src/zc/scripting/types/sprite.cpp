@@ -90,7 +90,7 @@ int32_t sprite_get_register(int32_t reg)
 				auto const& fairy_item = itemsbuf.get(itm->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(itm->fairyUID);
+					enemy* fairy = get_enemy_by_uid(itm->fairyUID);
 					x = fairy ? fairy->x : itm->x;
 				}
 				else
@@ -113,7 +113,7 @@ int32_t sprite_get_register(int32_t reg)
 				auto const& fairy_item = itemsbuf.get(itm->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(itm->fairyUID);
+					enemy* fairy = get_enemy_by_uid(itm->fairyUID);
 					y = fairy ? fairy->y : itm->y;
 				}
 				else
@@ -499,7 +499,7 @@ void sprite_set_register(int32_t reg, int32_t value)
 				auto const& fairy_item = itemsbuf.get(itm->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(itm->fairyUID);
+					enemy* fairy = get_enemy_by_uid(itm->fairyUID);
 					if (fairy)
 						fairy->x = itm->x;
 				}
@@ -532,7 +532,7 @@ void sprite_set_register(int32_t reg, int32_t value)
 				auto const& fairy_item = itemsbuf.get(itm->id);
 				if (fairy_item.type == itype_fairy && fairy_item.misc3)
 				{
-					enemy* fairy = (enemy*) guys.getByUID(itm->fairyUID);
+					enemy* fairy = get_enemy_by_uid(itm->fairyUID);
 					if (fairy)
 						fairy->y = itm->y;
 				}

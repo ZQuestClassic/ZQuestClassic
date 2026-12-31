@@ -3027,7 +3027,7 @@ int32_t enemy::defendNew(int32_t wpnId, int32_t *power, int32_t edef, byte unblo
 			{
 				case eeGLEEOK:
 				{
-					enemy *tempenemy = (enemy *) guys.getByUID(parentCore);
+					enemy *tempenemy = get_enemy_by_uid(parentCore);
 					hp = -999;
 					if (tempenemy) tempenemy->hp = -999; 
 					break;
@@ -3295,10 +3295,6 @@ int32_t enemy::defendNew(int32_t wpnId, int32_t *power, int32_t edef, byte unblo
 int32_t enemy::defendNewInt(int32_t wpnId, int32_t *power, int32_t edef, byte unblockable, weapon* w)
 {
 	int wuid = w?w->getUID():0;
-	bool fakeweap = (w && !Lwpns.getByUID(wuid));
-	
-	if(fakeweap)
-		Lwpns.add(w);
 	std::vector<int32_t> &ev = FFCore.eventData;
 	ev.clear();
 	ev.push_back(*power*10000);
@@ -3339,8 +3335,6 @@ int32_t enemy::defendNewInt(int32_t wpnId, int32_t *power, int32_t edef, byte un
 			ev.clear();
 		}
 	}
-	if(fakeweap)
-		Lwpns.remove(w);
 	
 	return nullify ? 0 : ret;
 }
@@ -14449,7 +14443,7 @@ bool eGleeok::animate(int32_t index)
 
 		for(int32_t i=0; i<clk3 && i<head_uids.size(); ++i)
 		{
-			enemy* head = (enemy*)sprite::getByUID(head_uids[i]);
+			enemy* head = get_enemy_by_uid(head_uids[i]);
 			if(!head)
 				continue;
 			DeferSpriteDelete defer(head);
@@ -14463,7 +14457,7 @@ bool eGleeok::animate(int32_t index)
 		
 		for(int32_t uid : head_uids)
 		{
-			if(enemy* head = (enemy*)sprite::getByUID(uid))
+			if(enemy* head = get_enemy_by_uid(uid))
 				head->misc = -2;             // give the signal to disappear
 			else
 				--misc;
@@ -15863,7 +15857,7 @@ esPatra::esPatra(zfix X,zfix Y,int32_t Id,int32_t Clk, sprite * prnt) : enemy(X,
 	txsz = 1;
 	tysz = 1;
 	/* //These need to be separate enemy editor fields. This enemy class also its draw altered to correctly support big stuff.
-		enemy *prntenemy = (enemy *) guys.getByUID(parent->getUID());
+		enemy *prntenemy = get_enemy_by_uid(parent->getUID());
 		int32_t prntSIZEflags = prntenemy->SIZEflags;
 		if ( ((SIZEflags&guyflagOVERRIDE_TILE_WIDTH) != 0) && txsz > 0 ) { txsz = prntenemy->txsz; if ( txsz > 1 ) extend = 3; } //! Don;t forget to set extend if the tilesize is > 1. 
 	   // al_trace("Enemy txsz:%i\n", txsz);
@@ -16261,7 +16255,7 @@ esPatraBS::esPatraBS(zfix X,zfix Y,int32_t Id,int32_t Clk, sprite * prnt) : enem
 	clk = -((misc*21)>>1)-1;
 	clk4 = 0;
 	clk5 = 0;
-	enemy *prntenemy = (enemy *) guys.getByUID(parent->getUID());
+	enemy *prntenemy = get_enemy_by_uid(parent->getUID());
 	int32_t prntSIZEflags = prntenemy->SIZEflags;
 	if ( ((prntSIZEflags&OVERRIDE_TILE_WIDTH) != 0) && txsz > 0 ) { txsz = prntenemy->txsz; if ( txsz > 1 ) extend = 3; } //! Don;t forget to set extend if the tilesize is > 1. 
    // al_trace("Enemy txsz:%i\n", txsz);
@@ -16531,7 +16525,7 @@ bool CarryHero()
 // Move item with guy
 void movefairynew(zfix &x,zfix &y, item const &itemfairy)
 {
-	enemy *fairy = (enemy *) guys.getByUID(itemfairy.fairyUID);
+	enemy *fairy = get_enemy_by_uid(itemfairy.fairyUID);
 	
 	if(fairy)
 	{
@@ -16543,7 +16537,7 @@ void movefairynew(zfix &x,zfix &y, item const &itemfairy)
 // Move guy with item (used by FFC scripts and hookshot-dragged fairies)
 void movefairynew2(zfix x,zfix y, item const &itemfairy)
 {
-	enemy *fairy = (enemy *) guys.getByUID(itemfairy.fairyUID);
+	enemy *fairy = get_enemy_by_uid(itemfairy.fairyUID);
 	
 	if(fairy)
 	{
@@ -16565,7 +16559,7 @@ int32_t getGuyIndex(const int32_t eid)
 
 void killfairynew(item const &itemfairy)
 {
-	enemy *fairy = (enemy *) guys.getByUID(itemfairy.fairyUID);
+	enemy *fairy = get_enemy_by_uid(itemfairy.fairyUID);
 	if (fairy != NULL) guys.del(getGuyIndex(itemfairy.fairyUID));
 }
 
@@ -18936,6 +18930,11 @@ placed_enemy:
 			}
 		}
 	}
+}
+
+enemy* get_enemy_by_uid(int32_t uid)
+{
+	return dynamic_cast<enemy*>(sprite::getByUID(uid));
 }
 
 // returns index of first sprite with matching id, -1 if none found

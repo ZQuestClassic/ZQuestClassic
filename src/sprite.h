@@ -275,7 +275,6 @@ class sprite_list
 public:
     sprite_list();
     
-    sprite *getByUID(int32_t uid);
     void clear(bool force = false);
     sprite *spr(int32_t index);
 	int32_t find(sprite *spr);

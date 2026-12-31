@@ -961,7 +961,7 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 	enemy* e = nullptr;
 	if ( isLW ) goto skip_eweapon_script;
 	if(parentid > -1)
-		e = (enemy*)guys.getByUID(parentid);
+		e = get_enemy_by_uid(parentid);
 	if(e)
 		setParent(e);
 	skip_eweapon_script:
@@ -1705,7 +1705,7 @@ weapon::weapon(zfix X,zfix Y,zfix Z,int32_t Id,int32_t Type,int32_t pow,int32_t 
 optional<word> weapon::_ewpn_sprite(int parentid) const
 {
 	if(parentid > -1 && !isLWeapon)
-		if(enemy *e = (enemy*)guys.getByUID(parentid))
+		if(enemy *e = get_enemy_by_uid(parentid))
 			if(e->wpnsprite > 0)
 				return e->wpnsprite;
 	return nullopt;
@@ -1773,7 +1773,7 @@ optional<word> weapon::_handle_loadsprite(optional<word> spr, bool isDummy, bool
 					ret = *spr;
 				else if ( parentid > -1 )
 				{
-					enemy *e = (enemy*)guys.getByUID(parentid);
+					enemy *e = get_enemy_by_uid(parentid);
 					if(e && e->wpnsprite > 0)
 						ret = e->wpnsprite;
 				}
@@ -2758,7 +2758,7 @@ void weapon::load_weap_data(weapon_data const& data, optional<word>* out_wpnspr)
 	
 	enemy* step_parent = nullptr;
 	if (parentid > -1 && !isLWeapon)
-		step_parent = (enemy*)guys.getByUID(parentid);
+		step_parent = get_enemy_by_uid(parentid);
 	bool set_step = data.flags & wdata_set_step;
 	// Enemies from before enemy weapon speeds were stored (see readguy_single) don't set
 	// it, but replays recorded while they did still need it.
@@ -7651,7 +7651,7 @@ const weapon_data* get_weapon_data_for_id(int id, int parentitem, int parentid, 
 
 	enemy* e = nullptr;
 	if (!isLWeapon && parentid > -1)
-		e = (enemy*)guys.getByUID(parentid);
+		e = get_enemy_by_uid(parentid);
 
 	weapon_data const* wdata = nullptr;
 

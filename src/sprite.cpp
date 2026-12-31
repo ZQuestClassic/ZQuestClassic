@@ -2466,11 +2466,6 @@ int32_t sprite_list::idLast(int32_t id)
     return idLast(id,0xFFFF);
 }
 
-sprite * sprite_list::getByUID(int32_t uid)
-{
-	return sprite::getByUID(uid);
-}
-
 void sprite_list::forEach(std::function<bool(sprite&)> proc)
 {
 	for(int q = 0; q < count; ++q)

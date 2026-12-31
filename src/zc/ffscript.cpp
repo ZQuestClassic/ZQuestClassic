@@ -1271,7 +1271,7 @@ static void set_current_script_engine_data(ScriptEngineData& data, ScriptType ty
 		
 		case ScriptType::NPC:
 		{
-			enemy *spr = (enemy*)guys.getByUID(index);
+			enemy *spr = get_enemy_by_uid(index);
 			
 			if (!data.initialized)
 			{
@@ -1289,7 +1289,7 @@ static void set_current_script_engine_data(ScriptEngineData& data, ScriptType ty
 		
 		case ScriptType::Lwpn:
 		{
-			weapon *spr = (weapon*)Lwpns.getByUID(index);
+			weapon *spr = (weapon*)sprite::getByUID(index);
 			
 			if (!data.initialized)
 			{
@@ -1307,7 +1307,7 @@ static void set_current_script_engine_data(ScriptEngineData& data, ScriptType ty
 		
 		case ScriptType::Ewpn:
 		{
-			weapon *spr = (weapon*)Ewpns.getByUID(index);
+			weapon *spr = (weapon*)sprite::getByUID(index);
 			
 			if (!data.initialized)
 			{
@@ -1325,7 +1325,7 @@ static void set_current_script_engine_data(ScriptEngineData& data, ScriptType ty
 		
 		case ScriptType::ItemSprite:
 		{
-			item *spr = (item*)items.getByUID(index);
+			item *spr = (item*)sprite::getByUID(index);
 			
 			if (!data.initialized)
 			{
@@ -10119,23 +10119,22 @@ int32_t run_script_int(JittedScriptInstance* j_instance)
 // neither is trusted. Returns nullptr if there is no such script (or sprite).
 script_data* load_scrdata(ScriptType type, word script, int32_t i)
 {
-	sprite_list* sprites = nullptr;
+	// For a sprite, the script is the one the sprite runs.
 	switch(type)
 	{
-		case ScriptType::NPC: sprites = &guys; break;
-		case ScriptType::Lwpn: sprites = &Lwpns; break;
-		case ScriptType::Ewpn: sprites = &Ewpns; break;
-		case ScriptType::ItemSprite: sprites = &items; break;
-		default: break;
-	}
-
-	// For a sprite, the script is the one the sprite runs.
-	if (sprites)
-	{
-		sprite* spr = sprites->getByUID(i);
-		if (!spr)
-			return nullptr;
-		script = spr->scrconfig.script;
+		case ScriptType::NPC:
+		case ScriptType::Lwpn:
+		case ScriptType::Ewpn:
+		case ScriptType::ItemSprite:
+		{
+			sprite* spr = sprite::getByUID(i);
+			if (!spr)
+				return nullptr;
+			script = spr->scrconfig.script;
+			break;
+		}
+		default:
+			break;
 	}
 
 	return get_script_safe(type, script);

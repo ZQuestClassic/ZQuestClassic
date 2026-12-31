@@ -2183,7 +2183,7 @@ std::optional<int32_t> npc_run_command(word command)
 			if(Hero.switchhookclk) break; //Already switching!
 			if(GuyH::loadNPC(GET_REF(npcref)) == SH::_NoError)
 			{
-				switching_object = guys.getByUID(GET_REF(npcref));
+				switching_object = sprite::getByUID(GET_REF(npcref));
 				hooked_comborpos = rpos_t::None;
 				hooked_layerbits = 0;
 				switching_object->switch_hooked = true;
