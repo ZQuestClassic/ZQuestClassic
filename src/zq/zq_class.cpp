@@ -6386,7 +6386,7 @@ bool load_subscreen(const char *path, ZCSubscreen& loadto)
         return false;
         
     dword section_id;
-    dword s_version;
+    word s_version;
     dword s_cversion;
     
     if(!p_mgetl(&section_id,f))
@@ -6408,7 +6408,11 @@ bool load_subscreen(const char *path, ZCSubscreen& loadto)
     }
 
 	if (s_version > V_SUBSCREEN)
-		return qe_version;
+	{
+		pack_fclose(f);
+		InfoDialog("Failure!","This subscreen was saved in a newer version of ZQuest Classic.").show();
+		return false;
+	}
     
     if(!p_igetw(&s_cversion,f))
     {

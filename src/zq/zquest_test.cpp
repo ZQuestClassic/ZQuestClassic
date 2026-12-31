@@ -6,6 +6,8 @@
 #include "base/zdefs.h"
 #include "qst.h"
 #include "items.h"
+#include "base/packfile.h"
+#include "new_subscr.h"
 #include "test_runner/assert.h"
 #include "test_runner/test_runner.h"
 #include "tiles.h"
@@ -15,6 +17,7 @@
 
 #include <cstring>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -142,6 +145,36 @@ void test_defaults_apply()
 	assertTrue(wpns_equal(after.sprites, expected.sprites));
 }
 
+// Files that can't be imported are reported as failures.
+void test_import_errors()
+{
+	load(test_dir / "replays/classic_1st.qst");
+
+	auto path = (fs::temp_directory_path() / "zquest_test_import.dat").string();
+	auto write_header = [&](dword section_id, std::optional<word> version) {
+		PACKFILE* f = pack_fopen_password(path.c_str(), F_WRITE, "");
+		assertTrue(f != nullptr);
+		assertTrue(p_mputl(section_id, f));
+		if (version)
+			assertTrue(p_iputw(*version, f));
+		pack_fclose(f);
+	};
+
+	ZCSubscreen sub{};
+	sub.name = "test";
+	assertTrue(save_subscreen(path.c_str(), sub));
+	ZCSubscreen loaded{};
+	assertTrue(load_subscreen(path.c_str(), loaded));
+	assertEqual(loaded.name, sub.name);
+
+	// From a newer version.
+	write_header(ID_SUBSCREEN, V_SUBSCREEN + 1);
+	assertTrue(!load_subscreen(path.c_str(), loaded));
+	assertEqual(loaded.name, sub.name);
+
+	fs::remove(path);
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -149,6 +182,7 @@ TestResults test_zquest(bool verbose)
 	TestResults tr{};
 	struct { const char* name; void (*fn)(); } tests[] = {
 		{ "defaults_apply", test_defaults_apply },
+		{ "import_errors", test_import_errors },
 	};
 
 	for (auto& test : tests)
