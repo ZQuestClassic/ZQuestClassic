@@ -11293,7 +11293,7 @@ int32_t get_register_slow(const int32_t arg)
 				if ( isInfo ) 
 				{ 
 					Z_scripterrlog("Attempted to load 'hasitem' from an infoshop, using shop ID: %d\n", ri->shopsref); 
-					ret = -10000;
+					ret = 0;
 				} 
 				else 
 				{ 
