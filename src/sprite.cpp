@@ -1997,7 +1997,7 @@ bool sprite_list::add(sprite *s)
 {
     if(count>=max_sprites)
     {
-        delete s;
+        delete_or_defer(s);
         return false;
     }
     
