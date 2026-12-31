@@ -937,12 +937,12 @@ int32_t writeoneitem(PACKFILE *f, int32_t i)
 	}
 	if(!p_iputw(section_version,f))
 	{
-		new_return(2);
+		return 0;
 	}
 	
 	if(!p_iputw(section_cversion,f))
 	{
-		new_return(3);
+		return 0;
 	}
 	
    
@@ -951,104 +951,104 @@ int32_t writeoneitem(PACKFILE *f, int32_t i)
 		
 			if(!pfwrite(item_string[i], 64, f))
 			{
-				new_return(5);
+				return 0;
 			}
 		
 		if(!p_iputl(itemsbuf[i].tile,f))
 			{
-				new_return(6);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].misc_flags,f))
 			{
-				new_return(7);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].csets,f))
 			{
-				new_return(8);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].frames,f))
 			{
-				new_return(9);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].speed,f))
 			{
-				new_return(10);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].delay,f))
 			{
-				new_return(11);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].ltm,f))
 			{
-				new_return(12);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].family,f))
 			{
-				new_return(13);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].fam_type,f))
 			{
-				new_return(14);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].power,f))
 			{
-				new_return(14);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].flags,f))
 			{
-				new_return(15);
+				return 0;
 			}
 			
 			if(!p_iputw(itemsbuf[i].script,f))
 			{
-				new_return(16);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].count,f))
 			{
-				new_return(17);
+				return 0;
 			}
 			
 			if(!p_iputw(itemsbuf[i].amount,f))
 			{
-				new_return(18);
+				return 0;
 			}
 			
 			if(!p_iputw(itemsbuf[i].collect_script,f))
 			{
-				new_return(19);
+				return 0;
 			}
 			
 			if(!p_iputw(itemsbuf[i].setmax,f))
 			{
-				new_return(21);
+				return 0;
 			}
 			
 			if(!p_iputw(itemsbuf[i].max,f))
 			{
-				new_return(22);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].playsound,f))
 			{
-				new_return(23);
+				return 0;
 			}
 			
 			for(int32_t j=0; j<8; j++)
 			{
 				if(!p_iputl(itemsbuf[i].initiald[j],f))
 				{
-					new_return(24);
+					return 0;
 				}
 			}
 			
@@ -1056,131 +1056,131 @@ int32_t writeoneitem(PACKFILE *f, int32_t i)
 			{
 				if(!p_putc(itemsbuf[i].initiala[j],f))
 				{
-					new_return(25);
+					return 0;
 				}
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn,f))
 			{
-				new_return(26);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn2,f))
 			{
-				new_return(27);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn3,f))
 			{
-				new_return(28);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn4,f))
 			{
-				new_return(29);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn5,f))
 			{
-				new_return(30);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn6,f))
 			{
-				new_return(31);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn7,f))
 			{
-				new_return(32);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn8,f))
 			{
-				new_return(33);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn9,f))
 			{
-				new_return(34);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].wpn10,f))
 			{
-				new_return(35);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].pickup_hearts,f))
 			{
-				new_return(36);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc1,f))
 			{
-				new_return(37);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc2,f))
 			{
-				new_return(38);
+				return 0;
 			}
 			
 			for(auto q = 0; q < 2; ++q)
 			{
 				if(!p_iputw(itemsbuf[i].cost_amount[q],f))
 				{
-					new_return(39);
+					return 0;
 				}
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc3,f))
 			{
-				new_return(40);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc4,f))
 			{
-				new_return(41);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc5,f))
 			{
-				new_return(42);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc6,f))
 			{
-				new_return(43);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc7,f))
 			{
-				new_return(44);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc8,f))
 			{
-				new_return(45);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc9,f))
 			{
-				new_return(46);
+				return 0;
 			}
 			
 			if(!p_iputl(itemsbuf[i].misc10,f))
 			{
-				new_return(47);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].usesound,f))
 			{
-				new_return(48);
+				return 0;
 			}
 			
 			if(!p_putc(itemsbuf[i].usesound2,f))
 			{
-				new_return(48);
+				return 0;
 			}
 		
 		//New itemdata vars -Z
@@ -1188,166 +1188,166 @@ int32_t writeoneitem(PACKFILE *f, int32_t i)
 		
 		if(!p_putc(itemsbuf[i].useweapon,f))
 			{
-				new_return(49);
+				return 0;
 			}
 		if(!p_putc(itemsbuf[i].usedefence,f))
 			{
-				new_return(50);
+				return 0;
 			}
 		if(!p_iputl(itemsbuf[i].weaprange,f))
 			{
-				new_return(51);
+				return 0;
 			}
 		if(!p_iputl(itemsbuf[i].weapduration,f))
 			{
-				new_return(52);
+				return 0;
 			}
 		for ( int32_t q = 0; q < ITEM_MOVEMENT_PATTERNS; q++ ) {
 			if(!p_iputl(itemsbuf[i].weap_pattern[q],f))
 			{
-			new_return(53);
+			return 0;
 			}
 		}
 		//version 28
 		if(!p_iputl(itemsbuf[i].duplicates,f))
 		{
-			new_return(54);
+			return 0;
 		}
 		for ( int32_t q = 0; q < INITIAL_D; q++ )
 		{
 			if(!p_iputl(itemsbuf[i].weap_initiald[q],f))
 			{
-				new_return(55);
+				return 0;
 			}
 		}
 		for ( int32_t q = 0; q < INITIAL_A; q++ )
 		{
 			if(!p_putc(itemsbuf[i].weap_initiala[q],f))
 			{
-				new_return(56);
+				return 0;
 			}
 		}
 
 		if(!p_putc(itemsbuf[i].drawlayer,f))
 		{
-			new_return(57);
+			return 0;
 		}
 
 
 		if(!p_iputl(itemsbuf[i].hxofs,f))
 		{
-			new_return(58);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].hyofs,f))
 		{
-			new_return(59);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].hxsz,f))
 		{
-			new_return(60);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].hysz,f))
 		{
-			new_return(61);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].hzsz,f))
 		{
-			new_return(62);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].xofs,f))
 		{
-			new_return(63);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].yofs,f))
 		{
-			new_return(64);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_hxofs,f))
 		{
-			new_return(65);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_hyofs,f))
 		{
-			new_return(66);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_hxsz,f))
 		{
-			new_return(67);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_hysz,f))
 		{
-			new_return(68);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_hzsz,f))
 		{
-			new_return(69);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_xofs,f))
 		{
-			new_return(70);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_yofs,f))
 		{
-			new_return(71);
+			return 0;
 		}
 		if(!p_iputw(itemsbuf[i].weaponscript,f))
 		{
-			new_return(72);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].wpnsprite,f))
 		{
-			new_return(73);
+			return 0;
 		}
 		
 		for(auto q = 0; q < 2; ++q)
 		{
 			if(!p_iputl(itemsbuf[i].magiccosttimer[q],f))
 			{
-				new_return(74);
+				return 0;
 			}
 		}
 		if(!p_iputl(itemsbuf[i].overrideFLAGS,f))
 		{
-			new_return(75);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].tilew,f))
 		{
-			new_return(76);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].tileh,f))
 		{
-			new_return(77);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weapoverrideFLAGS,f))
 		{
-			new_return(78);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_tilew,f))
 		{
-			new_return(79);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].weap_tileh,f))
 		{
-			new_return(80);
+			return 0;
 		}
 		if(!p_iputl(itemsbuf[i].pickup,f))
 		{
-			new_return(81);
+			return 0;
 		}
 		if(!p_iputw(itemsbuf[i].pstring,f))
 		{
-			new_return(82);
+			return 0;
 		}
 		if(!p_iputw(itemsbuf[i].pickup_string_flags,f))
 		{
-			new_return(83);
+			return 0;
 		}
 		
 		for(auto q = 0; q < 2; ++q)
 		{
 			if(!p_putc(itemsbuf[i].cost_counter[q],f))
 			{
-				new_return(84);
+				return 0;
 			}
 		}
 		
@@ -1358,43 +1358,43 @@ int32_t writeoneitem(PACKFILE *f, int32_t i)
 			{
 				if(!p_putc(itemsbuf[i].initD_label[q][w],f))
 				{
-					new_return(85);
+					return 0;
 				} 
 			}
 			for ( int32_t w = 0; w < 65; w++ )
 			{
 				if(!p_putc(itemsbuf[i].weapon_initD_label[q][w],f))
 				{
-					new_return(86);
+					return 0;
 				} 
 			}
 			for ( int32_t w = 0; w < 65; w++ )
 			{
 				if(!p_putc(itemsbuf[i].sprite_initD_label[q][w],f))
 				{
-					new_return(87);
+					return 0;
 				} 
 			}
 			if(!p_iputl(itemsbuf[i].sprite_initiald[q],f))
 			{
-				new_return(88);
+				return 0;
 			} 
 		}
 		for ( int32_t q = 0; q < 2; q++ )
 		{
 			if(!p_putc(itemsbuf[i].sprite_initiala[q],f))
 			{
-				new_return(89);
+				return 0;
 			} 
 			
 		}
 		if(!p_iputw(itemsbuf[i].sprite_script,f))
 		{
-			new_return(90);
+			return 0;
 		} 
 		if(!p_putc(itemsbuf[i].pickupflag,f))
 		{
-			new_return(91);
+			return 0;
 		} 
 		return 1;
 }

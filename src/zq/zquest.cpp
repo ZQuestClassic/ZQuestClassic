@@ -2384,25 +2384,17 @@ void savesomedmaps(const char *prompt,int32_t initialval)
 			return;
 
 		PACKFILE *f=pack_fopen_password(temppath,F_WRITE, "");
-		if(f)
-		{
-			if(!writesomedmaps(f,first_dmap_id,last_dmap_id,MAXDMAPS))
-			{
-				char buf[PATH_MAX+20],name[PATH_MAX];
-				extract_name(temppath,name,FILENAMEALL);
-				sprintf(buf,"Unable to load %s",name);
-				jwin_alert("Error",buf,NULL,NULL,"O&K",NULL,'k',0,get_zc_font(font_lfont));
-			}
-			else
-			{
-				char name[PATH_MAX];
-				extract_name(temppath,name,FILENAMEALL);
-				char tmpbuf[PATH_MAX+20]={0};
-				sprintf(tmpbuf,"Saved %s",name);
-				jwin_alert("Success!",tmpbuf,NULL,NULL,"O&K",NULL,'k',0,get_zc_font(font_lfont));
-			}
-		}
-		pack_fclose(f);
+		bool saved = f && writesomedmaps(f,first_dmap_id,last_dmap_id,MAXDMAPS);
+		// Closing writes what is left in the buffer, which can fail too.
+		if(f && pack_fclose(f))
+			saved = false;
+
+		char name[PATH_MAX];
+		extract_name(temppath,name,FILENAMEALL);
+		if(saved)
+			InfoDialog("Success!",fmt::format("Saved {}",name)).show();
+		else
+			InfoDialog("Error",fmt::format("Unable to save {}",name)).show();
 	}
 }
 
@@ -14431,33 +14423,33 @@ int32_t writesomedmaps(PACKFILE *f, int32_t first, int32_t last, int32_t max)
 	}
 	if(!p_iputw(section_version,f))
 	{
-		new_return(2);
+		return 0;
 	}
     
 	if(!p_iputw(section_cversion,f))
 	{
-		new_return(3);
+		return 0;
 	}
 	//max possible at this time
 	if(!p_iputl(max,f))
 	{
-		new_return(4);
+		return 0;
 	}
 	//first id written
 	if(!p_iputl(first,f))
 	{
-		new_return(5);
+		return 0;
 	}
 	//last id written
 	if(!p_iputl(last,f))
 	{
-		new_return(6);
+		return 0;
 	}
 	int32_t count = last-first;
 	//number written
 	if(!p_iputl(count,f))
 	{
-		new_return(7);
+		return 0;
 	}
 	
    
@@ -14465,8 +14457,8 @@ int32_t writesomedmaps(PACKFILE *f, int32_t first, int32_t last, int32_t max)
 	{
 		if ( i > max ) break;
 	
-		if (int ret = write_one_dmap(f, i))
-			return ret;
+		if (write_one_dmap(f, i))
+			return 0;
 	}
 
 	return 1;
@@ -15222,9 +15214,12 @@ void dmap_rclick_func(int32_t index, int32_t x, int32_t y)
 				if(!prompt_for_new_file_compat("Save DMAP(.zdmap)", "zdmap", NULL,datapath,false))
 					return;
 				PACKFILE *f=pack_fopen_password(temppath,F_WRITE, "");
-				if(!f) return;
-				writesomedmaps(f,index, index, MAXDMAPS);
-				pack_fclose(f);
+				bool saved = f && writesomedmaps(f,index, index, MAXDMAPS);
+				// Closing writes what is left in the buffer, which can fail too.
+				if(f && pack_fclose(f))
+					saved = false;
+				if(!saved)
+					InfoDialog("Error","Could not save the specified DMap.").show();
 			} },
 		{ "&Load", [&]()
 			{
