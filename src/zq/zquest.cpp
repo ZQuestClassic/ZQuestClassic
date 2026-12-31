@@ -2406,10 +2406,8 @@ void savesomedmaps([[maybe_unused]] const char *prompt, [[maybe_unused]] int32_t
 			first_dmap_id = swap;			
 		}
 		if(!prompt_for_new_file_compat("Export DMaps (.zdmap)","zdmap",NULL,datapath,false))
-		
-		
-		mark_save_dirty();
-	    
+			return;
+
 		PACKFILE *f=zalleg_pack_fopen_password(temppath,F_WRITE, "");
 		if(f)
 		{
