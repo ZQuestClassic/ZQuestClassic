@@ -19752,12 +19752,20 @@ static void run_first_frame_script(enemy* e)
 	if (get_qr(qr_ENEMIES_DONT_SCRIPT_FIRST_FRAME) || FFCore.system_suspend[susptNPCSCRIPTS])
 		return;
 
-	int32_t uid = e->getUID();
+	// The script may remove its own enemy, or run the script of another enemy that does (with
+	// Screen->SpawnScreenEnemies). Keep the enemy and its script data alive until the script is done.
+	e->defer_delete = true;
 	e->run_script(MODE_NORMAL);
+	e->defer_delete = false;
+
+	if (e->delete_deferred)
+	{
+		delete e;
+		return;
+	}
 
 	// Set this after the script runs, since drawing (which a script can cause) clears it.
-	if (enemy* still_exists = (enemy*)guys.getByUID(uid))
-		still_exists->didScriptThisFrame = true;
+	e->didScriptThisFrame = true;
 }
 
 static bool script_sle = false;

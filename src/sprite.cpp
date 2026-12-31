@@ -2134,6 +2134,15 @@ ALLEGRO_COLOR sprite::hitboxColor(byte opacity) const
 
 sprite_list::sprite_list() : count(0), active_iterator(-1), max_sprites(255),
 	lastUIDRequested(0), lastSpriteRequested(0) {}
+
+static void delete_or_defer(sprite* spr)
+{
+	if (spr->defer_delete)
+		spr->delete_deferred = true;
+	else
+		delete spr;
+}
+
 void sprite_list::clear(bool force)
 {
 	int32_t ind = 0;
@@ -2297,7 +2306,7 @@ bool sprite_list::del(int32_t j, bool force, bool may_defer)
 		lastSpriteRequested=0;
 	}
 	
-	delete sprites[j];
+	delete_or_defer(sprites[j]);
 	
 	for(int32_t i=j; i<count-1; i++)
 	{
@@ -2401,7 +2410,7 @@ void sprite_list::animate()
 #endif
 				if (delete_active_iterator)
 				{
-					delete cur_sprite;
+					delete_or_defer(cur_sprite);
 					delete_active_iterator = false;
 				}
 				else
@@ -2439,7 +2448,7 @@ void sprite_list::run_script(int32_t mode)
 			cur_sprite->run_script(mode);
 			if (delete_active_iterator)
 			{
-				delete cur_sprite;
+				delete_or_defer(cur_sprite);
 				delete_active_iterator = false;
 			}
 		}

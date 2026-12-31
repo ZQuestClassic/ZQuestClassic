@@ -125,6 +125,10 @@ public:
 	byte glowRad, glowShape;
 	
 	int32_t ignore_delete;
+	// While `defer_delete` is set, a sprite_list that deletes this sprite only removes it from the list
+	// and sets `delete_deferred`. Whoever set `defer_delete` must then delete the sprite.
+	bool defer_delete = false;
+	bool delete_deferred = false;
     
     sprite();
     sprite(sprite const & other);
