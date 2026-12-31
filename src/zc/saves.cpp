@@ -2084,8 +2084,8 @@ static void update_icon(save_t* save)
 	{
 		ring = itemsbuf[maxringid].fam_type;
 	}
-	if (ring > 0) --ring;
-	int32_t i = ring;
+	// There is an icon for no ring (or level 1), level 2, level 3, and level 4 or higher.
+	int32_t i = vbound(ring - 1, 0, 3);
 
 	int32_t t = QMisc.icons[i];
 		
