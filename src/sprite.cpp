@@ -67,6 +67,8 @@ sprite::sprite(sprite const & other)
 	is_frozen = false;
 	is_within_freeze_viewport = true;
 	hide_hitbox = false;
+	defer_delete = false;
+	delete_deferred = false;
 }
 
 sprite::sprite(zfix X,zfix Y,int32_t T,int32_t CS,int32_t F,int32_t Clk,int32_t Yofs):
@@ -1943,6 +1945,15 @@ bool SpriteSorter::operator()(sprite* s1, sprite* s2) const
 
 sprite_list::sprite_list() : count(0), active_iterator(-1), max_sprites(255),
 	lastUIDRequested(0), lastSpriteRequested(0) {}
+
+static void delete_or_defer(sprite* spr)
+{
+	if (spr->defer_delete)
+		spr->delete_deferred = true;
+	else
+		delete spr;
+}
+
 void sprite_list::clear(bool force)
 {
 	int32_t ind = 0;
@@ -2079,7 +2090,7 @@ bool sprite_list::del(int32_t index, bool force, bool may_defer)
 		lastSpriteRequested=0;
 	}
 	
-	delete sprites[index];
+	delete_or_defer(sprites[index]);
 	
 	for(int32_t i=index; i<count-1; i++)
 	{
@@ -2310,7 +2321,7 @@ void sprite_list::animate()
 #endif
 				if (delete_active_iterator)
 				{
-					delete spr;
+					delete_or_defer(spr);
 					delete_active_iterator = false;
 				}
 				else
@@ -2357,7 +2368,7 @@ void sprite_list::run_script(int32_t mode)
 			spr->run_script(mode);
 			if (delete_active_iterator)
 			{
-				delete spr;
+				delete_or_defer(spr);
 				delete_active_iterator = false;
 			}
 		}
@@ -2523,15 +2534,15 @@ sprite * sprite_list::getByUID(int32_t uid)
 
 	auto s = sprite::getByUID(uid);
 
-	if (s)
+	// Only update cache if requested sprite was found. One that is only waiting to be deleted was
+	// already removed from the list, so nothing would clear it from the cache.
+	if (s && !s->delete_deferred)
 	{
-		// Only update cache if requested sprite was found
 		lastUIDRequested=uid;
 		lastSpriteRequested=s;
-		return lastSpriteRequested;
 	}
 
-	return NULL;
+	return s;
 }
 
 void sprite_list::forEach(std::function<bool(sprite&)> proc)

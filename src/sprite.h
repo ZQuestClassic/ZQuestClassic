@@ -142,6 +142,10 @@ public:
 	int32_t glowOffset = 0;
 	
 	int32_t ignore_delete = 0;
+	// While `defer_delete` is set, a sprite_list that deletes this sprite only removes it from the list
+	// and sets `delete_deferred`. Whoever set `defer_delete` must then delete the sprite.
+	bool defer_delete = false;
+	bool delete_deferred = false;
 	
 	zfix custom_gravity, custom_terminal_v;
 
