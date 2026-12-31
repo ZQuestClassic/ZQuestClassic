@@ -2283,8 +2283,8 @@ void sprite_list::animate()
 					replay_step_comment(fmt::format("enemy died {}", guy_string[as_enemy->id&0xFFF]));
 				}
 #endif
-				if (!spr->delete_deferred)
-					del(active_iterator);
+				// Does nothing if it is no longer in this list. It may have moved to another one.
+				del(spr);
 			}
 			else if(index == active_iterator)
 			{
