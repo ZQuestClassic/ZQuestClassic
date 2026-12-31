@@ -886,7 +886,7 @@ static weapon* ResolveEWeapon_checkSpriteList(int32_t uid)
 	auto spr = ResolveSprite<weapon>(uid, name);
 
 	// Double check this is from the right sprite list.
-	if (spr && !Ewpns.getByUID(uid))
+	if (spr && Ewpns.find(spr) == -1)
 	{
 		scripting_log_error_with_context("Invalid sprite using UID = {} - but that sprite is not a {}", uid, name);
 		return nullptr;
@@ -901,8 +901,9 @@ static weapon* ResolveLWeapon_checkSpriteList(int32_t uid)
 	const char* name = "lweapon";
 	auto spr = ResolveSprite<weapon>(uid, name);
 
-	// Double check this is from the right sprite list.
-	if (spr && !Lwpns.getByUID(uid))
+	// Double check this isn't an eweapon. Not every lweapon is in a sprite list, such as one Hero is
+	// lifting.
+	if (spr && Ewpns.find(spr) != -1)
 	{
 		scripting_log_error_with_context("Invalid sprite using UID = {} - but that sprite is not a {}", uid, name);
 		return nullptr;
