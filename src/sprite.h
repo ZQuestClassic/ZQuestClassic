@@ -247,9 +247,6 @@ class sprite_list
 	int32_t active_iterator;
     bool delete_active_iterator;
 	int32_t max_sprites;
-    // Cache requests from scripts
-    mutable int32_t lastUIDRequested;
-    mutable sprite* lastSpriteRequested;
     
 public:
     sprite_list();

@@ -1943,8 +1943,7 @@ bool SpriteSorter::operator()(sprite* s1, sprite* s2) const
 	return uid_1 < uid_2;
 }
 
-sprite_list::sprite_list() : count(0), active_iterator(-1), max_sprites(255),
-	lastUIDRequested(0), lastSpriteRequested(0) {}
+sprite_list::sprite_list() : count(0), active_iterator(-1), max_sprites(255) {}
 
 static void delete_or_defer(sprite* spr)
 {
@@ -2009,12 +2008,6 @@ bool sprite_list::add(sprite *s)
 bool sprite_list::remove(sprite *s)
 {
 	if(s->ignore_delete) return false;
-    if(s==lastSpriteRequested)
-    {
-        lastUIDRequested=0;
-        lastSpriteRequested=0;
-    }
-   
     int32_t j=0;
     
     for(; j<count; j++)
@@ -2082,12 +2075,6 @@ bool sprite_list::del(int32_t index, bool force, bool may_defer)
 		// TODO: better to remove by index.
 		remove(sprites[index]);
 		return false;
-	}
-	
-	if(sprites[index]==lastSpriteRequested)
-	{
-		lastUIDRequested=0;
-		lastSpriteRequested=0;
 	}
 	
 	delete_or_defer(sprites[index]);
@@ -2529,20 +2516,7 @@ int32_t sprite_list::idLast(int32_t id)
 
 sprite * sprite_list::getByUID(int32_t uid)
 {
-	if (uid==lastUIDRequested)
-		return lastSpriteRequested;
-
-	auto s = sprite::getByUID(uid);
-
-	// Only update cache if requested sprite was found. One that is only waiting to be deleted was
-	// already removed from the list, so nothing would clear it from the cache.
-	if (s && !s->delete_deferred)
-	{
-		lastUIDRequested=uid;
-		lastSpriteRequested=s;
-	}
-
-	return s;
+	return sprite::getByUID(uid);
 }
 
 void sprite_list::forEach(std::function<bool(sprite&)> proc)
