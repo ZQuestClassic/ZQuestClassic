@@ -4,6 +4,7 @@
 #include <allegro5/allegro_audio.h>
 #include "base/headers.h"
 #include "base/zapp.h"
+#include <concepts>
 
 class zcsfx_exception : public std::exception
 {
@@ -155,6 +156,19 @@ void resume_all_sfx();
 void stop_sfx(int32_t index);
 void kill_sfx();
 void kill_sfx_except(std::set<size_t> const& skip_idxs);
+
+// A bool converts to a sound index without a warning. Make passing one an error.
+template <std::same_as<bool> T, typename... Args> void sfx_get_type(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void sfx_ex(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void sfx_is_allocated(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void sfx(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void sfx_no_repeat(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void cont_sfx(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void stop_sfx(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void adjust_sfx(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void adjust_sfx_vol(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void pause_sfx(T, Args&&...) = delete;
+template <std::same_as<bool> T, typename... Args> void resume_sfx(T, Args&&...) = delete;
 
 void delete_quest_sounds(std::function<bool(ZCSFX const&)> proc);
 void delete_quest_sounds(size_t idx);
