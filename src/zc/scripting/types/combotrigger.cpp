@@ -1147,7 +1147,7 @@ static ArrayRegistrar CMBTRIGFLAGS_registrar(CMBTRIGFLAGS, []{
 					return (trig->trigger_flags.get(index));
 			}
 
-			return -1;
+			return false;
 		},
 		[](int ref, int index, bool value){
 			if (auto* trig = checkComboTrigger(ref))
