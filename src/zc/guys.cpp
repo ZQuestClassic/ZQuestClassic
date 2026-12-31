@@ -15623,26 +15623,45 @@ bool eGleeok::animate(int32_t index)
 	//fix for the "kill all enemies" item
 	if(hp==-1000)
 	{
-		for(int32_t i=0; i<clk3; ++i)
+		// The script of a head can remove any enemy, which changes the index of the others. So find
+		// the heads by uid.
+		std::vector<int32_t> head_uids;
+		for(int32_t i=0; i<misc; ++i)
 		{
 			// I haven't seen this fail, but it seems like it ought to be
 			// possible, so I'm checking for it. - Saf
-			if((((enemy*)guys.spr(index+i+1))->id&0xFFF)!=(id&0xFFF))
+			enemy* head = (enemy*)guys.spr(index+i+1);
+			if(!head || (head->id&0xFFF)!=(id&0xFFF))
 				break;
-			((enemy*)guys.spr(index+i+1))->hp=1;                   // re-animate each head,
-			((enemy*)guys.spr(index+i+1))->misc = -1;              // disconnect it,
-			((enemy*)guys.spr(index+i+1))->animate(index+i+1);     // let it animate one frame,
-			((enemy*)guys.spr(index+i+1))->hp=-1000;               // and kill it for good
+			head_uids.push_back(head->getUID());
+		}
+
+		for(int32_t i=0; i<clk3 && i<head_uids.size(); ++i)
+		{
+			enemy* head = (enemy*)guys.getByUID(head_uids[i]);
+			if(!head)
+				continue;
+			DeferSpriteDelete defer(head);
+			head->hp=1;                       // re-animate each head,
+			head->misc = -1;                  // disconnect it,
+			head->animate(guys.find(head));   // let it animate one frame,
+			head->hp=-1000;                   // and kill it for good
 		}
 		
 		clk3=0;
 		
-		for(int32_t i=0; i<misc; i++)
+		for(int32_t uid : head_uids)
 		{
-			if((((enemy*)guys.spr(index+i+1))->id&0xFFF)!=(id&0xFFF))
-				break;
-			((enemy*)guys.spr(index+i+1))->misc = -2;             // give the signal to disappear
+			if(enemy* head = (enemy*)guys.getByUID(uid))
+				head->misc = -2;             // give the signal to disappear
+			else
+				--misc;
 		}
+
+		// This enemy could have been removed too.
+		if(delete_deferred)
+			return true;
+		index = guys.find(this);
 	}
 	
 	for(int32_t i=0; i<clk3; i++)
@@ -15695,14 +15714,21 @@ bool eGleeok::animate(int32_t index)
 		hp=(guysbuf[id&0xFFF].misc2)*(--clk3)*game->get_hero_dmgmult();
 	}
 	
+	// Returns null if a script removed that head.
+	auto get_head = [&](int32_t i) -> enemy* {
+		enemy* head = (enemy*)guys.spr(index+i+1);
+		return head && (head->id&0xFFF)==(id&0xFFF) ? head : nullptr;
+	};
+
 	if(!dmisc3)
 	{
 		if(++clk2>72 && !(zc_oldrand()&3))
 		{
-			int32_t i = zc::math::SafeMod(zc_oldrand(), misc);
-			enemy *head = ((enemy*)guys.spr(index+i+1));
-			addEwpn(head->x,head->y,head->z,wpn,3,wdp,dir,getUID(), 0, head->fakez);
-			sfx(wpnsfx(wpn),pan(int32_t(x)));
+			if(enemy *head = get_head(zc::math::SafeMod(zc_oldrand(), misc)))
+			{
+				addEwpn(head->x,head->y,head->z,wpn,3,wdp,dir,getUID(), 0, head->fakez);
+				sfx(wpnsfx(wpn),pan(int32_t(x)));
+			}
 			clk2=0;
 		}
 	}
@@ -15710,8 +15736,8 @@ bool eGleeok::animate(int32_t index)
 	{
 		if(++clk2>100 && !(zc_oldrand()&3))
 		{
-			enemy *head = ((enemy*)guys.spr(zc::math::SafeMod(zc_oldrand(), misc) + index + 1));
-			head->timer=zc_oldrand()%50+50;
+			if(enemy *head = get_head(zc::math::SafeMod(zc_oldrand(), misc)))
+				head->timer=zc_oldrand()%50+50;
 			clk2=0;
 		}
 	}
