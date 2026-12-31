@@ -1,0 +1,564 @@
+stderr:
+
+Compiling 'bug_npc_script_remove_first_frame.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+bug_npc_script_remove_first_frame.zs Line 56 @ Columns 21-36 - Warning S094: Function 'screendata::NumNPCs()' is deprecated, and should not be used.
+
+54    Waitframes(10);
+55    Test::AssertEqual(remove_first_frame_runs, 2, "both scripts ran once");
+56    Test::AssertEqual(Screen->NumNPCs(), 0, "both enemies removed themselves");
+                        ^~~~~~~~~~~~~~~
+
+
+INFO: Use NumNPCs instead!
+bug_npc_script_remove_first_frame.zs Line 62 @ Columns 21-36 - Warning S094: Function 'screendata::NumNPCs()' is deprecated, and should not be used.
+
+60    Waitframes(10);
+61    Test::AssertEqual(remove_first_frame_runs, 4, "both scripts ran again");
+62    Test::AssertEqual(Screen->NumNPCs(), 0, "both spawned enemies removed themselves");
+                        ^~~~~~~~~~~~~~~
+
+
+INFO: Use NumNPCs instead!
+bug_npc_script_remove_first_frame.zs Line 72 @ Columns 21-36 - Warning S094: Function 'screendata::NumNPCs()' is deprecated, and should not be used.
+
+70    Waitframes(10);
+71    Test::AssertEqual(remove_first_frame_runs, 5, "the script ran once");
+72    Test::AssertEqual(Screen->NumNPCs(), 1, "only the scripted enemy was removed");
+                        ^~~~~~~~~~~~~~~
+
+
+INFO: Use NumNPCs instead!
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 55,
+          "character": 20
+        },
+        "end": {
+          "line": 55,
+          "character": 35
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'screendata::NumNPCs()' is deprecated, and should not be used.\nUse NumNPCs instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 61,
+          "character": 20
+        },
+        "end": {
+          "line": 61,
+          "character": 35
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'screendata::NumNPCs()' is deprecated, and should not be used.\nUse NumNPCs instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 71,
+          "character": 20
+        },
+        "end": {
+          "line": 71,
+          "character": 35
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'screendata::NumNPCs()' is deprecated, and should not be used.\nUse NumNPCs instead!"
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 14,
+    "symbols": 46,
+    "identifiers": 109,
+    "elided": true
+  }
+}
+
+zasm:
+
+SETV GD4 0; void run() Body Start
+SETV GD3 0
+MARK_TYPE_REG GD1 0.0009
+SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
+QUIT; void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 100 0
+STORE_OBJECT D2 0.0002
+LOAD D2 0.0002; InlineFunc[void Game::GetSaveName(char32[])] Params
+GETSAVENAME D2; InlineFunc[void Game::GetSaveName(char32[])] Body
+ALLOCATEMEMV D2 19 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] Running %s\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0.0002; InlineFunc[int Game::GetGenericScript(char32[])] Params
+GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 -1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 36 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+LOAD D2 0.0001; InlineFunc[genericdata Game::LoadGenericData(int)] Params
+LOADGENERICDATA D2; InlineFunc[genericdata Game::LoadGenericData(int)] Body Start
+SETR D2 REFGENERICDATA; InlineFunc[genericdata Game::LoadGenericData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFGENERICDATA
+SETR GENDATARUNNING D2
+LOAD D2 0; while() Test
+PUSHR D2
+POP REFGENERICDATA
+SETR D2 GENDATARUNNING
+COMPAREV D2 0
+GOTOCMP 62 ==; Test 'while'
+PUSHR D4; while() Body Start
+CALLFUNC 0.0433; UsrFunc[void DrawLabel()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
+GOTO 51; while() End
+CALLFUNC 0.0321; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; void run() Body Start
+SETR D2 GD3
+ADDV D2 1
+SETR GD3 D2
+SETR D2 SCR0; InlineFunc[void npc::Remove()] Params Start
+SETR REFNPC D2; InlineFunc[void npc::Remove()] Params End
+NPCKICKBUCKET; InlineFunc[void npc::Remove()] Body
+RETURNFUNC; void run() Body End
+SETR D4 SP2; void run() Body Start
+NOP
+SETR D2 GD4; while(true) Body [Opt:AlwaysOn] Start
+ADDV D2 1
+SETR GD4 D2
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while(true) Body [Opt:AlwaysOn] End
+GOTO 73; while() End AND [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 0; UsrFunc[void Init(int)] Params
+CALLFUNC 0.0299; UsrFunc[void Init(int)] Call
+POP D4
+ALLOCATEMEMV D2 38 0; InlineFunc[int Game::GetNPCScript(char32[])] Params Start
+WRITEPODSTRING D2 "bug_npc_script_remove_first_frame_npc"; InlineFunc[int Game::GetNPCScript(char32[])] Params End
+GETNPCSCRIPT D2; InlineFunc[int Game::GetNPCScript(char32[])] Body
+STORE D2 0.0002
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[void Assert(bool, char32[])] Params Start
+COMPAREV D2 0
+SETCMP D2 I>
+PUSHR D2
+ALLOCATEMEMV D2 18 0
+WRITEPODSTRING D2 "npc script exists"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.0356; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0.0002
+PUSHR D2
+SETV D2 42; InlineFunc[npcdata Game::LoadNPCData(int)] Params
+LOADNPCDATAR D2; InlineFunc[npcdata Game::LoadNPCData(int)] Body Start
+SETR D2 REFNPCDATA; InlineFunc[npcdata Game::LoadNPCData(int)] Body End
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFNPCDATA
+SETR NPCDATASCRIPT D2
+PUSHR D4
+PUSHV 34; UsrFunc[void setEnemies(int, int, int)] Params Start
+PUSHARGSV 42 0.0002; UsrFunc[void setEnemies(int, int, int)] Params End
+CALLFUNC 0.0257; UsrFunc[void setEnemies(int, int, int)] Call
+POP D4
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
+SETV D2 34; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+SETV D2 10; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 2
+ALLOCATEMEMV D2 22 0
+WRITEPODSTRING D2 "both scripts ran once"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR NPCCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 32 0
+WRITEPODSTRING D2 "both enemies removed themselves"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SCREENDOSPAWN; InlineFunc[bool screendata::SpawnScreenEnemies()] Body
+SETV D2 10; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 4
+ALLOCATEMEMV D2 23 0
+WRITEPODSTRING D2 "both scripts ran again"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR NPCCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 0
+ALLOCATEMEMV D2 40 0
+WRITEPODSTRING D2 "both spawned enemies removed themselves"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+ALLOCATEMEMV D2 44 0; InlineFunc[int Game::GetNPCScript(char32[])] Params Start
+WRITEPODSTRING D2 "bug_npc_script_remove_first_frame_bystander"; InlineFunc[int Game::GetNPCScript(char32[])] Params End
+GETNPCSCRIPT D2; InlineFunc[int Game::GetNPCScript(char32[])] Body
+STORE D2 0.0001
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void Assert(bool, char32[])] Params Start
+COMPAREV D2 0
+SETCMP D2 I>
+PUSHR D2
+ALLOCATEMEMV D2 24 0
+WRITEPODSTRING D2 "bystander script exists"
+PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
+CALLFUNC 0.0356; UsrFunc[void Assert(bool, char32[])] Call
+POP D4
+LOAD D2 0.0001
+PUSHR D2
+SETV D2 20; InlineFunc[npcdata Game::LoadNPCData(int)] Params
+LOADNPCDATAR D2; InlineFunc[npcdata Game::LoadNPCData(int)] Body Start
+SETR D2 REFNPCDATA; InlineFunc[npcdata Game::LoadNPCData(int)] Body End
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFNPCDATA
+SETR NPCDATASCRIPT D2
+PUSHR D4
+PUSHV 36; UsrFunc[void setEnemies(int, int, int)] Params Start
+PUSHV 20
+PUSHV 42; UsrFunc[void setEnemies(int, int, int)] Params End
+CALLFUNC 0.0257; UsrFunc[void setEnemies(int, int, int)] Call
+POP D4
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
+SETV D2 36; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+SETV D2 10; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 5
+ALLOCATEMEMV D2 20 0
+WRITEPODSTRING D2 "the script ran once"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR NPCCOUNT; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 1
+ALLOCATEMEMV D2 36 0
+WRITEPODSTRING D2 "only the scripted enemy was removed"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHR D4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 20; UsrFunc[int countNPCs(int)] Params
+CALLFUNC 0.0395; UsrFunc[int countNPCs(int)] Call
+POP D4
+PUSHR D2
+PUSHV 1
+ALLOCATEMEMV D2 31 0
+WRITEPODSTRING D2 "the other enemy is still there"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 42
+PUSHR D2
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+SETR SCREENDATAENEMY D2
+SETV D2 0
+PUSHR D2
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+SETR SCREENDATAENEMY D2
+SETR D2 GD4
+STORE D2 0
+SCREENDOSPAWN; InlineFunc[bool screendata::SpawnScreenEnemies()] Body
+SETV D2 10; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+PUSHR GD3; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 6
+ALLOCATEMEMV D2 25 0
+WRITEPODSTRING D2 "the script ran once more"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+SETR D2 GD4; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+LOAD D2 0
+POP D3
+SUBR D3 D2
+PUSHR D3
+PUSHV 10
+ALLOCATEMEMV D2 41 0
+WRITEPODSTRING D2 "the other enemy's script ran every frame"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0328; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+CALLFUNC 0.0321; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0002; Func[void setEnemies(int, int, int)] Body Start
+SETR D4 SP2
+SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+PUSHR D2
+POP REFDMAPDATA
+SETR D2 DMAPDATAMAP
+STORE D2 0.0001
+LOAD D2 0.0001; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0004
+SETR D1 D2; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+SETR D2 LOADMAPDATA; InlineFunc[mapdata Game::LoadMapData(int, int)] Body End
+STORE D2 0
+LOAD D2 0.0003
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 0
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAENEMY D2
+LOAD D2 0.0002
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 1
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATAENEMY D2
+POPARGS D5 0.0005
+RETURNFUNC; Func[void setEnemies(int, int, int)] Body End
+SETR D4 SP2; Func[void Init(int)] Body Start
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
+PUSHR D2
+PUSHVARGV 5
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 318 ==; Test 'if'
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
+LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End
+NOP
+POP D5
+RETURNFUNC; Func[void Init(int)] Body End
+SETR D4 SP2; Func[void End()] Body Start
+ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] done\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void End()] Body End
+SETR D4 SP2; Func[void AssertEqual(int, int, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 352 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End
+SETR D4 SP2; Func[void Assert(bool, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; unless() Test
+COMPAREV D2 0
+GOTOCMP 365 !=; Test 'unless'
+LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
+PUSHR D2; UsrFunc[void Fail(char32[])] Params End
+CALLFUNC 0.0369; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0002
+RETURNFUNC; Func[void Assert(bool, char32[])] Body End
+SETR D4 SP2; Func[void Fail(char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0; InlineFunc[int strlen(char32[])] Params Start AND if() Test
+SETR D3 D2; InlineFunc[int strlen(char32[])] Params End
+STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
+COMPAREV D2 0
+SETCMP D2 I>
+COMPAREV D2 0
+GOTOCMP 388 ==; Test 'if'
+ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed test: %s\n"
+PUSHR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GOTO 393; if() Body End
+ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
+WRITEPODSTRING D2 "[Test] failed test\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End AND if() Else End
+NOP
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void Fail(char32[])] Body End
+PUSHARGSV 0 0.0002; Func[int countNPCs(int)] Body Start
+SETR D4 SP2
+STOREV 0 0.0001
+STOREV 1 0; for() setup
+LOAD D2 0; for() LoopTest
+PUSHR D2
+SETR D2 NPCCOUNT
+POP D3
+COMPARER D3 D2
+SETCMP D2 I<=
+COMPAREV D2 0
+GOTOCMP 429 ==; for() TestFail?
+LOAD D2 0; InlineFunc[npc screendata::LoadNPC(int)] Params AND if() Test AND for() Body Start
+SUBV D2 1; InlineFunc[npc screendata::LoadNPC(int)] Body Start
+LOADNPCR D2
+SETR D2 REFNPC; InlineFunc[npc screendata::LoadNPC(int)] Body End
+PUSHR D2
+POP REFNPC
+SETR D2 NPCID
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 424 ==; Test 'if'
+LOAD D2 0.0001; if() Body Start
+ADDV D2 1
+STORE D2 0.0001; if() Body End
+NOP; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 399; for() End
+NOP
+LOAD D2 0.0001; return Start
+POPARGS D5 0.0003; return End
+RETURNFUNC; Func[int countNPCs(int)] Body End
+SETR D4 SP2; Func[void DrawLabel()] Body Start
+SETR D2 GD1; unless() Test
+COMPAREV D2 0
+GOTOCMP 466 ==; Test 'unless' AND return (Void) AND unless() Body
+NOP
+SETV D2 0.0001
+PUSHR D2
+POP D2
+SETR SCREEN_DRAW_ORIGIN D2
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+PUSHARGSV 2 0.0003
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD1
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 465 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
+RETURNFUNC; Func[void DrawLabel()] Body End

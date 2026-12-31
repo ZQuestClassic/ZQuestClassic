@@ -18506,6 +18506,21 @@ static bool check_if_recently_visited(int screen)
 	return false;
 }
 
+// Runs the script of an enemy that was just loaded, so that it runs on the first frame the enemy
+// exists. The script may remove the enemy, so don't use `e` after calling this.
+static void run_first_frame_script(enemy* e)
+{
+	if (get_qr(qr_ENEMIES_DONT_SCRIPT_FIRST_FRAME) || FFCore.system_suspend[susptNPCSCRIPTS])
+		return;
+
+	int32_t uid = e->getUID();
+	e->run_script(MODE_NORMAL);
+
+	// Set this after the script runs, since drawing (which a script can cause) clears it.
+	if (enemy* still_exists = (enemy*)guys.getByUID(uid))
+		still_exists->didScriptThisFrame = true;
+}
+
 static void script_side_load_enemies(mapscr* scr)
 {
 	auto& sls = get_side_load_state(scr->screen);
@@ -18611,14 +18626,7 @@ static void side_load_enemies(mapscr* scr)
 				{
 					guys.spr(enemy_slot)->dir = dir;
 				}
-				if (!get_qr(qr_ENEMIES_DONT_SCRIPT_FIRST_FRAME))
-				{
-					if (!FFCore.system_suspend[susptNPCSCRIPTS])
-					{
-						guys.spr(enemy_slot)->run_script(MODE_NORMAL);
-						((enemy*)guys.spr(enemy_slot))->didScriptThisFrame = true;
-					}
-				}
+				run_first_frame_script((enemy*)guys.spr(enemy_slot));
 			}
 		}
 	}
@@ -18965,14 +18973,7 @@ bool scriptloadenemies(int screen)
 		spawnEnemy(scr, pos, clk, x, y, fastguys, i, guycnt, loadcnt);
 		if (guys.Count() > preguycount)
 		{
-			if (!get_qr(qr_ENEMIES_DONT_SCRIPT_FIRST_FRAME))
-			{
-				if (!FFCore.system_suspend[susptNPCSCRIPTS])
-				{
-					guys.spr(guys.Count()-1)->run_script(MODE_NORMAL);
-					((enemy*)guys.spr(guys.Count()-1))->didScriptThisFrame = true;
-				}
-			}
+			run_first_frame_script((enemy*)guys.spr(guys.Count()-1));
 		}
 		--clk;
 	}
@@ -19008,14 +19009,7 @@ void loadenemies()
 						addenemy(screen,dngn_enemy_x[i%4],96,scr->enemy[i],-14-i);
 						if (guys.Count() > preguycount)
 						{
-							if (!get_qr(qr_ENEMIES_DONT_SCRIPT_FIRST_FRAME))
-							{
-								if (!FFCore.system_suspend[susptNPCSCRIPTS])
-								{
-									guys.spr(guys.Count()-1)->run_script(MODE_NORMAL);
-									((enemy*)guys.spr(guys.Count()-1))->didScriptThisFrame = true;
-								}
-							}
+							run_first_frame_script((enemy*)guys.spr(guys.Count()-1));
 						}
 					}
 				}
@@ -19028,14 +19022,7 @@ void loadenemies()
 					addenemy(screen,dngn_enemy_x[i],96,scr->enemy[i]?scr->enemy[i]:(int32_t)eKEESE1,-14-i);
 					if (guys.Count() > preguycount)
 					{
-						if (!get_qr(qr_ENEMIES_DONT_SCRIPT_FIRST_FRAME))
-						{
-							if (!FFCore.system_suspend[susptNPCSCRIPTS])
-							{
-								guys.spr(guys.Count()-1)->run_script(MODE_NORMAL);
-								((enemy*)guys.spr(guys.Count()-1))->didScriptThisFrame = true;
-							}
-						}
+						run_first_frame_script((enemy*)guys.spr(guys.Count()-1));
 					}
 				}
 			}
@@ -19115,14 +19102,7 @@ void loadenemies()
 			spawnEnemy(scr, pos, clk, region_scr_x*256, region_scr_y*176, fastguys, i, guycnt, loadcnt);
 			if (guys.Count() > preguycount)
 			{
-				if (!get_qr(qr_ENEMIES_DONT_SCRIPT_FIRST_FRAME))
-				{
-					if (!FFCore.system_suspend[susptNPCSCRIPTS])
-					{
-						guys.spr(guys.Count()-1)->run_script(MODE_NORMAL);
-						((enemy*)guys.spr(guys.Count()-1))->didScriptThisFrame = true;
-					}
-				}
+				run_first_frame_script((enemy*)guys.spr(guys.Count()-1));
 			}
 			
 			--clk; //Each additional enemy spawns with a slightly longer spawn poof than the previous.
