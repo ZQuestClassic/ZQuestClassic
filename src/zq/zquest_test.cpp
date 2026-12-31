@@ -1,6 +1,7 @@
 // Editor tests. Run via `zeditor -test-zc <tests dir>` (see
 // zeditor_handle_commands); tests/test_zeditor.py drives that.
 
+#include "zalleg/packfile.h"
 #include "core/combo.h"
 #include "core/dmap.h"
 #include "core/initdata.h"
@@ -418,6 +419,36 @@ void test_inst_init_walker_combo_weapons()
 	assertEqual(combo_weapon_configs, 2);
 }
 
+// Files that can't be imported are reported as failures.
+void test_import_errors()
+{
+	load(test_dir / "replays/classic_1st/classic_1st.qst");
+
+	auto path = (fs::temp_directory_path() / "zquest_test_import.dat").string();
+	auto write_header = [&](dword section_id, std::optional<word> version) {
+		PACKFILE* f = zalleg_pack_fopen_password(path.c_str(), F_WRITE, "");
+		assertTrue(f != nullptr);
+		assertTrue(p_mputl(section_id, f));
+		if (version)
+			assertTrue(p_iputw(*version, f));
+		pack_fclose(f);
+	};
+
+	ZCSubscreen sub{};
+	sub.name = "test";
+	assertTrue(save_subscreen(path.c_str(), sub));
+	ZCSubscreen loaded{};
+	assertTrue(load_subscreen(path.c_str(), loaded));
+	assertEqual(loaded.name, sub.name);
+
+	// From a newer version.
+	write_header(ID_SUBSCREEN, V_SUBSCREEN + 1);
+	assertTrue(!load_subscreen(path.c_str(), loaded));
+	assertEqual(loaded.name, sub.name);
+
+	fs::remove(path);
+}
+
 } // namespace
 
 TestResults test_zquest(bool verbose)
@@ -430,6 +461,7 @@ TestResults test_zquest(bool verbose)
 		{ "inst_init_walker_combo_weapons", test_inst_init_walker_combo_weapons },
 		{ "initd_to_variables", test_initd_to_variables },
 		{ "initd_conversion_needs_user_mapping", test_initd_conversion_needs_user_mapping },
+		{ "import_errors", test_import_errors },
 	};
 
 	for (auto& test : tests)
