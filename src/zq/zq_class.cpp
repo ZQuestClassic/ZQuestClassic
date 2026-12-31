@@ -6045,12 +6045,14 @@ bool load_zgp(const char *path)
     //section version info
     if(!p_igetw(&section_version,f))
     {
-        return 2;
+        pack_fclose(f);
+        return false;
     }
     
     if(!p_igetw(&section_cversion,f))
     {
-        return 3;
+        pack_fclose(f);
+        return false;
     }
     
     //tiles
@@ -6257,18 +6259,21 @@ bool save_zgp(const char *path)
     //section id
     if(!p_mputl(section_id,f))
     {
-        return 1;
+        pack_fclose(f);
+        return false;
     }
     
     //section version info
     if(!p_iputw(section_version,f))
     {
-        return 2;
+        pack_fclose(f);
+        return false;
     }
     
     if(!p_iputw(section_cversion,f))
     {
-        return 3;
+        pack_fclose(f);
+        return false;
     }
     
     //tiles
