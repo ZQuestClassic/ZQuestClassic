@@ -20,6 +20,7 @@ class shopdata {
 
 	// Whether a given position should have an item.
 	//
+	// @versionchanged 2.55.20 Now false for info shops (it used to be true). Reading it for one still logs an error.
 	// @zasm_var SHOPDATAHASITEM
 	internal bool HasItem[];
 

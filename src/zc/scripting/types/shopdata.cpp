@@ -60,7 +60,7 @@ static ArrayRegistrar SHOPDATAHASITEM_registrar(SHOPDATAHASITEM, []{
 			if (isInfo)
 			{ 
 				scripting_log_error_with_context("Attempted to load 'hasitem' from an infoshop, using shop ID: {}", ref); 
-				return -1;
+				return false;
 			}
 			else 
 				return QMisc.shop[ref].hasitem[index];
