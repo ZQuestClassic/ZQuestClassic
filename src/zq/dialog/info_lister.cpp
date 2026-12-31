@@ -416,8 +416,8 @@ void ItemListerDialog::rclick(int x, int y)
 		{ "Paste", "&v", [&](){paste();}, 0, copy_oob || paste_oob ? MFL_DIS : 0 },
 		{ "Clear", [&](){clear_nondelete();}, 0, oob ? MFL_DIS : 0 },
 		{ "Delete", [&](){clear();}, 0, oob ? MFL_DIS : 0 },
-		{ "&Save", [&](){save();}, oob ? MFL_DIS : 0 },
-		{ "&Load", [&](){load();}, paste_oob ? MFL_DIS : 0 },
+		{ "&Save", [&](){save();}, 0, oob ? MFL_DIS : 0 },
+		{ "&Load", [&](){load();}, 0, paste_oob ? MFL_DIS : 0 },
 	};
 	rcmenu.pop(x, y);
 }
