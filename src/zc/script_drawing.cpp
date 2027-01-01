@@ -4333,7 +4333,7 @@ static void bmp_do_arcr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset
 }
 
 
-static void bmp_do_ellipser(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
+static void bmp_do_ellipser(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
     //sdci[1]=layer
     //sdci[2]=x
@@ -4429,8 +4429,8 @@ static void bmp_do_ellipser(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t
     if(color==0)
     {
         // This is very slow, so check the smallest possible square
-        int32_t endx=zc_min(bmp->w-1, x1+zc_max(radx, rady));
-        int32_t endy=zc_min(bmp->h-1, y1+zc_max(radx, rady));
+        int32_t endx=zc_min(refbmp->w-1, x1+zc_max(radx, rady));
+        int32_t endy=zc_min(refbmp->h-1, y1+zc_max(radx, rady));
         
         for(int32_t y=zc_max(0, y1-zc_max(radx, rady)); y<=endy; y++)
             for(int32_t x=zc_max(0, x1-zc_max(radx, rady)); x<=endx; x++)
@@ -4605,7 +4605,7 @@ static void bmp_do_putpixelr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yo
 }
 
 
-static void bmp_do_drawtiler(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
+static void bmp_do_drawtiler(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
     //sdci[1]=layer
     //sdci[2]=x
@@ -4709,7 +4709,7 @@ static void bmp_do_drawtiler(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_
                 {
                     clear_bitmap(prim_bmp);
                     rotate_sprite(prim_bmp, tempbit, 0, 0, degrees_to_fixed(rotation));
-                    draw_trans_sprite(bmp, prim_bmp, x1+xoffset, y1+yoffset);
+                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
                 }
                 else
                 {
