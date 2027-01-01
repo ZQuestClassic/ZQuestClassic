@@ -1763,32 +1763,8 @@ void zmap::check_alignments(BITMAP* dest,int32_t x,int32_t y,int32_t scr)
 
 void zmap::draw_darkness(BITMAP* dest, BITMAP* transdest)
 {
-	mapscr *layers[7];
-	mapscr *basescr;
-	if(prv_mode)
-	{
-		layers[0] = &prvscr;
-		basescr = layers[0];
-		for(auto q = 1; q < 7; ++q)
-		{
-			if(prvlayers[q-1].valid)
-				layers[q] = &(prvlayers[q-1]);
-			else layers[q] = NULL;
-		}
-	}
-	else
-	{
-		layers[0] = AbsoluteScr(cursor.map, cursor.screen);
-		basescr = layers[0];
-		for(auto q = 1; q < 7; ++q)
-		{
-			int32_t lmap = basescr->layermap[q-1]-1;
-			int32_t lscr = basescr->layerscreen[q-1];
-			if(lmap < 0)
-				layers[q] = NULL;
-			else layers[q] = AbsoluteScr(lmap, lscr);
-		}
-	}
+	mapscr* basescr = prv_mode ? &prvscr : AbsoluteScr(cursor.map, cursor.screen);
+	auto layers = get_layers(basescr);
 	for(auto q = 0; q < 7; ++q)
 	{
 		if(!layers[q]) continue;
@@ -1883,9 +1859,25 @@ static mapscr* _zmap_get_lyr(int lyr, mapscr* basescr)
 	}
 	return nullptr;
 }
-static mapscr* _zmap_get_lyr_checked(int lyr, mapscr* basescr)
+// Whether layer 2 or 3 is a background, including the View menu options.
+static bool _zmap_is_background(mapscr* basescr, int lyr)
 {
-	return LayerMaskInt[lyr] ? _zmap_get_lyr(lyr, basescr) : nullptr;
+	DCHECK(lyr == 2 || lyr == 3);
+	return lyr == 2 ? XOR(basescr->flags7&fLAYER2BG, ViewLayer2BG) : XOR(basescr->flags7&fLAYER3BG, ViewLayer3BG);
+}
+
+std::array<mapscr*, 7> zmap::get_layers(mapscr* basescr)
+{
+	std::array<mapscr*, 7> layers;
+	layers[0] = basescr;
+	for(int lyr = 1; lyr < 7; ++lyr)
+	{
+		if(basescr == &prvscr)
+			layers[lyr] = prvlayers[lyr-1].valid ? &prvlayers[lyr-1] : nullptr;
+		else
+			layers[lyr] = _zmap_get_lyr(lyr, basescr);
+	}
+	return layers;
 }
 
 // The layer an FFC is drawn on, as `_zmap_draw_ffc_layer` numbers them.
@@ -1894,10 +1886,8 @@ static int _zmap_get_ffc_layer(mapscr* basescr, ffcdata const& ff)
 	if(ff.flags&ffc_overlay)
 		return -1000;
 	// These move to the background along with their layer.
-	if(ff.layer == 2 && XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
-		return -2;
-	if(ff.layer == 3 && XOR(basescr->flags7&fLAYER3BG,ViewLayer3BG))
-		return -3;
+	if((ff.layer == 2 || ff.layer == 3) && _zmap_is_background(basescr, ff.layer))
+		return -ff.layer;
 	return ff.layer;
 }
 
@@ -1989,12 +1979,16 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	if (!basescr)
 		return;
 
-	layers[0] = _zmap_get_lyr_checked(0,basescr);
-	for(int lyr = 1; lyr < 7; ++lyr)
+	// Hidden layers aren't drawn, but still affect the walkability of the others (bridges, for example).
+	auto all_layers = get_layers(basescr);
+	for(int lyr = 0; lyr < 7; ++lyr)
 	{
-		layers[lyr] = prv_mode ? ((&prvlayers[lyr-1])->valid ? &prvlayers[lyr - 1] : nullptr)
-			: _zmap_get_lyr_checked(lyr,basescr);
+		// Preview mode only hides layer 0.
+		bool visible = LayerMaskInt[lyr] || (prv_mode && lyr > 0);
+		layers[lyr] = visible ? all_layers[lyr] : nullptr;
 	}
+	bool layer2_bg = _zmap_is_background(basescr, 2);
+	bool layer3_bg = _zmap_is_background(basescr, 3);
 	
 	if(!(basescr->valid&mVALID))
 	{
@@ -2015,33 +2009,33 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	
 	if(olddraw)
 	{
-		if(XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
+		if(layer2_bg)
 			_zmap_drawlayer(dest, x, y, layers[2], antiflags, false, false, HL_LAYER(2));
 		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -2);
 	}
 	else for (int lyr = -7; lyr < -3; ++lyr)
 		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, lyr);
 	
-	if(XOR(basescr->flags7&fLAYER3BG,ViewLayer3BG))
-		_zmap_drawlayer(dest, x, y, layers[3], antiflags, basescr->layeropacity[3-1]!=255, !olddraw || XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG), HL_LAYER(3));
+	if(layer3_bg)
+		_zmap_drawlayer(dest, x, y, layers[3], antiflags, basescr->layeropacity[3-1]!=255, !olddraw || layer2_bg, HL_LAYER(3));
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -3);
 	
 	if(!olddraw)
 	{
-		if(XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
+		if(layer2_bg)
 			_zmap_drawlayer(dest, x, y, layers[2], antiflags, basescr->layeropacity[2-1]!=255, true, HL_LAYER(2));
 		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -2);
 		_zmap_draw_ffc_layer(dest, x, y, flags, basescr, -1);
 	}
 	
-	_zmap_drawlayer(dest, x, y, layers[0], antiflags, false, !olddraw || (XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG)||XOR(basescr->flags7&fLAYER3BG,ViewLayer3BG)), HL_LAYER(0), true);
+	_zmap_drawlayer(dest, x, y, layers[0], antiflags, false, !olddraw || layer2_bg || layer3_bg, HL_LAYER(0), true);
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, 0);
 	
 	
 	_zmap_drawlayer(dest, x, y, layers[1], antiflags, basescr->layeropacity[1-1]!=255, true, HL_LAYER(1));
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, 1);
 	
-	if(!XOR(basescr->flags7&fLAYER2BG,ViewLayer2BG))
+	if(!layer2_bg)
 		_zmap_drawlayer(dest, x, y, layers[2], antiflags, basescr->layeropacity[2-1]!=255, true, HL_LAYER(2));
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, 2);
 
@@ -2106,7 +2100,7 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 		draw_lens_hint_item(dest,basescr->itemx+x,basescr->itemy+y+1-(get_qr(qr_NOITEMOFFSET)),basescr->item, 0);
 	}
 	
-	if(!XOR(basescr->flags7&fLAYER3BG,ViewLayer3BG))
+	if(!layer3_bg)
 		_zmap_drawlayer(dest, x, y, layers[3], antiflags, basescr->layeropacity[3-1]!=255, true, HL_LAYER(3));
 	_zmap_draw_ffc_layer(dest, x, y, flags, basescr, 3);
 	
@@ -2137,21 +2131,11 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	
 	if(flags&cWALK)
 	{
-		// Hidden layers aren't drawn, but still affect the others (bridges, for example).
-		mapscr* all_layers[7];
-		for(int lyr = 0; lyr < 7; ++lyr)
-		{
-			if(prv_mode && lyr > 0)
-				all_layers[lyr] = prvlayers[lyr-1].valid ? &prvlayers[lyr-1] : nullptr;
-			else
-				all_layers[lyr] = _zmap_get_lyr(lyr, basescr);
-		}
-		
 		for(int lyr = 0; lyr < 3; ++lyr)
 		{
 			if(layers[lyr])
 				for(int32_t i=0; i<176; i++)
-					put_walkflags_layered(dest, ((i&15)<<4)+x, (i&0xF0)+y, i, lyr, all_layers);
+					put_walkflags_layered(dest, ((i&15)<<4)+x, (i&0xF0)+y, i, lyr, all_layers.data());
 		}
 		for(int32_t i=num_ffcs-1; i>=0; i--)
 		{
@@ -2315,9 +2299,10 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	else
 		_zmap_fill_background_dithered(dest, x, y, cols*16, rows*16);
 	
+	auto all_layers = get_layers(basescr);
 	mapscr* layers[7];
 	for(int lyr = 0; lyr < 7; ++lyr)
-		layers[lyr] = _zmap_get_lyr_checked(lyr, basescr);
+		layers[lyr] = LayerMaskInt[lyr] ? all_layers[lyr] : nullptr;
 	
 	auto for_each_combo = [&](auto fn)
 	{
@@ -2352,8 +2337,8 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	};
 	
 	bool olddraw = get_qr(qr_OLD_LAYER_DRAW_ORDER);
-	bool layer2_bg = XOR(basescr->flags7&fLAYER2BG, ViewLayer2BG);
-	bool layer3_bg = XOR(basescr->flags7&fLAYER3BG, ViewLayer3BG);
+	bool layer2_bg = _zmap_is_background(basescr, 2);
+	bool layer3_bg = _zmap_is_background(basescr, 3);
 	
 	// The old draw order draws the bottommost background layer opaque, as nothing can be under it.
 	if(olddraw && layer2_bg)
@@ -2413,17 +2398,13 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	
 	if(flags&cWALK)
 	{
-		mapscr* all_layers[7];
-		for(int lyr = 0; lyr < 7; ++lyr)
-			all_layers[lyr] = _zmap_get_lyr(lyr, basescr);
-		
 		for(int lyr = 0; lyr < 3; ++lyr)
 		{
 			if(!layers[lyr])
 				continue;
 			for_each_combo([&](int i, int cx, int cy)
 			{
-				put_walkflags_layered(dest, cx, cy, i, lyr, all_layers);
+				put_walkflags_layered(dest, cx, cy, i, lyr, all_layers.data());
 			});
 		}
 	}

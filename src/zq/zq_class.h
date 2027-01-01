@@ -501,6 +501,8 @@ public:
 	
     void set_prvscr(int32_t map, int32_t scr);
     mapscr* get_prvscr();
+	// All the layers of a screen (0 is the screen itself), even if hidden. Missing ones are null.
+	std::array<mapscr*, 7> get_layers(mapscr* basescr);
     void prv_secrets(bool);
     int32_t get_prv_map()
     {
