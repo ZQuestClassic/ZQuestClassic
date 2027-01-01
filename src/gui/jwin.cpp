@@ -3180,7 +3180,8 @@ int32_t jwin_edit_proc(int32_t msg, DIALOG *d, int32_t c)
 				std::string cb;
 				if(get_al_clipboard(cb))
 				{
-					cb = utf8::to_latin1(cb);
+					if(!(d->flags & D_PATH_PASTE))
+						cb = utf8::to_latin1(cb);
 					if(d->flags & D_MSGSTR_PASTE)
 						cb = sanitize_pasted_msg_str_text(cb);
 					int ind = low_cursor, ind2 = high_cursor + 1;

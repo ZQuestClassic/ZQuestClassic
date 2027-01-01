@@ -2,6 +2,7 @@
 #include "zalleg/packfile.h"
 #include "zalleg/pal_tables.h"
 #include "zalleg/render.h"
+#include "base/utf8.h"
 #include "base/version.h"
 #include "base/zapp.h"
 #include "zalleg/zalleg.h"
@@ -1112,7 +1113,7 @@ int32_t onDumpScr();
 
 int32_t onExport_Package()
 {
-    std::string package_name = header.title;
+    std::string package_name = utf8::from_latin1(header.title);
     util::sanitize_spaces_ok(package_name);
 	if (package_name.empty())
 		package_name = "Quest";

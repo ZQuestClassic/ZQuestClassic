@@ -1,4 +1,5 @@
 #include "compilesetting.h"
+#include "base/utf8.h"
 #include "gui/builder.h"
 #include "gui/jwin.h"
 #include "dialog/info.h"
@@ -58,7 +59,9 @@ void CompileSettingsDlg::load()
 	old_timeout_secs = timeout_secs = zc_get_config("Compiler","compiler_timeout",30,App::zscript);
 	memcpy(old_dd_cfg,dd_cfg,sizeof(dd_cfg));
 	
-	strcpy(include_str,FFCore.includePathString);
+	// Paths are UTF-8, but the text field shows Latin-1 letters. `save` converts them back.
+	std::string include_paths = utf8::to_latin1(FFCore.includePathString);
+	strncpy(include_str, include_paths.c_str(), MAX_INCLUDE_PATH_CHARS-1);
 	include_str[MAX_INCLUDE_PATH_CHARS-1] = 0;
 	
 	for(size_t q = 0; q < compileSettingList.size(); ++q)
@@ -89,7 +92,9 @@ void CompileSettingsDlg::save()
 	
 	include_str[MAX_INCLUDE_PATH_CHARS-1] = 0;
 	memset(FFCore.includePathString,0,sizeof(FFCore.includePathString));
-	strcpy(FFCore.includePathString,include_str);
+	// The text field can have Latin-1 letters, but paths are UTF-8.
+	std::string include_paths = utf8::from_latin1(include_str);
+	strncpy(FFCore.includePathString, include_paths.c_str(), MAX_INCLUDE_PATH_CHARS-1);
 	
 	for(size_t q = 0; q < compileSettingList.size(); ++q)
 	{
