@@ -6137,88 +6137,6 @@ static void over_door(mapscr* scr, BITMAP *dest, int32_t pos, int32_t side, int3
 	}
 }
 
-void update_door(mapscr* scr, int32_t side, int32_t door, bool even_walls)
-{
-	if(door == dNONE || (!even_walls&&(door==dWALL||door==dWALK)))
-		return;
-	
-	int32_t doortype;
-	
-	switch(door)
-	{
-	case dWALL:
-		doortype=dt_wall;
-		break;
-		
-	case dWALK:
-		doortype=dt_walk;
-		break;
-		
-	case dOPEN:
-		doortype=dt_pass;
-		break;
-		
-	case dLOCKED:
-		doortype=dt_lock;
-		break;
-		
-	case dUNLOCKED:
-		doortype=dt_olck;
-		break;
-		
-	case dSHUTTER:
-		if(screenscrolling && ((HeroDir()^1)==side))
-		{
-			doortype=dt_osht;
-			get_screen_state(scr->screen).open_doors = -4;
-			break;
-		}
-
-		[[fallthrough]];
-	case d1WAYSHUTTER:
-		doortype=dt_shut;
-		break;
-		
-	case dOPENSHUTTER:
-		doortype=dt_osht;
-		break;
-		
-	case dBOSS:
-		doortype=dt_boss;
-		break;
-		
-	case dOPENBOSS:
-		doortype=dt_obos;
-		break;
-		
-	case dBOMBED:
-		doortype=dt_bomb;
-		break;
-		
-	default:
-		return;
-	}
-	
-	switch(side)
-	{
-	case up:
-		put_door(scr,nullptr,7,side,doortype,false,even_walls);
-		break;
-		
-	case down:
-		put_door(scr,nullptr,151,side,doortype,false,even_walls);
-		break;
-		
-	case left:
-		put_door(scr,nullptr,64,side,doortype,false,even_walls);
-		break;
-		
-	case right:
-		put_door(scr,nullptr,78,side,doortype,false,even_walls);
-		break;
-	}
-}
-
 void putdoor(mapscr* scr, BITMAP *dest, int32_t side, int32_t door, bool redraw, bool even_walls)
 {
 	/*
@@ -6288,72 +6206,38 @@ void putdoor(mapscr* scr, BITMAP *dest, int32_t side, int32_t door, bool redraw,
 		return;
 	}
 	
+	// Where the door is, and the part of a bombed wall drawn over the player.
+	int pos, over_pos;
 	switch(side)
 	{
 	case up:
-		switch(door)
-		{
-		case dBOMBED:
-			if(redraw)
-			{
-				over_door(scr,dest,39,side,0,0);
-			}
-			[[fallthrough]];
-		default:
-			put_door(scr,dest,7,side,doortype,redraw, even_walls);
-			break;
-		}
-		
+		pos = 7;
+		over_pos = 39;
 		break;
-		
 	case down:
-		switch(door)
-		{
-		case dBOMBED:
-			if(redraw)
-			{
-				over_door(scr,dest,135,side,0,0);
-			}
-			[[fallthrough]];
-		default:
-			put_door(scr,dest,151,side,doortype,redraw, even_walls);
-			break;
-		}
-		
+		pos = 151;
+		over_pos = 135;
 		break;
-		
 	case left:
-		switch(door)
-		{
-		case dBOMBED:
-			if(redraw)
-			{
-				over_door(scr,dest,66,side,0,0);
-			}
-			[[fallthrough]];
-		default:
-			put_door(scr,dest,64,side,doortype,redraw, even_walls);
-			break;
-		}
-		
+		pos = 64;
+		over_pos = 66;
 		break;
-		
 	case right:
-		switch(door)
-		{
-		case dBOMBED:
-			if(redraw)
-			{
-				over_door(scr,dest,77,side,0,0);
-			}
-			[[fallthrough]];
-		default:
-			put_door(scr,dest,78,side,doortype,redraw, even_walls);
-			break;
-		}
-		
+		pos = 78;
+		over_pos = 77;
 		break;
+	default:
+		return;
 	}
+
+	if (door == dBOMBED && redraw)
+		over_door(scr, dest, over_pos, side, 0, 0);
+	put_door(scr, dest, pos, side, doortype, redraw, even_walls);
+}
+
+void update_door(mapscr* scr, int32_t side, int32_t door, bool even_walls)
+{
+	putdoor(scr, nullptr, side, door, false, even_walls);
 }
 
 static void putcombo_not_zero(BITMAP *dest, int32_t x, int32_t y, int32_t combo, int32_t cset)
