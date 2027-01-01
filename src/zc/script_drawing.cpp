@@ -160,6 +160,42 @@ static void triangle3d_f_bitmap_texture(BITMAP* dest, int type, BITMAP* tex, V3D
 		destroy_bitmap(padded);
 }
 
+// True if a `bitmap->...` command draws to the screen instead of a bitmap. Only the screen has a part
+// above the playing field, so `yoffset` doesn't apply to bitmaps.
+static bool is_draw_target_screen(const int32_t* sdci)
+{
+	int id = sdci[DRAWCMD_BMP_TARGET] - 10;
+	return id == -2 || id == -1;
+}
+
+// Returns the bitmap that a `bitmap->...` command draws to, or null if there is none.
+static BITMAP* get_draw_target(const int32_t* sdci, int& yoffset)
+{
+	BITMAP* bmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
+	if (bmp && !is_draw_target_screen(sdci))
+		yoffset = 0;
+	return bmp;
+}
+
+static BITMAP* get_draw_target(const char* command, const int32_t* sdci, int& yoffset)
+{
+	int id = sdci[DRAWCMD_BMP_TARGET];
+	if (id <= 0)
+	{
+		Z_scripterrlog("bitmap->%s() wanted to write to an invalid bitmap id: %d. Aborting.\n", command, id);
+		return nullptr;
+	}
+
+	return get_draw_target(sdci, yoffset);
+}
+
+// Runs a drawing command of the screen on the bitmap that a bitmap command draws to.
+static void draw_to_bitmap(const char* command, void (*draw)(BITMAP*, int32_t*, int32_t, int32_t), int32_t* sdci, int32_t xoffset, int32_t yoffset)
+{
+	if (BITMAP* bmp = get_draw_target(command, sdci, yoffset))
+		draw(bmp, sdci, xoffset, yoffset);
+}
+
 BITMAP* ScriptDrawingBitmapPool::_parent_bmp = 0;
 
 class TileHelper
@@ -996,61 +1032,8 @@ static void do_polygonr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, 
 
 static void bmp_do_polygonr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
-    //sdci[1]=layer
-    //sdci[2]=point count
-	//sdci[3]array[]
-	//sdci[4] = colour
-	//sdci[5] = opacity
-
-	int32_t col = sdci[4]/10000;
-	int32_t op = sdci[5]/10000;
-	
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 ) 
-	{
-		Z_scripterrlog("bitmap->Polygon() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    std::vector<int32_t>* v_ptr = (std::vector<int32_t>*)script_drawing_commands[i].GetPtr();
-    
-    if(!v_ptr)
-    {
-        al_trace("bitmap->Polygon: Vector pointer is null! Internal error. \n");
-        return;
-    }
-    
-    std::vector<int32_t> &v = *v_ptr;
-    
-    if(v.empty())
-        return;
-    
-    int32_t* pos = &v[0];
-    int32_t sz = v.size();
-	int32_t numpoints = (sdci[2]/10000);
-	if(sz & 1) --sz; //even amount only
-	if(numpoints > sz/2) //cap to array
-		numpoints = sz/2;
-	if(numpoints < 1)
-		return; //Don't draw 0 or negative point count
-
-	for (int32_t i = 0; i < sz; i += 2)
-	{
-		pos[i] += xoffset;
-		pos[i + 1] += yoffset;
-	}
-
-	if(op <= 127) //translucent
-	{
-		drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-	}
-	else drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
-	
-	polygon(refbmp, numpoints, (int32_t*)pos, col);
-	drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
+	if (BITMAP* bmp = get_draw_target("Polygon", sdci, yoffset))
+		do_polygonr(bmp, i, sdci, xoffset, yoffset);
 }
 
 static void do_spliner(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
@@ -2176,7 +2159,7 @@ static void do_drawstringr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffse
     }
 }
 
-static void do_drawstringr2(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
+static void do_drawstringr2(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool plain_text_on_top = true)
 {
     //sdci[1]=layer
     //sdci[2]=x
@@ -2219,7 +2202,9 @@ static void do_drawstringr2(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffs
         BITMAP *pbmp = create_sub_bitmap(prim_bmp, 0, 0, width, text_height(font));
         clear_bitmap(pbmp);
 		textout_styled_aligned_ex(pbmp, font, str->c_str(), 0, 0, textstyle, ALIGN_LEFT, color, shadow_color, bg_color);
-        textout_ex(pbmp, font, str->c_str(), 0, 0, color, bg_color);
+		// TODO: this covers the shadow, if the text has a background. `bitmap->DrawString` doesn't do this.
+		if (plain_text_on_top)
+			textout_ex(pbmp, font, str->c_str(), 0, 0, color, bg_color);
         if(format_type == 2)   // right-sided text
             x-=width;
         else if(format_type == 1)   // centered text
@@ -2240,7 +2225,57 @@ static const newcombo& drawing_combo_from_tile(int32_t tile)
 	return combobuf[vbound(abs(tile), 0, MAXCOMBOS-1)];
 }
 
-static void do_drawquadr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
+// Returns the bitmap that a `bitmap->...` command uses as a texture, or null if there is none.
+static BITMAP* get_draw_texture(const char* command, int id)
+{
+	if (!id)
+		return nullptr;
+
+	BITMAP* texture = resolveScriptingBitmap(id);
+	if (!texture)
+		Z_scripterrlog("Bitmap pointer used as a texture in bitmap->%s() is uninitialised.\n", command);
+	return texture;
+}
+
+static bool is_valid_tile_texture_size(const char* command, int w, int h)
+{
+	if (w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
+	{
+		Z_message("%s() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", command, w, h);
+		return false;
+	}
+
+	return true;
+}
+
+// Draws a tile (or a combo, if `tile` isn't positive) to a texture that is `w` by `h` tiles.
+// Combos are animated as if they were at (x, y). If `must_destroy` is set, the caller must destroy it.
+static BITMAP* make_tile_texture(int w, int h, int tile, int cset, int flip, int x, int y, bool& must_destroy, bool allow_combo_0 = true)
+{
+	BITMAP* tex = script_drawing_commands.GetSmallTextureBitmap(w, h);
+	must_destroy = !tex;
+	if (!tex)
+	{
+		tex = create_bitmap_ex(8, w*16, h*16);
+		clear_bitmap(tex);
+	}
+
+	if (tile > 0)
+	{
+		TileHelper::OverTile(tex, tile, 0, 0, w, h, cset, flip);
+	}
+	else if (tile < 0 || allow_combo_0)
+	{
+		auto& c = drawing_combo_from_tile(tile);
+		int combo_tile_id = combo_tile(c, x, y);
+		if (!(c.animflags & AF_EDITOR_ONLY))
+			TileHelper::OldPutTile(tex, combo_tile_id, 0, 0, w, h, cset, flip ^ c.flip);
+	}
+
+	return tex;
+}
+
+static void do_drawquadr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, BITMAP* texture = nullptr, bool small_tile_texture = false)
 {
     //sdci[1]=layer
     //sdci[2]=x1
@@ -2292,72 +2327,36 @@ static void do_drawquadr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yo
     POLYTYPE_PTEX_MASK_TRANS
     */
     polytype = vbound(polytype, 0, 14);
-    
-    if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
-    {
-        Z_message("Quad() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-        return; //non power of two error
-    }
-    
-    int32_t tex_width = w*16;
-    int32_t tex_height = h*16;
-    
-    BITMAP *tex;
-    
-    bool mustDestroyBmp = false;
-    
-	tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-    
-    if(!tex)
-    {
-        mustDestroyBmp = true;
-        tex = create_bitmap_ex(8, tex_width, tex_height);
-        clear_bitmap(tex);
-    }
-    
-    int32_t col[4];
-    /*
-    if( color < 0 )
-    {
-    col[0]=draw_container.color_buffer[0];
-    col[1]=draw_container.color_buffer[1];
-    col[2]=draw_container.color_buffer[2];
-    col[3]=draw_container.color_buffer[3];
-    }
-    else */
-    {
-        col[0]=col[1]=col[2]=col[3]=color;
-    }
-    
-    if (tile > 0)   // TILE
-    {
-        TileHelper::OverTile(tex, tile, 0, 0, w, h, color, flip);
-    }
-    
-    if ( tile < 0 )        // COMBO
-    {
-        auto& c = drawing_combo_from_tile(tile);
-        const int32_t tiletodraw = combo_tile(c, x1, y1);
-        flip = flip ^ c.flip;
-        
-		if(!(c.animflags & AF_EDITOR_ONLY))
-			TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, color, flip);
-    }
-    
-    V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
-    V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(tex_height), col[1] };
-    V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(tex_width), static_cast<float>(tex_height), col[2] };
-    V3D_f V4 = { static_cast<float>(x4+xoffset), static_cast<float>(y4+yoffset), 0, static_cast<float>(tex_width), 0,                              col[3] };
-    
-    quad3d_f(bmp, polytype, tex, &V1, &V2, &V3, &V4);
-    
-    if(mustDestroyBmp)
-        destroy_bitmap(tex);
-        
+
+	BITMAP* tile_texture = nullptr;
+	bool must_destroy = false;
+	if (!texture)
+	{
+		if (!is_valid_tile_texture_size("Quad", w, h))
+			return;
+		tile_texture = make_tile_texture(w, h, tile, color, flip, x1, y1, must_destroy, false);
+	}
+
+	// The size of the texture. Tiles used by `bitmap->Quad` only use a 16th of its width and a
+	// 16th of its height, which quests may have worked around by using a bigger size.
+	int tex_width = texture || small_tile_texture ? w : w*16;
+	int tex_height = texture || small_tile_texture ? h : h*16;
+	V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              color };
+	V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(tex_height), color };
+	V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(tex_width), static_cast<float>(tex_height), color };
+	V3D_f V4 = { static_cast<float>(x4+xoffset), static_cast<float>(y4+yoffset), 0, static_cast<float>(tex_width), 0,                              color };
+
+	if (texture)
+		quad3d_f_bitmap_texture(bmp, polytype, texture, &V1, &V2, &V3, &V4);
+	else
+		quad3d_f(bmp, polytype, tile_texture, &V1, &V2, &V3, &V4);
+
+	if (must_destroy)
+		destroy_bitmap(tile_texture);
 }
 
 
-static void do_drawtriangler(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset)
+static void do_drawtriangler(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, BITMAP* texture = nullptr)
 {
     //sdci[1]=layer
     //sdci[2]=x1
@@ -2387,62 +2386,29 @@ static void do_drawtriangler(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_
     int32_t polytype = sdci[13]/10000;
     
     polytype = vbound(polytype, 0, 14);
-    
-    if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
-    {
-        Z_message("Quad() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-        return; //non power of two error
-    }
-    
-    int32_t tex_width = w*16;
-    int32_t tex_height = h*16;
-    
-    bool mustDestroyBmp = false;
-    BITMAP *tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-    
-    if(!tex)
-    {
-        mustDestroyBmp = true;
-        tex = create_bitmap_ex(8, tex_width, tex_height);
-        clear_bitmap(tex);
-    }
-    
-    int32_t col[3];
-    /*
-    if( color < 0 )
-    {
-    col[0]=draw_container.color_buffer[0];
-    col[1]=draw_container.color_buffer[1];
-    col[2]=draw_container.color_buffer[2];
-    }
-    else */
-    {
-        col[0]=col[1]=col[2]=color;
-    }
-    
-    if(tile > 0)   // TILE
-    {
-        TileHelper::OverTile(tex, tile, 0, 0, w, h, color, flip);
-    }
-    else        // COMBO
-    {
-        auto& c = drawing_combo_from_tile(tile);
-        const int32_t tiletodraw = combo_tile(c, x1, y1);
-        flip = flip ^ c.flip;
-        
-        if(!(c.animflags & AF_EDITOR_ONLY))
-			TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, color, flip);
-    }
-    
-    V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
-    V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(tex_height), col[1] };
-    V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(tex_width), static_cast<float>(tex_height), col[2] };
-    
-    
-    triangle3d_f(bmp, polytype, tex, &V1, &V2, &V3);
-    
-    if(mustDestroyBmp)
-        destroy_bitmap(tex);
+
+	BITMAP* tile_texture = nullptr;
+	bool must_destroy = false;
+	if (!texture)
+	{
+		if (!is_valid_tile_texture_size("Triangle", w, h))
+			return;
+		tile_texture = make_tile_texture(w, h, tile, color, flip, x1, y1, must_destroy);
+	}
+
+	int tex_width = texture ? w : w*16;
+	int tex_height = texture ? h : h*16;
+	V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              color };
+	V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(tex_height), color };
+	V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(tex_width), static_cast<float>(tex_height), color };
+
+	if (texture)
+		triangle3d_f_bitmap_texture(bmp, polytype, texture, &V1, &V2, &V3);
+	else
+		triangle3d_f(bmp, polytype, tile_texture, &V1, &V2, &V3);
+
+	if (must_destroy)
+		destroy_bitmap(tile_texture);
 }
 
 
@@ -3827,7 +3793,7 @@ static void do_drawbitmapexr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_
 }
 
 
-static void do_drawquad3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
+static void do_drawquad3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset, BITMAP* texture = nullptr)
 {
     //sdci[1]=layer
     //sdci[2]=pos[12]
@@ -3863,55 +3829,33 @@ static void do_drawquad3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffse
     int32_t polytype = sdci[8]/10000;
     
     polytype = vbound(polytype, 0, 14);
-    
-	if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
+
+	BITMAP* tile_texture = nullptr;
+	bool must_destroy = false;
+	if (!texture)
 	{
-		Z_message("Quad3d() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-		return; //non power of two error
+		if (!is_valid_tile_texture_size("Quad3d", w, h))
+			return;
+		tile_texture = make_tile_texture(w, h, tile, col[0], flip, 0, 0, must_destroy);
 	}
-    
-    int32_t tex_width = w*16;
-    int32_t tex_height = h*16;
-    
-    bool mustDestroyBmp = false;
-    BITMAP *tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-    
-    if(!tex)
-    {
-        mustDestroyBmp = true;
-        tex = create_bitmap_ex(8, tex_width, tex_height);
-        clear_bitmap(tex);
-    }
-    
-    if(tile > 0)   // TILE
-    {
-        TileHelper::OverTile(tex, tile, 0, 0, w, h, col[0], flip);
-    }
-    else        // COMBO
-    {
-        auto& c = drawing_combo_from_tile(tile);
-        const int32_t tiletodraw = combo_tile(c, 0, 0);
-        flip = flip ^ c.flip;
-        
-        if(!(c.animflags & AF_EDITOR_ONLY))
-			TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, col[0], flip);
-    }
-    
-    V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]),  static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
-    V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]),  static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
-    V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]),  static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
-    V3D_f V4 = { static_cast<float>(pos[9]+xoffset), static_cast<float>(pos[10]+yoffset), static_cast<float>(pos[11]), static_cast<float>(uv[6]), static_cast<float>(uv[7]), col[3] };
-    
-    quad3d_f(bmp, polytype, tex, &V1, &V2, &V3, &V4);
-    
-    if(mustDestroyBmp)
-        destroy_bitmap(tex);
-        
+
+	V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]),  static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
+	V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]),  static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
+	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]),  static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
+	V3D_f V4 = { static_cast<float>(pos[9]+xoffset), static_cast<float>(pos[10]+yoffset), static_cast<float>(pos[11]), static_cast<float>(uv[6]), static_cast<float>(uv[7]), col[3] };
+
+	if (texture)
+		quad3d_f_bitmap_texture(bmp, polytype, texture, &V1, &V2, &V3, &V4);
+	else
+		quad3d_f(bmp, polytype, tile_texture, &V1, &V2, &V3, &V4);
+
+	if (must_destroy)
+		destroy_bitmap(tile_texture);
 }
 
 
 
-static void do_drawtriangle3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
+static void do_drawtriangle3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset, BITMAP* texture = nullptr)
 {
     //sdci[1]=layer
     //sdci[2]=pos[9]
@@ -3947,1195 +3891,41 @@ static void do_drawtriangle3dr(BITMAP *bmp, int32_t i, int32_t *sdci, int32_t xo
     int32_t polytype = sdci[8]/10000;
     
     polytype = vbound(polytype, 0, 14);
-    
-	if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
+
+	BITMAP* tile_texture = nullptr;
+	bool must_destroy = false;
+	if (!texture)
 	{
-		Z_message("Triangle3d() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-		return; //non power of two error
+		if (!is_valid_tile_texture_size("Triangle3d", w, h))
+			return;
+		tile_texture = make_tile_texture(w, h, tile, col[0], flip, 0, 0, must_destroy);
 	}
-    
-    int32_t tex_width = w*16;
-    int32_t tex_height = h*16;
-    
-    bool mustDestroyBmp = false;
-    BITMAP *tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-    
-    if(!tex)
-    {
-        mustDestroyBmp = true;
-        tex = create_bitmap_ex(8, tex_width, tex_height);
-        clear_bitmap(tex);
-    }
-    
-    if(tile > 0)   // TILE
-    {
-        TileHelper::OverTile(tex, tile, 0, 0, w, h, col[0], flip);
-    }
-    else        // COMBO
-    {
-        auto& c = drawing_combo_from_tile(tile);
-        const int32_t tiletodraw = combo_tile(c, 0, 0);
-        flip = flip ^ c.flip;
-        
-        if(!(c.animflags & AF_EDITOR_ONLY))
-			TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, col[0], flip);
-    }
-    
-    V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]), static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
-    V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]), static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
-    V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]), static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
-    
-    triangle3d_f(bmp, polytype, tex, &V1, &V2, &V3);
-    
-    if(mustDestroyBmp)
-        destroy_bitmap(tex);
-        
-}
 
-static void bmp_do_rectr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-	//Z_scripterrlog("rect sdci[13] is: %d\n", sdci[13]);
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=x2
-    //sdci[5]=y2
-    //sdci[6]=color
-    //sdci[7]=scale factor
-    //sdci[8]=rotation anchor x
-    //sdci[9]=rotation anchor y
-    //sdci[10]=rotation angle
-    //sdci[11]=fill
-    //sdci[12]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    if(sdci[7]==0)  //scale
-    {
-        return;
-    }
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 ) 
-    {
-	Z_scripterrlog("bitmap->Rectangle() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    int32_t x1=sdci[2]/10000;
-    int32_t y1=sdci[3]/10000;
-    int32_t x2=sdci[4]/10000;
-    int32_t y2=sdci[5]/10000;
-    
-    
-    if(x1>x2)
-    {
-        zc_swap(x1,x2);
-    }
-    
-    if(y1>y2)
-    {
-        zc_swap(y1,y2);
-    }
-    
-    if(sdci[7] != 10000)
-    {
-        int32_t w=x2-x1+1;
-        int32_t h=y2-y1+1;
-        int32_t w2=(w*sdci[7])/10000;
-        int32_t h2=(h*sdci[7])/10000;
-        x1=x1-((w2-w)/2);
-        x2=x2+((w2-w)/2);
-        y1=y1-((h2-h)/2);
-        y2=y2+((h2-h)/2);
-    }
-    
-    int32_t color=sdci[6]/10000;
-    
-    if(sdci[12]/10000<=127) //translucent
-    {
-        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-    }
-    
-    if(sdci[10]==0) //no rotation
-    {
-        if(sdci[11]) //filled
-        {
-            rectfill(refbmp, x1+xoffset, y1+yoffset, x2+xoffset, y2+yoffset, color);
-        }
-        else //outline
-        {
-            rect(refbmp, x1+xoffset, y1+yoffset, x2+xoffset, y2+yoffset, color);
-        }
-    }
-    else  //rotate
-    {
-        int32_t xy[16];
-        int32_t rx=sdci[8]/10000;
-        int32_t ry=sdci[9]/10000;
-        fixed ra1=itofix(sdci[10]%10000)/10000;
-        fixed ra2=itofix(sdci[10]/10000);
-        fixed ra=ra1+ra2;
-        ra = (ra/360)*256;
-        
-        fixed fcosa = fixcos(ra);
-        fixed fsina = fixsin(ra);
-        
-        xy[ 0]=xoffset+rx + fixtoi((fcosa * (x1 - rx) - fsina * (y1 - ry)));     //x1
-        xy[ 1]=yoffset+ry + fixtoi((fsina * (x1 - rx) + fcosa * (y1 - ry)));     //y1
-        xy[ 2]=xoffset+rx + fixtoi((fcosa * (x2 - rx) - fsina * (y1 - ry)));     //x2
-        xy[ 3]=yoffset+ry + fixtoi((fsina * (x2 - rx) + fcosa * (y1 - ry)));     //y1
-        xy[ 4]=xoffset+rx + fixtoi((fcosa * (x2 - rx) - fsina * (y2 - ry)));     //x2
-        xy[ 5]=yoffset+ry + fixtoi((fsina * (x2 - rx) + fcosa * (y2 - ry)));     //y2
-        xy[ 6]=xoffset+rx + fixtoi((fcosa * (x1 - rx) - fsina * (y2 - ry)));     //x1
-        xy[ 7]=yoffset+ry + fixtoi((fsina * (x1 - rx) + fcosa * (y2 - ry)));     //y2
-        xy[ 8]=xoffset+rx + fixtoi((fcosa * (x1 - rx) - fsina * (y1 - ry + 1)));         //x1
-        xy[ 9]=yoffset+ry + fixtoi((fsina * (x1 - rx) + fcosa * (y1 - ry + 1)));         //y1
-        xy[10]=xoffset+rx + fixtoi((fcosa * (x2 - rx - 1) - fsina * (y1 - ry)));         //x2
-        xy[11]=yoffset+ry + fixtoi((fsina * (x2 - rx - 1) + fcosa * (y1 - ry)));         //y1
-        xy[12]=xoffset+rx + fixtoi((fcosa * (x2 - rx) - fsina * (y2 - ry - 1)));         //x2
-        xy[13]=yoffset+ry + fixtoi((fsina * (x2 - rx) + fcosa * (y2 - ry - 1)));         //y2
-        xy[14]=xoffset+rx + fixtoi((fcosa * (x1 - rx + 1) - fsina * (y2 - ry)));         //x1
-        xy[15]=yoffset+ry + fixtoi((fsina * (x1 - rx + 1) + fcosa * (y2 - ry)));         //y2
-        
-        if(sdci[11]) //filled
-        {
-            polygon(refbmp, 4, xy, color);
-        }
-        else //outline
-        {
-            line(refbmp, xy[0], xy[1], xy[10], xy[11], color);
-            line(refbmp, xy[2], xy[3], xy[12], xy[13], color);
-            line(refbmp, xy[4], xy[5], xy[14], xy[15], color);
-            line(refbmp, xy[6], xy[7], xy[ 8], xy[ 9], color);
-        }
-    }
-    
-    drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
-}
+	V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]), static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
+	V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]), static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
+	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]), static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
 
-static void bmp_do_framer(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=tile
-    //sdci[5]=cset
-    //sdci[6]=width
-    //sdci[7]=height
-    //sdci[8]=overlay
-    //sdci[9]=opacity
-
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 ) 
-	{
-		Z_scripterrlog("bitmap->DrawFrame() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop.
-
-    int32_t x=sdci[2]/10000;
-    int32_t y=sdci[3]/10000;
-    
-    int32_t tile=sdci[4]/10000;
-    int32_t cs=sdci[5]/10000;
-    int32_t w=sdci[6]/10000;
-    int32_t h=sdci[7]/10000;
-    bool overlay=sdci[8];
-    bool trans=(sdci[9]/10000<=127);
-    
-	frame2x2(refbmp, x + xoffset, y + yoffset, tile, cs, w, h, 0, overlay, trans);
-}
-
-
-static void bmp_do_circler(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=radius
-    //sdci[5]=color
-    //sdci[6]=scale factor
-    //sdci[7]=rotation anchor x
-    //sdci[8]=rotation anchor y
-    //sdci[9]=rotation angle
-    //sdci[10]=fill
-    //sdci[11]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    if(sdci[6]==0)  //scale
-    {
-        return;
-    }
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->Circle() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    int32_t x1=sdci[2]/10000;
-    int32_t y1=sdci[3]/10000;
-    qword r=sdci[4];
-    
-    if(sdci[6] != 10000)
-    {
-        r*=sdci[6];
-        r/=10000;
-    }
-    
-    r/=10000;
-    int32_t color=sdci[5]/10000;
-    
-    if(sdci[11]/10000<=127) //translucent
-    {
-        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-    }
-    
-    if(sdci[9]!=0&&(sdci[2]!=sdci[7]||sdci[3]!=sdci[8])) //rotation
-    {
-        int32_t xy[2];
-        int32_t rx=sdci[7]/10000;
-        int32_t ry=sdci[8]/10000;
-        fixed ra1=itofix(sdci[9]%10000)/10000;
-        fixed ra2=itofix(sdci[9]/10000);
-        fixed ra=ra1+ra2;
-        ra = (ra/360)*256;
-        
-        xy[ 0]=rx + fixtoi((fixcos(ra) * (x1 - rx) - fixsin(ra) * (y1 - ry)));     //x1
-        xy[ 1]=ry + fixtoi((fixsin(ra) * (x1 - rx) + fixcos(ra) * (y1 - ry)));     //y1
-        x1=xy[0];
-        y1=xy[1];
-    }
-    
-    if(sdci[10]) //filled
-    {
-        circlefill(refbmp, x1+xoffset, y1+yoffset, r, color);
-    }
-    else //outline
-    {
-        circle(refbmp, x1+xoffset, y1+yoffset, r, color);
-    }
-    
-    drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
-}
-
-
-static void bmp_do_arcr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=radius
-    //sdci[5]=start angle
-    //sdci[6]=end angle
-    //sdci[7]=color
-    //sdci[8]=scale factor
-    //sdci[9]=rotation anchor x
-    //sdci[10]=rotation anchor y
-    //sdci[11]=rotation angle
-    //sdci[12]=closed
-    //sdci[13]=fill
-    //sdci[14]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    
-    if(sdci[8]==0)  //scale
-    {
-        return;
-    }
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->Arc() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    int32_t cx=sdci[2]/10000;
-    int32_t cy=sdci[3]/10000;
-    qword r=sdci[4];
-    
-    if(sdci[8] != 10000)
-    {
-        r*=sdci[8];
-        r/=10000;
-    }
-    
-    r/=10000;
-    
-    int32_t color=sdci[7]/10000;
-    
-    fixed ra1=itofix(sdci[11]%10000)/10000;
-    fixed ra2=itofix(sdci[11]/10000);
-    fixed ra=ra1+ra2;
-    ra = (ra/360)*256;
-    
-    
-    fixed a1=itofix(sdci[5]%10000)/10000;
-    fixed a2=itofix(sdci[5]/10000);
-    fixed sa=a1+a2;
-    sa = (sa/360)*256;
-    
-    a1=itofix(sdci[6]%10000)/10000;
-    a2=itofix(sdci[6]/10000);
-    fixed ea=a1+a2;
-    ea = (ea/360)*256;
-    
-    if(sdci[11]!=0) //rotation
-    {
-        int32_t rx=sdci[9]/10000;
-        int32_t ry=sdci[10]/10000;
-        
-        cx=rx + fixtoi((fixcos(ra) * (cx - rx) - fixsin(ra) * (cy - ry)));     //x1
-        cy=ry + fixtoi((fixsin(ra) * (cx - rx) + fixcos(ra) * (cy - ry)));     //y1
-        ea-=ra;
-        sa-=ra;
-    }
-    
-    if(sdci[12]) //closed
-    {
-        if(sdci[13]) //filled
-        {
-            if(sdci[14]/10000<=127) //translucent
-            {
-                clear_bitmap(prim_bmp);
-                fill_pie(prim_bmp, cx+xoffset, cy+yoffset, int32_t(r), sa, ea, color);
-                draw_trans_sprite(refbmp, prim_bmp, 0,0);
-            }
-            else
-            {
-                fill_pie(refbmp, cx+xoffset, cy+yoffset, int32_t(r), sa, ea, color);
-            }
-        }
-        else
-        {
-            arc(refbmp, cx+xoffset, cy+yoffset, sa, ea, int32_t(r), color);
-            line(refbmp, cx+xoffset, cy+yoffset, cx+xoffset+fixtoi(fixcos(-sa)*r), cy+yoffset+fixtoi(fixsin(-sa)*r), color);
-            line(refbmp, cx+xoffset, cy+yoffset, cx+xoffset+fixtoi(fixcos(-ea)*r), cy+yoffset+fixtoi(fixsin(-ea)*r), color);
-        }
-    }
-    else
-    {
-        if(sdci[14]/10000<=127) //translucent
-        {
-            drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-        }
-        
-        arc(refbmp, cx+xoffset, cy+yoffset, sa, ea, int32_t(r), color);
-        drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
-    }
-}
-
-
-static void bmp_do_ellipser(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=radiusx
-    //sdci[5]=radiusy
-    //sdci[6]=color
-    //sdci[7]=scale factor
-    //sdci[8]=rotation anchor x
-    //sdci[9]=rotation anchor y
-    //sdci[10]=rotation angle
-    //sdci[11]=fill
-    //sdci[12]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    
-    if(sdci[7]==0)  //scale
-    {
-        return;
-    }
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->Ellipse() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    int32_t x1=sdci[2]/10000;
-    int32_t y1=sdci[3]/10000;
-    int32_t radx=sdci[4]/10000;
-    radx*=sdci[7]/10000;
-    int32_t rady=sdci[5]/10000;
-    rady*=sdci[7]/10000;
-    int32_t color=sdci[6]/10000;
-    float rotation = sdci[10]/10000;
-    
-    int32_t rx=sdci[8]/10000;
-    int32_t ry=sdci[9]/10000;
-    fixed ra1=itofix(sdci[10]%10000)/10000;
-    fixed ra2=itofix(sdci[10]/10000);
-    fixed ra=ra1+ra2;
-    ra = (ra/360)*256;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    int32_t xy[2];
-    xy[ 0]=rx + fixtoi((fixcos(ra) * (x1 - rx) - fixsin(ra) * (y1 - ry)));     //x1
-    xy[ 1]=ry + fixtoi((fixsin(ra) * (x1 - rx) + fixcos(ra) * (y1 - ry)));     //y1
-    x1=xy[0];
-    y1=xy[1];
-    
-    if(radx<1||rady<1||radx>255||rady>255) return;
-    
-    BITMAP* bitty = script_drawing_commands.AquireSubBitmap(radx*2+1, rady*2+1);
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    if(sdci[11]) //filled
-    {
-    
-        if(sdci[12]/10000<128) //translucent
-        {
-            clear_bitmap(prim_bmp);
-            ellipsefill(bitty, radx, rady, radx, rady, color==0?255:color);
-            rotate_sprite(prim_bmp, bitty, x1+xoffset-radx,y1+yoffset-rady, degrees_to_fixed(rotation));
-            draw_trans_sprite(refbmp, prim_bmp, 0, 0);
-        }
-        else // no opacity
-        {
-            ellipsefill(bitty, radx, rady, radx, rady, color==0?255:color);
-            rotate_sprite(refbmp, bitty, x1+xoffset-radx,y1+yoffset-rady, degrees_to_fixed(rotation));
-        }
-    }
-    else //not filled
-    {
-        if(sdci[12]/10000<128) //translucent
-        {
-            clear_bitmap(prim_bmp);
-            ellipse(bitty, radx, rady, radx, rady, color==0?255:color);
-            rotate_sprite(prim_bmp, bitty, x1+xoffset-radx,y1+yoffset-rady, degrees_to_fixed(rotation));
-            draw_trans_sprite(refbmp, prim_bmp, 0, 0);
-        }
-        else // no opacity
-        {
-            ellipse(bitty, radx, rady, radx, rady, color==0?255:color);
-            rotate_sprite(refbmp, bitty, x1+xoffset-radx,y1+yoffset-rady, degrees_to_fixed(rotation));
-        }
-    }
-    
-    // Since 0 is the transparent color, the stuff above will fail if the ellipse color is also 0.
-    // Instead, it uses color 255 and replaces it afterward. That'll also screw up color 255 around
-    // the ellipse, but it shouldn't be used anyway.
-    if(color==0)
-    {
-        // This is very slow, so check the smallest possible square
-        int32_t endx=zc_min(refbmp->w-1, x1+zc_max(radx, rady));
-        int32_t endy=zc_min(refbmp->h-1, y1+zc_max(radx, rady));
-        
-        for(int32_t y=zc_max(0, y1-zc_max(radx, rady)); y<=endy; y++)
-            for(int32_t x=zc_max(0, x1-zc_max(radx, rady)); x<=endx; x++)
-                if(getpixel(refbmp, x, y)==255)
-                    putpixel(refbmp, x, y, 0);
-    }
-    
-    script_drawing_commands.ReleaseSubBitmap(bitty);
-}
-
-
-static void bmp_do_liner(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=x2
-    //sdci[5]=y2
-    //sdci[6]=color
-    //sdci[7]=scale factor
-    //sdci[8]=rotation anchor x
-    //sdci[9]=rotation anchor y
-    //sdci[10]=rotation angle
-    //sdci[11]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    if(sdci[7]==0)  //scale
-    {
-        return;
-    }
-    
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->Line() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    int32_t x1=sdci[2]/10000;
-    int32_t y1=sdci[3]/10000;
-    int32_t x2=sdci[4]/10000;
-    int32_t y2=sdci[5]/10000;
-    
-    if(sdci[7] != 10000)
-    {
-        int32_t w=x2-x1+1;
-        int32_t h=y2-y1+1;
-        // In this order, which is the one an optimized build picks: see zslong_to_double.
-        int32_t w2=int32_t((w*0.0001)*sdci[7]);
-        int32_t h2=int32_t((h*0.0001)*sdci[7]);
-        x1=x1-((w2-w)/2);
-        x2=x2+((w2-w)/2);
-        y1=y1-((h2-h)/2);
-        y2=y2+((h2-h)/2);
-    }
-    
-    int32_t color=sdci[6]/10000;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    if(sdci[11]/10000<=127) //translucent
-    {
-        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-    }
-    
-    if(sdci[10]!=0) //rotation
-    {
-        int32_t xy[4];
-        int32_t rx=sdci[8]/10000;
-        int32_t ry=sdci[9]/10000;
-        fixed ra1=itofix(sdci[10]%10000)/10000;
-        fixed ra2=itofix(sdci[10]/10000);
-        fixed ra=ra1+ra2;
-        
-        xy[ 0]=rx + fixtoi((fixcos(ra) * (x1 - rx) - fixsin(ra) * (y1 - ry)));     //x1
-        xy[ 1]=ry + fixtoi((fixsin(ra) * (x1 - rx) + fixcos(ra) * (y1 - ry)));     //y1
-        xy[ 2]=rx + fixtoi((fixcos(ra) * (x2 - rx) - fixsin(ra) * (y2 - ry)));     //x2
-        xy[ 3]=ry + fixtoi((fixsin(ra) * (x2 - rx) + fixcos(ra) * (y2 - ry)));     //y2
-        x1=xy[0];
-        y1=xy[1];
-        x2=xy[2];
-        y2=xy[3];
-    }
-    
-    line(refbmp, x1+xoffset, y1+yoffset, x2+xoffset, y2+yoffset, color);
-    drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
-}
-
-
-static void bmp_do_spliner(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    /* layer, x1, y1, x2, y2, x3, y3, x4, y4, color, opacity */
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    
-    int32_t points[8] = {    xoffset + (sdci[2]/10000), yoffset + (sdci[3]/10000),
-                         xoffset + (sdci[4]/10000), yoffset + (sdci[5]/10000),
-                         xoffset + (sdci[6]/10000), yoffset + (sdci[7]/10000),
-                         xoffset + (sdci[8]/10000), yoffset + (sdci[9]/10000)
-                    };
-                    
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->Spline() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    if(sdci[11]/10000 < 128)   //translucent
-    {
-        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-    }
-    
-    spline(refbmp, points, sdci[10]/10000);
-    
-    drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
-}
-
-
-static void bmp_do_putpixelr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=color
-    //sdci[5]=rotation anchor x
-    //sdci[6]=rotation anchor y
-    //sdci[7]=rotation angle
-    //sdci[8]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    int32_t x1=sdci[2]/10000;
-    int32_t y1=sdci[3]/10000;
-    int32_t color=sdci[4]/10000;
-    
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->PutPixel() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    if(sdci[8]/10000<=127) //translucent
-    {
-        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-    }
-    
-    if(sdci[7]!=0) //rotation
-    {
-        int32_t xy[2];
-        int32_t rx=sdci[5]/10000;
-        int32_t ry=sdci[6]/10000;
-        fixed ra1=itofix(sdci[7]%10000)/10000;
-        fixed ra2=itofix(sdci[7]/10000);
-        fixed ra=ra1+ra2;
-        
-        xy[ 0]=rx + fixtoi((fixcos(ra) * (x1 - rx) - fixsin(ra) * (y1 - ry)));     //x1
-        xy[ 1]=ry + fixtoi((fixsin(ra) * (x1 - rx) + fixcos(ra) * (y1 - ry)));     //y1
-        x1=xy[0];
-        y1=xy[1];
-    }
-    
-    putpixel(refbmp, x1+xoffset, y1+yoffset, color);
-    drawing_mode(DRAW_MODE_SOLID, NULL, 0, 0);
-}
-
-
-static void bmp_do_drawtiler(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=tile
-    //sdci[5]=tile width
-    //sdci[6]=tile height
-    //sdci[7]=color (cset)
-    //sdci[8]=scale x
-    //sdci[9]=scale y
-    //sdci[10]=rotation anchor x
-    //sdci[11]=rotation anchor y
-    //sdci[12]=rotation angle
-    //sdci[13]=flip
-    //sdci[14]=transparency
-    //sdci[15]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    
-    int32_t w = sdci[5]/10000;
-    int32_t h = sdci[6]/10000;
-    
-    if(w < 1 || h < 1 || h > 20 || w > 20)
-    {
-        return;
-    }
-    
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->DrawTile() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    int32_t xscale=sdci[8]/10000;
-    int32_t yscale=sdci[9]/10000;
-    int32_t rx = sdci[10]/10000;
-    int32_t ry = sdci[11]/10000;
-    float rotation=sdci[12]/10000;
-    int32_t flip=(sdci[13]/10000)&3;
-    bool transparency=sdci[14]!=0;
-    int32_t opacity=sdci[15]/10000;
-    int32_t color=sdci[7]/10000;
-    
-    int32_t x1=sdci[2]/10000;
-    int32_t y1=sdci[3]/10000;
-	byte skiprows = get_qr(qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY) ? 0 : h-1;
-    
-    
-    //don't scale if it's not safe to do so
-    bool canscale = true;
-    
-    if(xscale==0||yscale==0)
-    {
-        return;
-    }
-    
-    if(xscale<0||yscale<0)
-        canscale = false; //default size
-        
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    if((xscale>0 && yscale>0) || rotation)   //scaled or rotated
-    {
-        BITMAP* pbitty = script_drawing_commands.AquireSubBitmap(w*16, h*16);
-        
-        if(transparency) //transparency
-        {
-            TileHelper::OverTile(pbitty, (sdci[4]/10000), 0, 0, w, h, color, flip, skiprows);
-        }
-        else //no transparency
-        {
-            TileHelper::OldPutTile(pbitty, (sdci[4]/10000), 0, 0, w, h, color, flip, skiprows);
-        }
-        
-        if(rotation != 0)
-        {
-            //low negative values indicate no anchor-point rotation
-            if(rx>-777||ry>-777)
-            {
-                int32_t xy[2];
-                fixed ra1=itofix(sdci[12]%10000)/10000;
-                fixed ra2=itofix(sdci[12]/10000);
-                fixed ra=ra1+ra2;
-                xy[ 0]=rx + fixtoi((fixcos(ra) * (x1 - rx) - fixsin(ra) * (y1 - ry)));     //x1
-                xy[ 1]=ry + fixtoi((fixsin(ra) * (x1 - rx) + fixcos(ra) * (y1 - ry)));     //y1
-                x1=xy[0];
-                y1=xy[1];
-            }
-            
-            if(canscale) //scale first
-            {
-                //damnit all, .. fixme.
-                BITMAP* tempbit = create_bitmap_ex(8, xscale>512?512:xscale, yscale>512?512:yscale);
-                clear_bitmap(tempbit);
-                
-                stretch_sprite(tempbit, pbitty, 0, 0, xscale, yscale);
-                
-                if(opacity < 128)
-                {
-                    clear_bitmap(prim_bmp);
-                    rotate_sprite(prim_bmp, tempbit, 0, 0, degrees_to_fixed(rotation));
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    rotate_sprite(refbmp, tempbit, x1+xoffset, y1+yoffset, degrees_to_fixed(rotation));
-                }
-                
-                destroy_bitmap(tempbit);
-            }
-            else //no scale
-            {
-                if(opacity < 128)
-                {
-                    clear_bitmap(prim_bmp);
-                    rotate_sprite(prim_bmp, pbitty, 0, 0, degrees_to_fixed(rotation));
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    rotate_sprite(refbmp, pbitty, x1+xoffset, y1+yoffset, degrees_to_fixed(rotation));
-                }
-            }
-        }
-        else //scale only
-        {
-            if(canscale)
-            {
-                if(opacity<128)
-                {
-                    clear_bitmap(prim_bmp);
-                    stretch_sprite(prim_bmp, pbitty, 0, 0, xscale, yscale);
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    stretch_sprite(refbmp, pbitty, x1+xoffset, y1+yoffset, xscale, yscale);
-                }
-            }
-            else //error -do not scale
-            {
-                if(opacity<128)
-                {
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    draw_sprite(refbmp, pbitty, x1+xoffset, y1+yoffset);
-                }
-            }
-        }
-        
-        script_drawing_commands.ReleaseSubBitmap(pbitty);
-        
-    }
-    else // no scale or rotation
-    {
-        if(transparency)
-        {
-            if(opacity<=127)
-                TileHelper::OverTileTranslucent(refbmp, (sdci[4]/10000), xoffset+x1, yoffset+y1, w, h, color, flip, opacity, skiprows);
-            else
-                TileHelper::OverTile(refbmp, (sdci[4]/10000), xoffset+x1, yoffset+y1, w, h, color, flip, skiprows);
-        }
-        else
-        {
-            if(opacity<=127)
-                TileHelper::PutTileTranslucent(refbmp, (sdci[4]/10000), xoffset+x1, yoffset+y1, w, h, color, flip, opacity, skiprows);
-            else
-                TileHelper::OldPutTile(refbmp, (sdci[4]/10000), xoffset+x1, yoffset+y1, w, h, color, flip, skiprows);
-        }
-    }
-}
-
-static void bmp_do_draw_minitile(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-	/* layer, x, y, tile, corner, cset, opacity */
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	int32_t opacity = sdci[7]/10000;
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-		Z_scripterrlog("bitmap->DrawMiniTile() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-
-	int x = xoffset+(sdci[2]/10000);
-	int y = yoffset+(sdci[3]/10000);
-	int tile = sdci[4]/10000;
-	int corner = sdci[5]/10000;
-	int cset = sdci[6]/10000;
-	
-	int minitile = (tile << 2) + corner;
-	
-	if(opacity < 128)
-		overtiletranslucent8(refbmp, minitile, x, y, cset, 0, opacity);
+	if (texture)
+		triangle3d_f_bitmap_texture(bmp, polytype, texture, &V1, &V2, &V3);
 	else
-		overtile8(refbmp, minitile, x, y, cset, 0);
-}
+		triangle3d_f(bmp, polytype, tile_texture, &V1, &V2, &V3);
 
-static void bmp_do_drawtilecloakedr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-	//sdci[1]=layer
-	//sdci[2]=x
-	//sdci[3]=y
-	//sdci[4]=tile
-	//sdci[5]=tile width
-	//sdci[6]=tile height
-	//sdci[7]=flip
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	int32_t w = sdci[5]/10000;
-	int32_t h = sdci[6]/10000;
-	
-	if(w < 1 || h < 1 || h > 20 || w > 20)
-	{
-		return;
-	}
-	
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-		Z_scripterrlog("bitmap->DrawTileCloaked() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	int32_t flip=(sdci[7]/10000)&3;
-	
-	int32_t x1=sdci[2]/10000;
-	int32_t y1=sdci[3]/10000;
-	byte skiprows = get_qr(qr_DRAWTILE_TALL_DRAWS_WRAP_POORLY) ? 0 : h-1;
-		
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	TileHelper::OverTileCloaked(refbmp, (sdci[4]/10000), xoffset+x1, yoffset+y1, w, h, flip, skiprows);
-}
-
-
-static void bmp_do_drawcombor(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=combo
-    //sdci[5]=tile width
-    //sdci[6]=tile height
-    //sdci[7]=color (cset)
-    //sdci[8]=scale x
-    //sdci[9]=scale y
-    //sdci[10]=rotation anchor x
-    //sdci[11]=rotation anchor y
-    //sdci[12]=rotation angle
-    //sdci[13]=frame
-    //sdci[14]=flip
-    //sdci[15]=transparency
-    //sdci[16]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    int32_t w = sdci[5]/10000;
-    int32_t h = sdci[6]/10000;
-    
-    if(w<1||h<1||h>20||w>20)
-    {
-        return;
-    }
-    
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->DrawCombo() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-    
-    BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-    if ( refbmp == NULL ) return;
-	int32_t cmb = (sdci[4]/10000);
-	if((unsigned)cmb >= MAXCOMBOS)
-	{
-		Z_scripterrlog("DrawCombo() cannot draw combo '%d', as it is out of bounds.\n", cmb);
-		return;
-	}
-    
-    int32_t xscale=sdci[8]/10000;
-    int32_t yscale=sdci[9]/10000;
-    int32_t rx = sdci[10]/10000; //these work now
-    int32_t ry = sdci[11]/10000; //these work now
-    float rotation=sdci[12]/10000;
-    
-    bool transparency=sdci[15]!=0;
-    int32_t opacity=sdci[16]/10000;
-    int32_t color=sdci[7]/10000;
-    int32_t x1=sdci[2]/10000;
-    int32_t y1=sdci[3]/10000;
-    
-    auto& c = combobuf[cmb];
-	if(c.animflags & AF_EDITOR_ONLY) return;
-	int frame = sdci[13] / 10000;
-	if (get_qr(qr_DRAWCOMBO_IGNORES_FRAME))
-		frame = -1;
-    int32_t tiletodraw = combo_tile(c, x1, y1, frame);
-		
-    int32_t flip = ((sdci[14]/10000) & 3) ^ c.flip;
-    int32_t skiprows=c.skipanimy;
-    
-    
-    //don't scale if it's not safe to do so
-    bool canscale = true;
-    
-    if(xscale==0||yscale==0)
-    {
-        return;
-    }
-    
-    if(xscale<0||yscale<0)
-        canscale = false; //default size
-        
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    if((xscale>0 && yscale>0) || rotation)   //scaled or rotated
-    {
-        BITMAP* pbitty = script_drawing_commands.AquireSubBitmap(w*16, h*16);   //-pbitty in the hisouse. :D
-        
-        if(transparency)
-        {
-            TileHelper::OverTile(pbitty, tiletodraw, 0, 0, w, h, color, flip, skiprows);
-        }
-        else //no transparency
-        {
-            TileHelper::OldPutTile(pbitty, tiletodraw, 0, 0, w, h, color, flip, skiprows);
-        }
-        
-        if(rotation != 0) // rotate
-        {
-            //fixed point sucks ;0
-            if(rx>-777||ry>-777) //set the rotation anchor and rotate around that
-            {
-                int32_t xy[2];
-                fixed ra1=itofix(sdci[12]%10000)/10000;
-                fixed ra2=itofix(sdci[12]/10000);
-                fixed ra=ra1+ra2;
-                xy[ 0]=rx + fixtoi((fixcos(ra) * (x1 - rx) - fixsin(ra) * (y1 - ry)));     //x1
-                xy[ 1]=ry + fixtoi((fixsin(ra) * (x1 - rx) + fixcos(ra) * (y1 - ry)));     //y1
-                x1=xy[0];
-                y1=xy[1];
-            }
-            
-            if(canscale) //scale first
-            {
-                BITMAP* tempbit = create_bitmap_ex(8, xscale>512?512:xscale, yscale>512?512:yscale);
-                clear_bitmap(tempbit);
-                
-                stretch_sprite(tempbit, pbitty, 0, 0, xscale, yscale);
-                
-                if(opacity < 128)
-                {
-                    clear_bitmap(prim_bmp);
-                    rotate_sprite(prim_bmp, tempbit, 0, 0, degrees_to_fixed(rotation));
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    rotate_sprite(refbmp, tempbit, x1+xoffset, y1+yoffset, degrees_to_fixed(rotation));
-                }
-                
-                destroy_bitmap(tempbit);
-            }
-            else //no scale
-            {
-                if(opacity < 128)
-                {
-                    clear_bitmap(prim_bmp);
-                    rotate_sprite(prim_bmp, pbitty, 0, 0, degrees_to_fixed(rotation));
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    rotate_sprite(refbmp, pbitty, x1+xoffset, y1+yoffset, degrees_to_fixed(rotation));
-                }
-            }
-        }
-        else //scale only
-        {
-            if(canscale)
-            {
-                if(opacity<128)
-                {
-                    clear_bitmap(prim_bmp);
-                    stretch_sprite(prim_bmp, pbitty, 0, 0, xscale, yscale);
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    stretch_sprite(refbmp, pbitty, x1+xoffset, y1+yoffset, xscale, yscale);
-                }
-            }
-            else //error -do not scale
-            {
-                if(opacity<128)
-                {
-                    draw_trans_sprite(refbmp, prim_bmp, x1+xoffset, y1+yoffset);
-                }
-                else
-                {
-                    draw_sprite(refbmp, pbitty, x1+xoffset, y1+yoffset);
-                }
-            }
-        }
-        
-        script_drawing_commands.ReleaseSubBitmap(pbitty); //rap sucks
-    }
-    else // no scale or rotation
-    {
-        if(transparency)
-        {
-            if(opacity<=127)
-                TileHelper::OverTileTranslucent(refbmp, tiletodraw, xoffset+x1, yoffset+y1, w, h, color, flip, opacity, skiprows);
-            else
-                TileHelper::OverTile(refbmp, tiletodraw, xoffset+x1, yoffset+y1, w, h, color, flip, skiprows);
-        }
-        else
-        {
-            if(opacity<=127)
-                TileHelper::PutTileTranslucent(refbmp, tiletodraw, xoffset+x1, yoffset+y1, w, h, color, flip, opacity, skiprows);
-            else
-                TileHelper::OldPutTile(refbmp, tiletodraw, xoffset+x1, yoffset+y1, w, h, color, flip, skiprows);
-        }
-    }
-}
-
-
-static void bmp_do_drawcombocloakedr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-	//sdci[1]=layer
-	//sdci[2]=x
-	//sdci[3]=y
-	//sdci[4]=combo
-	//sdci[5]=tile width
-	//sdci[6]=tile height
-	//sdci[7]=flip
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	int32_t w = sdci[5]/10000;
-	int32_t h = sdci[6]/10000;
-	
-	if(w<1||h<1||h>20||w>20)
-	{
-		return;
-	}
-	
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-		Z_scripterrlog("bitmap->DrawComboCloaked() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	int32_t cmb = (sdci[4]/10000);
-	if((unsigned)cmb >= MAXCOMBOS)
-	{
-		Z_scripterrlog("DrawComboCloaked() cannot draw combo '%d', as it is out of bounds.\n", cmb);
-		return;
-	}
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	int32_t x1=sdci[2]/10000;
-	int32_t y1=sdci[3]/10000;
-	
-	auto& c = combobuf[cmb];
-	if(c.animflags & AF_EDITOR_ONLY) return;
-	int32_t tiletodraw = combo_tile(c, x1, y1);
-	int32_t flip = ((sdci[7]/10000) & 3) ^ c.flip;
-	int32_t skiprows=c.skipanimy;
-	
-	TileHelper::OverTileCloaked(refbmp, tiletodraw, xoffset+x1, yoffset+y1, w, h, flip, skiprows);
-}
-
-
-static void bmp_do_fasttiler(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-	/* layer, x, y, tile, cset, opacity */
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	int32_t opacity = sdci[6]/10000;
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-		Z_scripterrlog("bitmap->FastTile() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-
-	int x = xoffset+(sdci[2]/10000);
-	int y = yoffset+(sdci[3]/10000);
-	int tile = sdci[4]/10000;
-	int cset = sdci[5]/10000;
-	
-	if(opacity < 128)
-		overtiletranslucent16(refbmp, tile, x, y, cset, 0, opacity);
-	else
-		overtile16(refbmp, tile, x, y, cset, 0);
+	if (must_destroy)
+		destroy_bitmap(tile_texture);
 }
 
 static void do_bmpwritetile(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
 	/* layer, x, y, tile, is8bit, mask */
 	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-		Z_scripterrlog("bitmap->WriteTile() wanted to read from an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
+	BITMAP* bmp = get_draw_target("WriteTile", sdci, yoffset);
+	if (!bmp)
 		return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
+
 	int32_t x = (sdci[2]/10000), y = (sdci[3]/10000), tl = (sdci[4]/10000);
 	bool is8bit = sdci[5]!=0, mask = sdci[6]!=0;
 	
-	write_tile(newtilebuf, refbmp, tl, x+xoffset, y+yoffset, is8bit, mask);
+	write_tile(newtilebuf, bmp, tl, x+xoffset, y+yoffset, is8bit, mask);
 }
 
 static void do_bmpdither(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
@@ -5263,606 +4053,16 @@ static void do_bmpmaskblit(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xoff
 	mask_blit(refbmp, mask, pattern, repeats, startcol, endcol);
 }
 
-static void bmp_do_fastcombor(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-    /* layer, x, y, tile, color opacity */
-    //sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    int32_t opacity = sdci[6] / 10000;
-    int32_t x1 = sdci[2] / 10000;
-    int32_t y1 = sdci[3] / 10000;
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->FastCombo() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	int32_t cmb = (sdci[4]/10000);
-	if((unsigned)cmb >= MAXCOMBOS)
-	{
-		Z_scripterrlog("FastCombo() cannot draw combo '%d', as it is out of bounds.\n", cmb);
-		return;
-	}
-	if(combobuf[cmb].animflags & AF_EDITOR_ONLY) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-
-	int x = xoffset+x1;
-	int y = yoffset+y1;
-	
-	if(opacity < 128)
-	{
-		overcomboblocktranslucent(refbmp, x, y, cmb, sdci[5]/10000, 1, 1, 128);
-
-	}
-	else
-	{
-		overcomboblock(refbmp, x, y, cmb, sdci[5]/10000, 1, 1);
-	}
-}
-
-
-
-static void bmp_do_drawcharr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-		Z_scripterrlog("bitmap->DrawCharacter() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	//broken 2.50.2 and earlier drawcharacter()
-	if ( get_qr(qr_BROKENCHARINTDRAWING) )
-	{
-		//sdci[1]=layer
-		    //sdci[2]=x
-		    //sdci[3]=y
-		    //sdci[4]=font
-		    //sdci[5]=color
-		    //sdci[6]=bg color
-		    //sdci[7]=strech x (width)
-		    //sdci[8]=stretch y (height)
-		    //sdci[9]=char
-		    //sdci[10]=opacity
-		//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-		    
-		    int32_t x=sdci[2]/10000;
-		    int32_t y=sdci[3]/10000;
-		    int32_t font_index=sdci[4]/10000;
-		    int32_t color=sdci[5]/10000;
-		    int32_t bg_color=sdci[6]/10000; //-1 = transparent
-		    int32_t w=sdci[7]/10000;
-		    int32_t h=sdci[8]/10000;
-		    char glyph=char(sdci[9]/10000);
-		    int32_t opacity=sdci[10]/10000;
-		    
-		    //safe check
-		    if(bg_color < -1) bg_color = -1;
-		    
-		    if(w>512) w=512; //w=vbound(w,0,512);
-		    
-		    if(h>512) h=512; //h=vbound(h,0,512);
-		    
-		    //undone
-		    if(w>0&&h>0)//stretch the character
-		    {
-			BITMAP *pbmp = script_drawing_commands.GetSmallTextureBitmap(1,1);
-			
-			if(opacity < 128)
-			{
-			    if(w>128||h>128)
-			    {
-				clear_bitmap(prim_bmp);
-				
-				textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-				stretch_sprite(prim_bmp, pbmp, 0, 0, w, h);
-				draw_trans_sprite(refbmp, prim_bmp, x+xoffset, y+yoffset);
-			    }
-			    else //this is faster
-			    {
-				BITMAP *pbmp2 = script_drawing_commands.AquireSubBitmap(w,h);
-				
-				textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-				stretch_sprite(pbmp2, pbmp, 0, 0, w, h);
-				draw_trans_sprite(refbmp, pbmp2, x+xoffset, y+yoffset);
-				
-				script_drawing_commands.ReleaseSubBitmap(pbmp2);
-			    }
-			}
-			else // no opacity
-			{
-			    textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-			    stretch_sprite(refbmp, pbmp, x+xoffset, y+yoffset, w, h);
-			}
-			
-		    }
-		    else //no stretch
-		    {
-			if(opacity < 128)
-			{
-			    BITMAP *pbmp = create_sub_bitmap(prim_bmp,0,0,16,16);
-			    clear_bitmap(pbmp);
-			    
-			    textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-			    draw_trans_sprite(refbmp, pbmp, x+xoffset, y+yoffset);
-			    
-			    destroy_bitmap(pbmp);
-			}
-			else // no opacity
-			{
-			    textprintf_ex(refbmp, get_zc_font(font_index), x+xoffset, y+yoffset, color, bg_color, "%c", glyph);
-			}
-		    }		
-	}
-	
-	else //2.53.0 fixed version and later.
-	{
-	
-		//sdci[1]=layer
-		    //sdci[2]=x
-		    //sdci[3]=y
-		    //sdci[4]=font
-		    //sdci[5]=color
-		    //sdci[6]=bg color
-		    //sdci[7]=strech x (width)
-		    //sdci[8]=stretch y (height)
-		    //sdci[9]=char
-		    //sdci[10]=opacity
-		    
-		    int32_t x=sdci[2]/10000;
-		    int32_t y=sdci[3]/10000;
-		    int32_t font_index=sdci[4]/10000;
-		    int32_t color=sdci[5]/10000;
-		    int32_t bg_color=sdci[6]/10000; //-1 = transparent
-		    int32_t w=sdci[7]/10000;
-		    int32_t h=sdci[8]/10000;
-		    char glyph=char(sdci[9]/10000);
-		    int32_t opacity=sdci[10]/10000;
-		    
-		    //safe check
-		    if(bg_color < -1) bg_color = -1;
-		    
-		    if(w>512) w=512; //w=vbound(w,0,512);
-		    
-		    if(h>512) h=512; //h=vbound(h,0,512);
-		    
-		    //undone
-		    if(w>0&&h>0)//stretch the character
-		    {
-			BITMAP *pbmp = script_drawing_commands.GetSmallTextureBitmap(1,1);
-			
-			if(opacity < 128)
-			{
-			    if(w>128||h>128)
-			    {
-				clear_bitmap(prim_bmp);
-				
-				textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-				stretch_sprite(prim_bmp, pbmp, 0, 0, w, h);
-				draw_trans_sprite(refbmp, prim_bmp, x+xoffset, y+yoffset);
-			    }
-			    else //this is faster
-			    {
-				BITMAP *pbmp2 = script_drawing_commands.AquireSubBitmap(w,h);
-				
-				textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-				stretch_sprite(pbmp2, pbmp, 0, 0, w, h);
-				draw_trans_sprite(refbmp, pbmp2, x+xoffset, y+yoffset);
-				
-				script_drawing_commands.ReleaseSubBitmap(pbmp2);
-			    }
-			}
-			else // no opacity
-			{
-			    textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-			    stretch_sprite(refbmp, pbmp, x+xoffset, y+yoffset, w, h);
-			}
-			
-		    }
-		    else //no stretch
-		    {
-			if(opacity < 128)
-			{
-			    BITMAP *pbmp = create_sub_bitmap(prim_bmp,0,0,16,16);
-			    clear_bitmap(pbmp);
-			    
-			    textprintf_ex(pbmp, get_zc_font(font_index), 0, 0, color, bg_color, "%c", glyph);
-			    draw_trans_sprite(refbmp, pbmp, x+xoffset, y+yoffset);
-			    
-			    destroy_bitmap(pbmp);
-			}
-			else // no opacity
-			{
-			    textprintf_ex(refbmp, get_zc_font(font_index), x+xoffset, y+yoffset, color, bg_color, "%c", glyph);
-			}
-		    }		
-		
-	}
-    
-}
-
-
-static void bmp_do_drawintr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
-{
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-		Z_scripterrlog("bitmap->DrawInteger() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-		return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	//broken 2.50.2 and earlier drawinteger()
-	if ( get_qr(qr_BROKENCHARINTDRAWING) )
-	{
-	    //sdci[1]=layer
-	    //sdci[2]=x
-	    //sdci[3]=y
-	    //sdci[4]=font
-	    //sdci[5]=color
-	    //sdci[6]=bg color
-	    //sdci[7]=strech x (width)
-	    //sdci[8]=stretch y (height)
-	    //sdci[9]=integer
-	    //sdci[10]=num decimal places
-	    //sdci[11]=opacity
-		//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	    
-	    int32_t x=sdci[2]/10000;
-	    int32_t y=sdci[3]/10000;
-	    int32_t font_index=sdci[4]/10000;
-	    int32_t color=sdci[5]/10000;
-	    int32_t bg_color=sdci[6]/10000; //-1 = transparent
-	    int32_t w=sdci[7]/10000;
-	    int32_t h=sdci[8]/10000;
-	    int32_t decplace=sdci[10]/10000;
-	    int32_t opacity=sdci[11]/10000;
-	    
-	    //safe check
-	    if(bg_color < -1) bg_color = -1;
-	    
-	    if(w>512) w=512; //w=vbound(w,0,512);
-	    
-	    if(h>512) h=512; //h=vbound(h,0,512);
-	    
-	    char numbuf[15];
-	    
-		switch(decplace)
-		{
-		    default:
-		    case 0:
-			snprintf(numbuf,sizeof(numbuf),"%d",(sdci[9]/10000)); //For some reason, static casting for zero decimal places was
-			break;					//reducing the value by -1, so 8.000 printed as '7'. -Z
-			
-		    case 1:
-			snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])*(1.0f/10000.0f))); //Would this be slower? 
-			break;
-			
-		    case 2:
-			snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
-			break;
-			
-		    case 3:
-			snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
-			break;
-			
-		    case 4:
-			snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
-			break;
-		}
-	    
-	    if(w>0&&h>0)//stretch
-	    {
-		BITMAP *pbmp = script_drawing_commands.GetSmallTextureBitmap(1,1);
-		
-		if(opacity < 128)
-		{
-		    if(w>128||h>128)
-		    {
-			clear_bitmap(prim_bmp);
-			
-			textout_ex(pbmp, get_zc_font(font_index), numbuf, 0, 0, color, bg_color);
-			stretch_sprite(prim_bmp, pbmp, 0, 0, w, h);
-			draw_trans_sprite(refbmp, prim_bmp, x+xoffset, y+yoffset);
-		    }
-		    else
-		    {
-			BITMAP *pbmp2 = create_sub_bitmap(prim_bmp,0,0,w,h);
-			clear_bitmap(pbmp2);
-			
-			textout_ex(pbmp, get_zc_font(font_index), numbuf, 0, 0, color, bg_color);
-			stretch_sprite(pbmp2, pbmp, 0, 0, w, h);
-			draw_trans_sprite(refbmp, pbmp2, x+xoffset, y+yoffset);
-			
-			destroy_bitmap(pbmp2);
-		    }
-		}
-		else // no opacity
-		{
-		    textout_ex(pbmp, get_zc_font(font_index), numbuf, 0, 0, color, bg_color);
-		    stretch_sprite(refbmp, pbmp, x+xoffset, y+yoffset, w, h);
-		}
-		
-	    }
-	    else //no stretch
-	    {
-		if(opacity < 128)
-		{
-		    BITMAP *pbmp = create_sub_bitmap(prim_bmp,0,0,16,16);
-		    clear_bitmap(pbmp);
-		    
-		    textout_ex(pbmp, get_zc_font(font_index), numbuf, 0, 0, color, bg_color);
-		    draw_trans_sprite(refbmp, pbmp, x+xoffset, y+yoffset);
-		    
-		    destroy_bitmap(pbmp);
-		}
-		else // no opacity
-		{
-		    textout_ex(refbmp, get_zc_font(font_index), numbuf, x+xoffset, y+yoffset, color, bg_color);
-		}
-	    }
-		
-	}
-	
-	else //2.53.0 fixed version and later.
-	{
-	    //sdci[1]=layer
-	    //sdci[2]=x
-	    //sdci[3]=y
-	    //sdci[4]=font
-	    //sdci[5]=color
-	    //sdci[6]=bg color
-	    //sdci[7]=strech x (width)
-	    //sdci[8]=stretch y (height)
-	    //sdci[9]=integer
-	    //sdci[10]=num decimal places
-	    //sdci[11]=opacity
-	    
-	    int32_t x=sdci[2]/10000;
-	    int32_t y=sdci[3]/10000;
-	    int32_t font_index=sdci[4]/10000;
-	    int32_t color=sdci[5]/10000;
-	    int32_t bg_color=sdci[6]/10000; //-1 = transparent
-	    int32_t w=sdci[7]/10000;
-	    int32_t h=sdci[8]/10000;
-	    int32_t decplace=sdci[10]/10000;
-	    int32_t opacity=sdci[11]/10000;
-	    
-	    //safe check
-	    if(bg_color < -1) bg_color = -1;
-	    
-	    if(w>512) w=512; //w=vbound(w,0,512);
-	    
-	    if(h>512) h=512; //h=vbound(h,0,512);
-	    
-	    char numbuf[15];
-	    
-	    switch(decplace)
-	    {
-	    default:
-	    case 0:
-		snprintf(numbuf,sizeof(numbuf),"%d",(sdci[9]/10000)); //For some reason, static casting for zero decimal places was
-		break;					//reducing the value by -1, so 8.000 printed as '7'. -Z
-		
-	    case 1:
-		snprintf(numbuf,sizeof(numbuf),"%.01f",(static_cast<float>(sdci[9])*(1.0f/10000.0f))); //Would this be slower? 
-		break;
-		
-	    case 2:
-		snprintf(numbuf,sizeof(numbuf),"%.02f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
-		break;
-		
-	    case 3:
-		snprintf(numbuf,sizeof(numbuf),"%.03f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
-		break;
-		
-	    case 4:
-		snprintf(numbuf,sizeof(numbuf),"%.04f",(static_cast<float>(sdci[9])*(1.0f/10000.0f)));
-		break;
-	    }
-	    
-	    //FONT* font=get_zc_font(sdci[4]/10000);
-	    
-	    if(w>0&&h>0)//stretch
-	    {
-		BITMAP *pbmp = create_sub_bitmap(prim_bmp, 0, 0, text_length(get_zc_font(font_index), numbuf)+1, text_height(get_zc_font(font_index)));
-		clear_bitmap(pbmp);
-		    //script_drawing_commands.GetSmallTextureBitmap(1,1);
-		
-		if(opacity < 128)
-		{
-		    if(w>128||h>128)
-		    {
-			clear_bitmap(prim_bmp);
-			
-			textout_ex(pbmp, get_zc_font(font_index), numbuf, 0, 0, color, bg_color);
-			stretch_sprite(prim_bmp, pbmp, 0, 0, w, h);
-			draw_trans_sprite(refbmp, prim_bmp, x+xoffset, y+yoffset);
-		    }
-		    else
-		    {
-			BITMAP *pbmp2 = create_sub_bitmap(prim_bmp,0,0,w,h);
-			clear_bitmap(pbmp2);
-			
-			textout_ex(pbmp, get_zc_font(font_index), numbuf, 0, 0, color, bg_color);
-			stretch_sprite(pbmp2, pbmp, 0, 0, w, h);
-			draw_trans_sprite(refbmp, pbmp2, x+xoffset, y+yoffset);
-			
-			destroy_bitmap(pbmp2);
-		    }
-		}
-		else // no opacity
-		{
-		    textout_ex(pbmp, get_zc_font(font_index), numbuf, 0, 0, color, bg_color);
-		    stretch_sprite(refbmp, pbmp, x+xoffset, y+yoffset, w, h);
-		}
-		
-	    }
-	    else //no stretch
-	    {
-		if(opacity < 128)
-		{
-		    FONT* font = get_zc_font(font_index);
-		    BITMAP *pbmp = create_sub_bitmap(prim_bmp, 0, 0, text_length(font, numbuf), text_height(font));
-		    clear_bitmap(pbmp);
-		    
-		    textout_ex(pbmp, font, numbuf, 0, 0, color, bg_color);
-		    draw_trans_sprite(refbmp, pbmp, x+xoffset, y+yoffset);
-		    
-		    destroy_bitmap(pbmp);
-		}
-		else // no opacity
-		{
-		    textout_ex(refbmp, get_zc_font(font_index), numbuf, x+xoffset, y+yoffset, color, bg_color);
-		}
-	    }
-	}
-}
-
-
 static void bmp_do_drawstringr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=font
-    //sdci[5]=color
-    //sdci[6]=bg color
-    //sdci[7]=format_option
-    //sdci[8]=string
-    //sdci[9]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->DrawString() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    std::string* str = (std::string*)script_drawing_commands[i].GetPtr();
-    
-    if(!str)
-    {
-        al_trace("String pointer is null! Internal error. \n");
-        return;
-    }
-    
-    int32_t x=sdci[2]/10000;
-    int32_t y=sdci[3]/10000;
-    FONT* font=get_zc_font(sdci[4]/10000);
-    int32_t color=sdci[5]/10000;
-    int32_t bg_color=sdci[6]/10000; //-1 = transparent
-    int32_t format_type=sdci[7]/10000;
-    int32_t opacity=sdci[9]/10000;
-    //sdci[8] not needed :)
-    
-    //safe check
-    if(bg_color < -1) bg_color = -1;
-    
-    if(opacity < 128)
-    {
-        int32_t width=zc_min(text_length(font, str->c_str()), 512);
-        BITMAP *pbmp = create_sub_bitmap(prim_bmp, 0, 0, width, text_height(font));
-        clear_bitmap(pbmp);
-        textout_ex(pbmp, font, str->c_str(), 0, 0, color, bg_color);
-        if(format_type == 2)   // right-sided text
-            x-=width;
-        else if(format_type == 1)   // centered text
-            x-=width/2;
-        draw_trans_sprite(refbmp, pbmp, x+xoffset, y+yoffset);
-        destroy_bitmap(pbmp);
-    }
-    else // no opacity
-    {
-        if(format_type == 2)   // right-sided text
-        {
-            textout_right_ex(refbmp, font, str->c_str(), x+xoffset, y+yoffset, color, bg_color);
-        }
-        else if(format_type == 1)   // centered text
-        {
-            textout_centre_ex(refbmp, font, str->c_str(), x+xoffset, y+yoffset, color, bg_color);
-        }
-        else // standard left-sided text
-        {
-            textout_ex(refbmp, font, str->c_str(), x+xoffset, y+yoffset, color, bg_color);
-        }
-    }
+	if (BITMAP* bmp = get_draw_target("DrawString", sdci, yoffset))
+		do_drawstringr(bmp, i, sdci, xoffset, yoffset);
 }
 
 static void bmp_do_drawstringr2(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
-    //sdci[1]=layer
-    //sdci[2]=x
-    //sdci[3]=y
-    //sdci[4]=font
-    //sdci[5]=color
-    //sdci[6]=bg color
-    //sdci[7]=format_option
-    //sdci[8]=string
-    //sdci[9]=opacity
-	//sdci[10]=shadowtype
-	//sdci[11]=shadow_color
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->DrawString() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    std::string* str = (std::string*)script_drawing_commands[i].GetPtr();
-    
-    if(!str)
-    {
-        al_trace("String pointer is null! Internal error. \n");
-        return;
-    }
-    
-    int32_t x=sdci[2]/10000;
-    int32_t y=sdci[3]/10000;
-    FONT* font=get_zc_font(sdci[4]/10000);
-    int32_t color=sdci[5]/10000;
-    int32_t bg_color=sdci[6]/10000; //-1 = transparent
-    int32_t format_type=sdci[7]/10000;
-    int32_t opacity=sdci[9]/10000;
-	int32_t textstyle = sdci[10]/10000;
-	int32_t shadow_color = sdci[11]/10000;
-    //sdci[8] not needed :)
-    
-    //safe check
-    if(bg_color < -1) bg_color = -1;
-    
-    if(opacity < 128)
-    {
-        int32_t width=zc_min(text_length(font, str->c_str()), 512);
-        BITMAP *pbmp = create_sub_bitmap(prim_bmp, 0, 0, width, text_height(font));
-        clear_bitmap(pbmp);
-        textout_styled_aligned_ex(pbmp, font, str->c_str(), 0, 0, textstyle, ALIGN_LEFT, color, shadow_color, bg_color);
-        if(format_type == 2)   // right-sided text
-            x-=width;
-        else if(format_type == 1)   // centered text
-            x-=width/2;
-        draw_trans_sprite(refbmp, pbmp, x+xoffset, y+yoffset);
-        destroy_bitmap(pbmp);
-    }
-    else // no opacity
-    {
-        textout_styled_aligned_ex(refbmp, font, str->c_str(), x+xoffset, y+yoffset, textstyle, format_type, color, shadow_color, bg_color);
-    }
+	if (BITMAP* bmp = get_draw_target("DrawString", sdci, yoffset))
+		do_drawstringr2(bmp, i, sdci, xoffset, yoffset, false);
 }
 
 static void bmp_do_clearr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xoffset, [[maybe_unused]] int32_t yoffset)
@@ -6064,278 +4264,24 @@ static void bmp_do_writer(BITMAP*, int32_t i, int32_t *sdci, [[maybe_unused]] in
 
 static void bmp_do_drawquadr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
-    //sdci[1]=layer
-    //sdci[2]=x1
-    //sdci[3]=y1
-    //sdci[4]=x2
-    //sdci[5]=y2
-    //sdci[6]=x3
-    //sdci[7]=y3
-    //sdci[8]=x4
-    //sdci[9]=y4
-    //sdci[10]=width
-    //sdci[11]=height
-    //sdci[12]=cset
-    //sdci[13]=flip
-    //sdci[14]=tile/combo
-    //sdci[15]=polytype
-	//sdci[16] = other bitmap as texture
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-		Z_scripterrlog("bitmap->Quad() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
+	BITMAP* bmp = get_draw_target("Quad", sdci, yoffset);
+	if (!bmp)
 		return;
-    }
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-    
-	if ( !refbmp ) return;
-    
-    int32_t x1 = sdci[2]/10000;
-    int32_t y1 = sdci[3]/10000;
-    int32_t x2 = sdci[4]/10000;
-    int32_t y2 = sdci[5]/10000;
-    int32_t x3 = sdci[6]/10000;
-    int32_t y3 = sdci[7]/10000;
-    int32_t x4 = sdci[8]/10000;
-    int32_t y4 = sdci[9]/10000;
-    int32_t w = sdci[10]/10000;
-    int32_t h = sdci[11]/10000;
-    int32_t color = sdci[12]/10000;
-    int32_t flip=(sdci[13]/10000)&3;
-    int32_t tile = sdci[14]/10000;
-    int32_t polytype = sdci[15]/10000;
-    int32_t quad_render_source = sdci[16];
-    //Z_scripterrlog("bitmap->Quad() render source is: %d\n", quad_render_source);
-    
-    bool tex_is_bitmap = ( sdci[16] != 0 );
-    
-    BITMAP *bmptexture=NULL;
-    BITMAP *tex=NULL;
-    polytype = vbound(polytype, 0, 14);
 
-    int32_t col[4];
-        col[0]=col[1]=col[2]=col[3]=color;
-    bool mustDestroyBmp = false;
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    if ( tex_is_bitmap )
-    {
-	    bmptexture = resolveScriptingBitmap(quad_render_source);
-		if ( !bmptexture ) 
-		{
-			Z_scripterrlog("Bitmap pointer used as a texture in %s is uninitialised.\n Defaulting to using a tile as a texture.\n", "bitmap->Triangle3()");
-			tex_is_bitmap = 0;
-		}
-    }
-    
-	if ( tex_is_bitmap ) 
-	{
-		V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
-		V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(h), col[1] };
-		V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(w), static_cast<float>(h), col[2] };
-		V3D_f V4 = { static_cast<float>(x4+xoffset), static_cast<float>(y4+yoffset), 0, static_cast<float>(w), 0,                              col[3] };
-	    
-		quad3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3, &V4);
-	}
-	else
-	{
-		// Before the texture is made from w and h, which it can't be for a bad size.
-		if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
-		{
-			Z_message("Quad() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-			return; //non power of two error
-		}
-		tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-		if(!tex)
-		{
-			//Z_scripterrlog("Bitmap->Quad() found an invalid texture bitmap.\n");
-			mustDestroyBmp = true;
-			tex = create_bitmap_ex(8, w*16, h*16);
-			clear_bitmap(tex);
-		}
-		
-		if(tile > 0)   // TILE
-		{
-			TileHelper::OverTile(tex, tile, 0, 0, w, h, color, flip);
-		}
-	    
-		if ( tile < 0 )        // COMBO
-		{
-			auto& c = drawing_combo_from_tile(tile);
-			const int32_t tiletodraw = combo_tile(c, x1, y1);
-			flip = flip ^ c.flip;
-		
-			if(!(c.animflags & AF_EDITOR_ONLY))
-				TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, color, flip);
-		}
-		//Z_scripterrlog("bitmap->Quad() is trying to blit from a bitmap texture.\n");
-		V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
-		V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(h), col[1] };
-		V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(w), static_cast<float>(h), col[2] };
-		V3D_f V4 = { static_cast<float>(x4+xoffset), static_cast<float>(y4+yoffset), 0, static_cast<float>(w), 0,                              col[3] };
-	    
-		quad3d_f(refbmp, polytype, tex, &V1, &V2, &V3, &V4);
-		
-	}
-   
-    
-    
-    
-    //todo: finish palette shading
-    /*
-    POLYTYPE_FLAT
-    POLYTYPE_GCOL
-    POLYTYPE_GRGB
-    POLYTYPE_ATEX
-    POLYTYPE_PTEX
-    POLYTYPE_ATEX_MASK
-    POLYTYPE_PTEX_MASK
-    POLYTYPE_ATEX_LIT
-    POLYTYPE_PTEX_LIT
-    POLYTYPE_ATEX_MASK_LIT
-    POLYTYPE_PTEX_MASK_LIT
-    POLYTYPE_ATEX_TRANS
-    POLYTYPE_PTEX_TRANS
-    POLYTYPE_ATEX_MASK_TRANS
-    POLYTYPE_PTEX_MASK_TRANS
-    */
-    
-    if(mustDestroyBmp)
-        destroy_bitmap(tex);
-        
+	BITMAP* texture = get_draw_texture("Quad", sdci[16]);
+
+	do_drawquadr(bmp, sdci, xoffset, yoffset, texture, true);
 }
 
 static void bmp_do_drawtriangler(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
-    //sdci[1]=layer
-    //sdci[2]=x1
-    //sdci[3]=y1
-    //sdci[4]=x2
-    //sdci[5]=y2
-    //sdci[6]=x3
-    //sdci[7]=y3
-    //sdci[8]=width
-    //sdci[9]=height
-    //sdci[10]=cset
-    //sdci[11]=flip
-    //sdci[12]=tile/combo
-    //sdci[13]=polytype
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-    if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-    {
-	Z_scripterrlog("bitmap->Triangle() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-    }
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    
-    int32_t render_source = sdci[14];
-    //Z_scripterrlog("bitmap->Triangle() render source is: %d\n", render_source);
-    
-    bool tex_is_bitmap = ( sdci[14] != 0 );
-    
-    BITMAP *bmptexture=NULL;
-	if ( tex_is_bitmap ) 
-	{
-		bmptexture = resolveScriptingBitmap(render_source);
-		if ( !bmptexture ) 
-		{
-			Z_scripterrlog("Bitmap pointer used as a texture in %s is uninitialised.\n Defaulting to using a tile as a texture.\n", "bitmap->Triangle3()");
-			tex_is_bitmap = 0;
-		}
-	}
-    
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    
-    int32_t x1 = sdci[2]/10000;
-    int32_t y1 = sdci[3]/10000;
-    int32_t x2 = sdci[4]/10000;
-    int32_t y2 = sdci[5]/10000;
-    int32_t x3 = sdci[6]/10000;
-    int32_t y3 = sdci[7]/10000;
-    int32_t w = sdci[8]/10000;
-    int32_t h = sdci[9]/10000;
-    int32_t color = sdci[10]/10000;
-    int32_t flip=(sdci[11]/10000)&3;
-    int32_t tile = sdci[12]/10000;
-    int32_t polytype = sdci[13]/10000;
-    
-    polytype = vbound(polytype, 0, 14);
-    int32_t utex_w = w;
-    int32_t utex_h = h;
-    
-    
-    int32_t tex_width = w*16;
-    int32_t tex_height = h*16;
-    
-    int32_t col[3];
-    /*
-    if( color < 0 )
-    {
-    col[0]=draw_container.color_buffer[0];
-    col[1]=draw_container.color_buffer[1];
-    col[2]=draw_container.color_buffer[2];
-    }
-    else */
-    {
-        col[0]=col[1]=col[2]=color;
-    }
+	BITMAP* bmp = get_draw_target("Triangle", sdci, yoffset);
+	if (!bmp)
+		return;
 
-    bool mustDestroyBmp = false;
-    BITMAP *tex = NULL;
-    if ( !tex_is_bitmap )
-    {
-	// Before the texture is made from w and h, which it can't be for a bad size.
-	if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
-	{
-		Z_message("bitmap->Triangle() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-		return; //non power of two error
-	}
-	tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-	if(!tex)
-	{
-		mustDestroyBmp = true;
-		tex = create_bitmap_ex(8, tex_width, tex_height);
-		clear_bitmap(tex);
-	}
+	BITMAP* texture = get_draw_texture("Triangle", sdci[14]);
 
-    if(tile > 0)   // TILE
-    {
-        TileHelper::OverTile(tex, tile, 0, 0, w, h, color, flip);
-    }
-    else        // COMBO
-    {
-        auto& c = drawing_combo_from_tile(tile);
-        const int32_t tiletodraw = combo_tile(c, x1, y1);
-        flip = flip ^ c.flip;
-        
-        if(!(c.animflags & AF_EDITOR_ONLY))
-			TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, color, flip);
-    }
-	V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
-	V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(tex_height), col[1] };
-	V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(tex_width), static_cast<float>(tex_height), col[2] };
-    
-    
-	triangle3d_f(refbmp, polytype, tex, &V1, &V2, &V3);
-    
-    }
-    
-    else
-    {
-	V3D_f V1 = { static_cast<float>(x1+xoffset), static_cast<float>(y1+yoffset), 0, 0,                             0,                              col[0] };
-	V3D_f V2 = { static_cast<float>(x2+xoffset), static_cast<float>(y2+yoffset), 0, 0,                             static_cast<float>(utex_h), col[1] };
-	V3D_f V3 = { static_cast<float>(x3+xoffset), static_cast<float>(y3+yoffset), 0, static_cast<float>(utex_w), static_cast<float>(utex_h), col[2] };
-    
-    
-	triangle3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3);    
-	    
-    }
-    
-    if(mustDestroyBmp)
-        destroy_bitmap(tex);
+	do_drawtriangler(bmp, sdci, xoffset, yoffset, texture);
 }
 
 static void bmp_do_mode7r(BITMAP *bmp, int32_t *sdci, [[maybe_unused]] int32_t xoffset, int32_t yoffset)
@@ -6427,7 +4373,8 @@ static void bmp_do_mode7r(BITMAP *bmp, int32_t *sdci, [[maybe_unused]] int32_t x
 	
 	int32_t ref = 0;
 	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
+	if (!is_draw_target_screen(sdci))
+		yoffset = 0;
 	//Do we need to also check the render target and do the same thing if the 
 		//dest == -2 and the render target is not RT_SCREEN?
 		
@@ -7977,7 +5924,8 @@ static void bmp_do_blittor(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t 
 	{
 		if (is_user_bitmap)
 			srcyoffset = 0;
-		if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
+		if (!is_draw_target_screen(sdci))
+			yoffset = 0;
 		if ( (bitmapIndex) != -2 && (bitmapIndex) != -1 ) srcyoffset = 0; //Don't crop. 
 
 		dx += xoffset;
@@ -9295,7 +7243,8 @@ static void do_tileblit(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yof
 	
 	int32_t ref = 0;
 	
-	if ( is_bmp && (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop.
+	if (is_bmp && !is_draw_target_screen(sdci))
+		yoffset = 0;
 	//Do we need to also check the render target and do the same thing if the 
 		//dest == -2 and the render target is not RT_SCREEN?
 	dx += xoffset;
@@ -10521,244 +8470,28 @@ static void do_comboblit(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yo
 
 static void bmp_do_drawquad3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
-	
-	//sdci[1]=layer
-	//sdci[2]=pos[12]
-	//sdci[3]=uv[8]
-	//sdci[4]=color[4]
-	//sdci[5]=size[2]
-	//sdci[6]=flip
-	//sdci[7]=tile/combo
-	//sdci[8]=polytype
-	//sdci[9] = other bitmap as texture
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-	Z_scripterrlog("bitmap->Quad3D() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	std::vector<int32_t>* v_ptr = (std::vector<int32_t>*)script_drawing_commands[i].GetPtr();
-	
-	if(!v_ptr)
-	{
-		al_trace("Quad3d: Vector pointer is null! Internal error. \n");
+	BITMAP* bmp = get_draw_target("Quad3D", sdci, yoffset);
+	if (!bmp)
 		return;
-	}
-	
-	std::vector<int32_t> &v = *v_ptr;
-	
-	if(v.empty())
+
+	BITMAP* texture = get_draw_texture("Quad3D", sdci[9]);
+	if (sdci[9] && !texture)
 		return;
-		
-	int32_t* pos = &v[0];
-	int32_t* uv = &v[12];
-	int32_t* col = &v[20];
-	int32_t* size = &v[24];
-	
-	int32_t w = size[0]; //magic numerical constants... yuck.
-	int32_t h = size[1];
-	int32_t flip = (sdci[6]/10000)&3;
-	int32_t tile = sdci[7]/10000;
-	int32_t polytype = sdci[8]/10000;
-	int32_t quad_render_source = sdci[9];
-	
-	polytype = vbound(polytype, 0, 14);
-	
-	int32_t tex_width = w*16;
-	int32_t tex_height = h*16;
-	
-	bool mustDestroyBmp = false;
-	BITMAP *tex=NULL; 
-	
-	
-	bool tex_is_bitmap = ( sdci[9] != 0 );
-	BITMAP *bmptexture;
-	
-	if ( tex_is_bitmap ) bmptexture = resolveScriptingBitmap(quad_render_source);
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-   
-	
-	if ( !tex_is_bitmap )
-	{
-	// Before the texture is made from w and h, which it can't be for a bad size.
-	if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
-	{
-		Z_message("Quad3d() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-		return; //non power of two error
-	}
-	tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-	
-	if(!tex)
-	{
-		mustDestroyBmp = true;
-		tex = create_bitmap_ex(8, tex_width, tex_height);
-		clear_bitmap(tex);
-	}
-	if(tile > 0)   // TILE
-		{
-		TileHelper::OverTile(tex, tile, 0, 0, w, h, col[0], flip);
-		}
-		else		// COMBO
-		{
-		auto& c = drawing_combo_from_tile(tile);
-		const int32_t tiletodraw = combo_tile(c, 0, 0);
-		flip = flip ^ c.flip;
-		
-		if(!(c.animflags & AF_EDITOR_ONLY))
-			TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, col[0], flip);
-		}
-		
-	V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]),  static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
-	V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]),  static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
-	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]),  static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
-	V3D_f V4 = { static_cast<float>(pos[9]+xoffset), static_cast<float>(pos[10]+yoffset), static_cast<float>(pos[11]), static_cast<float>(uv[6]), static_cast<float>(uv[7]), col[3] };
-	
-	quad3d_f(refbmp, polytype, tex, &V1, &V2, &V3, &V4);
-	if(mustDestroyBmp)
-		destroy_bitmap(tex);
-	}
-	else
-	{
-		
-		if ( !bmptexture ) 
-		{
-			Z_scripterrlog("Bitmap pointer used as a texture in %s is uninitialised.\n Defaulting to using a tile as a texture.\n", "bitmap->Quad3D()");
-			tex_is_bitmap = 0;
-			return;
-		}
-		
-	V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]),  static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
-	V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]),  static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
-	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]),  static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
-	V3D_f V4 = { static_cast<float>(pos[9]+xoffset), static_cast<float>(pos[10]+yoffset), static_cast<float>(pos[11]), static_cast<float>(uv[6]), static_cast<float>(uv[7]), col[3] };
-		
-	quad3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3, &V4); 
-		
-	}
-	
-	
-		
+
+	do_drawquad3dr(bmp, i, sdci, xoffset, yoffset, texture);
 }
 
 
 
 static void bmp_do_drawtriangle3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xoffset, int32_t yoffset)
 {
-	//sdci[1]=layer
-	//sdci[2]=pos[9]
-	//sdci[3]=uv[6]
-	//sdci[4]=color[3]
-	//sdci[5]=size[2]
-	//sdci[6]=flip
-	//sdci[7]=tile/combo
-	//sdci[8]=polytype
-	//sdci[9] bitmap as texture
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
-	{
-	Z_scripterrlog("bitmap->Triangle3D() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
-	return;
-	}
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	std::vector<int32_t>* v_ptr = (std::vector<int32_t>*)script_drawing_commands[i].GetPtr();
-	
-	if(!v_ptr)
-	{
-		al_trace("bitmap->Triangle3d: Vector pointer is null! Internal error. \n");
+	BITMAP* bmp = get_draw_target("Triangle3D", sdci, yoffset);
+	if (!bmp)
 		return;
-	}
-	
-	std::vector<int32_t> &v = *v_ptr;
-	
-	if(v.empty())
-		return;
-		
-	int32_t* pos = &v[0];
-	int32_t* uv = &v[9];
-	int32_t* col = &v[15];
-	int32_t* size = &v[18];
-	
-	int32_t w = size[0]; //magic numerical constants... yuck.
-	int32_t h = size[1];
-	int32_t flip = (sdci[6]/10000)&3;
-	int32_t tile = sdci[7]/10000;
-	int32_t polytype = sdci[8]/10000;
-	int32_t quad_render_source = sdci[9];
-	polytype = vbound(polytype, 0, 14);
-	
-	bool mustDestroyBmp = false;
-	BITMAP *tex=NULL;
-	
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
 
-	bool tex_is_bitmap = ( sdci[9] != 0 );
-	BITMAP *bmptexture=NULL;
-	if ( tex_is_bitmap ) 
-	{
-		bmptexture = resolveScriptingBitmap(quad_render_source);
-		if ( !bmptexture ) 
-		{
-			Z_scripterrlog("Bitmap pointer used as a texture in %s is uninitialised.\n Defaulting to using a tile as a texture.\n", "bitmap->Triangle3()");
-			tex_is_bitmap = 0;
-		}
-	}
-	
-	if ( !tex_is_bitmap )
-	{
-		// Before the texture is made from w and h, which it can't be for a bad size.
-		if(w < 1 || h < 1 || ((w-1) & w) != 0 || ((h-1) & h) != 0)
-		{
-			Z_message("bitmap->Triangle3d() : Args h, w, must be in powers of two! Power of 2 error with %i, %i.", w, h);
-			return; //non power of two error
-		}
-		
-		tex = script_drawing_commands.GetSmallTextureBitmap(w,h);
-		if(!tex)
-		{
-			mustDestroyBmp = true;
-			tex = create_bitmap_ex(8, w*16, h*16);
-			clear_bitmap(tex);
-		}
-		
-		if(tile > 0)   // TILE
-		{
-		TileHelper::OverTile(tex, tile, 0, 0, w, h, col[0], flip);
-		}
-		else		// COMBO
-		{
-		auto& c = drawing_combo_from_tile(tile);
-		const int32_t tiletodraw = combo_tile(c, 0, 0);
-		flip = flip ^ c.flip;
-		
-		if(!(c.animflags & AF_EDITOR_ONLY))
-			TileHelper::OldPutTile(tex, tiletodraw, 0, 0, w, h, col[0], flip);
-		}
-		
-		V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]), static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
-		V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]), static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
-		V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]), static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
-		
-		triangle3d_f(refbmp, polytype, tex, &V1, &V2, &V3);
-	}
-	else
-	{
-	V3D_f V1 = { static_cast<float>(pos[0]+xoffset), static_cast<float>(pos[1] +yoffset), static_cast<float>(pos[2]), static_cast<float>(uv[0]), static_cast<float>(uv[1]), col[0] };
-	V3D_f V2 = { static_cast<float>(pos[3]+xoffset), static_cast<float>(pos[4] +yoffset), static_cast<float>(pos[5]), static_cast<float>(uv[2]), static_cast<float>(uv[3]), col[1] };
-	V3D_f V3 = { static_cast<float>(pos[6]+xoffset), static_cast<float>(pos[7] +yoffset), static_cast<float>(pos[8]), static_cast<float>(uv[4]), static_cast<float>(uv[5]), col[2] };
-		
-	triangle3d_f_bitmap_texture(refbmp, polytype, bmptexture, &V1, &V2, &V3);	
-		
-		
-	}
-	if(mustDestroyBmp)
-		destroy_bitmap(tex);
-		
+	BITMAP* texture = get_draw_texture("Triangle3D", sdci[9]);
+
+	do_drawtriangle3dr(bmp, i, sdci, xoffset, yoffset, texture);
 }
 
 
@@ -10833,119 +8566,62 @@ static void draw_mapscr(BITMAP *b, const mapscr& m, int32_t x, int32_t y, bool t
 	}
 }
 
-static void draw_map_solidity(BITMAP *b, const mapscr& m, int32_t x, int32_t y)
+// Paints a 16x16 bitmap with what a command draws for a position of a screen.
+using paint_pos_fn = void (*)(BITMAP* square, const mapscr& m, int pos);
+
+static void paint_solid(BITMAP* square, const mapscr& m, int pos)
 {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-	
-	for(int32_t i(0); i < 176; ++i)
-	{
-		const int32_t x2 = ((i&15)<<4) + x;
-		const int32_t y2 = (i&0xF0) + y;
-		//Blit the palette index of the solidity value.
-		clear_to_color(square,(combobuf[m.data[i]].walk&15));
-		if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS)) blit(square, b, 0, 0, x2, y2, square->w, square->h);
-		else masked_blit(square, b, 0, 0, x2, y2, square->w, square->h);
-	}
-	destroy_bitmap(square);
+	int solid = combobuf[m.data[pos]].walk;
+	if (solid & 1)
+		rectfill(square, 0, 0, 7, 7, 1);
+	if (solid & 2)
+		rectfill(square, 0, 8, 7, 15, 1);
+	if (solid & 4)
+		rectfill(square, 8, 0, 15, 7, 1);
+	if (solid & 8)
+		rectfill(square, 8, 8, 15, 15, 1);
 }
 
-static void do_bmpdrawscreen_solidmaskr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, [[maybe_unused]] bool isOffScreen)
+static void paint_solidity(BITMAP* square, const mapscr& m, int pos)
 {
-	//sdci[1]=layer
-	//sdci[2]=map
-	//sdci[3]=screen
-	//sdci[4]=x
-	//sdci[5]=y
-	//sdci[6]=rotation
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-	int32_t screen = sdci[3]/10000;
-	int32_t x = sdci[4]/10000;
-	int32_t y = sdci[5]/10000;
-	int32_t x1 = x + xoffset;
-	int32_t y1 = y + yoffset;
-	int32_t rotation = sdci[6]/10000;
-	const mapscr* base = get_script_mapscr(map, screen);
-	if (!base)
-	{
-		al_trace("DrawScreen: invalid map or screen index. \n");
-		return;
-	}
-
-	const mapscr& m = *base;
-	
-	
-	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if(rotation != 0)
-		b = script_drawing_commands.AquireSubBitmap(256, 176);
-		
-	//draw layer 0
-	draw_map_solidity(b, m, x1, y1);
-	if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS))
-	{
-		for(int32_t i(0); i < 6; ++i)
-		{
-			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
-			if (!layer_scr)
-				continue;
-			
-			//draw valid layers
-			draw_map_solidity(b, *layer_scr, x1, y1);
-		}
-	}
-	
-	if(rotation != 0) // rotate
-	{
-		rotate_sprite(refbmp, b, x1, y1, degrees_to_fixed(rotation));
-		script_drawing_commands.ReleaseSubBitmap(b);
-	}
+	clear_to_color(square, combobuf[m.data[pos]].walk & 15);
 }
 
-static void draw_map_solid(BITMAP *b, const mapscr& m, int32_t x, int32_t y)
+static void paint_combo_flag(BITMAP* square, const mapscr& m, int pos)
 {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-	BITMAP* subsquare = create_bitmap_ex(8,16,16);
-	clear_to_color(subsquare,1);
-	
-	for(int32_t i(0); i < 176; ++i)
+	clear_to_color(square, m.sflag[pos]);
+}
+
+static void paint_combo_type(BITMAP* square, const mapscr& m, int pos)
+{
+	clear_to_color(square, combobuf[m.data[pos]].type);
+}
+
+static void paint_inherent_flag(BITMAP* square, const mapscr& m, int pos)
+{
+	clear_to_color(square, combobuf[m.data[pos]].flag);
+}
+
+static void draw_map_info(BITMAP* b, const mapscr& m, int x, int y, paint_pos_fn paint)
+{
+	BITMAP* square = create_bitmap_ex(8, 16, 16);
+	bool masked = !get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS);
+
+	for (int pos = 0; pos < 176; pos++)
 	{
-		const int32_t x2 = ((i&15)<<4) + x;
-		const int32_t y2 = (i&0xF0) + y;
-		//Blit the palette index of the solidity value.
+		int x2 = ((pos&15)<<4) + x;
+		int y2 = (pos&0xF0) + y;
 		clear_bitmap(square);
-		int32_t sol = (combobuf[m.data[i]].walk);
-		if ( sol & 1 )
-		{
-			blit(subsquare, square, 0, 0, 0, 0, 8, 8);
-		}
-		if ( sol & 2 )
-		{
-			blit(subsquare, square, 0, 0, 0, 8, 8, 8);
-		}
-		if ( sol & 4 )
-		{
-			blit(subsquare, square, 0, 0, 8, 0, 8, 8);
-		}
-		if ( sol &8 )	{
-			blit(subsquare, square, 0, 0, 8, 8, 8, 8);
-		}
-		
-		if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS)) blit(square, b, 0, 0, x2, y2, square->w, square->h);
-		else masked_blit(square, b, 0, 0, x2, y2, square->w, square->h);
+		paint(square, m, pos);
+		if (masked)
+			masked_blit(square, b, 0, 0, x2, y2, square->w, square->h);
+		else
+			blit(square, b, 0, 0, x2, y2, square->w, square->h);
 	}
 	destroy_bitmap(square);
-	destroy_bitmap(subsquare);
 }
 
-static void do_bmpdrawscreen_solidr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, [[maybe_unused]] bool isOffScreen)
+static void draw_screen_info(int32_t* sdci, int xoffset, int yoffset, paint_pos_fn paint, bool all_layers)
 {
 	//sdci[1]=layer
 	//sdci[2]=map
@@ -10954,20 +8630,17 @@ static void do_bmpdrawscreen_solidr(BITMAP*, int32_t *sdci, int32_t xoffset, int
 	//sdci[5]=y
 	//sdci[6]=rotation
 	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
 
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-	int32_t screen = sdci[3]/10000;
-	int32_t x = sdci[4]/10000;
-	int32_t y = sdci[5]/10000;
-	int32_t x1 = x + xoffset;
-	int32_t y1 = y + yoffset;
-	int32_t rotation = sdci[6]/10000;
-	
+	BITMAP* bmp = get_draw_target(sdci, yoffset);
+	if (!bmp)
+		return;
+
+	int map = (sdci[2]/10000)-1; //zscript map indices start at 1.
+	int screen = sdci[3]/10000;
+	int x = sdci[4]/10000 + xoffset;
+	int y = sdci[5]/10000 + yoffset;
+	int rotation = sdci[6]/10000;
+
 	const mapscr* base = get_script_mapscr(map, screen);
 	if (!base)
 	{
@@ -10975,268 +8648,50 @@ static void do_bmpdrawscreen_solidr(BITMAP*, int32_t *sdci, int32_t xoffset, int
 		return;
 	}
 
-	const mapscr& m = *base;
-	
-	
-	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if(rotation != 0)
-		b = script_drawing_commands.AquireSubBitmap(256, 176);
-		
-	//draw layer 0
-	draw_map_solid(b, m, x1, y1);
-	
-	for(int32_t i(0); i < 6; ++i) //This one doesn't need the QR; it works just fine.
-	{
-		const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
-		if (!layer_scr)
-			continue;
-		
-		//draw valid layers
-		draw_map_solid(b, *layer_scr, x1, y1);
-	}
-	
-	if(rotation != 0) // rotate
-	{
-		rotate_sprite(refbmp, b, x1, y1, degrees_to_fixed(rotation));
-		script_drawing_commands.ReleaseSubBitmap(b);
-	}
-}
+	BITMAP* b = rotation ? script_drawing_commands.AquireSubBitmap(256, 176) : bmp;
 
-static void draw_map_cflag(BITMAP *b, const mapscr& m, int32_t x, int32_t y)
-{
-	BITMAP* square = create_bitmap_ex(8,16,16);
-	
-	for(int32_t i(0); i < 176; ++i)
+	draw_map_info(b, *base, x, y, paint);
+	if (all_layers)
 	{
-		const int32_t x2 = ((i&15)<<4) + x;
-		const int32_t y2 = (i&0xF0) + y;
-		//Blit the palette index of the solidity value.
-		clear_to_color(square,m.sflag[i]);
-		if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS)) blit(square, b, 0, 0, x2, y2, square->w, square->h);
-		else masked_blit(square, b, 0, 0, x2, y2, square->w, square->h);
-	}
-	destroy_bitmap(square);
-}
-
-static void do_bmpdrawscreen_cflagr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, [[maybe_unused]] bool isOffScreen)
-{
-	//sdci[1]=layer
-	//sdci[2]=map
-	//sdci[3]=screen
-	//sdci[4]=x
-	//sdci[5]=y
-	//sdci[6]=rotation
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-	int32_t screen = sdci[3]/10000;
-	int32_t x = sdci[4]/10000;
-	int32_t y = sdci[5]/10000;
-	int32_t x1 = x + xoffset;
-	int32_t y1 = y + yoffset;
-	int32_t rotation = sdci[6]/10000;
-	
-	const mapscr* base = get_script_mapscr(map, screen);
-	if (!base)
-	{
-		al_trace("DrawScreen: invalid map or screen index. \n");
-		return;
-	}
-
-	const mapscr& m = *base;
-	
-	
-	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if(rotation != 0)
-		b = script_drawing_commands.AquireSubBitmap(256, 176);
-		
-	//draw layer 0
-	draw_map_cflag(b, m, x1, y1);
-	if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS))
-	{
-		for(int32_t i(0); i < 6; ++i)
+		for (int layer = 1; layer <= 6; layer++)
 		{
-			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
-			if (!layer_scr)
-				continue;
-			
-			//draw valid layers
-			draw_map_cflag(b, *layer_scr, x1, y1);
+			if (const mapscr* layer_scr = get_script_mapscr_layer(*base, layer))
+				draw_map_info(b, *layer_scr, x, y, paint);
 		}
 	}
-	
-	if(rotation != 0) // rotate
+
+	if (rotation)
 	{
-		rotate_sprite(refbmp, b, x1, y1, degrees_to_fixed(rotation));
+		rotate_sprite(bmp, b, x, y, degrees_to_fixed(rotation));
 		script_drawing_commands.ReleaseSubBitmap(b);
 	}
 }
 
-
-static void draw_map_combotype(BITMAP *b, const mapscr& m, int32_t x, int32_t y)
+static void do_bmpdrawscreen_solidmaskr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool)
 {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-	
-	for(int32_t i(0); i < 176; ++i)
-	{
-		const int32_t x2 = ((i&15)<<4) + x;
-		const int32_t y2 = (i&0xF0) + y;
-		//Blit the palette index of the solidity value.
-		clear_to_color(square,(combobuf[m.data[i]].type));
-		if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS)) blit(square, b, 0, 0, x2, y2, square->w, square->h);
-		else masked_blit(square, b, 0, 0, x2, y2, square->w, square->h);
-	}
-	destroy_bitmap(square);
+	draw_screen_info(sdci, xoffset, yoffset, paint_solidity, get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS));
 }
 
-static void do_bmpdrawscreen_ctyper(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, [[maybe_unused]] bool isOffScreen)
+static void do_bmpdrawscreen_solidr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool)
 {
-	//sdci[1]=layer
-	//sdci[2]=map
-	//sdci[3]=screen
-	//sdci[4]=x
-	//sdci[5]=y
-	//sdci[6]=rotation
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
+	draw_screen_info(sdci, xoffset, yoffset, paint_solid, true);
+}
 
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-	int32_t screen = sdci[3]/10000;
-	int32_t x = sdci[4]/10000;
-	int32_t y = sdci[5]/10000;
-	int32_t x1 = x + xoffset;
-	int32_t y1 = y + yoffset;
-	int32_t rotation = sdci[6]/10000;
-	
-	const mapscr* base = get_script_mapscr(map, screen);
-	if (!base)
-	{
-		al_trace("DrawScreen: invalid map or screen index. \n");
-		return;
-	}
-
-	const mapscr& m = *base;
-	
-	
-	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if(rotation != 0)
-		b = script_drawing_commands.AquireSubBitmap(256, 176);
-		
-	//draw layer 0
-	draw_map_combotype(b, m, x1, y1);
-	
-	if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS))
-	{
-		for(int32_t i(0); i < 6; ++i)
-		{
-			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
-			if (!layer_scr)
-				continue;
-			
-			//draw valid layers
-			draw_map_combotype(b, *layer_scr, x1, y1);
-		}
-	}
-	
-	if(rotation != 0) // rotate
-	{
-		rotate_sprite(refbmp, b, x1, y1, degrees_to_fixed(rotation));
-		script_drawing_commands.ReleaseSubBitmap(b);
-	}
+static void do_bmpdrawscreen_cflagr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool)
+{
+	draw_screen_info(sdci, xoffset, yoffset, paint_combo_flag, get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS));
 }
 
 
-static void draw_map_comboiflag(BITMAP *b, const mapscr& m, int32_t x, int32_t y)
+static void do_bmpdrawscreen_ctyper(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool)
 {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-	
-	for(int32_t i(0); i < 176; ++i)
-	{
-		const int32_t x2 = ((i&15)<<4) + x;
-		const int32_t y2 = (i&0xF0) + y;
-		//Blit the palette index of the solidity value.
-		clear_to_color(square,(combobuf[m.data[i]].flag));
-		if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS)) blit(square, b, 0, 0, x2, y2, square->w, square->h);
-		else masked_blit(square, b, 0, 0, x2, y2, square->w, square->h);
-	}
-	destroy_bitmap(square);
+	draw_screen_info(sdci, xoffset, yoffset, paint_combo_type, get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS));
 }
 
-static void do_bmpdrawscreen_ciflagr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, [[maybe_unused]] bool isOffScreen)
+
+static void do_bmpdrawscreen_ciflagr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool)
 {
-	//sdci[1]=layer
-	//sdci[2]=map
-	//sdci[3]=screen
-	//sdci[4]=x
-	//sdci[5]=y
-	//sdci[6]=rotation
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-
-	if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-	int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-	int32_t screen = sdci[3]/10000;
-	int32_t x = sdci[4]/10000;
-	int32_t y = sdci[5]/10000;
-	int32_t x1 = x + xoffset;
-	int32_t y1 = y + yoffset;
-	int32_t rotation = sdci[6]/10000;
-	
-	const mapscr* base = get_script_mapscr(map, screen);
-	if (!base)
-	{
-		al_trace("DrawScreen: invalid map or screen index. \n");
-		return;
-	}
-
-	const mapscr& m = *base;
-	
-	
-	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-	
-	if(rotation != 0)
-		b = script_drawing_commands.AquireSubBitmap(256, 176);
-		
-	//draw layer 0
-	draw_map_comboiflag(b, m, x1, y1);
-	
-	if (get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS))
-	{
-		for(int32_t i(0); i < 6; ++i)
-		{
-			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
-			if (!layer_scr)
-				continue;
-			
-			//draw valid layers
-			draw_map_comboiflag(b, *layer_scr, x1, y1);
-		}
-	}
-	
-	if(rotation != 0) // rotate
-	{
-		rotate_sprite(refbmp, b, x1, y1, degrees_to_fixed(rotation));
-		script_drawing_commands.ReleaseSubBitmap(b);
-	}
+	draw_screen_info(sdci, xoffset, yoffset, paint_inherent_flag, get_qr(qr_BROKEN_DRAWSCREEN_FUNCTIONS));
 }
 
 static void do_drawlayerr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
@@ -11388,7 +8843,7 @@ static void do_drawscreenr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t 
 }
 
 
-static void do_bmpdrawlayerr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xoffset, int32_t yoffset, [[maybe_unused]] bool isOffScreen)
+static void do_bmpdrawlayerr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xoffset, [[maybe_unused]] int32_t yoffset, [[maybe_unused]] bool isOffScreen)
 {
     //sdci[1]=layer
     //sdci[2]=map
@@ -11401,9 +8856,10 @@ static void do_bmpdrawlayerr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xo
     //sdci[9]=opacity
 	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
 	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
+	BITMAP* bmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
+	if (!bmp)
+		return;
+
     int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
     int32_t screen = sdci[3]/10000;
     int32_t sourceLayer = vbound(sdci[4]/10000, 0, 6);
@@ -11419,20 +8875,14 @@ static void do_bmpdrawlayerr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xo
     
     const mapscr & l = *m;
     
-    BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-    if(rotation != 0)
-        b = script_drawing_commands.AquireSubBitmap(256, 176);
-        
-        
     bool transparent = opacity <= 128;
 
     if(rotation != 0) // rotate
     {
+        BITMAP* b = script_drawing_commands.AquireSubBitmap(256, 176);
         draw_mapscr(b, l, x, y, transparent);
         
-        rotate_sprite(refbmp, b, x, y, degrees_to_fixed(rotation));
+        rotate_sprite(bmp, b, x, y, degrees_to_fixed(rotation));
         script_drawing_commands.ReleaseSubBitmap(b);
     }
     else
@@ -11449,9 +8899,9 @@ static void do_bmpdrawlayerr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xo
                 const int32_t tile = combo_tile(c, x2, y2);
 
                 if(opacity < 128 != transparent_combo(l.data[i]))
-                    overtiletranslucent16(refbmp, tile, x2, y2, l.cset[i], c.flip, opacity);
+                    overtiletranslucent16(bmp, tile, x2, y2, l.cset[i], c.flip, opacity);
                 else
-                    overtile16(refbmp, tile, x2, y2, l.cset[i], c.flip);
+                    overtile16(bmp, tile, x2, y2, l.cset[i], c.flip);
                     
                 //putcombo( b, xx, yy, l.data[i], l.cset[i] );
             }
@@ -11461,444 +8911,100 @@ static void do_bmpdrawlayerr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xo
     //putscr
 }
 
-static void do_bmpdrawmapdata(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xoffset, int32_t yoffset, bool)
+static void do_bmpdrawmapdata(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
 {
-	//sdci[1]=layer
-	//sdci[2]=mapdata
-	//sdci[3]=x
-	//sdci[4]=y
-	//sdci[5]=opacity
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-
-	auto mapdata = decode_mapdata_ref(sdci[2]);
-	if (mapdata.type == mapdata_type::None)
-	{
-		Z_error("Invalid mapdata %d for draw command BMPDRAWMAPDATA\n", sdci[2]);
-		return;
-	}
-
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 )
-		yoffset = 0; //Don't crop.
-
-	int32_t x = xoffset + sdci[3]/10000;
-	int32_t y = yoffset + sdci[4]/10000;
-	bool transparent = (sdci[5]/10000) < 128;
-
-	draw_mapdata(refbmp, mapdata, x, y, transparent);
+	if (BITMAP* bmp = get_draw_target(sdci, yoffset))
+		do_drawmapdata(bmp, sdci, xoffset, yoffset, isOffScreen);
 }
 
 
 
-static void do_bmpdrawscreenr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, [[maybe_unused]] bool isOffScreen)
+static void do_bmpdrawscreenr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
 {
-    //sdci[1]=layer
-    //sdci[2]=map
-    //sdci[3]=screen
-    //sdci[4]=x
-    //sdci[5]=y
-    //sdci[6]=rotation
-	//sdci[DRAWCMD_BMP_TARGET] Bitmap Pointer
-	
-	BITMAP *refbmp = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
+	if (BITMAP* bmp = get_draw_target(sdci, yoffset))
+		do_drawscreenr(bmp, sdci, xoffset, yoffset, isOffScreen);
+}
 
-    if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
-	
-    int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-    int32_t screen = sdci[3]/10000;
-    int32_t x = sdci[4]/10000;
-    int32_t y = sdci[5]/10000;
-    int32_t x1 = x + xoffset;
-    int32_t y1 = y + yoffset;
-    int32_t rotation = sdci[6]/10000;
-    
-    const mapscr* base = get_script_mapscr(map, screen);
-    if (!base)
-    {
-        al_trace("DrawScreen: invalid map or screen index. \n");
-        return;
-    }
+// TODO: `bmp` is the screen, so these commands never draw to the bitmap they were called on.
+static void draw_layer_info(BITMAP* bmp, int32_t* sdci, int xoffset, int yoffset, bool isOffScreen, paint_pos_fn paint)
+{
+	//sdci[1]=layer
+	//sdci[2]=map
+	//sdci[3]=screen
+	//sdci[4]=layer
+	//sdci[5]=x
+	//sdci[6]=y
+	//sdci[7]=rotation
+	//sdci[8]=noclip
+	//sdci[9]=opacity
 
-    const mapscr& m = *base;
-    
-    
-    BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
-	if ( refbmp == NULL ) return;
-    
-    if(rotation != 0)
-        b = script_drawing_commands.AquireSubBitmap(256, 176);
-        
-    //draw layer 0
-    draw_mapscr(b, m, x1, y1, false);
-    
-    for(int32_t i(0); i < 6; ++i)
-    {
-        const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
-        if (!layer_scr)
+	int map = (sdci[2]/10000)-1; //zscript map indices start at 1.
+	int screen = sdci[3]/10000;
+	int source_layer = vbound(sdci[4]/10000, 0, 6);
+	int x = sdci[5]/10000 + xoffset;
+	int y = sdci[6]/10000 + yoffset;
+	int rotation = sdci[7]/10000;
+	bool noclip = sdci[8] != 0;
+
+	const mapscr* m = getmapscreen(map, screen, source_layer);
+	if (!m) //no need to log it.
+		return;
+
+	if (rotation)
+	{
+		BITMAP* b = script_drawing_commands.AquireSubBitmap(256, 176);
+		draw_map_info(b, *m, x, y, paint);
+		rotate_sprite(bmp, b, x, y, degrees_to_fixed(rotation));
+		script_drawing_commands.ReleaseSubBitmap(b);
+		return;
+	}
+
+	// TODO: this draws nothing unless `noclip` is set.
+	if (!noclip)
+		return;
+
+	int max_x = isOffScreen ? 512 : 256;
+	int max_y = isOffScreen ? 512 : 176 + yoffset;
+	BITMAP* square = create_bitmap_ex(8, 16, 16);
+	clear_bitmap(square);
+	for (int pos = 0; pos < 176; pos++)
+	{
+		int x2 = ((pos&15)<<4) + x;
+		int y2 = (pos&0xF0) + y;
+		if (x2 <= -16 || x2 >= max_x || y2 <= -16 || y2 >= max_y)
 			continue;
-            
-        bool trans = m.layeropacity[i] == 128;
-        
-        //draw valid layers
-        draw_mapscr(b, *layer_scr, x1, y1, trans);
-    }
-    
-    if(rotation != 0) // rotate
-    {
-        rotate_sprite(refbmp, b, x1, y1, degrees_to_fixed(rotation));
-        script_drawing_commands.ReleaseSubBitmap(b);
-    }
+
+		// TODO: `square` isn't cleared, so for `paint_solid` the solid parts of the previous
+		// positions are drawn too.
+		paint(square, *m, pos);
+		blit(square, bmp, 0, 0, x2, y2, square->w, square->h);
+	}
+	destroy_bitmap(square);
 }
 
 static void do_bmpdrawlayersolidmaskr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
 {
-    //sdci[1]=layer
-    //sdci[2]=map
-    //sdci[3]=screen
-    //sdci[4]=layer
-    //sdci[5]=x
-    //sdci[6]=y
-    //sdci[7]=rotation
-    //sdci[8]=bool noclip
-	//sdci[9] == opacity
-    
-    int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-    int32_t screen = sdci[3]/10000;
-    int32_t sourceLayer = vbound(sdci[4]/10000, 0, 6);
-    int32_t x = sdci[5]/10000;
-    int32_t y = sdci[6]/10000;
-    int32_t x1 = x + xoffset;
-    int32_t y1 = y + yoffset;
-    int32_t rotation = sdci[7]/10000;
-    byte noclip = (sdci[8]!=0);
-
-    const mapscr* m = getmapscreen(map, screen, sourceLayer);
-
-    if(!m) //no need to log it.
-        return;
-
-    const mapscr & l = *m;
-
-    BITMAP* b = bmp;
-
-    if(rotation != 0)
-        b = script_drawing_commands.AquireSubBitmap(256, 176);
-
-
-    const int32_t maxX = isOffScreen ? 512 : 256;
-    const int32_t maxY = isOffScreen ? 512 : 176 + yoffset;
-
-    if(rotation != 0) // rotate
-    {
-        draw_map_solid(b, l, x1, y1);
-        
-        rotate_sprite(bmp, b, x1, y1, degrees_to_fixed(rotation));
-        script_drawing_commands.ReleaseSubBitmap(b);
-    }
-    else
-    {
-		BITMAP* square = create_bitmap_ex(8,16,16);
-		BITMAP* subsquare = create_bitmap_ex(8,16,16);
-		clear_to_color(subsquare,1);
-        for(int32_t i(0); i < 176; ++i)
-        {
-            const int32_t x2 = ((i&15)<<4) + x1;
-            const int32_t y2 = (i&0xF0) + y1;
-            
-            if(noclip&&(x2 > -16 && x2 < maxX && y2 > -16 && y2 < maxY))   //in clipping rect
-            {
-                int32_t sol = (combobuf[l.data[i]].walk);
-                
-                if ( sol & 1 )
-				{
-					blit(subsquare, square, 0, 0, 0, 0, 8, 8);
-				}
-				if ( sol & 2 )
-				{
-					blit(subsquare, square, 0, 0, 0, 8, 8, 8);
-				}
-				if ( sol & 4 )
-				{
-					blit(subsquare, square, 0, 0, 8, 0, 8, 8);
-				}
-				if ( sol &8 )	{
-					blit(subsquare, square, 0, 0, 8, 8, 8, 8);
-				}
-				
-				blit(square, b, 0, 0, x2, y2, square->w, square->h);
-            }
-        }
-		destroy_bitmap(square);
-		destroy_bitmap(subsquare);
-    }
-    
-    //putscr
+	draw_layer_info(bmp, sdci, xoffset, yoffset, isOffScreen, paint_solid);
 }
 
 static void do_bmpdrawlayersolidityr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
 {
-    //sdci[1]=layer
-    //sdci[2]=map
-    //sdci[3]=screen
-    //sdci[4]=layer
-    //sdci[5]=x
-    //sdci[6]=y
-    //sdci[7]=rotation
-	//[8] noclip
-    //sdci[9]=opacity
-	
-    
-    int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-    int32_t screen = sdci[3]/10000;
-    int32_t sourceLayer = vbound(sdci[4]/10000, 0, 6);
-    int32_t x = sdci[5]/10000;
-    int32_t y = sdci[6]/10000;
-    int32_t x1 = x + xoffset;
-    int32_t y1 = y + yoffset;
-    int32_t rotation = sdci[7]/10000;
-	byte noclip = (sdci[8]!=0);
-
-    const mapscr* m = getmapscreen(map, screen, sourceLayer);
-
-    if(!m) //no need to log it.
-        return;
-
-    const mapscr & l = *m;
-
-    BITMAP* b = bmp;
-
-    if(rotation != 0)
-        b = script_drawing_commands.AquireSubBitmap(256, 176);
-
-
-    const int32_t maxX = isOffScreen ? 512 : 256;
-    const int32_t maxY = isOffScreen ? 512 : 176 + yoffset;
-
-    if(rotation != 0) // rotate
-    {
-        draw_map_solidity(b, l, x1, y1);
-        
-        rotate_sprite(bmp, b, x1, y1, degrees_to_fixed(rotation));
-        script_drawing_commands.ReleaseSubBitmap(b);
-    }
-    else
-    {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-        for(int32_t i(0); i < 176; ++i)
-        {
-            const int32_t x2 = ((i&15)<<4) + x1;
-            const int32_t y2 = (i&0xF0) + y1;
-            
-            if(noclip && (x2 > -16 && x2 < maxX && y2 > -16 && y2 < maxY))   //in clipping rect
-            {
-                clear_to_color(square,(combobuf[l.data[i]].walk&15));
-		blit(square, b, 0, 0, x2, y2, square->w, square->h);
-            }
-        }
-	destroy_bitmap(square);
-    }
-    
-    //putscr
+	draw_layer_info(bmp, sdci, xoffset, yoffset, isOffScreen, paint_solidity);
 }
 
 static void do_bmpdrawlayercflagr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
 {
-    //sdci[1]=layer
-    //sdci[2]=map
-    //sdci[3]=screen
-    //sdci[4]=layer
-    //sdci[5]=x
-    //sdci[6]=y
-    //sdci[7]=rotation
-	//[8] noclip
-    //sdci[9]=opacity
-	
-    
-    int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-    int32_t screen = sdci[3]/10000;
-    int32_t sourceLayer = vbound(sdci[4]/10000, 0, 6);
-    int32_t x = sdci[5]/10000;
-    int32_t y = sdci[6]/10000;
-    int32_t x1 = x + xoffset;
-    int32_t y1 = y + yoffset;
-    int32_t rotation = sdci[7]/10000;
-
-	byte noclip = (sdci[8]!=0);
-
-    const mapscr* m = getmapscreen(map, screen, sourceLayer);
-
-    if(!m) //no need to log it.
-        return;
-    
-    const mapscr & l = *m;
-    
-    BITMAP* b = bmp;
-    
-    if(rotation != 0)
-        b = script_drawing_commands.AquireSubBitmap(256, 176);
-        
-        
-    const int32_t maxX = isOffScreen ? 512 : 256;
-    const int32_t maxY = isOffScreen ? 512 : 176 + yoffset;
-
-    if(rotation != 0) // rotate
-    {
-        draw_map_cflag(b, l, x1, y1);
-        
-        rotate_sprite(bmp, b, x1, y1, degrees_to_fixed(rotation));
-        script_drawing_commands.ReleaseSubBitmap(b);
-    }
-    else
-    {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-        for(int32_t i(0); i < 176; ++i)
-        {
-            const int32_t x2 = ((i&15)<<4) + x1;
-            const int32_t y2 = (i&0xF0) + y1;
-            
-            if(noclip&&(x2 > -16 && x2 < maxX && y2 > -16 && y2 < maxY))   //in clipping rect
-            {
-                clear_to_color(square,l.sflag[i]);
-		blit(square, b, 0, 0, x2, y2, square->w, square->h);
-            }
-        }
-	destroy_bitmap(square);
-    }
-    
-    //putscr
+	draw_layer_info(bmp, sdci, xoffset, yoffset, isOffScreen, paint_combo_flag);
 }
 
 static void do_bmpdrawlayerctyper(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
 {
-    //sdci[1]=layer
-    //sdci[2]=map
-    //sdci[3]=screen
-    //sdci[4]=layer
-    //sdci[5]=x
-    //sdci[6]=y
-    //sdci[7]=rotation
-	//[8] noclip
-    //sdci[9]=opacity
-    
-    int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-    int32_t screen = sdci[3]/10000;
-    int32_t sourceLayer = vbound(sdci[4]/10000, 0, 6);
-    int32_t x = sdci[5]/10000;
-    int32_t y = sdci[6]/10000;
-    int32_t x1 = x + xoffset;
-    int32_t y1 = y + yoffset;
-    int32_t rotation = sdci[7]/10000;
-
-    byte noclip = (sdci[8]!=0);
-    const mapscr* m = getmapscreen(map, screen, sourceLayer);
-    
-    if(!m) //no need to log it.
-        return;
-    
-    const mapscr & l = *m;
-    
-    BITMAP* b = bmp;
-    
-    if(rotation != 0)
-        b = script_drawing_commands.AquireSubBitmap(256, 176);
-        
-        
-    const int32_t maxX = isOffScreen ? 512 : 256;
-    const int32_t maxY = isOffScreen ? 512 : 176 + yoffset;
-
-    if(rotation != 0) // rotate
-    {
-        draw_map_combotype(b, l, x1, y1);
-        
-        rotate_sprite(bmp, b, x1, y1, degrees_to_fixed(rotation));
-        script_drawing_commands.ReleaseSubBitmap(b);
-    }
-    else
-    {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-        for(int32_t i(0); i < 176; ++i)
-        {
-            const int32_t x2 = ((i&15)<<4) + x1;
-            const int32_t y2 = (i&0xF0) + y1;
-            
-            if(noclip&&(x2 > -16 && x2 < maxX && y2 > -16 && y2 < maxY))   //in clipping rect
-            {
-                clear_to_color(square,(combobuf[l.data[i]].type));
-		blit(square, b, 0, 0, x2, y2, square->w, square->h);
-            }
-        }
-	destroy_bitmap(square);
-    }
-    
-    //putscr
+	draw_layer_info(bmp, sdci, xoffset, yoffset, isOffScreen, paint_combo_type);
 }
 
 static void do_bmpdrawlayerciflagr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t yoffset, bool isOffScreen)
 {
-    //sdci[1]=layer
-    //sdci[2]=map
-    //sdci[3]=screen
-    //sdci[4]=layer
-    //sdci[5]=x
-    //sdci[6]=y
-    //sdci[7]=rotation
-	//[8] noclip
-    //sdci[9]=opacity
-    
-    int32_t map = (sdci[2]/10000)-1; //zscript map indices start at 1.
-    int32_t screen = sdci[3]/10000;
-    int32_t sourceLayer = vbound(sdci[4]/10000, 0, 6);
-    int32_t x = sdci[5]/10000;
-    int32_t y = sdci[6]/10000;
-    int32_t x1 = x + xoffset;
-    int32_t y1 = y + yoffset;
-    int32_t rotation = sdci[7]/10000;
-    byte noclip = (sdci[8]!=0);
-
-    const mapscr* m = getmapscreen(map, screen, sourceLayer);
-
-    if(!m) //no need to log it.
-        return;
-    
-    const mapscr & l = *m;
-    
-    BITMAP* b = bmp;
-    
-    if(rotation != 0)
-        b = script_drawing_commands.AquireSubBitmap(256, 176);
-        
-        
-    const int32_t maxX = isOffScreen ? 512 : 256;
-    const int32_t maxY = isOffScreen ? 512 : 176 + yoffset;
-
-    if(rotation != 0) // rotate
-    {
-        draw_map_comboiflag(b, l, x1, y1);
-        
-        rotate_sprite(bmp, b, x1, y1, degrees_to_fixed(rotation));
-        script_drawing_commands.ReleaseSubBitmap(b);
-    }
-    else
-    {
-	BITMAP* square = create_bitmap_ex(8,16,16);
-        for(int32_t i(0); i < 176; ++i)
-        {
-            const int32_t x2 = ((i&15)<<4) + x1;
-            const int32_t y2 = (i&0xF0) + y1;
-            
-            if(noclip&&(x2 > -16 && x2 < maxX && y2 > -16 && y2 < maxY))   //in clipping rect
-            {
-                clear_to_color(square,(combobuf[l.data[i]].flag));
-		blit(square, b, 0, 0, x2, y2, square->w, square->h);
-            }
-        }
-	destroy_bitmap(square);
-    }
-    
-    //putscr
+	draw_layer_info(bmp, sdci, xoffset, yoffset, isOffScreen, paint_inherent_flag);
 }
 
 
@@ -12245,23 +9351,23 @@ void do_primitives(BITMAP *targetBitmap, int32_t type, int32_t xoff, int32_t yof
 			}
 			break;
 			
-			case BMPRECTR: bmp_do_rectr(bmp, sdci, xoffset, yoffset); break;
-			case BMPFRAMER: bmp_do_framer(bmp, sdci, xoffset, yoffset); break;
-			case BMPCIRCLER: bmp_do_circler(bmp, sdci, xoffset, yoffset); break;
-			case BMPARCR: bmp_do_arcr(bmp, sdci, xoffset, yoffset); break;
-			case BMPELLIPSER: bmp_do_ellipser(bmp, sdci, xoffset, yoffset); break;
-			case BMPLINER: bmp_do_liner(bmp, sdci, xoffset, yoffset); break;
-			case BMPSPLINER: bmp_do_spliner(bmp, sdci, xoffset, yoffset); break;
-			case BMPPUTPIXELR: bmp_do_putpixelr(bmp, sdci, xoffset, yoffset); break;
-			case BMPDRAWTILER: bmp_do_drawtiler(bmp, sdci, xoffset, yoffset); break;
-			case BMPDRAWMINITILE: bmp_do_draw_minitile(bmp, sdci, xoffset, yoffset); break;
-			case BMPDRAWTILECLOAKEDR: bmp_do_drawtilecloakedr(bmp, sdci, xoffset, yoffset); break;
-			case BMPDRAWCOMBOR: bmp_do_drawcombor(bmp, sdci, xoffset, yoffset); break;
-			case BMPDRAWCOMBOCLOAKEDR: bmp_do_drawcombocloakedr(bmp, sdci, xoffset, yoffset); break;
-			case BMPFASTTILER: bmp_do_fasttiler(bmp, sdci, xoffset, yoffset); break;
-			case BMPFASTCOMBOR: bmp_do_fastcombor(bmp, sdci, xoffset, yoffset); break;
-			case BMPDRAWCHARR: bmp_do_drawcharr(bmp, sdci, xoffset, yoffset); break;
-			case BMPDRAWINTR: bmp_do_drawintr(bmp, sdci, xoffset, yoffset); break;
+			case BMPRECTR: draw_to_bitmap("Rectangle", do_rectr, sdci, xoffset, yoffset); break;
+			case BMPFRAMER: draw_to_bitmap("DrawFrame", do_framer, sdci, xoffset, yoffset); break;
+			case BMPCIRCLER: draw_to_bitmap("Circle", do_circler, sdci, xoffset, yoffset); break;
+			case BMPARCR: draw_to_bitmap("Arc", do_arcr, sdci, xoffset, yoffset); break;
+			case BMPELLIPSER: draw_to_bitmap("Ellipse", do_ellipser, sdci, xoffset, yoffset); break;
+			case BMPLINER: draw_to_bitmap("Line", do_liner, sdci, xoffset, yoffset); break;
+			case BMPSPLINER: draw_to_bitmap("Spline", do_spliner, sdci, xoffset, yoffset); break;
+			case BMPPUTPIXELR: draw_to_bitmap("PutPixel", do_putpixelr, sdci, xoffset, yoffset); break;
+			case BMPDRAWTILER: draw_to_bitmap("DrawTile", do_drawtiler, sdci, xoffset, yoffset); break;
+			case BMPDRAWMINITILE: draw_to_bitmap("DrawMiniTile", do_draw_minitile, sdci, xoffset, yoffset); break;
+			case BMPDRAWTILECLOAKEDR: draw_to_bitmap("DrawTileCloaked", do_drawtilecloakedr, sdci, xoffset, yoffset); break;
+			case BMPDRAWCOMBOR: draw_to_bitmap("DrawCombo", do_drawcombor, sdci, xoffset, yoffset); break;
+			case BMPDRAWCOMBOCLOAKEDR: draw_to_bitmap("DrawComboCloaked", do_drawcombocloakedr, sdci, xoffset, yoffset); break;
+			case BMPFASTTILER: draw_to_bitmap("FastTile", do_fasttiler, sdci, xoffset, yoffset); break;
+			case BMPFASTCOMBOR: draw_to_bitmap("FastCombo", do_fastcombor, sdci, xoffset, yoffset); break;
+			case BMPDRAWCHARR: draw_to_bitmap("DrawCharacter", do_drawcharr, sdci, xoffset, yoffset); break;
+			case BMPDRAWINTR: draw_to_bitmap("DrawInteger", do_drawintr, sdci, xoffset, yoffset); break;
 			case BMPDRAWSTRINGR: bmp_do_drawstringr(bmp, i, sdci, xoffset, yoffset); break;
 			case BMPDRAWSTRINGR2: bmp_do_drawstringr2(bmp, i, sdci, xoffset, yoffset); break;
 			case BMPQUADR: bmp_do_drawquadr(bmp, sdci, xoffset, yoffset); break;
