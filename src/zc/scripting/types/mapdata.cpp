@@ -1525,31 +1525,28 @@ static ArrayRegistrar MAPDATA_FLAG_registrar(MAPDATA_FLAG, []{
 	return &impl;
 }());
 
-// The index into `game->screen_d` of a mapdata's D[]. Unlike `mapind`, this is also used for special
-// screens, which share their D[] with a screen of the next map.
-static int get_mapdata_d_index(const mapdata& mapdata)
+// If a mapdata has a D[]. Special screens don't.
+static bool has_mapdata_d(const mapdata& mapdata)
 {
-	return mapdata.scr->map * MAPSCRSNORMAL + mapdata.scr->screen;
+	return mapdata.scr->screen < MAPSCRSNORMAL;
 }
 
 static ArrayRegistrar MAPDATAMISCD_registrar(MAPDATAMISCD, []{
 	static ScriptingArray_ObjectComputed<mapdata, int> impl(
-		[](mapdata*){ return 8; },
+		[](mapdata* mapdata){ return has_mapdata_d(*mapdata) ? 8 : 0; },
 		[](mapdata* mapdata, int index) -> int {
-			int mi = get_mapdata_d_index(*mapdata);
-			if (mi < 0)
-				return -1;
+			if (!has_mapdata_d(*mapdata))
+				return 0;
 
-			return game->screen_d.get(mi).get(index);
+			return game->screen_d.get(mapind(mapdata->scr->map, mapdata->scr->screen)).get(index);
 		},
 		[](mapdata* mapdata, int index, int value){
-			int mi = get_mapdata_d_index(*mapdata);
-			if (mi < 0)
+			if (!has_mapdata_d(*mapdata))
 				return;
 
 			// This can't hold an object (it stores value/10000), but it shares storage with
 			// Screen->D[] (map M here is dmap M there), so it can overwrite one.
-			FFScript::set_screen_d(mi, index, value);
+			FFScript::set_screen_d(mapind(mapdata->scr->map, mapdata->scr->screen), index, value);
 		}
 	);
 	impl.compatSetDefaultValue(-10000);
@@ -2184,14 +2181,15 @@ static void do_mapdataissolid_layer()
 
 				if(layer > 0)
 				{
-					int index = unchecked_map_screen_index(m->layermap[layer - 1] - 1, m->layerscreen[layer - 1]);
-					if(m->layermap[layer - 1] == 0 || (unsigned)index >= TheMaps.size())
+					int layer_map = m->layermap[layer - 1] - 1;
+					int layer_screen = m->layerscreen[layer - 1];
+					if (!is_valid_map_screen(layer_map, layer_screen))
 					{
 						set_register(sarg1,10000);
 						return;
 					}
 
-					m = &TheMaps[index];
+					m = &TheMaps[map_screen_index(layer_map, layer_screen)];
 				}
 
 				set_register(sarg1, (_walkflag_layer(x, y, 1, m) ? 10000 : 0));

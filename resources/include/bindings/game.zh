@@ -1703,6 +1703,8 @@ class Game {
 	//   GETSCREENFLAGS D2
 	internal int GetScreenFlags(int map, int screen, int bitflags);
 
+	// Special screens (0x80 and up) have no state: this returns false for them.
+	//
 	// @deprecated Use 'mapdata->' vars instead!
 	// @zasm
 	//   POP D1
@@ -1716,6 +1718,8 @@ class Game {
 	//   SETCMP D2 !=
 	internal bool GetScreenState(int map, int screen, int flag);
 
+	// Special screens (0x80 and up) have no state: this does nothing for them.
+	//
 	// @deprecated Use 'mapdata->' vars instead!
 	// @zasm
 	//   POP D6

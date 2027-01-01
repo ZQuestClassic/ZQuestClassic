@@ -895,7 +895,7 @@ class mapdata {
 	//
 	// Screen->D is not bound to layermap.
 	//
-	// It can only hold numbers: storing an object in it is an error.
+	// It can only hold numbers: storing an object in it is an error. It is empty for special screens (0x80 and up).
 	//
 	// @deprecated mapdata->D[] has never worked!
 	// @no_objects

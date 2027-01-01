@@ -346,6 +346,27 @@ static auto ResolveGameScreens(const char* context)
 	return result;
 }
 
+// The index into `game->maps` for the deprecated Game->GetScreenState and Game->SetScreenState, or
+// nullopt if there is no such state. Special screens have none.
+//
+// `index` is map * MAPSCRS + screen, which the bindings compute. So a screen of MAPSCRS or more can't be
+// told apart from one of the next map.
+static std::optional<int> get_screen_state_index(int index)
+{
+	int map = index < 0 ? -1 : index / MAPSCRS;
+	if (BC::checkMapID(map) != SH::_NoError)
+		return std::nullopt;
+
+	int screen = index % MAPSCRS;
+	if (screen >= MAPSCRSNORMAL)
+	{
+		scripting_log_error_with_context("Invalid screen ({}): special screens have no state", screen);
+		return std::nullopt;
+	}
+
+	return mapind(map, screen);
+}
+
 int32_t game_get_register(int32_t reg)
 {
 	int32_t ret = 0;
@@ -536,16 +557,10 @@ int32_t game_get_register(int32_t reg)
 
 		case SCREENSTATEDD:
 		{
-			// Gah! >:(  Screen state is stored in game->maps, which uses 128 screens per map,
-			// but the compiler multiplies the map number by 136, so it has to be corrected here.
-			// Yeah, the compiler could be fixed, but that wouldn't cover existing quests...
-			int32_t mi = GET_D(rINDEX) / 10000;
-			mi -= 8*((GET_D(rINDEX) / 10000) / MAPSCRS);
-
 			int32_t flag = GET_D(rINDEX2) / 10000;
 
-			if(BC::checkMapID(mi>>7) == SH::_NoError)
-				ret=(game->maps.get(mi) >> flag & 1) ? 10000 : 0;
+			if (auto mi = get_screen_state_index(GET_D(rINDEX) / 10000))
+				ret=(game->maps.get(*mi) >> flag & 1) ? 10000 : 0;
 			else
 				ret=0;
 				
@@ -896,15 +911,12 @@ void game_set_register(int32_t reg, int32_t value)
 
 		case SCREENSTATEDD:
 		{
-			int32_t mi = GET_D(rINDEX)/10000;
-			mi -= 8*(mi/MAPSCRS);
-			
-			if(BC::checkMapID(mi>>7) == SH::_NoError)
+			if (auto mi = get_screen_state_index(GET_D(rINDEX) / 10000))
 			{
 				if (value)
-					setmapflag_mi(mi, 1<<(GET_D(rINDEX2)/10000));
+					setmapflag_mi(*mi, 1<<(GET_D(rINDEX2)/10000));
 				else
-					unsetmapflag_mi(mi, 1 << (GET_D(rINDEX2) / 10000), true);
+					unsetmapflag_mi(*mi, 1 << (GET_D(rINDEX2) / 10000), true);
 			}
 		}
 		break;

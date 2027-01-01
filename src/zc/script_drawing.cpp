@@ -8498,8 +8498,7 @@ static void bmp_do_drawtriangle3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xo
 // The screen that a script asked for, or null if there is none. `map` counts from 0.
 static mapscr* get_script_mapscr(int map, int screen)
 {
-	uint32_t index = (uint32_t)unchecked_map_screen_index(map, screen);
-	return index < TheMaps.size() ? &TheMaps[index] : nullptr;
+	return is_valid_map_screen(map, screen) ? &TheMaps[map_screen_index(map, screen)] : nullptr;
 }
 
 // A layer of a screen (1 to 6), or null if the screen doesn't have it.
