@@ -2292,10 +2292,7 @@ enum QR
 	//
 	// @versionadded 3.0
 	qr_BROKEN_SYSTEM_COLORS,
-	// 'Weapons Scripts run an extra frame on spawning'
-	//
-	// @versionadded 2.55.10
-	qr_WEAPONS_EXTRA_SPAWN_FRAME,
+	qr_WEAPONS_EXTRA_SPAWN_FRAME, // 'Weapons Scripts run an extra frame on spawning' @versionadded 2.55.10
 
 	// 'Sometimes scroll over pits/water'
 	//
@@ -2513,10 +2510,7 @@ enum QR
 	//
 	// @versionadded 2.55.13
 	qr_DRAWCOMBO_IGNORES_FRAME,
-	// 'Scripts use 6-bit color (0-63) instead of 8-bit (0-255)'
-	//
-	// @versionadded 3.0
-	qr_SCRIPTS_6_BIT_COLOR,
+	qr_SCRIPTS_6_BIT_COLOR, // 'Scripts use 6-bit color (0-63) instead of 8-bit (0-255)' @versionadded 3.0
 
 	// 'Broken Hero Position Exposed To Scripts When Scrolling'
 	//
@@ -3122,10 +3116,7 @@ enum QR
 	//
 	// @versionadded 3.0
 	qr_SHIELDBUBBLE,
-	// 'Writing npc->Weapon Sets its Weapon Sound'
-	//
-	// @versionadded 3.0
-	qr_SETENEMYWEAPONSOUNDSONWPNCHANGE,
+	qr_SETENEMYWEAPONSOUNDSONWPNCHANGE, // 'Writing npc->Weapon Sets its Weapon Sound' @versionadded 3.0
 
 	// 'Broken Conveyors'
 	//
