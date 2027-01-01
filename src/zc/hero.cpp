@@ -7864,6 +7864,13 @@ static size_t find_bottle_for_slot(size_t slot, bool unowned=false)
 	return found_unowned;
 }
 
+// If a push block that swaps places with the player (see `doSwitchHook`) lands on a combo with one of
+// these flags on its own layer, the undercombo goes where the block was, rather than that combo.
+static bool is_block_goal_flag(int32_t flag)
+{
+	return flag == mfBLOCKTRIGGER || flag == mfBLOCKHOLE;
+}
+
 int32_t getPushDir(int32_t flag)
 {
 	switch(flag)
@@ -9041,10 +9048,7 @@ heroanimate_skip_liftwpn:;
 													mtemp.force_many = isFakePush;
 													mtemp.no_icy = true;
 													mtemp.animate(0);
-													if((mtemp.bhole || mtemp.trigger)
-														&& (fl == mfBLOCKTRIGGER || fl == mfBLOCKHOLE
-															|| comb2.flag == mfBLOCKTRIGGER
-															|| comb2.flag == mfBLOCKHOLE))
+													if(is_block_goal_flag(fl) || is_block_goal_flag(comb2.flag))
 													{
 														scr->data[targpos] = scr->undercombo;
 														scr->cset[targpos] = scr->undercset;
@@ -9157,7 +9161,7 @@ heroanimate_skip_liftwpn:;
 														mtemp.dir = getPushDir(cmb.flag);
 													mtemp.clk = 1;
 													mtemp.animate(0);
-													if(mtemp.bhole || mtemp.trigger)
+													if(is_block_goal_flag(fl) || is_block_goal_flag(comb2.flag))
 													{
 														scr->data[targpos] = scr->undercombo;
 														scr->cset[targpos] = scr->undercset;
@@ -11615,33 +11619,8 @@ void HeroClass::doSwitchHook(byte style)
 				}
 				if(isPush) //Check for block holes / triggers
 				{
-					if(comb2.flag == mfBLOCKHOLE || fl2 == mfBLOCKHOLE
-						|| comb2.flag == mfBLOCKTRIGGER || fl2 == mfBLOCKTRIGGER)
-					{
+					if(is_block_goal_flag(comb2.flag) || is_block_goal_flag(fl2))
 						hooked_layerbits &= ~(1<<(q+8)); //Don't swap the hole/trigger back
-					}
-					else if(!get_qr(qr_BLOCKHOLE_SAME_ONLY))
-					{
-						auto maxLayer = get_qr(qr_PUSHBLOCK_LAYER_1_2) ? 2 : 0;
-						for(auto lyr = 0; lyr < maxLayer; ++lyr)
-						{
-							if(lyr == q) continue;
-							switch(FFCore.tempScreens[q]->sflag[plpos])
-							{
-								case mfBLOCKHOLE: case mfBLOCKTRIGGER:
-									hooked_layerbits &= ~(1<<(q+8)); //Don't swap the hole/trigger back
-									lyr=7;
-									break;
-							}
-							switch(combobuf[FFCore.tempScreens[q]->data[plpos]].flag)
-							{
-								case mfBLOCKHOLE: case mfBLOCKTRIGGER:
-									hooked_layerbits &= ~(1<<(q+8)); //Don't swap the hole/trigger back
-									lyr=7;
-									break;
-							}
-						}
-					}
 				}
 			}
 		}
