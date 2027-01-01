@@ -157,6 +157,16 @@ void showQuestReport()
 		}, quest_report_str, "Quest Report", true, true);
 }
 
+// The index into `TheMaps` of the screen a warp leads to, or -1 if its map doesn't have that screen.
+static int get_warp_dest_index(int dmap, int screen)
+{
+	int dest_screen = screen + DMaps[dmap].xoff;
+	if (!is_valid_map_screen(DMaps[dmap].map, dest_screen))
+		return -1;
+
+	return map_screen_index(DMaps[dmap].map, dest_screen);
+}
+
 void TileWarpsReport()
 {
     mapscr *ts=NULL;
@@ -176,8 +186,8 @@ void TileWarpsReport()
             for(int32_t w=0; w<4; ++w)
             {
                 int32_t wdm=ts->tilewarpdmap[w];
-                int32_t ws=(DMaps[wdm].map*MAPSCRS+ts->tilewarpscr[w]+DMaps[wdm].xoff);
-                int32_t cs=Map.getCurrMap()*MAPSCRS+Map.getCurrScr();
+                int32_t ws = get_warp_dest_index(wdm, ts->tilewarpscr[w]);
+                int32_t cs = map_screen_index(Map.getCurrMap(), Map.getCurrScr());
                 
                 if(ws==cs)
                 {
@@ -237,8 +247,8 @@ void SideWarpsReport()
             for(int32_t w=0; w<4; ++w)
             {
                 int32_t wdm=ts->sidewarpdmap[w];
-                int32_t ws=(DMaps[wdm].map*MAPSCRS+ts->sidewarpscr[w]+DMaps[wdm].xoff);
-                int32_t cs=Map.getCurrMap()*MAPSCRS+Map.getCurrScr();
+                int32_t ws = get_warp_dest_index(wdm, ts->sidewarpscr[w]);
+                int32_t cs = map_screen_index(Map.getCurrMap(), Map.getCurrScr());
                 
                 if(ws==cs)
                 {
@@ -606,10 +616,9 @@ void integrityCheckTileWarpDestSquare()
             for(int32_t w=0; w<4; ++w)
             {
                 int32_t wdm=ts->tilewarpdmap[w];
-                if (DMaps[wdm].map >= Map.getMapCount())
+                int32_t ws = get_warp_dest_index(wdm, ts->tilewarpscr[w]);
+                if (ws == -1)
                     continue;
-
-                int32_t ws=(DMaps[wdm].map*MAPSCRS+ts->tilewarpscr[w]+DMaps[wdm].xoff);
                 wscr=&TheMaps[ws];
                 
                 if(ts->tilewarptype[w]!=wtPASS)
@@ -1375,10 +1384,9 @@ void integrityCheckTileWarpDestSquareWalkability()
                 int32_t i=(m*MAPSCRS+s);
                 ts=&TheMaps[i];
                 int32_t wdm=ts->tilewarpdmap[w];
-                if (DMaps[wdm].map >= Map.getMapCount())
+                int32_t ws = get_warp_dest_index(wdm, ts->tilewarpscr[w]);
+                if (ws == -1)
                     continue;
-
-                int32_t ws=(DMaps[wdm].map*MAPSCRS+ts->tilewarpscr[w]+DMaps[wdm].xoff);
                 wscr=&TheMaps[ws];
                 
                 if(ts->tilewarptype[w]!=wtPASS)
@@ -1434,15 +1442,6 @@ void integrityCheckTileWarpDestScreenInvalid()
     
     bool type_found=false;
     
-    int32_t *warp_check;
-    mapscr *wscr;
-    warp_check=(int32_t *)malloc(Map.getMapCount()*MAPSCRS*sizeof(int32_t));
-    
-    for(int32_t i=0; i<Map.getMapCount()*MAPSCRS; ++i)
-    {
-        warp_check[i]=0;
-    }
-    
     for(int32_t m=0; m<Map.getMapCount(); ++m)
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
@@ -1451,14 +1450,14 @@ void integrityCheckTileWarpDestScreenInvalid()
             {
                 int32_t i=(m*MAPSCRS+s);
                 ts=&TheMaps[i];
-                int32_t wdm=ts->tilewarpdmap[w];
-                if (DMaps[wdm].map >= Map.getMapCount())
+                // These never use the destination screen.
+                int type = ts->tilewarptype[w];
+                if (type == wtCAVE || (type == wtNOWARP && !get_qr(qr_192b163_WARP)))
                     continue;
 
-                int32_t ws=(DMaps[wdm].map*MAPSCRS+ts->tilewarpscr[w]+DMaps[wdm].xoff);
-                wscr=&TheMaps[ws];
-                
-                if(!(wscr->valid&mVALID))
+                int32_t wdm=ts->tilewarpdmap[w];
+                int32_t ws = get_warp_dest_index(wdm, ts->tilewarpscr[w]);
+                if (ws == -1 || !(TheMaps[ws].valid&mVALID))
                 {
                     if(!type_found)
                     {
@@ -1479,8 +1478,6 @@ void integrityCheckTileWarpDestScreenInvalid()
     {
         quest_report_str += '\n';
     }
-    
-    free(warp_check);
 }
 
 int32_t onIntegrityCheckSpecialItem()

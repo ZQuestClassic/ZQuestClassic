@@ -338,6 +338,11 @@ void mapscr::ffcCountMarkDirty()
 	ffc_count_dirty = true;
 }
 
+bool is_valid_map_screen(int map, int screen)
+{
+	return map >= 0 && map < map_count && screen >= 0 && screen < MAPSCRS;
+}
+
 int map_screen_index(int map, int screen)
 {
 	return map*MAPSCRS + screen;
