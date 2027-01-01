@@ -16,6 +16,7 @@
 #include "drawing.h"
 #include "zc/scripting/script_object.h"
 #include "zc/replay_compat.h"
+#include <optional>
 
 using namespace msgstr;
 
@@ -341,6 +342,26 @@ bool next_line()
 			wait_to_advance();
 	}
 	return true;
+}
+
+// The index of the saved state of a screen given to a string code. `map` counts from 1.
+static std::optional<int> get_screen_state_index(int map, int screen)
+{
+	// This rule uses the map after the one given, which doesn't exist for the last possible map.
+	bool broken_map = get_qr(qr_BROKEN_SCC_MAP_ARGS);
+	if (map < 1 || map > map_count || (broken_map && map == MAXMAPS))
+	{
+		Z_error("SCC: Map %d is invalid\n", map);
+		return std::nullopt;
+	}
+
+	if (unsigned(screen) >= MAPSCRSNORMAL)
+	{
+		Z_error("SCC: Screen %d is invalid\n", screen);
+		return std::nullopt;
+	}
+
+	return mapind(broken_map ? map : map - 1, screen);
 }
 
 bool parsemsgcode(const StringCommand& command)
@@ -751,22 +772,11 @@ bool parsemsgcode(const StringCommand& command)
 				return true;
 			}
 
-			if (map < 1 || map > map_count)
-			{
-				Z_error("SCC: Map %d is invalid\n", map);
+			auto mi = get_screen_state_index(map, screen);
+			if (!mi)
 				return true;
-			}
 
-			if (unsigned(screen)>=0x80)
-			{
-				Z_error("SCC: Screen %d is invalid\n", screen);
-				return true;
-			}
-			if (!get_qr(qr_BROKEN_SCC_MAP_ARGS))
-				--map; // 0-index
-
-			int mi = mapind(map, screen);
-			bool state = (game->maps.get(mi) & (1<<flag)) != 0;
+			bool state = (game->maps.get(*mi) & (1<<flag)) != 0;
 			if (state == value)
 			{
 				last_arg = 4;
@@ -810,21 +820,11 @@ bool parsemsgcode(const StringCommand& command)
 				return true;
 			}
 
-			if (map < 1 || map > map_count)
-			{
-				Z_error("SCC: Map %d is invalid\n", map);
+			auto mi = get_screen_state_index(map, screen);
+			if (!mi)
 				return true;
-			}
 
-			if (unsigned(screen)>=0x80)
-			{
-				Z_error("SCC: Screen %d is invalid\n", screen);
-				return true;
-			}
-			if (!get_qr(qr_BROKEN_SCC_MAP_ARGS))
-				--map; // 0-index
-
-			bool state = getxmapflag_mi(mapind(map, screen), 1<<flag);
+			bool state = getxmapflag_mi(*mi, 1<<flag);
 			if (state == value)
 			{
 				last_arg = 4;
@@ -1200,31 +1200,21 @@ bool parsemsgcode(const StringCommand& command)
 		{
 			int32_t map = args[0];
 			int32_t scrid = args[1];
-			if(map < 1 || map > map_count)
-			{
-				Z_error("SCC 134: Map %d is invalid\n", map);
+			auto mi = get_screen_state_index(map, scrid);
+			if (!mi)
 				return true;
-			}
-			if(unsigned(scrid)>=0x80)
-			{
-				Z_error("SCC 134: Screen %d is invalid\n", scrid);
-				return true;
-			}
-			
+
 			int32_t flag = args[2];
 			if(unsigned(flag)>=mMAXIND)
 			{
 				Z_error("SCC 134: State %d is invalid\n", flag);
 				return true;
 			}
-			if (!get_qr(qr_BROKEN_SCC_MAP_ARGS))
-				--map; // 0-index
 			bool state = args[3];
-			auto mi = mapind(map, scrid);
 			if(state)
-				setmapflag_mi(scr, mi, 1<<flag);
+				setmapflag_mi(scr, *mi, 1<<flag);
 			else
-				unsetmapflag_mi(scr, mi, 1<<flag, true);
+				unsetmapflag_mi(scr, *mi, 1<<flag, true);
 			return true;
 		}
 
@@ -1240,26 +1230,15 @@ bool parsemsgcode(const StringCommand& command)
 				return true;
 			}
 
-			if (map < 1 || map > map_count)
-			{
-				Z_error("SCC: Map %d is invalid\n", map);
+			auto mi = get_screen_state_index(map, screen);
+			if (!mi)
 				return true;
-			}
-
-			if (unsigned(screen)>=0x80)
-			{
-				Z_error("SCC: Screen %d is invalid\n", screen);
-				return true;
-			}
-			if (!get_qr(qr_BROKEN_SCC_MAP_ARGS))
-				--map; // 0-index
 
 			bool state = args[3];
-			auto mi = mapind(map, screen);
 			if(state)
-				setxmapflag_mi(mi, 1<<flag);
+				setxmapflag_mi(*mi, 1<<flag);
 			else
-				unsetxmapflag_mi(mi, 1<<flag);
+				unsetxmapflag_mi(*mi, 1<<flag);
 			return true;
 		}
 

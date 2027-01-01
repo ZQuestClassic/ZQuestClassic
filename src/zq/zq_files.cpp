@@ -712,14 +712,14 @@ int32_t onImport_Map()
         {
             for(int32_t j=0; !willaffectlayers && j<6; j++)
             {
-                if(TheMaps[Map.getCurrMap()*MAPSCRS+i].layermap[j]>Map.getMapCount())
+                if(TheMaps[map_screen_index(Map.getCurrMap(), i)].layermap[j]>Map.getMapCount())
                 {
                     willaffectlayers=true;
                     break;
                 }
             }
             
-            fix_layers(&TheMaps[Map.getCurrMap()*MAPSCRS+i], false);
+            fix_layers(&TheMaps[map_screen_index(Map.getCurrMap(), i)], false);
         }
         
         if(willaffectlayers)

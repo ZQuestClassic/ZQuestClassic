@@ -29,7 +29,7 @@ UnderComboDialog::UnderComboDialog(int map, int screen):
 	window(), map(map), screen(screen), lyr_widgets(), preview_idx(-1),
 	underc_idx(-1), overwrite_mode(false), whole_map(false)
 {
-	mapscr& base_screen = TheMaps[map * MAPSCRS + screen];
+	mapscr& base_screen = TheMaps[map_screen_index(map, screen)];
 	get_screens(base_screen, cur_screens);
 	for (int layer = 0; layer < 7; ++layer)
 	{
@@ -83,7 +83,7 @@ shared_ptr<GUI::Widget> UnderComboDialog::view()
 				? "\nUnchecked layers will be ignored.."
 				: "\nLayers that are not assigned a screen cannot be modified.");
 	
-	mapscr& base_screen = TheMaps[map * MAPSCRS + screen];
+	mapscr& base_screen = TheMaps[map_screen_index(map, screen)];
 	
 	int layer = 0;
 	lyr_widgets.fill({});
@@ -257,7 +257,7 @@ bool UnderComboDialog::save_results()
 		}
 		for (int scr = 0; scr < 0x80; ++scr)
 		{
-			mapscr& s = TheMaps[map * MAPSCRS + scr];
+			mapscr& s = TheMaps[map_screen_index(map, scr)];
 			if (!(s.valid & mVALID))
 				continue;
 			mapscr* lyrs[7];

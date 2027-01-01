@@ -456,7 +456,7 @@ mapscr* zmap::AbsoluteScr(int32_t map, int32_t scr)
 {
 	if(map < 0 || map >= getMapCount() || scr < 0 || scr >= MAPSCRS)
 		return nullptr;
-    return AbsoluteScr((map*MAPSCRS)+scr);
+    return AbsoluteScr(map_screen_index(map, scr));
 }
 mapscr* zmap::AbsoluteScrMakeValid(int32_t map, int32_t screen)
 {
@@ -470,6 +470,10 @@ mapscr* zmap::AbsoluteScrMakeValid(int32_t map, int32_t screen)
 }
 void zmap::set_prvscr(int32_t map, int32_t scr)
 {
+	// A warp can lead outside of the map.
+	if (!is_valid_map_screen(map, scr))
+		return;
+
 	prvscr = *get_canonical_scr(map, scr);
 
 	for(int32_t i=0; i<6; i++)
@@ -612,7 +616,7 @@ void zmap::setlayertarget()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             mapscr *ts=&TheMaps[i];
             
             // Search through each layer
@@ -1854,7 +1858,7 @@ static mapscr* _zmap_get_lyr(int lyr, mapscr* basescr)
 	
 	if(layermap>-1 && layermap<map_count)
 	{
-		int layerscreen = layermap*MAPSCRS+basescr->layerscreen[lyr-1];
+		int layerscreen = map_screen_index(layermap, basescr->layerscreen[lyr-1]);
 		return &TheMaps[layerscreen];
 	}
 	return nullptr;
@@ -2167,8 +2171,7 @@ void zmap::draw(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32
 	{
 		if(LayerMaskInt[CurrentLayer]!=0)
 		{
-			int32_t _lscr=(basescr->layermap[CurrentLayer-1]-1)*MAPSCRS+basescr->layerscreen[CurrentLayer-1];
-			auto* scr = _lscr>-1 && _lscr<map_count*MAPSCRS ? &TheMaps[_lscr] : nullptr;
+			auto* scr = CurrentLayer > 0 ? AbsoluteScr(basescr->layermap[CurrentLayer-1]-1, basescr->layerscreen[CurrentLayer-1]) : nullptr;
 
 			for(int32_t i=0; i<176; i++)
 			{
@@ -3352,7 +3355,7 @@ void zmap::Copy(int scr)
         can_paste=true;
         copymap=cursor.map;
         copyscr=scr;
-		copyscrdata = zinit.screen_data.get(cursor.map*MAPSCRS+scr);
+		copyscrdata = zinit.screen_data.get(map_screen_index(cursor.map, scr));
         copyffc = -1;
     }
 }
@@ -3591,7 +3594,7 @@ void zmap::PasteAll(const mapscr& copymapscr, int screen)
     if(can_paste)
     {
         copy_mapscr(&screens[screen], &copymapscr);
-		zinit.screen_data[cursor.map*MAPSCRS+cursor.screen] = copyscrdata;
+		zinit.screen_data[map_screen_index(cursor.map, cursor.screen)] = copyscrdata;
         screens[screen].valid|=mVALID;
         
 		refresh_color();
@@ -3634,7 +3637,7 @@ void zmap::PasteAllToAll(const mapscr& copymapscr)
         for(int32_t x=0; x<128; x++)
         {
             copy_mapscr(&screens[x], &copymapscr);
-			zinit.screen_data[cursor.map*MAPSCRS+x] = copyscrdata;
+			zinit.screen_data[map_screen_index(cursor.map, x)] = copyscrdata;
             //screens[x]=copymapscr;
         }
         
@@ -7288,10 +7291,10 @@ int32_t writeweapons(PACKFILE *f, zquestheader*)
 
 int32_t writemapscreen(PACKFILE *f, int32_t i, int32_t j)
 {
-	if((i*MAPSCRS+j)>=int32_t(TheMaps.size()))
+	if(map_screen_index(i, j)>=int32_t(TheMaps.size()))
 		return qe_invalid;
 	
-	mapscr& screen=TheMaps.at(i*MAPSCRS+j);
+	mapscr& screen=TheMaps.at(map_screen_index(i, j));
 	bool is_0x80_screen = j >= 0x80;
 	
 	if(!p_putc(screen.valid,f))
@@ -7832,9 +7835,9 @@ int32_t writemaps(PACKFILE *f, zquestheader *)
 			byte valid = 0;
 			for(int32_t j=0; j<MAPSCRS; j++)
 			{
-				if((i*MAPSCRS+j)>=int32_t(TheMaps.size()))
+				if(map_screen_index(i, j)>=int32_t(TheMaps.size()))
 					break;
-				mapscr& screen=TheMaps.at(i*MAPSCRS+j);
+				mapscr& screen=TheMaps.at(map_screen_index(i, j));
 				if (screen.is_valid())
 				{
 					valid = 1;

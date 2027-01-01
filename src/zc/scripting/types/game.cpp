@@ -111,7 +111,7 @@ void do_getscreenflags()
 			BC::checkBounds(flagset, 0, 9) != SH::_NoError)
 		return;
 		
-	set_register(sarg1, get_screenflags(&TheMaps[map * MAPSCRS + scrn], flagset));
+	set_register(sarg1, get_screenflags(&TheMaps[map_screen_index(map, scrn)], flagset));
 }
 
 void do_setsavename()
@@ -263,7 +263,8 @@ static int HandleGameScreenGetter(std::function<int(mapscr*, int)> cb, const cha
 	int32_t pos = (GET_D(rINDEX))/10000;
 	int32_t screen = (GET_D(rEXP1)/10000);
 	int32_t map = (GET_D(rINDEX2)/10000)-1;
-	int32_t index = zc_max(map_screen_index(map, screen), 0);
+	// A negative screen is read from the previous map.
+	int32_t index = zc_max(unchecked_map_screen_index(map, screen), 0);
 	int32_t layr = whichlayer(map, screen);
 
 	if (pos < 0 || pos >= 176) 
@@ -307,7 +308,8 @@ static auto ResolveGameScreens(const char* context)
 	int32_t pos = (GET_D(rINDEX))/10000;
 	int32_t screen = (GET_D(rEXP1)/10000);
 	int32_t map = (GET_D(rINDEX2)/10000)-1;
-	int32_t index = zc_max(map_screen_index(map, screen), 0);
+	// A negative screen is read from the previous map.
+	int32_t index = zc_max(unchecked_map_screen_index(map, screen), 0);
 	int32_t layr = whichlayer(map, screen);
 
 	if (pos < 0 || pos >= 176) 
@@ -793,7 +795,7 @@ void game_set_register(int32_t reg, int32_t value)
 			int32_t pos = (GET_D(rINDEX))/10000;
 			int32_t sc = (GET_D(rEXP1)/10000);
 			int32_t m = (GET_D(rINDEX2)/10000)-1;
-			int32_t screen = zc_max(m*MAPSCRS+sc,0);
+			int32_t screen = zc_max(unchecked_map_screen_index(m, sc), 0);
 						    
 			if(pos < 0 || pos >= 176) 
 			{
@@ -834,7 +836,7 @@ void game_set_register(int32_t reg, int32_t value)
 			int32_t pos = (GET_D(rINDEX))/10000;
 			int32_t sc = (GET_D(rEXP1)/10000);
 			int32_t m = (GET_D(rINDEX2)/10000)-1;
-			int32_t screen = zc_max(m*MAPSCRS+sc,0);
+			int32_t screen = zc_max(unchecked_map_screen_index(m, sc), 0);
 						    
 			if(pos < 0 || pos >= 176) 
 			{

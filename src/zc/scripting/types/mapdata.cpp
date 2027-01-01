@@ -1273,8 +1273,6 @@ static ArrayRegistrar MAPDATACOMBOPOSSTATE_registrar(MAPDATACOMBOPOSSTATE, []{
 			if (!rpos_handle)
 				return 0;
 			int mi = mapind(rpos_handle.base_scr);
-			if (mi < 0)
-				return 0;
 
 			return game->pos_states.get(mi).get(index % 176);
 		},
@@ -1283,8 +1281,6 @@ static ArrayRegistrar MAPDATACOMBOPOSSTATE_registrar(MAPDATACOMBOPOSSTATE, []{
 			if (!rpos_handle)
 				return;
 			int mi = mapind(rpos_handle.base_scr);
-			if (mi < 0)
-				return;
 			
 			game->pos_states[mi][index % 176] = value;
 		}
@@ -1529,18 +1525,25 @@ static ArrayRegistrar MAPDATA_FLAG_registrar(MAPDATA_FLAG, []{
 	return &impl;
 }());
 
+// The index into `game->screen_d` of a mapdata's D[]. Unlike `mapind`, this is also used for special
+// screens, which share their D[] with a screen of the next map.
+static int get_mapdata_d_index(const mapdata& mapdata)
+{
+	return mapdata.scr->map * MAPSCRSNORMAL + mapdata.scr->screen;
+}
+
 static ArrayRegistrar MAPDATAMISCD_registrar(MAPDATAMISCD, []{
 	static ScriptingArray_ObjectComputed<mapdata, int> impl(
 		[](mapdata*){ return 8; },
 		[](mapdata* mapdata, int index) -> int {
-			int mi = mapind(mapdata->scr->map, mapdata->scr->screen);
+			int mi = get_mapdata_d_index(*mapdata);
 			if (mi < 0)
 				return -1;
 
 			return game->screen_d.get(mi).get(index);
 		},
 		[](mapdata* mapdata, int index, int value){
-			int mi = mapind(mapdata->scr->map, mapdata->scr->screen);
+			int mi = get_mapdata_d_index(*mapdata);
 			if (mi < 0)
 				return;
 
@@ -1679,8 +1682,6 @@ static ArrayRegistrar MAPDATAFFCPOSSTATE_registrar(MAPDATAFFCPOSSTATE, []{
 				return 0;
 			
 			int mi = mapind(ffc_handle.scr);
-			if (mi < 0)
-				return 0;
 			return game->ffcpos_states.get(mi).get(ffc_handle.i);
 		},
 		[](mapdata* mapdata, int index, int value){
@@ -1689,8 +1690,6 @@ static ArrayRegistrar MAPDATAFFCPOSSTATE_registrar(MAPDATAFFCPOSSTATE, []{
 				return;
 			
 			int mi = mapind(ffc_handle.scr);
-			if (mi < 0)
-				return;
 			game->ffcpos_states[mi][ffc_handle.i] = value;
 		}
 	);
@@ -2185,9 +2184,7 @@ static void do_mapdataissolid_layer()
 
 				if(layer > 0)
 				{
-					// layermap holds the map number + 1 (0 for no layer), and its first entry is
-					// layer 1.
-					int index = (m->layermap[layer - 1] - 1) * MAPSCRS + m->layerscreen[layer - 1];
+					int index = unchecked_map_screen_index(m->layermap[layer - 1] - 1, m->layerscreen[layer - 1]);
 					if(m->layermap[layer - 1] == 0 || (unsigned)index >= TheMaps.size())
 					{
 						set_register(sarg1,10000);

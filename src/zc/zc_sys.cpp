@@ -6088,7 +6088,8 @@ void jukebox(int index)
 // Screen Data music, falling back to the dmap's when unset.
 int resolve_screen_music(int dmap, int screen)
 {
-	int music = get_canonical_scr(DMaps[dmap].map, screen)->music;
+	// A warp can lead outside of the map. It is cancelled later.
+	int music = is_valid_map_screen(DMaps[dmap].map, screen) ? get_canonical_scr(DMaps[dmap].map, screen)->music : -1;
 	if (music == -1)
 		music = DMaps[dmap].music;
 	return music;

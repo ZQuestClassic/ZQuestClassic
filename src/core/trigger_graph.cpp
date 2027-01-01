@@ -748,11 +748,11 @@ std::vector<trigger_graph_screen> trigger_graph_region(int map, int screen)
 	std::vector<trigger_graph_screen> result;
 	for (int s : screens)
 	{
-		mapscr* scr = &TheMaps[map * MAPSCRS + s];
+		mapscr* scr = &TheMaps[map_screen_index(map, s)];
 		trigger_graph_screen ts = {s, {scr}};
 		for (int i = 0; i < 6; i++)
 			if (scr->layermap[i] && scr->layermap[i] <= map_count && scr->layerscreen[i] < MAPSCRS)
-				ts.layers[i + 1] = &TheMaps[(scr->layermap[i] - 1) * MAPSCRS + scr->layerscreen[i]];
+				ts.layers[i + 1] = &TheMaps[map_screen_index(scr->layermap[i] - 1, scr->layerscreen[i])];
 		result.push_back(ts);
 	}
 	return result;

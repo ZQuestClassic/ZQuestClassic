@@ -152,7 +152,7 @@ static mapscr* layer_screen(const mapscr& scr, int layer)
 	if (!lmap || lmap > map_count || scr.layerscreen[layer - 1] >= MAPSCRS)
 		return nullptr;
 
-	mapscr* s = &TheMaps[(lmap - 1) * MAPSCRS + scr.layerscreen[layer - 1]];
+	mapscr* s = &TheMaps[map_screen_index(lmap - 1, scr.layerscreen[layer - 1])];
 	return s->is_valid() ? s : nullptr;
 }
 
@@ -799,13 +799,13 @@ static secrets_dump dump_secrets(mapscr& scr, int map, int screen)
 			if (m == map && s == screen)
 				continue;
 
-			const mapscr& from = TheMaps[m * MAPSCRS + s];
+			const mapscr& from = TheMaps[map_screen_index(m, s)];
 			if (from.nocarry & mSECRET)
 				continue;
 
-			std::set<int> seen = {m * MAPSCRS + s};
+			std::set<int> seen = {map_screen_index(m, s)};
 			int nmap = from.nextmap, nscr = from.nextscr;
-			while (nmap != 0 && nmap <= map_count && nscr < 128 && seen.insert((nmap - 1) * MAPSCRS + nscr).second)
+			while (nmap != 0 && nmap <= map_count && nscr < 128 && seen.insert(map_screen_index(nmap - 1, nscr)).second)
 			{
 				if (nmap - 1 == map && nscr == screen)
 				{
@@ -814,7 +814,7 @@ static secrets_dump dump_secrets(mapscr& scr, int map, int screen)
 						{"map", m}, {"screen", s}});
 					break;
 				}
-				const mapscr& next = TheMaps[(nmap - 1) * MAPSCRS + nscr];
+				const mapscr& next = TheMaps[map_screen_index(nmap - 1, nscr)];
 				nmap = next.nextmap;
 				nscr = next.nextscr;
 			}
@@ -1100,7 +1100,7 @@ void do_dump_screen_command(const char* quest_path, int map, int screen)
 		zapp_exit(1);
 	}
 
-	mapscr& scr = TheMaps[map * MAPSCRS + screen];
+	mapscr& scr = TheMaps[map_screen_index(map, screen)];
 
 	json j;
 	j["quest"] = quest_path;
@@ -1557,7 +1557,7 @@ void do_render_screen_command(const char* quest_path, int map, int screen, const
 	// As the screen is when the hero enters it, with its dungeon doors in place, and its layers.
 	// Value-initialized, so that a layer the screen doesn't have isn't valid.
 	std::array<mapscr, 7> scrs{};
-	scrs[0] = screen_on_entry(TheMaps[map * MAPSCRS + screen], dmap_index);
+	scrs[0] = screen_on_entry(TheMaps[map_screen_index(map, screen)], dmap_index);
 	for (int layer = 1; layer <= 6; layer++)
 	{
 		if (mapscr* s = layer_screen(scrs[0], layer); s && s->is_valid())
@@ -1606,7 +1606,7 @@ void do_render_screen_command(const char* quest_path, int map, int screen, const
 		int orange = makeacol32(255, 140, 0, 255), yellow = makeacol32(255, 255, 0, 255);
 		int magenta = makeacol32(255, 0, 255, 255), green = makeacol32(0, 255, 0, 255);
 
-		std::vector<std::string> grid = walkability_grid(TheMaps[map * MAPSCRS + screen], dmap_index);
+		std::vector<std::string> grid = walkability_grid(TheMaps[map_screen_index(map, screen)], dmap_index);
 		for (int gy = 0; gy < 22; gy++)
 		{
 			const std::string& row = grid[gy];
@@ -1637,7 +1637,7 @@ void do_render_screen_command(const char* quest_path, int map, int screen, const
 				rect(bmp, x + 1, y + 1, x + 30, y + 30, magenta);
 		}
 
-		for (const auto& change : dump_secrets(TheMaps[map * MAPSCRS + screen], map, screen).changes)
+		for (const auto& change : dump_secrets(TheMaps[map_screen_index(map, screen)], map, screen).changes)
 		{
 			if (change.contains("ffc"))
 				continue;

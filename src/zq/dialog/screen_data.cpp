@@ -40,7 +40,7 @@ ScreenDataDialog::ScreenDataDialog(int map, int scr) :
 	mapscr* thescreen = Map.AbsoluteScr(map,scr);
 	thescr = thescreen;
 	local_scr = *thescreen;
-	screen_misc_data = zinit.screen_data[map*MAPSCRS+scr];
+	screen_misc_data = zinit.screen_data[map_screen_index(map, scr)];
 }
 
 static const GUI::ListData list_lenseff
@@ -727,7 +727,7 @@ bool ScreenDataDialog::handleMessage(const GUI::DialogMessage<message>& msg)
 			break;
 		case message::OK:
 			*thescr = local_scr;
-			zinit.screen_data[map*MAPSCRS+scr] = screen_misc_data;
+			zinit.screen_data[map_screen_index(map, scr)] = screen_misc_data;
 			mark_save_dirty();
 			[[fallthrough]];
 		case message::CANCEL:

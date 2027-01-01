@@ -193,15 +193,11 @@ static ArrayRegistrar FFC_POSSTATE_registrar(FFC_POSSTATE, []{
 		[](ffcdata*){ return 8; },
 		[](ffcdata* ffc, int index) -> bool {
 			int mi = get_state_mi(ffc->screen_spawned);
-			if (mi < 0)
-				return false;
 
 			return game->ffcpos_states.get(mi).get(ffc->index % MAXFFCS) & (1 << index);
 		},
 		[](ffcdata* ffc, int index, bool value){
 			int mi = get_state_mi(ffc->screen_spawned);
-			if (mi < 0)
-				return;
 			
 			SETFLAG(game->ffcpos_states[mi][ffc->index % MAXFFCS], 1 << index, value);
 		}

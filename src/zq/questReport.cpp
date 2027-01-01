@@ -180,7 +180,7 @@ void TileWarpsReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             for(int32_t w=0; w<4; ++w)
@@ -201,7 +201,7 @@ void TileWarpsReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             
             if(warp_check[i]!=0)
             {
@@ -241,7 +241,7 @@ void SideWarpsReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             for(int32_t w=0; w<4; ++w)
@@ -262,7 +262,7 @@ void SideWarpsReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             
             if(warp_check[i]!=0)
             {
@@ -302,7 +302,7 @@ void LayersReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             // Search through each layer
@@ -320,7 +320,7 @@ void LayersReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             
             if(layer_check[i]!=0)
             {
@@ -360,7 +360,7 @@ void ScreenStateReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
 
 			if (ts->nextmap - 1 == Map.getCurrMap() && ts->nextscr == Map.getCurrScr())
@@ -374,7 +374,7 @@ void ScreenStateReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             
             if(screen_state_check[i]!=0)
             {
@@ -418,7 +418,7 @@ void integrityCheckSpecialItem()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
             
             if(integrityBoolSpecialItem(ts))
             {
@@ -491,7 +491,7 @@ void integrityCheckEnemiesItem()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
 
             if(integrityBoolEnemiesItem(ts))
             {
@@ -566,7 +566,7 @@ void integrityCheckEnemiesSecret()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
 
             if(integrityBoolEnemiesSecret(ts))
             {
@@ -610,7 +610,7 @@ void integrityCheckTileWarpDestSquare()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             for(int32_t w=0; w<4; ++w)
@@ -638,7 +638,7 @@ void integrityCheckTileWarpDestSquare()
                     
                     if(wx==0 && wy==0)
                     {
-                        warp_check[ws]=m*MAPSCRS+s+1;
+                        warp_check[ws] = map_screen_index(m, s) + 1;
                     }
                 }
             }
@@ -649,7 +649,7 @@ void integrityCheckTileWarpDestSquare()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             
             if(warp_check[i]!=0)
             {
@@ -690,7 +690,7 @@ void integrityCheckTileWarpDest()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             if(!(ts->valid&mVALID))
@@ -809,7 +809,7 @@ void integrityCheckSideWarpDest()
     {
         for(int32_t s=0; s<MAPSCRSNORMAL; ++s) // not MAPSCRS
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             if(!(ts->valid&mVALID))
@@ -947,7 +947,7 @@ void integrityCheckUnderCombo()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             if(!(ts->valid&mVALID))
@@ -1015,7 +1015,7 @@ void integrityCheckSaveCombo()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             if(!(ts->valid&mVALID))
@@ -1078,7 +1078,7 @@ void integrityCheckGuyNoString()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
             
             if(integrityBoolGuyNoString(ts))
             {
@@ -1149,7 +1149,7 @@ void integrityCheckRoomNoGuy()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
             
             if(integrityBoolRoomNoGuy(ts))
             {
@@ -1219,7 +1219,7 @@ void integrityCheckRoomNoString()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
             
             if(integrityBoolRoomNoString(ts))
             {
@@ -1289,7 +1289,7 @@ void integrityCheckRoomNoGuyNoString()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
             
             if(integrityBoolRoomNoGuyNoString(ts))
             {
@@ -1332,7 +1332,7 @@ void integrityCheckItemWalkability()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            ts=&TheMaps[m*MAPSCRS+s];
+            ts=&TheMaps[map_screen_index(m, s)];
             
             if(ts->item!=0&&
                     (((combobuf[ts->data[(ts->itemy    &0xF0)+(ts->itemx    >>4)]].walk&15)!=0) ||
@@ -1381,7 +1381,7 @@ void integrityCheckTileWarpDestSquareWalkability()
         {
             for(int32_t w=0; w<4; ++w)
             {
-                int32_t i=(m*MAPSCRS+s);
+                int32_t i = map_screen_index(m, s);
                 ts=&TheMaps[i];
                 int32_t wdm=ts->tilewarpdmap[w];
                 int32_t ws = get_warp_dest_index(wdm, ts->tilewarpscr[w]);
@@ -1396,7 +1396,7 @@ void integrityCheckTileWarpDestSquareWalkability()
                             ((combobuf[wscr->data[((wscr->warparrivaly+15)&0xF0)+(wscr->warparrivalx    >>4)]].walk&15)!=0) ||
                             ((combobuf[wscr->data[((wscr->warparrivaly+15)&0xF0)+((wscr->warparrivalx+15)>>4)]].walk&15)!=0))
                     {
-                        warp_check[ws]=m*MAPSCRS+s+1;
+                        warp_check[ws] = map_screen_index(m, s) + 1;
                     }
                 }
             }
@@ -1407,7 +1407,7 @@ void integrityCheckTileWarpDestSquareWalkability()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             
             if(warp_check[i]!=0)
             {
@@ -1448,7 +1448,7 @@ void integrityCheckTileWarpDestScreenInvalid()
         {
             for(int32_t w=0; w<4; ++w)
             {
-                int32_t i=(m*MAPSCRS+s);
+                int32_t i = map_screen_index(m, s);
                 ts=&TheMaps[i];
                 // These never use the destination screen.
                 int type = ts->tilewarptype[w];
@@ -1678,7 +1678,7 @@ void itemLocationReport()
 	{
 		for(int s = 0; s < MAPSCRS; ++s)
 		{
-			auto sc = m * MAPSCRS + s;
+			auto sc = map_screen_index(m, s);
 			auto const& ts = TheMaps[sc];
 			
 			if (ts.hasitem && valid_item_id(ts.item)) // if the room item is set
@@ -1873,7 +1873,7 @@ void enemyLocationReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            sc=m*MAPSCRS+s;
+            sc = map_screen_index(m, s);
             ts=&TheMaps[sc];
             int32_t enemytally[MAXGUYS];
             memset(enemytally,0,sizeof(enemytally));
@@ -2037,7 +2037,7 @@ void scriptLocationReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            sc=m*MAPSCRS+s;
+            sc = map_screen_index(m, s);
             ts=&TheMaps[sc];
             
 			word num_ffcs = ts->numFFC();
@@ -2158,7 +2158,7 @@ void ComboLocationReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             if(!(ts->valid&mVALID))
@@ -2229,7 +2229,7 @@ void BuggedNextComboLocationReport()
     {
         for(int32_t s=0; s<MAPSCRS; ++s)
         {
-            int32_t i=(m*MAPSCRS+s);
+            int32_t i = map_screen_index(m, s);
             ts=&TheMaps[i];
             
             if(!(ts->valid&mVALID))
@@ -2330,7 +2330,7 @@ void ComboTypeLocationReport()
     {
         for(int32_t m=0; m<Map.getMapCount(); ++m) for(int32_t s=0; s<MAPSCRS; ++s)
             {
-                int32_t i=(m*MAPSCRS+s);
+                int32_t i = map_screen_index(m, s);
                 ts=&TheMaps[i];
                 
                 if(!(ts->valid&mVALID))

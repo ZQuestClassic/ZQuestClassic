@@ -7159,11 +7159,9 @@ bool FFScript::warp_player(int32_t warpType, int32_t dmap, int32_t screen, int32
 
 	if ( warpType == wtNOWARP ) { Z_eventlog("Used a Cancel Warped to DMap %d: %s, screen %d", cur_dmap, DMaps[cur_dmap].name,cur_screen); return false; }
 	int32_t dest_map = DMaps[dmap].map;
-	int32_t mapID = dest_map + 1;
 	int32_t dest_dmap_xoff = DMaps[dmap].xoff;
 	int32_t dest_screen = dest_dmap_xoff + screen;
-	//mapscr *m = &TheMaps[mapID * MAPSCRS + scrID]; 
-	mapscr *m = &TheMaps[(zc_max((mapID)-1,0) * MAPSCRS + dest_screen)];
+	mapscr *m = &TheMaps[map_screen_index(dest_map, dest_screen)];
 	if ( warpFlags&warpFlagNOSTEPFORWARD ) FFCore.temp_no_stepforward = 1;
 	int32_t wx = 0, wy = 0;
 	int32_t lx = 0, ly = 0;
@@ -11013,7 +11011,7 @@ static void warp_ex(int args[wexLast])
 		Z_scripterrlog("Invalid DMap ID (%d) passed to WarpEx(). Aborting.\n", args[1]);
 	else if ( ((unsigned)args[2]) >= MAPSCRS )
 		Z_scripterrlog("Invalid Screen Index (%d) passed to WarpEx(). Aborting.\n", args[2]);
-	else if ( map_screen_index(DMaps[args[1]].map, args[2] + DMaps[args[1]].xoff) >= (int32_t)TheMaps.size() )
+	else if ( unchecked_map_screen_index(DMaps[args[1]].map, args[2] + DMaps[args[1]].xoff) >= (int32_t)TheMaps.size() )
 		Z_scripterrlog("Invalid destination passed to WarpEx(). Aborting.\n");
 	else
 	{

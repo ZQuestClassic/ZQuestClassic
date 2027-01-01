@@ -1334,6 +1334,8 @@ std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(const region_t& region, rpos_t 
 
 int32_t mapind(int32_t map, int32_t screen)
 {
+	DCHECK_RANGE_EXCLUSIVE(map, 0, MAXMAPS);
+	DCHECK_RANGE_EXCLUSIVE(screen, 0, MAPSCRSNORMAL);
 	return map * MAPSCRSNORMAL + screen;
 }
 // Where the player came from, when that is known but `home_screen` is a special screen: a warp from
@@ -1363,6 +1365,10 @@ int32_t mapind(mapscr* scr)
 int get_state_mi(int screen)
 {
 	return mapind(cur_map, get_state_screen(screen));
+}
+std::pair<int, int> from_mapind(int mi)
+{
+	return {mi / MAPSCRSNORMAL, mi % MAPSCRSNORMAL};
 }
 
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;
@@ -1965,8 +1971,7 @@ void setmapflag_homescr(uint32_t flag)
 }
 void setmapflag_mi(int32_t mi, uint32_t flag)
 {
-	byte cscr = mi&((1<<7)-1);
-	byte cmap = (mi>>7);
+	auto [cmap, cscr] = from_mapind(mi);
 	mapscr* scr = origin_scr;
 	if (is_in_current_region(cmap, cscr))
 		scr = get_scr(cmap, cscr);
@@ -1989,10 +1994,10 @@ template <typename Fn>
 static void for_each_carryover_screen(int map, int screen, Fn fn)
 {
 	// nextmap counts from 1, and 0 ends the chain.
-	int nmap = TheMaps[map*MAPSCRS + screen].nextmap;
-	int nscr = TheMaps[map*MAPSCRS + screen].nextscr;
+	int nmap = TheMaps[map_screen_index(map, screen)].nextmap;
+	int nscr = TheMaps[map_screen_index(map, screen)].nextscr;
 
-	std::vector<int32_t> done;
+	std::vector<std::pair<int, int>> done;
 	bool looped = (nmap == map+1 && nscr == screen);
 
 	while (nmap != 0 && nmap <= map_count && !looped && nscr < 128)
@@ -2001,10 +2006,10 @@ static void for_each_carryover_screen(int map, int screen, Fn fn)
 
 		int cmap = nmap - 1;
 		int cscr = nscr;
-		nmap = TheMaps[cmap*MAPSCRS + cscr].nextmap;
-		nscr = TheMaps[cmap*MAPSCRS + cscr].nextscr;
+		nmap = TheMaps[map_screen_index(cmap, cscr)].nextmap;
+		nscr = TheMaps[map_screen_index(cmap, cscr)].nextscr;
 
-		int32_t id = ((nmap-1)<<7) + nscr;
+		std::pair<int, int> id = {nmap, nscr};
 		looped = std::find(done.begin(), done.end(), id) != done.end();
 		done.push_back(id);
 	}
@@ -2022,8 +2027,7 @@ static void clear_redo_light_triggers(int mi)
 
 void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag)
 {
-    byte cscr = mi&((1<<7)-1);
-    byte cmap = (mi>>7);
+    auto [cmap, cscr] = from_mapind(mi);
 
     double temp=log2((double)flag);
     const char* state_string = flag>0 ? screenstate_string[(int32_t)temp] : "<Unknown>";
@@ -2069,8 +2073,7 @@ void unsetmapflag(mapscr* scr, uint32_t flag, bool anyflag)
 
 void unsetmapflag_mi(int32_t mi, uint32_t flag, bool anyflag)
 {
-	byte cscr = mi&((1<<7)-1);
-	byte cmap = (mi>>7);
+	auto [cmap, cscr] = from_mapind(mi);
 	mapscr* scr = origin_scr;
 	if (is_in_current_region(cmap, cscr))
 		scr = get_scr(cmap, cscr);
@@ -2080,8 +2083,7 @@ void unsetmapflag_mi(int32_t mi, uint32_t flag, bool anyflag)
 
 void unsetmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag, bool anyflag)
 {
-    byte cscr = mi&((1<<7)-1);
-    byte cmap = (mi>>7);
+    auto [cmap, cscr] = from_mapind(mi);
 
     if(anyflag)
         game->maps[mi] &= ~flag;
@@ -2127,8 +2129,7 @@ void setxmapflag(int32_t screen, uint32_t flag)
 void setxmapflag_mi(int32_t mi, uint32_t flag)
 {
 	if(game->xstates.get(mi) & flag) return;
-	byte cscr = mi&((1<<7)-1);
-	byte cmap = (mi>>7);
+	auto [cmap, cscr] = from_mapind(mi);
 
 	byte temp=(byte)log2((double)flag);
 	log_state_change(cmap, cscr, fmt::format("ExtraState set: {}", temp));
@@ -2160,8 +2161,7 @@ void unsetxmapflag(int32_t screen, uint32_t flag)
 void unsetxmapflag_mi(int32_t mi, uint32_t flag)
 {
 	if(!(game->xstates.get(mi) & flag)) return;
-	byte cscr = mi&((1<<7)-1);
-	byte cmap = (mi>>7);
+	auto [cmap, cscr] = from_mapind(mi);
 	byte temp=(byte)log2((double)flag);
 	log_state_change(cmap, cscr, fmt::format("ExtraState unset: {}", temp));
 	game->xstates[mi] &= ~flag;
@@ -2206,8 +2206,7 @@ void setxdoor_mi(uint mi, uint dir, uint ind, bool state)
 
 	SETFLAG(game->xdoors[mi][dir], 1<<ind, state);
 
-	int cscr = mi % MAPSCRSNORMAL;
-	int cmap = mi / MAPSCRSNORMAL;
+	auto [cmap, cscr] = from_mapind(mi);
 	if (state)
 		log_state_change(cmap, cscr, fmt::format("ExDoor[{}][{}] set", dirstr[dir], ind));
 	else
@@ -2281,8 +2280,7 @@ void save_locked_door_opened(int screen, int dir)
 	// Not `setmapflag`: this isn't the state of that other screen, so it must not carry over from it.
 	if (replay_is_active())
 	{
-		int map = *mi / MAPSCRSNORMAL;
-		int scr = *mi % MAPSCRSNORMAL;
+		auto [map, scr] = from_mapind(*mi);
 		replay_step_comment(fmt::format("map {} scr {} flag {}", map, scr, screenstate_string[dir]));
 	}
 	game->maps[*mi] |= mDOOR_UP << dir;
@@ -3990,7 +3988,7 @@ optional<int> nextscr(int screen, int dir)
 {
 	auto [m, s] = nextscr2(cur_map, screen, dir);
 	if (m == -1) return nullopt;
-    return (m<<7) + s;
+	return mapind(m, s);
 }
 
 std::pair<int32_t, int32_t> nextscr2(int32_t dir)
@@ -4050,11 +4048,10 @@ nowarp:
 
 optional<int> nextscr_mi(int mi, int dir)
 {
-	int map = mi/MAPSCRSNORMAL;
-	int screen = mi%MAPSCRSNORMAL;
+	auto [map, screen] = from_mapind(mi);
 	auto [m, s] = nextscr2(map, screen, dir);
 	if (m == -1) return nullopt;
-    return (m<<7) + s;
+	return mapind(m, s);
 }
 
 void bombdoor(int32_t x,int32_t y)
@@ -6558,8 +6555,8 @@ static void handle_screen_overlay(const std::vector<mapscr*>& screens)
 	{
 		if (previous_scr->layermap[i] > 0 && base_scr->layermap[i] > 0)
 		{
-			int lm = (base_scr->layermap[i]-1)*MAPSCRS+base_scr->layerscreen[i];
-			int fm = (previous_scr->layermap[i]-1)*MAPSCRS+previous_scr->layerscreen[i];
+			int lm = map_screen_index(base_scr->layermap[i]-1, base_scr->layerscreen[i]);
+			int fm = map_screen_index(previous_scr->layermap[i]-1, previous_scr->layerscreen[i]);
 
 			for (int j = 0; j < 176; j++)
 			{
@@ -6809,7 +6806,7 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 		{
 			mapscr* layer_scr = get_scr_layer(screen, j + 1);
 			mapscr* layerscreen= (j<0 ? base_scr : layer_scr->valid ? layer_scr :
-								  &TheMaps[(base_scr->layermap[j]-1)*MAPSCRS]+base_scr->layerscreen[j]);
+								  &TheMaps[map_screen_index(base_scr->layermap[j]-1, base_scr->layerscreen[j])]);
 
 			for(int32_t i=0; i<176; ++i)
 			{
@@ -7119,8 +7116,8 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 		{
 			if(previous_scr.layermap[i]>0 && scr->layermap[i]>0)
 			{
-				int32_t lm = (scr->layermap[i]-1)*MAPSCRS+scr->layerscreen[i];
-				int32_t fm = (previous_scr.layermap[i]-1)*MAPSCRS+previous_scr.layerscreen[i];
+				int32_t lm = map_screen_index(scr->layermap[i]-1, scr->layerscreen[i]);
+				int32_t fm = map_screen_index(previous_scr.layermap[i]-1, previous_scr.layerscreen[i]);
 				
 				for(int32_t c=0; c< 176; ++c)
 				{
@@ -7251,7 +7248,7 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 		if (j<0 || scr->layermap[j] > 0)
 		{
 			mapscr *layerscreen= (j<0 ? scr : special_warp_return_scrs[j+1].valid ? &special_warp_return_scrs[j+1] :
-								  &TheMaps[(scr->layermap[j]-1)*MAPSCRS]+scr->layerscreen[j]);
+								  &TheMaps[map_screen_index(scr->layermap[j]-1, scr->layerscreen[j])]);
 								  
 			for(int32_t i=0; i<176; ++i)
 			{
@@ -7377,7 +7374,7 @@ std::array<mapscr, 7> loadscr2(int32_t screen)
 		if (j < 0 || scr->layermap[j] > 0)
 		{
 			mapscr *layerscreen= (j<0 ? scr
-								  : &(TheMaps[(scr->layermap[j]-1)*MAPSCRS+scr->layerscreen[j]]));
+								  : &(TheMaps[map_screen_index(scr->layermap[j]-1, scr->layerscreen[j])]));
 								  
 			for(int32_t i=0; i<176; ++i)
 			{

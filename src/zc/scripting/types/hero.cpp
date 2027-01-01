@@ -1497,7 +1497,7 @@ static void do_warp(bool v)
 		Z_scripterrlog("Invalid Screen Index (%d) passed to Warp(). Aborting.\n", screen);
 		return;
 	}
-	if ( map_screen_index(DMaps[dmapid].map, screen + DMaps[dmapid].xoff) >= (int32_t)TheMaps.size() )
+	if ( unchecked_map_screen_index(DMaps[dmapid].map, screen + DMaps[dmapid].xoff) >= (int32_t)TheMaps.size() )
 	{
 		Z_scripterrlog("Invalid destination passed to Warp(). Aborting.\n");
 		return;
@@ -1528,7 +1528,7 @@ static void do_pitwarp(bool v)
 		return;
 	}
 	//Extra sanity guard. 
-	if ( map_screen_index(DMaps[dmapid].map, screen + DMaps[dmapid].xoff) >= (int32_t)TheMaps.size() )
+	if ( unchecked_map_screen_index(DMaps[dmapid].map, screen + DMaps[dmapid].xoff) >= (int32_t)TheMaps.size() )
 	{
 		Z_scripterrlog("Invalid destination passed to Warp(). Aborting.\n");
 		return;

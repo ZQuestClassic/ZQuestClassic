@@ -2743,13 +2743,13 @@ static int32_t _lq_int(const char *filename, zquestheader *Header, miscQdata *Mi
         {
             for(int32_t j=0; j<MAPSCRS; j++)
             {
-                int c = TheMaps[(i*MAPSCRS)+j].numFFC();
+                int c = TheMaps[map_screen_index(i, j)].numFFC();
                 for(int32_t m=0; m<c; m++)
                 {
                     // ffc data is a file-controlled word; bound it against combobuf to avoid OOB read
-                    word data = TheMaps[(i*MAPSCRS)+j].ffcs[m].data;
+                    word data = TheMaps[map_screen_index(i, j)].ffcs[m].data;
                     if(data < MAXCOMBOS && combobuf[data].type == cCHANGE)
-                        TheMaps[(i*MAPSCRS)+j].ffcs[m].flags|=ffc_changer;
+                        TheMaps[map_screen_index(i, j)].ffcs[m].flags|=ffc_changer;
                 }
             }
         }

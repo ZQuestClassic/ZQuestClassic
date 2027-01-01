@@ -371,10 +371,20 @@ extern std::array<regions_data, MAXMAPS> Regions;
 extern std::vector<mapscr> TheMaps;
 extern word map_count;
 
+// The index into `TheMaps` (and `game->screen_data`) of a screen. `map` counts from 0, and `screen`
+// must be one the map has: a larger one would be a screen of the next map. Check values that come
+// from a script or a quest file with `is_valid_map_screen` first.
+//
+// Not for the saved state of a screen (`game->maps`, ...), which has fewer screens per map. See
+// `mapind`.
 int map_screen_index(int map, int screen);
 // If `screen` is one that a map has, including the special screens (0x80 to 0x87). `map` counts from
 // 0, and must exist.
 bool is_valid_map_screen(int map, int screen);
+// The index for a screen picked by a script or by the quest data, which may not be one that the map
+// has. A screen past the last one of its map is on the next map. The index may be outside of
+// `TheMaps`.
+int unchecked_map_screen_index(int map, int screen);
 int screen_index_direction(int screen, direction dir);
 const mapscr* get_canonical_scr(int map, int screen);
 int map_scr_xy_to_index(int x, int y);

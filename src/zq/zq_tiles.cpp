@@ -7220,7 +7220,7 @@ bool _handle_combo_move(ComboMoveProcess dest_process, optional<ComboMoveProcess
 		{
 			for(int32_t j=0; j<MAPSCRS; j++)
 			{
-				mapscr& scr = TheMaps[i*MAPSCRS+j];
+				mapscr& scr = TheMaps[map_screen_index(i, j)];
 				
 				if(!(scr.valid&mVALID))
 					continue;

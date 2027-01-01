@@ -11,7 +11,7 @@ void call_layer_dialog(int map, int screen)
 
 LayerDialog::LayerDialog(int map, int screen):
 	map(map), screen(screen), autolayer(0),
-	dest_ref(TheMaps[map*MAPSCRS + screen]),
+	dest_ref(TheMaps[map_screen_index(map, screen)]),
 	local_ref(dest_ref)
 {}
 
@@ -127,7 +127,7 @@ std::shared_ptr<GUI::Widget> LayerDialog::view()
 	}
 	else
 	{
-		auto const& md = TheMaps[map*MAPSCRS+screen];
+		auto const& md = TheMaps[map_screen_index(map, screen)];
 		
 		return Window(
 			title = fmt::format("Layer Data for Map {} Screen 0x{:02X}", map+1, screen),
@@ -216,7 +216,7 @@ bool LayerDialog::handleMessage(const GUI::DialogMessage<message>& msg)
 					map_infos[map].autolayers[lyr-1] = new_map;
 					for (int scr = 0; scr < 128; ++scr)
 					{
-						auto& dest_scr = TheMaps[map*MAPSCRS + scr];
+						auto& dest_scr = TheMaps[map_screen_index(map, scr)];
 						if (flag == autolyr_blankscreens && (dest_scr.valid & mVALID))
 							continue;
 						if (flag == autolyr_blanklayers && dest_scr.layermap[lyr-1])

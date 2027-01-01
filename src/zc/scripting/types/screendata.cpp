@@ -1121,15 +1121,11 @@ static ArrayRegistrar SCREENSTATED_registrar(SCREENSTATED, []{
 		[](screendata*){ return mMAXIND; },
 		[](screendata* scr, int index) -> bool {
 			int mi = mapind(scr);
-			if (mi < 0)
-				return false;
 
 			return (game->maps.get(mi) >> index) & 1;
 		},
 		[](screendata* scr, int index, bool value){
 			int mi = mapind(scr);
-			if (mi < 0)
-				return;
 			
 			if (value)
 				setmapflag_mi(mi, 1 << index);
@@ -1151,8 +1147,6 @@ static ArrayRegistrar SCREENCOMBOPOSSTATE_registrar(SCREENCOMBOPOSSTATE, []{
 				return 0;
 			
 			int mi = mapind(rpos_handle.base_scr);
-			if (mi < 0)
-				return 0;
 
 			return game->pos_states.get(mi).get(index % 176);
 		},
@@ -1163,8 +1157,6 @@ static ArrayRegistrar SCREENCOMBOPOSSTATE_registrar(SCREENCOMBOPOSSTATE, []{
 				return false;
 			
 			int mi = mapind(rpos_handle.base_scr);
-			if (mi < 0)
-				return false;
 			
 			game->pos_states[mi][index % 176] = value;
 			return true;
@@ -1179,15 +1171,11 @@ static ArrayRegistrar SCREENEXSTATED_registrar(SCREENEXSTATED, []{
 		[](screendata*){ return 32; },
 		[](screendata* scr, int index) -> bool {
 			int mi = mapind(scr);
-			if (mi < 0)
-				return false;
 
 			return (game->xstates.get(mi) >> index) & 1;
 		},
 		[](screendata* scr, int index, bool value){
 			int mi = mapind(scr);
-			if (mi < 0)
-				return;
 			
 			if (value)
 				setxmapflag_mi(mi, 1 << index);

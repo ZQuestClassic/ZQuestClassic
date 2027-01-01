@@ -345,6 +345,13 @@ bool is_valid_map_screen(int map, int screen)
 
 int map_screen_index(int map, int screen)
 {
+	DCHECK_RANGE_EXCLUSIVE(map, 0, MAXMAPS);
+	DCHECK_RANGE_EXCLUSIVE(screen, 0, MAPSCRS);
+	return map*MAPSCRS + screen;
+}
+
+int unchecked_map_screen_index(int map, int screen)
+{
 	return map*MAPSCRS + screen;
 }
 

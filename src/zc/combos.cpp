@@ -1030,9 +1030,9 @@ static bool trigger_warp(const combined_handle_t& handle)
 	// of its map, which the warp itself refuses (see warp_player) - until then, read no screen.
 	int wx = 0, wy = 0;
 	int dest_screen = tscr + DMaps[tdm].xoff;
-	int ws = map_screen_index(DMaps[tdm].map, dest_screen);
-	if (unsigned(dest_screen) < MAPSCRS && unsigned(ws) < TheMaps.size())
+	if (is_valid_map_screen(DMaps[tdm].map, dest_screen))
 	{
+		int ws = map_screen_index(DMaps[tdm].map, dest_screen);
 		wx = TheMaps[ws].warpreturnx[wrindex];
 		wy = TheMaps[ws].warpreturny[wrindex];
 	}
@@ -2502,7 +2502,7 @@ static bool handle_trigger_conditionals(combined_handle_t const& comb_handle, si
 			Z_error("Combo trigger expected map '%d', but map count is '%d'\n", trig.trigstatemap, map_count);
 			TRIG_COND_FAIL("the state map doesn't exist");
 		}
-		state_scr = &TheMaps[(trig.trigstatemap-1) * MAPSCRS + trig.trigstatescreen];
+		state_scr = &TheMaps[map_screen_index(trig.trigstatemap-1, trig.trigstatescreen)];
 	}
 	if (!(trig.req_screen_state.empty() && trig.unreq_screen_state.empty()))
 		for (int q = 0; q < mMAXIND; ++q)

@@ -10762,30 +10762,32 @@ static void bmp_do_drawtriangle3dr(BITMAP*, int32_t i, int32_t *sdci, int32_t xo
 }
 
 
-static mapscr *getmapscreen(int32_t map_index, int32_t screen, int32_t layer)   //returns NULL for invalid or non-existent layer
+// The screen that a script asked for, or null if there is none. `map` counts from 0.
+static mapscr* get_script_mapscr(int map, int screen)
 {
-	mapscr *base_scr;
-	int32_t index = map_index*MAPSCRS+screen;
-	
-	if((uint32_t)layer > 6 || (uint32_t)index >= TheMaps.size())
-		return NULL;
-		
-	if(layer != 0)
-	{
-		layer = layer - 1;
-		
-		base_scr=&(TheMaps[index]);
-		
-		if(base_scr->layermap[layer]==0)
-			return NULL;
-			
-		index=(base_scr->layermap[layer]-1)*MAPSCRS+base_scr->layerscreen[layer];
-		
-		if((uint32_t)index >= TheMaps.size())   // Might as well make sure
-			return NULL;
-	}
-	
-	return &(TheMaps[index]);
+	uint32_t index = (uint32_t)unchecked_map_screen_index(map, screen);
+	return index < TheMaps.size() ? &TheMaps[index] : nullptr;
+}
+
+// A layer of a screen (1 to 6), or null if the screen doesn't have it.
+static mapscr* get_script_mapscr_layer(const mapscr& scr, int layer)
+{
+	if (scr.layermap[layer - 1] == 0)
+		return nullptr;
+
+	return get_script_mapscr(scr.layermap[layer - 1] - 1, scr.layerscreen[layer - 1]);
+}
+
+static mapscr* getmapscreen(int map, int screen, int layer)   //returns NULL for invalid or non-existent layer
+{
+	if (layer < 0 || layer > 6)
+		return nullptr;
+
+	mapscr* scr = get_script_mapscr(map, screen);
+	if (!scr || layer == 0)
+		return scr;
+
+	return get_script_mapscr_layer(*scr, layer);
 }
 
 static bool transparent_combo(int32_t id)
@@ -10869,15 +10871,14 @@ static void do_bmpdrawscreen_solidmaskr(BITMAP*, int32_t *sdci, int32_t xoffset,
 	int32_t x1 = x + xoffset;
 	int32_t y1 = y + yoffset;
 	int32_t rotation = sdci[6]/10000;
-	uint32_t index = (uint32_t)map_screen_index(map, screen);
-
-	if(index >= TheMaps.size())
+	const mapscr* base = get_script_mapscr(map, screen);
+	if (!base)
 	{
 		al_trace("DrawScreen: invalid map or screen index. \n");
 		return;
 	}
-	
-	const mapscr & m = TheMaps[index];
+
+	const mapscr& m = *base;
 	
 	
 	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
@@ -10892,15 +10893,12 @@ static void do_bmpdrawscreen_solidmaskr(BITMAP*, int32_t *sdci, int32_t xoffset,
 	{
 		for(int32_t i(0); i < 6; ++i)
 		{
-			if(m.layermap[i] == 0) continue;
-			
-			uint32_t layer_screen_index = (m.layermap[i]-1) * MAPSCRS + m.layerscreen[i];
-			
-			if(layer_screen_index >= TheMaps.size())
+			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
+			if (!layer_scr)
 				continue;
 			
 			//draw valid layers
-			draw_map_solidity(b, TheMaps[ layer_screen_index ], x1, y1);
+			draw_map_solidity(b, *layer_scr, x1, y1);
 		}
 	}
 	
@@ -10970,15 +10968,14 @@ static void do_bmpdrawscreen_solidr(BITMAP*, int32_t *sdci, int32_t xoffset, int
 	int32_t y1 = y + yoffset;
 	int32_t rotation = sdci[6]/10000;
 	
-	uint32_t index = (uint32_t)map_screen_index(map, screen);
-	
-	if(index >= TheMaps.size())
+	const mapscr* base = get_script_mapscr(map, screen);
+	if (!base)
 	{
 		al_trace("DrawScreen: invalid map or screen index. \n");
 		return;
 	}
-	
-	const mapscr & m = TheMaps[index];
+
+	const mapscr& m = *base;
 	
 	
 	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
@@ -10992,15 +10989,12 @@ static void do_bmpdrawscreen_solidr(BITMAP*, int32_t *sdci, int32_t xoffset, int
 	
 	for(int32_t i(0); i < 6; ++i) //This one doesn't need the QR; it works just fine.
 	{
-		if(m.layermap[i] == 0) continue;
-		
-		uint32_t layer_screen_index = (m.layermap[i]-1) * MAPSCRS + m.layerscreen[i];
-		
-		if(layer_screen_index >= TheMaps.size())
+		const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
+		if (!layer_scr)
 			continue;
 		
 		//draw valid layers
-		draw_map_solid(b, TheMaps[ layer_screen_index ], x1, y1);
+		draw_map_solid(b, *layer_scr, x1, y1);
 	}
 	
 	if(rotation != 0) // rotate
@@ -11049,15 +11043,14 @@ static void do_bmpdrawscreen_cflagr(BITMAP*, int32_t *sdci, int32_t xoffset, int
 	int32_t y1 = y + yoffset;
 	int32_t rotation = sdci[6]/10000;
 	
-	uint32_t index = (uint32_t)map_screen_index(map, screen);
-	
-	if(index >= TheMaps.size())
+	const mapscr* base = get_script_mapscr(map, screen);
+	if (!base)
 	{
 		al_trace("DrawScreen: invalid map or screen index. \n");
 		return;
 	}
-	
-	const mapscr & m = TheMaps[index];
+
+	const mapscr& m = *base;
 	
 	
 	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
@@ -11072,15 +11065,12 @@ static void do_bmpdrawscreen_cflagr(BITMAP*, int32_t *sdci, int32_t xoffset, int
 	{
 		for(int32_t i(0); i < 6; ++i)
 		{
-			if(m.layermap[i] == 0) continue;
-			
-			uint32_t layer_screen_index = (m.layermap[i]-1) * MAPSCRS + m.layerscreen[i];
-			
-			if(layer_screen_index >= TheMaps.size())
+			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
+			if (!layer_scr)
 				continue;
 			
 			//draw valid layers
-			draw_map_cflag(b, TheMaps[ layer_screen_index ], x1, y1);
+			draw_map_cflag(b, *layer_scr, x1, y1);
 		}
 	}
 	
@@ -11131,15 +11121,14 @@ static void do_bmpdrawscreen_ctyper(BITMAP*, int32_t *sdci, int32_t xoffset, int
 	int32_t y1 = y + yoffset;
 	int32_t rotation = sdci[6]/10000;
 	
-	uint32_t index = (uint32_t)map_screen_index(map, screen);
-	
-	if(index >= TheMaps.size())
+	const mapscr* base = get_script_mapscr(map, screen);
+	if (!base)
 	{
 		al_trace("DrawScreen: invalid map or screen index. \n");
 		return;
 	}
-	
-	const mapscr & m = TheMaps[index];
+
+	const mapscr& m = *base;
 	
 	
 	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
@@ -11155,15 +11144,12 @@ static void do_bmpdrawscreen_ctyper(BITMAP*, int32_t *sdci, int32_t xoffset, int
 	{
 		for(int32_t i(0); i < 6; ++i)
 		{
-			if(m.layermap[i] == 0) continue;
-			
-			uint32_t layer_screen_index = (m.layermap[i]-1) * MAPSCRS + m.layerscreen[i];
-			
-			if(layer_screen_index >= TheMaps.size())
+			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
+			if (!layer_scr)
 				continue;
 			
 			//draw valid layers
-			draw_map_combotype(b, TheMaps[ layer_screen_index ], x1, y1);
+			draw_map_combotype(b, *layer_scr, x1, y1);
 		}
 	}
 	
@@ -11214,15 +11200,14 @@ static void do_bmpdrawscreen_ciflagr(BITMAP*, int32_t *sdci, int32_t xoffset, in
 	int32_t y1 = y + yoffset;
 	int32_t rotation = sdci[6]/10000;
 	
-	uint32_t index = (uint32_t)map_screen_index(map, screen);
-	
-	if(index >= TheMaps.size())
+	const mapscr* base = get_script_mapscr(map, screen);
+	if (!base)
 	{
 		al_trace("DrawScreen: invalid map or screen index. \n");
 		return;
 	}
-	
-	const mapscr & m = TheMaps[index];
+
+	const mapscr& m = *base;
 	
 	
 	BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
@@ -11238,15 +11223,12 @@ static void do_bmpdrawscreen_ciflagr(BITMAP*, int32_t *sdci, int32_t xoffset, in
 	{
 		for(int32_t i(0); i < 6; ++i)
 		{
-			if(m.layermap[i] == 0) continue;
-			
-			uint32_t layer_screen_index = (m.layermap[i]-1) * MAPSCRS + m.layerscreen[i];
-			
-			if(layer_screen_index >= TheMaps.size())
+			const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
+			if (!layer_scr)
 				continue;
 			
 			//draw valid layers
-			draw_map_comboiflag(b, TheMaps[ layer_screen_index ], x1, y1);
+			draw_map_comboiflag(b, *layer_scr, x1, y1);
 		}
 	}
 	
@@ -11278,17 +11260,10 @@ static void do_drawlayerr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t y
 	int32_t rotation = sdci[7]/10000;
 	int32_t opacity = sdci[8]/10000;
 	
-	uint32_t index = (uint32_t)map_screen_index(map, screen);
 	const mapscr* m = getmapscreen(map, screen, sourceLayer);
 	
 	if(!m) //no need to log it.
 		return;
-
-	if(index >= TheMaps.size())
-	{
-		al_trace("DrawLayer: invalid map index \"%i\". Map count is %lu.\n", index, TheMaps.size());
-		return;
-	}
 	
 	const mapscr & l = *m;
 	
@@ -11375,15 +11350,14 @@ static void do_drawscreenr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t 
     int32_t y1 = y + yoffset;
     int32_t rotation = sdci[6]/10000;
     
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
-    
-    if(index >= TheMaps.size())
+    const mapscr* base = get_script_mapscr(map, screen);
+    if (!base)
     {
         al_trace("DrawScreen: invalid map or screen index. \n");
         return;
     }
-    
-    const mapscr & m = TheMaps[index];
+
+    const mapscr& m = *base;
     
     
     BITMAP* b = bmp;
@@ -11396,17 +11370,14 @@ static void do_drawscreenr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, int32_t 
     
     for(int32_t i(0); i < 6; ++i)
     {
-        if(m.layermap[i] == 0) continue;
-        
-        uint32_t layer_screen_index = (m.layermap[i]-1) * MAPSCRS + m.layerscreen[i];
-        
-        if(layer_screen_index >= TheMaps.size())
-            continue;
+        const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
+        if (!layer_scr)
+			continue;
             
         bool trans = m.layeropacity[i] == 128;
         
         //draw valid layers
-        draw_mapscr(b, TheMaps[ layer_screen_index ], x1, y1, trans);
+        draw_mapscr(b, *layer_scr, x1, y1, trans);
     }
     
     if(rotation != 0) // rotate
@@ -11441,17 +11412,10 @@ static void do_bmpdrawlayerr(BITMAP*, int32_t *sdci, [[maybe_unused]] int32_t xo
     int32_t rotation = sdci[7]/10000;
 
     int32_t opacity = sdci[8]/10000;
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
     const mapscr* m = getmapscreen(map, screen, sourceLayer);
     
     if(!m) //no need to log it.
         return;
-
-	if(index >= TheMaps.size())
-	{
-		Z_scripterrlog("DrawLayer: invalid map index \"%i\". Map count is %zu.\n", index, TheMaps.size());
-		return;
-	}
     
     const mapscr & l = *m;
     
@@ -11551,15 +11515,14 @@ static void do_bmpdrawscreenr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t y
     int32_t y1 = y + yoffset;
     int32_t rotation = sdci[6]/10000;
     
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
-    
-    if(index >= TheMaps.size())
+    const mapscr* base = get_script_mapscr(map, screen);
+    if (!base)
     {
         al_trace("DrawScreen: invalid map or screen index. \n");
         return;
     }
-    
-    const mapscr & m = TheMaps[index];
+
+    const mapscr& m = *base;
     
     
     BITMAP* b = resolveScriptingBitmap(sdci[DRAWCMD_BMP_TARGET]);
@@ -11573,17 +11536,14 @@ static void do_bmpdrawscreenr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t y
     
     for(int32_t i(0); i < 6; ++i)
     {
-        if(m.layermap[i] == 0) continue;
-        
-        uint32_t layer_screen_index = (m.layermap[i]-1) * MAPSCRS + m.layerscreen[i];
-        
-        if(layer_screen_index >= TheMaps.size())
-            continue;
+        const mapscr* layer_scr = get_script_mapscr_layer(m, i + 1);
+        if (!layer_scr)
+			continue;
             
         bool trans = m.layeropacity[i] == 128;
         
         //draw valid layers
-        draw_mapscr(b, TheMaps[ layer_screen_index ], x1, y1, trans);
+        draw_mapscr(b, *layer_scr, x1, y1, trans);
     }
     
     if(rotation != 0) // rotate
@@ -11615,17 +11575,10 @@ static void do_bmpdrawlayersolidmaskr(BITMAP *bmp, int32_t *sdci, int32_t xoffse
     int32_t rotation = sdci[7]/10000;
     byte noclip = (sdci[8]!=0);
 
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
     const mapscr* m = getmapscreen(map, screen, sourceLayer);
 
     if(!m) //no need to log it.
         return;
-
-	if(index >= TheMaps.size())
-	{
-		al_trace("DrawLayer: invalid map index \"%i\". Map count is %lu.\n", index, TheMaps.size());
-		return;
-	}
 
     const mapscr & l = *m;
 
@@ -11708,17 +11661,10 @@ static void do_bmpdrawlayersolidityr(BITMAP *bmp, int32_t *sdci, int32_t xoffset
     int32_t rotation = sdci[7]/10000;
 	byte noclip = (sdci[8]!=0);
 
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
     const mapscr* m = getmapscreen(map, screen, sourceLayer);
 
     if(!m) //no need to log it.
         return;
-
-	if(index >= TheMaps.size())
-	{
-		al_trace("DrawLayer: invalid map index \"%i\". Map count is %lu.\n", index, TheMaps.size());
-		return;
-	}
 
     const mapscr & l = *m;
 
@@ -11782,17 +11728,10 @@ static void do_bmpdrawlayercflagr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, i
 
 	byte noclip = (sdci[8]!=0);
 
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
     const mapscr* m = getmapscreen(map, screen, sourceLayer);
 
     if(!m) //no need to log it.
         return;
-
-	if(index >= TheMaps.size())
-	{
-		al_trace("DrawLayer: invalid map index \"%i\". Map count is %lu.\n", index, TheMaps.size());
-		return;
-	}
     
     const mapscr & l = *m;
     
@@ -11854,17 +11793,10 @@ static void do_bmpdrawlayerctyper(BITMAP *bmp, int32_t *sdci, int32_t xoffset, i
     int32_t rotation = sdci[7]/10000;
 
     byte noclip = (sdci[8]!=0);
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
     const mapscr* m = getmapscreen(map, screen, sourceLayer);
     
     if(!m) //no need to log it.
         return;
-
-	if(index >= TheMaps.size())
-	{
-		al_trace("DrawLayer: invalid map index \"%i\". Map count is %lu.\n", index, TheMaps.size());
-		return;
-	}
     
     const mapscr & l = *m;
     
@@ -11926,17 +11858,10 @@ static void do_bmpdrawlayerciflagr(BITMAP *bmp, int32_t *sdci, int32_t xoffset, 
     int32_t rotation = sdci[7]/10000;
     byte noclip = (sdci[8]!=0);
 
-    uint32_t index = (uint32_t)map_screen_index(map, screen);
     const mapscr* m = getmapscreen(map, screen, sourceLayer);
 
     if(!m) //no need to log it.
         return;
-
-	if(index >= TheMaps.size())
-	{
-		al_trace("DrawLayer: invalid map index \"%i\". Map count is %lu.\n", index, TheMaps.size());
-		return;
-	}
     
     const mapscr & l = *m;
     

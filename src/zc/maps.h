@@ -163,6 +163,8 @@ int32_t mapind(int32_t map, int32_t screen);
 int32_t mapind(mapscr* scr);
 // Same, for a screen of the current map.
 int get_state_mi(int screen);
+// The {map, screen} of an index from `mapind`.
+std::pair<int, int> from_mapind(int mi);
 // Forgets the screen that the player entered a special screen from.
 void reset_last_normal_home_screen();
 bool ffcIsAt(const ffc_handle_t& ffc_handle, int32_t x, int32_t y);

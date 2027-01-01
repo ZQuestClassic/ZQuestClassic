@@ -3546,7 +3546,7 @@ void SW_MMap::draw(BITMAP* dest, int32_t xofs, int32_t yofs, [[maybe_unused]] Su
 {
 	auto dmid = get_sub_dmap();
 	auto const& thedmap = DMaps[dmid];
-	bool showplr = (flags&SUBSCR_MMAP_SHOWPLR) && !(TheMaps[(thedmap.map*MAPSCRS)+get_homescr()].flags7&fNOHEROMARK);
+	bool showplr = (flags&SUBSCR_MMAP_SHOWPLR) && !(TheMaps[map_screen_index(thedmap.map, get_homescr())].flags7&fNOHEROMARK);
 	bool showcmp = (flags&SUBSCR_MMAP_SHOWCMP) && !(thedmap.flags&dmfNOCOMPASS);
 	bool has_map = has_item(itype_map, -1);
 	

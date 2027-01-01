@@ -69,8 +69,8 @@ int32_t doortranslations_r[9][6]=
 
 int32_t tdcmbdat(int32_t map, int32_t scr, int32_t pos)
 {
-	byte old_cpage = old_combo_pages[map*MAPSCRS+scr];
-    return (TheMaps[map*MAPSCRS+TEMPLATE].data[pos]&0xFF) + (old_cpage<<8);
+	byte old_cpage = old_combo_pages[map_screen_index(map, scr)];
+    return (TheMaps[map_screen_index(map, TEMPLATE)].data[pos]&0xFF) + (old_cpage<<8);
 }
 
 int32_t tdcmbcset(int32_t map, int32_t scr, int32_t pos)
@@ -87,24 +87,24 @@ int32_t tdcmbcset(int32_t map, int32_t scr, int32_t pos)
 
 int32_t tcmbdat2(int32_t map, int32_t scr, int32_t pos)
 {
-	byte old_cpage = old_combo_pages[map*MAPSCRS+scr];
-    return (TheMaps[map*MAPSCRS+TEMPLATE2].data[pos]&0xFF) + (old_cpage<<8);
+	byte old_cpage = old_combo_pages[map_screen_index(map, scr)];
+    return (TheMaps[map_screen_index(map, TEMPLATE2)].data[pos]&0xFF) + (old_cpage<<8);
 }
 
 int32_t tcmbcset2(int32_t map, int32_t pos)
 {
 
-    return TheMaps[map*MAPSCRS+TEMPLATE2].cset[pos];
+    return TheMaps[map_screen_index(map, TEMPLATE2)].cset[pos];
 }
 
 int32_t tcmbflag2(int32_t map, int32_t pos)
 {
-    return TheMaps[map*MAPSCRS+TEMPLATE2].sflag[pos];
+    return TheMaps[map_screen_index(map, TEMPLATE2)].sflag[pos];
 }
 
 int32_t MakeDoors(int32_t map, int32_t scr)
 {
-    if(!(TheMaps[map*MAPSCRS+scr].valid&mVALID))
+    if(!(TheMaps[map_screen_index(map, scr)].valid&mVALID))
     {
         return 0;
     }
@@ -2321,7 +2321,7 @@ int32_t readmaps(PACKFILE *f, zquestheader *Header)
 		}
 		for(int32_t j=0; j<screens_to_read; j++)
 		{
-			screen=i*MAPSCRS+j;
+			screen = map_screen_index(i, j);
 			mapscr* scr = should_skip ? &temp_mapscr : &TheMaps[screen];
 			scr->map = i;
 			scr->screen = j;
@@ -2336,17 +2336,17 @@ int32_t readmaps(PACKFILE *f, zquestheader *Header)
 		
 		if((Header->zelda_version < 0x192)||((Header->zelda_version == 0x192)&&(Header->build<137)))
 		{
-			int32_t index = (i*MAPSCRS+132);
+			int32_t index = map_screen_index(i, 132);
 			
 			TheMaps[index]=TheMaps[index-1];
 			
-			MEMCPY_ARR(TheMaps[i*MAPSCRS+132].data, TheMaps[i*MAPSCRS+131].data);
-			MEMCPY_ARR(TheMaps[i*MAPSCRS+132].sflag, TheMaps[i*MAPSCRS+131].sflag);
-			MEMCPY_ARR(TheMaps[i*MAPSCRS+132].cset, TheMaps[i*MAPSCRS+131].cset);
+			MEMCPY_ARR(TheMaps[map_screen_index(i, 132)].data, TheMaps[map_screen_index(i, 131)].data);
+			MEMCPY_ARR(TheMaps[map_screen_index(i, 132)].sflag, TheMaps[map_screen_index(i, 131)].sflag);
+			MEMCPY_ARR(TheMaps[map_screen_index(i, 132)].cset, TheMaps[map_screen_index(i, 131)].cset);
 			
 			for(int32_t j=133; j<MAPSCRS; j++)
 			{
-				screen=i*MAPSCRS+j;
+				screen = map_screen_index(i, j);
 				
 				TheMaps[screen].zero_memory();
 				TheMaps[screen].valid = mVERSION;
@@ -2359,7 +2359,7 @@ int32_t readmaps(PACKFILE *f, zquestheader *Header)
 		{
 			for(int32_t j=0; j<MAPSCRS; j++)
 			{
-				screen=i*MAPSCRS+j;
+				screen = map_screen_index(i, j);
 				TheMaps[screen].door_combo_set=MakeDoors(i, j);
 				
 				for(int32_t k=0; k<128; k++)
@@ -2385,8 +2385,19 @@ int32_t readmaps(PACKFILE *f, zquestheader *Header)
 		{
 			for (int k = 0; k < 6; ++k)
 			{
-				if (scr.layermap[k] && (scr.layermap[k] - 1) * MAPSCRS + scr.layerscreen[k] >= (int)TheMaps.size())
+				if (!scr.layermap[k])
+					continue;
+
+				if (unchecked_map_screen_index(scr.layermap[k] - 1, scr.layerscreen[k]) >= (int)TheMaps.size())
+				{
 					scr.layermap[k] = 0;
+				}
+				else if (scr.layerscreen[k] >= MAPSCRS)
+				{
+					// Only a damaged quest has this. It has always used a screen of the next map.
+					scr.layermap[k] += 1;
+					scr.layerscreen[k] -= MAPSCRS;
+				}
 			}
 		}
 	}

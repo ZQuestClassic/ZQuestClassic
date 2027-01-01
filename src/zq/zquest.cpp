@@ -9206,7 +9206,7 @@ void follow_twarp(int warpindex)
 	
 	if(ts!=Map.getCurrScr() || tm!=Map.getCurrMap())
 	{
-		FlashWarpSquare = (TheMaps[tm*MAPSCRS+ts].warpreturnc>>(warpindex*2))&3;
+		FlashWarpSquare = (TheMaps[map_screen_index(tm, ts)].warpreturnc>>(warpindex*2))&3;
 		FlashWarpClk = 32;
 	}
 }
@@ -13989,7 +13989,7 @@ int32_t onTileWarp()
         
         if((ts!=Map.getCurrScr() || tm!=Map.getCurrMap()) && thistype != wtCAVE && thistype != wtSCROLL)
         {
-            FlashWarpSquare = (TheMaps[tm*MAPSCRS+ts].warpreturnc>>(index*2))&3;
+            FlashWarpSquare = (TheMaps[map_screen_index(tm, ts)].warpreturnc>>(index*2))&3;
             FlashWarpClk = 32;
         }
         
@@ -14159,7 +14159,7 @@ int32_t onSideWarp()
         
         if((ts!=Map.getCurrScr() || tm!=Map.getCurrMap()) && thistype != wtSCROLL)
         {
-            FlashWarpSquare = (TheMaps[tm*MAPSCRS+ts].warpreturnc>>(8+index*2))&3;
+            FlashWarpSquare = (TheMaps[map_screen_index(tm, ts)].warpreturnc>>(8+index*2))&3;
             FlashWarpClk = 0x20;
         }
         
