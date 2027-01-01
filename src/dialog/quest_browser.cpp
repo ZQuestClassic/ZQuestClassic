@@ -31,7 +31,8 @@ static std::optional<int> filter_score(Entry const& e, std::string const& filter
 	std::optional<int> best;
 	for (std::string const* field : {&e.title, &e.author, &filename})
 	{
-		auto score = util::fuzzy_match_score(filter, *field);
+		// Letters in the filter are Latin-1, but the filename is UTF-8.
+		auto score = util::fuzzy_match_score(filter, utf8_to_latin1(*field));
 		if (score && (!best || *score > *best))
 			best = score;
 	}

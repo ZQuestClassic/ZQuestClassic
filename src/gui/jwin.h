@@ -46,6 +46,9 @@ extern "C"
 /* read only flag for jwin_edit_proc */
 #define D_READONLY      D_USER
 
+// For jwin_edit_proc: the text is a file path, so pasted text stays UTF-8.
+#define D_PATH_PASTE    (D_USER<<7)
+
 /* Disable click to select combo for d_combo_proc */
 #define D_NOCLICK       D_USER
 

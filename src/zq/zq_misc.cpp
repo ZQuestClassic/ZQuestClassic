@@ -1210,7 +1210,7 @@ int32_t onDumpScr();
 
 int32_t onExport_Package()
 {
-    std::string package_name = header.title;
+    std::string package_name = utf8_from_latin1(header.title);
     util::sanitize_spaces_ok(package_name);
 	if (package_name.empty())
 		package_name = "Quest";
