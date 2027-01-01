@@ -14,6 +14,9 @@ int32_t COMBOPOS_B(int32_t x, int32_t y);
 int32_t COMBOX(int32_t pos);
 int32_t COMBOY(int32_t pos);
 int32_t mapind(int32_t map, int32_t scr);
+// The index into `game->screen_d` of the D[] of the current screen, which is saved per dmap. Special
+// screens, and screens before the dmap's first one, have no D[].
+std::optional<int32_t> get_screen_d_index();
 bool ffcIsAt(int32_t index, int32_t x, int32_t y);
 
 extern bool triggered_screen_secrets;

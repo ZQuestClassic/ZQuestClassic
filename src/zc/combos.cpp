@@ -944,8 +944,8 @@ bool play_combo_string(int str)
 			str = tmpscr->catchall;
 			break;
 		case -10: case -11: case -12: case -13: case -14: case -15: case -16: case -17: //Special case: Screen->D[]
-			int32_t di = ((get_currdmap())<<7) + get_currscr()-(DMaps[get_currdmap()].type==dmOVERW ? 0 : DMaps[get_currdmap()].xoff);
-			str = game->screen_d[di][abs(str)-10] / 10000L;
+			auto di = get_screen_d_index();
+			str = di ? game->screen_d[*di][abs(str)-10] / 10000L : 0;
 			break;
 	}
 	if(!str || unsigned(str) >= MAXMSGS)
@@ -1118,8 +1118,8 @@ bool trigger_chest(int32_t lyr, int32_t pos)
 			case -10: case -11: case -12: case -13:
 			case -14: case -15: case -16: case -17:
 			{
-				int32_t di = ((get_currdmap())<<7) + get_currscr()-(DMaps[get_currdmap()].type==dmOVERW ? 0 : DMaps[get_currdmap()].xoff);
-				itid = game->screen_d[di][abs(itid)-10] / 10000L;
+				auto di = get_screen_d_index();
+				itid = di ? game->screen_d[*di][abs(itid)-10] / 10000L : 0;
 				break;
 			}
 			case -1:
@@ -1224,8 +1224,8 @@ bool trigger_chest_ffc(int32_t pos)
 			case -10: case -11: case -12: case -13:
 			case -14: case -15: case -16: case -17:
 			{
-				int32_t di = ((get_currdmap())<<7) + get_currscr()-(DMaps[get_currdmap()].type==dmOVERW ? 0 : DMaps[get_currdmap()].xoff);
-				itid = game->screen_d[di][abs(itid)-10] / 10000L;
+				auto di = get_screen_d_index();
+				itid = di ? game->screen_d[*di][abs(itid)-10] / 10000L : 0;
 				break;
 			}
 			case -1:

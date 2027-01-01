@@ -96,6 +96,17 @@ int32_t mapind(int32_t map, int32_t scr)
 	return (map<<7)+scr;
 }
 
+std::optional<int32_t> get_screen_d_index()
+{
+	int32_t dmap = get_currdmap();
+	int32_t screen = get_currscr();
+	int32_t dmap_screen = screen - (DMaps[dmap].type==dmOVERW ? 0 : DMaps[dmap].xoff);
+	if (screen >= MAPSCRSNORMAL || dmap_screen < 0 || dmap_screen >= MAPSCRSNORMAL)
+		return std::nullopt;
+
+	return dmap * MAPSCRSNORMAL + dmap_screen;
+}
+
 FONT *get_zc_font(int index);
 
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;

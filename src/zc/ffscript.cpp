@@ -9605,8 +9605,8 @@ int32_t get_register_slow(const int32_t arg)
 
 		case SDD:
 		{
-			int32_t di = ((get_currdmap())<<7) + get_currscr()-(DMaps[get_currdmap()].type==dmOVERW ? 0 : DMaps[get_currdmap()].xoff);
-			ret=FFScript::get_screen_d(di, ri->d[rINDEX]/10000);
+			auto di = get_screen_d_index();
+			ret = di ? FFScript::get_screen_d(*di, ri->d[rINDEX]/10000) : 0;
 		}
 		break;
 		
@@ -22995,8 +22995,10 @@ void set_register_slow(int32_t arg, int32_t value)
 		case SDD:
 		{
 			{
-				int32_t di2 = ((get_currdmap())<<7) + get_currscr()-(DMaps[get_currdmap()].type==dmOVERW ? 0 : DMaps[get_currdmap()].xoff);
-				FFScript::set_screen_d(di2, ri->d[rINDEX]/10000, value);
+				if (auto di = get_screen_d_index())
+					FFScript::set_screen_d(*di, ri->d[rINDEX]/10000, value);
+				else
+					Z_scripterrlog("Invalid use of Screen->D[]: screen %d of dmap %d has no D[]\n", get_currscr(), get_currdmap());
 				break;
 			}
 		}

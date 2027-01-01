@@ -21078,10 +21078,10 @@ bool parsemsgcode()
 		{
 			int32_t arg = (int32_t)grab_next_argument();
 			int32_t d = zc_min(7,arg);
-			int32_t s = ((get_currdmap())<<7) + get_currscr()-(DMaps[get_currdmap()].type==dmOVERW ? 0 : DMaps[get_currdmap()].xoff);
+			auto s = get_screen_d_index();
 			arg = (int32_t)grab_next_argument();
 			
-			if(game->screen_d[s][d] >= arg)
+			if((s ? game->screen_d[*s][d] : 0) >= arg)
 				goto switched;
 				
 			(void)grab_next_argument();
