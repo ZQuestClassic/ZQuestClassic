@@ -23,150 +23,58 @@ decoration::decoration(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr) : s
 
 decoration::~decoration() {}
 
-int32_t dBushLeaves::ft[4][8][3];
-int32_t dFlowerClippings::ft[4][8][3];
 int32_t dGrassClippings::ft[3][4][4];
 int32_t dHammerSmack::ft[2][4][3];
 
-dBushLeaves::dBushLeaves(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr) : decoration(X,Y,Id,Clk)
+// The offset and flip of each piece, for each frame: [piece][frame][x/y/flip].
+static constexpr int cut_plant_frames[4][8][3] =
 {
-	ox=X;
-	oy=Y;
-	id=Id;
-	clk=Clk;
-	the_deco_sprite = vbound(wpnSpr,0,MAXSPRITES-1);
-	static bool initialized=false;
-	if(!initialized)
-	{
-		initialized=true;
-		
-		ft[0][0][0]=6;
-		ft[0][0][1]=6;
-		ft[0][0][2]=0;
-		ft[0][1][0]=6;
-		ft[0][1][1]=9;
-		ft[0][1][2]=0;
-		ft[0][2][0]=7;
-		ft[0][2][1]=11;
-		ft[0][2][2]=1;
-		ft[0][3][0]=7;
-		ft[0][3][1]=13;
-		ft[0][3][2]=0;
-		ft[0][4][0]=9;
-		ft[0][4][1]=15;
-		ft[0][4][2]=0;
-		ft[0][5][0]=10;
-		ft[0][5][1]=16;
-		ft[0][5][2]=0;
-		ft[0][6][0]=11;
-		ft[0][6][1]=18;
-		ft[0][6][2]=0;
-		ft[0][7][0]=4;
-		ft[0][7][1]=19;
-		ft[0][7][2]=1;
-		
-		ft[1][0][0]=-4;
-		ft[1][0][1]=3;
-		ft[1][0][2]=0;
-		ft[1][1][0]=-1;
-		ft[1][1][1]=4;
-		ft[1][1][2]=0;
-		ft[1][2][0]=0;
-		ft[1][2][1]=5;
-		ft[1][2][2]=0;
-		ft[1][3][0]=1;
-		ft[1][3][1]=5;
-		ft[1][3][2]=1;
-		ft[1][4][0]=-2;
-		ft[1][4][1]=5;
-		ft[1][4][2]=1;
-		ft[1][5][0]=-6;
-		ft[1][5][1]=5;
-		ft[1][5][2]=0;
-		ft[1][6][0]=-7;
-		ft[1][6][1]=4;
-		ft[1][6][2]=0;
-		ft[1][7][0]=-9;
-		ft[1][7][1]=2;
-		ft[1][7][2]=1;
-		
-		ft[2][0][0]=10;
-		ft[2][0][1]=2;
-		ft[2][0][2]=1;
-		ft[2][1][0]=7;
-		ft[2][1][1]=3;
-		ft[2][1][2]=1;
-		ft[2][2][0]=4;
-		ft[2][2][1]=5;
-		ft[2][2][2]=1;
-		ft[2][3][0]=5;
-		ft[2][3][1]=5;
-		ft[2][3][2]=0;
-		ft[2][4][0]=8;
-		ft[2][4][1]=9;
-		ft[2][4][2]=0;
-		ft[2][5][0]=9;
-		ft[2][5][1]=9;
-		ft[2][5][2]=0;
-		ft[2][6][0]=12;
-		ft[2][6][1]=9;
-		ft[2][6][2]=1;
-		ft[2][7][0]=6;
-		ft[2][7][1]=16;
-		ft[2][7][2]=0;
-		
-		ft[3][0][0]=4;
-		ft[3][0][1]=-4;
-		ft[3][0][2]=0;
-		ft[3][1][0]=4;
-		ft[3][1][1]=-6;
-		ft[3][1][2]=0;
-		ft[3][2][0]=2;
-		ft[3][2][1]=-7;
-		ft[3][2][2]=0;
-		ft[3][3][0]=1;
-		ft[3][3][1]=-8;
-		ft[3][3][2]=3;
-		ft[3][4][0]=0;
-		ft[3][4][1]=-9;
-		ft[3][4][2]=0;
-		ft[3][5][0]=-1;
-		ft[3][5][1]=-11;
-		ft[3][5][2]=0;
-		ft[3][6][0]=-2;
-		ft[3][6][1]=-14;
-		ft[3][6][2]=0;
-		ft[3][7][0]=-3;
-		ft[3][7][1]=-16;
-		ft[3][7][2]=0;
-	}
+	{{6, 6, 0}, {6, 9, 0}, {7, 11, 1}, {7, 13, 0}, {9, 15, 0}, {10, 16, 0}, {11, 18, 0}, {4, 19, 1}},
+	{{-4, 3, 0}, {-1, 4, 0}, {0, 5, 0}, {1, 5, 1}, {-2, 5, 1}, {-6, 5, 0}, {-7, 4, 0}, {-9, 2, 1}},
+	{{10, 2, 1}, {7, 3, 1}, {4, 5, 1}, {5, 5, 0}, {8, 9, 0}, {9, 9, 0}, {12, 9, 1}, {6, 16, 0}},
+	{{4, -4, 0}, {4, -6, 0}, {2, -7, 0}, {1, -8, 3}, {0, -9, 0}, {-1, -11, 0}, {-2, -14, 0}, {-3, -16, 0}},
+};
+
+dCutPlant::dCutPlant(zfix X, zfix Y, int32_t Id, int32_t Clk, int32_t wpnSpr, int default_sprite)
+	: decoration(X, Y, Id, Clk, wpnSpr), ox(X), oy(Y), default_sprite(default_sprite)
+{
 }
 
-bool dBushLeaves::animate(int32_t)
+bool dCutPlant::animate(int32_t)
 {
 	return (clk++>=24);
 }
 
-void dBushLeaves::draw(BITMAP *dest)
+void dCutPlant::draw(BITMAP *dest)
 {
 	if(screenscrolling)
 	{
 		clk=128;
 		return;
 	}
-	int32_t t=0;
-	auto const& wspr = sprite_data_buf.get(the_deco_sprite ? the_deco_sprite : iwBushLeaves);
-	t = wspr.tile;
+
+	auto const& wspr = sprite_data_buf.get(the_deco_sprite ? the_deco_sprite : default_sprite);
 	cs = wspr.cs();
-	
-	for(int32_t i=0; i<4; ++i)
+
+	int frame = int(float(clk-1)/3);
+	for (int i = 0; i < 4; ++i)
 	{
-		x=ox+ft[i][int32_t(float(clk-1)/3)][0];
-		y=oy+ft[i][int32_t(float(clk-1)/3)][1];
-		flip=ft[i][int32_t(float(clk-1)/3)][2];
-		tile=t*4+i;
+		x = ox + cut_plant_frames[i][frame][0];
+		y = oy + cut_plant_frames[i][frame][1];
+		flip = cut_plant_frames[i][frame][2];
+		tile = wspr.tile*4 + i;
 		decoration::draw8(dest);
 	}
+}
+
+dBushLeaves::dBushLeaves(zfix X, zfix Y, int32_t Id, int32_t Clk, int32_t wpnSpr)
+	: dCutPlant(X, Y, Id, Clk, wpnSpr, iwBushLeaves)
+{
+}
+
+dFlowerClippings::dFlowerClippings(zfix X, zfix Y, int32_t Id, int32_t Clk, int32_t wpnSpr)
+	: dCutPlant(X, Y, Id, Clk, wpnSpr, iwFlowerClippings)
+{
 }
 
 
@@ -213,149 +121,6 @@ void comboSprite::draw(BITMAP *dest)
 void comboSprite::draw2(BITMAP *dest)
 {
 	realdraw(dest,1);
-}
-
-dFlowerClippings::dFlowerClippings(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr) : decoration(X,Y,Id,Clk)
-{
-	ox=X;
-	oy=Y;
-	id=Id;
-	clk=Clk;
-	the_deco_sprite = vbound(wpnSpr,0,MAXSPRITES-1);
-	static bool initialized=false;
-	if(!initialized)
-	{
-		initialized=true;
-		
-		ft[0][0][0]=6;
-		ft[0][0][1]=6;
-		ft[0][0][2]=0;
-		ft[0][1][0]=6;
-		ft[0][1][1]=9;
-		ft[0][1][2]=0;
-		ft[0][2][0]=7;
-		ft[0][2][1]=11;
-		ft[0][2][2]=1;
-		ft[0][3][0]=7;
-		ft[0][3][1]=13;
-		ft[0][3][2]=0;
-		ft[0][4][0]=9;
-		ft[0][4][1]=15;
-		ft[0][4][2]=0;
-		ft[0][5][0]=10;
-		ft[0][5][1]=16;
-		ft[0][5][2]=0;
-		ft[0][6][0]=11;
-		ft[0][6][1]=18;
-		ft[0][6][2]=0;
-		ft[0][7][0]=4;
-		ft[0][7][1]=19;
-		ft[0][7][2]=1;
-		
-		ft[1][0][0]=-4;
-		ft[1][0][1]=3;
-		ft[1][0][2]=0;
-		ft[1][1][0]=-1;
-		ft[1][1][1]=4;
-		ft[1][1][2]=0;
-		ft[1][2][0]=0;
-		ft[1][2][1]=5;
-		ft[1][2][2]=0;
-		ft[1][3][0]=1;
-		ft[1][3][1]=5;
-		ft[1][3][2]=1;
-		ft[1][4][0]=-2;
-		ft[1][4][1]=5;
-		ft[1][4][2]=1;
-		ft[1][5][0]=-6;
-		ft[1][5][1]=5;
-		ft[1][5][2]=0;
-		ft[1][6][0]=-7;
-		ft[1][6][1]=4;
-		ft[1][6][2]=0;
-		ft[1][7][0]=-9;
-		ft[1][7][1]=2;
-		ft[1][7][2]=1;
-		
-		ft[2][0][0]=10;
-		ft[2][0][1]=2;
-		ft[2][0][2]=1;
-		ft[2][1][0]=7;
-		ft[2][1][1]=3;
-		ft[2][1][2]=1;
-		ft[2][2][0]=4;
-		ft[2][2][1]=5;
-		ft[2][2][2]=1;
-		ft[2][3][0]=5;
-		ft[2][3][1]=5;
-		ft[2][3][2]=0;
-		ft[2][4][0]=8;
-		ft[2][4][1]=9;
-		ft[2][4][2]=0;
-		ft[2][5][0]=9;
-		ft[2][5][1]=9;
-		ft[2][5][2]=0;
-		ft[2][6][0]=12;
-		ft[2][6][1]=9;
-		ft[2][6][2]=1;
-		ft[2][7][0]=6;
-		ft[2][7][1]=16;
-		ft[2][7][2]=0;
-		
-		ft[3][0][0]=4;
-		ft[3][0][1]=-4;
-		ft[3][0][2]=0;
-		ft[3][1][0]=4;
-		ft[3][1][1]=-6;
-		ft[3][1][2]=0;
-		ft[3][2][0]=2;
-		ft[3][2][1]=-7;
-		ft[3][2][2]=0;
-		ft[3][3][0]=1;
-		ft[3][3][1]=-8;
-		ft[3][3][2]=3;
-		ft[3][4][0]=0;
-		ft[3][4][1]=-9;
-		ft[3][4][2]=0;
-		ft[3][5][0]=-1;
-		ft[3][5][1]=-11;
-		ft[3][5][2]=0;
-		ft[3][6][0]=-2;
-		ft[3][6][1]=-14;
-		ft[3][6][2]=0;
-		ft[3][7][0]=-3;
-		ft[3][7][1]=-16;
-		ft[3][7][2]=0;
-	}
-}
-
-bool dFlowerClippings::animate(int32_t)
-{
-	return (clk++>=24);
-}
-
-void dFlowerClippings::draw(BITMAP *dest)
-{
-	if(screenscrolling)
-	{
-		clk=128;
-		return;
-	}
-	
-	int32_t t=0;
-	
-	auto const& wspr = sprite_data_buf.get(the_deco_sprite ? the_deco_sprite : iwFlowerClippings);
-	t = wspr.tile;
-	cs = wspr.cs();
-	
-	for(int32_t i=0; i<4; ++i)
-	{
-		x=ox+ft[i][int32_t(float(clk-1)/3)][0];
-		y=oy+ft[i][int32_t(float(clk-1)/3)][1];
-		flip=ft[i][int32_t(float(clk-1)/3)][2];
-		tile=t*4+i;
-		decoration::draw8(dest);
-	}
 }
 
 dGrassClippings::dGrassClippings(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr) : decoration(X,Y,Id,Clk)

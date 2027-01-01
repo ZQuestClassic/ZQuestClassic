@@ -27,24 +27,29 @@ public:
 	virtual void realdraw(BITMAP *dest, int32_t draw_what);
 };
 
-class dBushLeaves : public decoration
+// The pieces that fly off a plant that was cut.
+class dCutPlant : public decoration
 {
 public:
-	static int32_t ft[4][8][3]; //[leaf][frame][x/y/flip]
 	int32_t ox, oy;
-	dBushLeaves(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr=0);
-	virtual bool animate(int32_t index);
-	virtual void draw(BITMAP *dest);
+	virtual bool animate(int32_t index) override;
+	virtual void draw(BITMAP *dest) override;
+protected:
+	dCutPlant(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr, int default_sprite);
+private:
+	int default_sprite;
 };
 
-class dFlowerClippings : public decoration
+class dBushLeaves : public dCutPlant
 {
 public:
-	static int32_t ft[4][8][3]; //[leaf][frame][x/y/flip]
-	int32_t ox, oy;
+	dBushLeaves(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr=0);
+};
+
+class dFlowerClippings : public dCutPlant
+{
+public:
 	dFlowerClippings(zfix X,zfix Y,int32_t Id,int32_t Clk, int32_t wpnSpr=0);
-	virtual bool animate(int32_t index);
-	virtual void draw(BITMAP *dest);
 };
 
 class dGrassClippings : public decoration
