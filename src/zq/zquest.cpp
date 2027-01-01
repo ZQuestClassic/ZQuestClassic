@@ -8172,7 +8172,7 @@ static std::vector<ComboPosition> flood_filler(ComboPosition start_pos, bool all
 		{1, 1}, {1, -1}, {-1, 1}, {-1, -1},
 	};
 
-	if (!Map.isValidPosition(start_pos))
+	if (!Map.isValidPosition(start_pos) || !check(start_pos))
 		return {};
 
 	int num_combos_width = 16 * Map.getViewSize();
@@ -8206,7 +8206,6 @@ static std::vector<ComboPosition> flood_filler(ComboPosition start_pos, bool all
 static void fill(int32_t targetcombo, int32_t targetcset, ComboPosition start_pos, bool allow_diagonal, bool only_cset)
 {
 	bool rclick = gui_mouse_b() & 2;
-	bool ignored_combo = false;
 
 	mapscr* scr = Map.ScrMakeValid(start_pos, CurrentLayer);
 	if (!scr)
@@ -8224,7 +8223,7 @@ static void fill(int32_t targetcombo, int32_t targetcset, ComboPosition start_po
 		{
 			combo_auto const& cauto = combo_autos[combo_auto_pos];
 			
-			ignored_combo = cauto.isIgnoredCombo(cid);
+			bool ignored_combo = cauto.isIgnoredCombo(cid);
 			if (rclick)
 			{
 				if (cauto.containsCombo(targetcombo))
@@ -8242,6 +8241,8 @@ static void fill(int32_t targetcombo, int32_t targetcset, ComboPosition start_po
 				if (cid != targetcombo && !ignored_combo)
 					return false;
 				if (cauto.getType() == AUTOCOMBO_REPLACE && !ignored_combo)
+					return false;
+				if (cauto.containsCombo(targetcombo) && !ignored_combo)
 					return false;
 			}
 
@@ -8277,8 +8278,6 @@ static void fill(int32_t targetcombo, int32_t targetcset, ComboPosition start_po
 		{
 			combo_auto const& cauto = combo_autos[combo_auto_pos];
 			if (!cauto.valid())
-				continue;
-			if (!rclick && (cauto.containsCombo(targetcombo) && !ignored_combo))
 				continue;
 			if (rclick && cauto.getEraseCombo() == targetcombo)
 				continue;
@@ -8323,8 +8322,6 @@ static void fill2(ComboPosition start_pos, bool allow_diagonal, bool only_cset)
 		int c = pos.truncate();
 		return scr->cset[c] != CSet && (only_cset || scr->data[c] != Combo);
 	};
-	if (!check(start_pos))
-		return;
 
 	// Find the positions before drawing, because a combo pool can draw other combos and CSets than
 	// the ones this looks for.
