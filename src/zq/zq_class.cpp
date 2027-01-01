@@ -430,16 +430,11 @@ mapscr* zmap::Scr(ComboPosition pos)
 }
 mapscr* zmap::Scr(ComboPosition pos, int layer)
 {
-	int map = cursor.map;
-	int screen = cursor.viewscr + pos.screen_offset();
-	if (layer)
-	{
-		mapscr* scr = Map.AbsoluteScr(map, screen);
-		map = scr->layermap[CurrentLayer-1]-1;
-		screen = scr->layerscreen[CurrentLayer-1];
-	}
+	mapscr* scr = Scr(pos);
+	if (!scr || !layer)
+		return scr;
 
-	return AbsoluteScr(map, screen);
+	return AbsoluteScr(scr->layermap[layer-1]-1, scr->layerscreen[layer-1]);
 }
 mapscr* zmap::ScrMakeValid(ComboPosition pos, int layer)
 {
