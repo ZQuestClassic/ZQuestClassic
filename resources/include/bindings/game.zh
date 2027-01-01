@@ -1823,7 +1823,8 @@ class Game {
 	//   SETR D2 COMBOTDM
 	internal int GetComboType(int map, int screen, int pos);
 
-	// Updates the combo type at the position in the canonical screen.
+	// Updates the type of the combo at the position in the canonical screen. This changes the combo itself, so
+	// it affects every place that uses the combo.
 	//
 	// Note: since Regions came after this was deprecated, only the top-left screen may be considered "active" for purposes of this function.
 	//       Referencing any other screen in the current region will access the canonical screen instead.
@@ -1850,7 +1851,8 @@ class Game {
 	//   SETR D2 COMBOIDM
 	internal int GetComboInherentFlag(int map, int screen, int pos);
 
-	// Updates the combo inherent flag at the position in the canonical screen.
+	// Updates the inherent flag of the combo at the position in the canonical screen. This changes the combo
+	// itself, so it affects every place that uses the combo.
 	//
 	// @deprecated Use [mapdata::ComboI] instead!
 	// @zasm
@@ -1866,6 +1868,8 @@ class Game {
 	// Note: since Regions came after this was deprecated, only the top-left screen may be considered "active" for purposes of this function.
 	//       Referencing any other screen in the current region will access the canonical screen instead.
 	//
+	// Note: this doesn't read what [Game->SetComboSolid] sets for the same `map`, as that uses the next map.
+	//
 	// @deprecated Use [mapdata::ComboS] instead!
 	// @zasm
 	//   POP D0
@@ -1874,7 +1878,10 @@ class Game {
 	//   SETR D2 COMBOSDM
 	internal int GetComboSolid(int map, int screen, int pos);
 
-	// Updates the combo solidity at the position in the canonical screen.
+	// Updates the solidity of the combo at the position in the canonical screen. This changes the combo itself,
+	// so it affects every place that uses the combo.
+	//
+	// Note: this uses the screen of the map after `map`: for a screen of map 2, `map` must be 1.
 	//
 	// @deprecated Use [mapdata::ComboS] instead!
 	// @zasm
