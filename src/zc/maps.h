@@ -152,8 +152,19 @@ rpos_t COMBOPOS_REGION(const region_t& region, int32_t x, int32_t y);
 rpos_t COMBOPOS_REGION_INDEX(const region_t& region, int32_t x, int32_t y);
 std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(const region_t& region, rpos_t rpos);
 
+// The index of a screen's saved state: `game->maps`, `xstates`, `xdoors`, `guys`, `pos_states` and
+// `ffcpos_states`. `map` counts from 0.
+//
+// Special screens (0x80 and up) have no saved state, and must not be given here: their index would
+// be that of a screen of the next map. The overload below uses the screen the player came from.
+//
+// Not for `TheMaps`, which has more screens per map. See `map_screen_index`.
 int32_t mapind(int32_t map, int32_t screen);
-int32_t mapind(mapscr* scr, bool check_home = true);
+int32_t mapind(mapscr* scr);
+// Same, for a screen of the current map.
+int get_state_mi(int screen);
+// Forgets the screen that the player entered a special screen from.
+void reset_last_normal_home_screen();
 bool ffcIsAt(const ffc_handle_t& ffc_handle, int32_t x, int32_t y);
 
 extern int32_t view_map_show_mode;
@@ -397,6 +408,8 @@ bool getxdoor(mapscr* scr, uint dir, uint ind);
 
 void set_doorstate_mi(uint mi,uint dir);
 void set_doorstate(uint screen, uint dir);
+// Saves that a locked or boss door was opened. Unlike other doors, this also works for special screens.
+void save_locked_door_opened(int screen, int dir);
 void set_xdoorstate_mi(uint mi,uint dir, uint ind, bool state = true);
 void set_xdoorstate(int32_t screen,uint dir, uint ind, bool state = true);
 

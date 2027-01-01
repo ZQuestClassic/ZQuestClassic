@@ -1336,9 +1336,33 @@ int32_t mapind(int32_t map, int32_t screen)
 {
 	return map * MAPSCRSNORMAL + screen;
 }
-int32_t mapind(mapscr* scr, bool check_home)
+// Where the player came from, when that is known but `home_screen` is a special screen: a warp from
+// one special screen to another makes the first one the home screen.
+static int last_normal_home_screen;
+
+// The screen whose saved state a screen uses. For special screens, that is the one the player came
+// from.
+static int get_state_screen(int screen)
 {
-	return mapind(scr->map, check_home && scr->screen >= 0x80 ? home_screen : scr->screen);
+	DCHECK_RANGE_EXCLUSIVE(screen, 0, MAPSCRS);
+	if (screen < 0x80)
+		return screen;
+
+	return home_screen < 0x80 ? home_screen : last_normal_home_screen;
+}
+
+void reset_last_normal_home_screen()
+{
+	last_normal_home_screen = 0;
+}
+
+int32_t mapind(mapscr* scr)
+{
+	return mapind(scr->map, get_state_screen(scr->screen));
+}
+int get_state_mi(int screen)
+{
+	return mapind(cur_map, get_state_screen(screen));
 }
 
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;
@@ -1725,10 +1749,14 @@ static void apply_state_changes_to_screen_handles(const screen_handles_t& screen
 
 	apply_screen_state_remove_combos(screen_handles, flags, do_layers);
 
-	int mi = mapind(map, screen);
-	clear_xdoors_mi(screen_handles, mi);
-	clear_xstatecombos_mi(screen_handles, mi);
-	clear_combopos_combos_mi(screen_handles, mi);
+	// Special screens don't have a state of their own.
+	if (screen < 0x80)
+	{
+		int mi = mapind(map, screen);
+		clear_xdoors_mi(screen_handles, mi);
+		clear_xstatecombos_mi(screen_handles, mi);
+		clear_combopos_combos_mi(screen_handles, mi);
+	}
 
 	handle_screen_load_trigger(screen_handles);
 }
@@ -1758,7 +1786,7 @@ std::optional<mapscr> load_temp_mapscr_and_apply_secrets(int32_t map, int32_t sc
 			return std::nullopt;
 	}
 
-	int flags = secrets ? game->maps.get(mapind(map, screen)) : 0;
+	int flags = secrets && screen < 0x80 ? game->maps.get(mapind(map, screen)) : 0;
 	mapscr scr = *source;
 	apply_state_changes_to_screen(scr, map, screen, flags, secrets_do_replay_comment);
 
@@ -1858,7 +1886,7 @@ void eventlog_mapflags()
 {
 	std::ostringstream oss;
 	
-	int mi = mapind(cur_map, home_screen);
+	int mi = get_state_mi(home_screen);
 	dword g = game->maps.get(mi);
     
 	oss << fmt::format("Screen ({}, {:02X})", cur_map+1, home_screen);
@@ -1932,7 +1960,7 @@ void setmapflag(mapscr* scr, uint32_t flag)
 }
 void setmapflag_homescr(uint32_t flag)
 {
-	int mi = mapind(cur_map, home_screen);
+	int mi = get_state_mi(home_screen);
     setmapflag_mi(origin_scr, mi, flag);
 }
 void setmapflag_mi(int32_t mi, uint32_t flag)
@@ -1987,7 +2015,7 @@ static void clear_redo_light_triggers(int mi)
 {
 	for (auto& [screen, state] : get_screen_states())
 	{
-		if (mapind(cur_map, screen >= 0x80 ? home_screen : screen) == mi)
+		if (get_state_mi(screen) == mi)
 			state.redo_light_triggers = false;
 	}
 }
@@ -2082,7 +2110,7 @@ void unsetmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag, bool anyflag)
 
 bool getmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
+	int mi = get_state_mi(screen);
     return (game->maps.get(mi) & flag) != 0;
 }
 bool getmapflag(mapscr* scr, uint32_t flag)
@@ -2093,7 +2121,7 @@ bool getmapflag(mapscr* scr, uint32_t flag)
 
 void setxmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
+	int mi = get_state_mi(screen);
 	setxmapflag_mi(mi, flag);
 }
 void setxmapflag_mi(int32_t mi, uint32_t flag)
@@ -2126,7 +2154,7 @@ void setxmapflag_mi(int32_t mi, uint32_t flag)
 }
 void unsetxmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
+	int mi = get_state_mi(screen);
 	unsetxmapflag_mi(mi, flag);
 }
 void unsetxmapflag_mi(int32_t mi, uint32_t flag)
@@ -2155,7 +2183,7 @@ void unsetxmapflag_mi(int32_t mi, uint32_t flag)
 }
 bool getxmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
+	int mi = get_state_mi(screen);
 	return getxmapflag_mi(mi, flag);
 }
 bool getxmapflag(mapscr* scr, uint32_t flag)
@@ -2193,7 +2221,7 @@ bool getxdoor_mi(uint mi, uint dir, uint ind)
 }
 bool getxdoor(int32_t screen, uint dir, uint ind)
 {
-	int mi = mapind(cur_map, screen);
+	int mi = get_state_mi(screen);
 	return getxdoor_mi(mi,dir,ind);
 }
 bool getxdoor(mapscr* scr, uint dir, uint ind)
@@ -2212,8 +2240,52 @@ void set_doorstate_mi(uint mi, uint dir)
 }
 void set_doorstate(uint screen, uint dir)
 {
+	// The doors of special screens aren't saved, except for locked ones: see `save_locked_door_opened`.
+	if (screen >= 0x80)
+		return;
+
 	int mi = mapind(cur_map, screen);
 	set_doorstate_mi(mi, dir);
+}
+
+// Where it is saved that a locked or boss door was opened. Special screens have no state of their own,
+// so they use that of a screen on the next map, as they always have. Otherwise their locked doors
+// would lock again on every visit. The two screens can open each other's locked doors.
+static std::optional<int> get_locked_door_state_index(int screen)
+{
+	int index = cur_map * MAPSCRSNORMAL + screen;
+	if (index >= MAXSCRSNORMAL)
+		return std::nullopt;
+
+	return index;
+}
+
+static bool is_locked_door_opened(int screen, int dir)
+{
+	auto mi = get_locked_door_state_index(screen);
+	return mi && (game->maps.get(*mi) & (mDOOR_UP << dir));
+}
+
+void save_locked_door_opened(int screen, int dir)
+{
+	if (screen < 0x80)
+	{
+		set_doorstate(screen, dir);
+		return;
+	}
+
+	auto mi = get_locked_door_state_index(screen);
+	if (!mi || is_locked_door_opened(screen, dir))
+		return;
+
+	// Not `setmapflag`: this isn't the state of that other screen, so it must not carry over from it.
+	if (replay_is_active())
+	{
+		int map = *mi / MAPSCRSNORMAL;
+		int scr = *mi % MAPSCRSNORMAL;
+		replay_step_comment(fmt::format("map {} scr {} flag {}", map, scr, screenstate_string[dir]));
+	}
+	game->maps[*mi] |= mDOOR_UP << dir;
 }
 
 void set_xdoorstate_mi(uint mi, uint dir, uint ind, bool state)
@@ -2227,7 +2299,7 @@ void set_xdoorstate_mi(uint mi, uint dir, uint ind, bool state)
 
 void set_xdoorstate(int32_t screen,uint dir, uint ind, bool state)
 {
-	int mi = mapind(cur_map, screen);
+	int mi = get_state_mi(screen);
 	set_xdoorstate_mi(mi, dir, ind, state);
 }
 
@@ -2900,7 +2972,7 @@ bool remove_screenstatecombos2(const screen_handles_t& screen_handles, bool do_l
 bool remove_xstatecombos(const screen_handles_t& screen_handles, byte xflag, bool triggers)
 {
 	int screen = screen_handles[0].screen;
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
+	int mi = get_state_mi(screen);
 	return remove_xstatecombos_mi(screen_handles, mi, xflag, triggers);
 }
 bool remove_xstatecombos_mi(const screen_handles_t& screen_handles, int32_t mi, byte xflag, bool triggers)
@@ -2971,7 +3043,7 @@ bool remove_xstatecombos_mi(const screen_handles_t& screen_handles, int32_t mi, 
 void clear_xstatecombos(const screen_handles_t& screen_handles, bool triggers)
 {
 	int screen = screen_handles[0].screen;
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
+	int mi = get_state_mi(screen);
 	clear_xstatecombos_mi(screen_handles, mi, triggers);
 }
 
@@ -3032,7 +3104,7 @@ bool remove_xdoors_mi(const screen_handles_t& screen_handles, int32_t mi, uint d
 void clear_xdoors(const screen_handles_t& screen_handles, bool triggers)
 {
 	int screen = screen_handles[0].screen;
-	int mi = mapind(cur_map, screen >= 0x80 ? home_screen : screen);
+	int mi = get_state_mi(screen);
 	return clear_xdoors_mi(screen_handles, mi, triggers);
 }
 
@@ -6614,22 +6686,23 @@ static void load_a_screen_and_layers_init(int screen, bool screen_overlay, bool 
 static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 {
 	mapscr* base_scr = get_scr(screen);
-	int mi = mapind(cur_map, screen);
-
 	// Special screens don't have a state of their own, so their secrets are never restored.
 	bool should_check_for_state_things = (screen < 0x80);
+	auto has_state = [&](uint32_t flag) {
+		return should_check_for_state_things && (game->maps.get(mapind(cur_map, screen)) & flag);
+	};
 	bool restores_secrets = should_check_for_state_things && canPermSecret(dmap, screen);
 	get_screen_state(screen).redo_light_triggers = getmapflag(base_scr, mLIGHTBEAM) && !restores_secrets;
 
 	// Apply perm secrets, if applicable.
 	if (restores_secrets)
 	{
-		if(game->maps.get(mi) & mSECRET)    // if special stuff done before
+		if(has_state(mSECRET))    // if special stuff done before
 		{
 			reveal_hidden_stairs(base_scr, screen, false);
 			trigger_secrets_for_screen(TriggerSource::SecretsScreenState, base_scr, false);
 		}
-		if(game->maps.get(mi) & mLIGHTBEAM) // if special stuff done before
+		if(has_state(mLIGHTBEAM)) // if special stuff done before
 		{
 			for (int layer = 0; layer <= 6; layer++)
 			{
@@ -6657,17 +6730,18 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 
 	if (should_check_for_state_things)
 	{
-		if (game->maps.get(mi)&mLOCKBLOCK)
+		if (has_state(mLOCKBLOCK))
 			remove_lockblocks(screen_handles);
-		if (game->maps.get(mi)&mBOSSLOCKBLOCK)
+		if (has_state(mBOSSLOCKBLOCK))
 			remove_bosslockblocks(screen_handles);
-		if (game->maps.get(mi)&mCHEST)
+		if (has_state(mCHEST))
 			remove_chests(screen_handles);
-		if (game->maps.get(mi)&mLOCKEDCHEST)
+		if (has_state(mLOCKEDCHEST))
 			remove_lockedchests(screen_handles);
-		if (game->maps.get(mi)&mBOSSCHEST)
+		if (has_state(mBOSSCHEST))
 			remove_bosschests(screen_handles);
 		
+		int mi = mapind(cur_map, screen);
 		clear_xdoors_mi(screen_handles, mi, true);
 		clear_xstatecombos_mi(screen_handles, mi, true);
 		clear_combopos_combos_mi(screen_handles, mi);
@@ -6693,7 +6767,7 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 				break;
 				
 			case dLOCKED:
-				if(should_check_for_state_things && game->maps.get(mi)&(mDOOR_UP<<i))
+				if(is_locked_door_opened(screen, i))
 				{
 					base_scr->door[i]=dUNLOCKED;
 				}
@@ -6701,7 +6775,7 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 				break;
 				
 			case dBOSS:
-				if(should_check_for_state_things && game->maps.get(mi)&(mDOOR_UP<<i))
+				if(is_locked_door_opened(screen, i))
 				{
 					base_scr->door[i]=dOPENBOSS;
 				}
@@ -6709,7 +6783,7 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 				break;
 				
 			case dBOMB:
-				if(should_check_for_state_things && game->maps.get(mi)&(mDOOR_UP<<i))
+				if(has_state(mDOOR_UP<<i))
 				{
 					base_scr->door[i]=dBOMBED;
 				}
@@ -6887,7 +6961,10 @@ void loadscr(int32_t destdmap, int32_t screen, int32_t ldir, bool origin_screen_
 	}
 
 	load_region(destdmap, screen);
+	int prev_home_screen = home_screen;
 	home_screen = screen >= 0x80 ? Hero.current_screen : cur_screen;
+	if (home_screen >= 0x80 && prev_home_screen < 0x80)
+		last_normal_home_screen = prev_home_screen;
 	Hero.current_screen = screen;
 	Hero.screen_spawned = screen;
 
@@ -7067,12 +7144,13 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 		scr->ffcs[i].y += offy;
 	}
 
-	int mi = mapind(cur_map, screen);
+	// Special screens don't have a state of their own.
+	uint32_t state = screen < 0x80 ? game->maps.get(mapind(cur_map, screen)) : 0;
 
 	// Apply perm secrets, if applicable.
 	if(canPermSecret(destdmap,screen))
 	{
-		if(game->maps.get(mi)&mSECRET)			   // if special stuff done before
+		if(state&mSECRET)			   // if special stuff done before
 		{
 			reveal_hidden_stairs(scr, screen, false);
 
@@ -7082,7 +7160,7 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 			bool from_active_screen = false;
 			trigger_secrets_for_screen_internal(create_screen_handles(special_warp_return_scr), from_active_screen, false, -1, do_replay_comment);
 		}
-		if(game->maps.get(mi)&mLIGHTBEAM) // if special stuff done before
+		if(state&mLIGHTBEAM) // if special stuff done before
 		{
 			for (int layer = 0; layer <= 6; layer++)
 			{
@@ -7109,7 +7187,7 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 	toggle_switches(game->lvlswitches.get(destlvl), true, screen_handles);
 	toggle_gswitches_load(screen_handles);
 
-	apply_screen_state_remove_combos(screen_handles, game->maps.get(mi), true);
+	apply_screen_state_remove_combos(screen_handles, state, true);
 
 	clear_xdoors(screen_handles, true);
 	clear_xstatecombos(screen_handles, true);
@@ -7135,7 +7213,7 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 				break;
 				
 			case dLOCKED:
-				if(game->maps.get(mi)&(mDOOR_UP<<i))
+				if(is_locked_door_opened(screen, i))
 				{
 					scr->door[i]=dUNLOCKED;
 				}
@@ -7143,7 +7221,7 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 				break;
 				
 			case dBOSS:
-				if(game->maps.get(mi)&(mDOOR_UP<<i))
+				if(is_locked_door_opened(screen, i))
 				{
 					scr->door[i]=dOPENBOSS;
 				}
@@ -7151,7 +7229,7 @@ void loadscr_old(int32_t destdmap, int32_t screen,int32_t ldir,bool overlay)
 				break;
 				
 			case dBOMB:
-				if(game->maps.get(mi)&(mDOOR_UP<<i))
+				if(state&(mDOOR_UP<<i))
 				{
 					scr->door[i]=dBOMBED;
 				}

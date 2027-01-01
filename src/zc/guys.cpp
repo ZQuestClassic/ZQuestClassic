@@ -3036,8 +3036,9 @@ int32_t enemy::defendNew(int32_t wpnId, int32_t *power, int32_t edef, byte unblo
 				default:
 					hp = -1000; break;
 			}
-			int mi = mapind(cur_map, screen_spawned);
-			++game->guys[mi];
+			// The enemy count of special screens isn't saved.
+			if (screen_spawned < 0x80)
+				++game->guys[mapind(cur_map, screen_spawned)];
 			return 1;
 			
 		}

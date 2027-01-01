@@ -1124,6 +1124,9 @@ class screendata {
 
 	// Number of enemies remaining alive on this screen.
 	//
+	// Special screens (`0x80` and above, such as caves) don't save this: it is
+	// always `-1` for them, and setting it does nothing.
+	//
 	// @zasm_var SCREENDATAGUYCOUNT
 	internal int GuyCount;
 

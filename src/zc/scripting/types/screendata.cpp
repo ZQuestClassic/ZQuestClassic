@@ -214,8 +214,7 @@ int32_t screendata_get_register(int32_t reg)
 		case SCREENDATAEXDOOR:
 		{
 			ret = 0;
-			int mi = mapind(cur_map, GET_REF(screenref));
-			if(unsigned(mi) >= MAXSCRSNORMAL) break;
+			int mi = mapind(scr);
 			int dir = SH::read_stack(ri->sp+1) / 10000;
 			int ind = SH::read_stack(ri->sp+0) / 10000;
 			if(unsigned(dir) > 3)
@@ -246,10 +245,12 @@ int32_t screendata_get_register(int32_t reg)
 		case SCREENDATAGUY: 		GET_SCREENDATA_VAR_BYTE(guy); break;		//b
 		case SCREENDATAGUYCOUNT:
 		{
-			int mi = mapind(cur_map, GET_REF(screenref));
-			if(unsigned(mi) >= MAXSCRSNORMAL)
+			// The enemy count of special screens isn't saved.
+			int screen = GET_REF(screenref);
+			if (screen >= MAPSCRSNORMAL)
 				ret = -10000;
-			else ret = game->guys.get(mi) * 10000;
+			else
+				ret = game->guys.get(mapind(cur_map, screen)) * 10000;
 			break;
 		}
 		case SCREENDATAHASITEM: 		GET_SCREENDATA_VAR_BYTE(hasitem); break;	//b
@@ -443,8 +444,7 @@ void screendata_set_register(int32_t reg, int32_t value)
 		}
 		case SCREENDATAEXDOOR:
 		{
-			int mi = mapind(cur_map, GET_REF(screenref));
-			if(unsigned(mi) >= MAXSCRSNORMAL) break;
+			int mi = mapind(scr);
 			int dir = SH::read_stack(ri->sp+1) / 10000;
 			int ind = SH::read_stack(ri->sp+0) / 10000;
 			if(unsigned(dir) > 3)
@@ -470,9 +470,9 @@ void screendata_set_register(int32_t reg, int32_t value)
 		case SCREENDATAGUY: 		SET_SCREENDATA_VAR_BYTE(guy, "Guy"); break;		//b
 		case SCREENDATAGUYCOUNT:
 		{
-			int mi = mapind(cur_map, GET_REF(screenref));
-			if(unsigned(mi) < MAXSCRSNORMAL)
-				game->guys[mi] = vbound(value/10000,10,0);
+			int screen = GET_REF(screenref);
+			if (screen < MAPSCRSNORMAL)
+				game->guys[mapind(cur_map, screen)] = vbound(value/10000,10,0);
 			break;
 		}
 		case SCREENDATAHASITEM: 		SET_SCREENDATA_VAR_BYTE(hasitem, "HasItem"); break;	//b

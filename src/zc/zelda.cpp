@@ -1435,6 +1435,7 @@ static int get_continue_life()
 // Sets globals to their default values.
 static void init_game_vars(bool is_cont_game = false)
 {
+	reset_last_normal_home_screen();
 	new_subscreen_map = new_subscreen_active = new_subscreen_passive = new_subscreen_overlay = nullptr;
 	subscreen_open = false;
 

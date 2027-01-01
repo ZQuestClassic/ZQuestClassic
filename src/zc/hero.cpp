@@ -22329,7 +22329,7 @@ void HeroClass::checklocked()
 			{
 				putdoor(hero_scr, scrollbuf, d, dUNLOCKED);
 				hero_scr->door[d]=dUNLOCKED;
-				set_doorstate(current_screen, d);
+				save_locked_door_opened(current_screen, d);
 				sfx(WAV_DOOR);
 				markBmap();
 
@@ -22352,7 +22352,7 @@ void HeroClass::checklocked()
 			{
 				putdoor(hero_scr, scrollbuf, d, dOPENBOSS);
 				hero_scr->door[d]=dOPENBOSS;
-				set_doorstate(current_screen, d);
+				save_locked_door_opened(current_screen, d);
 				sfx(WAV_DOOR);
 				markBmap();
 

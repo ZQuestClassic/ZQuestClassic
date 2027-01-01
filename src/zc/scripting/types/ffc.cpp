@@ -192,14 +192,14 @@ static ArrayRegistrar FFC_POSSTATE_registrar(FFC_POSSTATE, []{
 	static ScriptingArray_ObjectComputed<ffcdata, bool> impl(
 		[](ffcdata*){ return 8; },
 		[](ffcdata* ffc, int index) -> bool {
-			int mi = mapind(cur_map, ffc->screen_spawned >= 0x80 ? home_screen : ffc->screen_spawned);
+			int mi = get_state_mi(ffc->screen_spawned);
 			if (mi < 0)
 				return false;
 
 			return game->ffcpos_states.get(mi).get(ffc->index % MAXFFCS) & (1 << index);
 		},
 		[](ffcdata* ffc, int index, bool value){
-			int mi = mapind(cur_map, ffc->screen_spawned >= 0x80 ? home_screen : ffc->screen_spawned);
+			int mi = get_state_mi(ffc->screen_spawned);
 			if (mi < 0)
 				return;
 			
