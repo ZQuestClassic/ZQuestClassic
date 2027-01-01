@@ -1113,11 +1113,17 @@ void weapon::cleanup_sfx()
     {
         //I am reasonably confident that I fixed these expressions. ~pkmnfrk
 			//No, you didn't. Now I have. -V
-        if(id==ewBrang && Ewpns.idCount(ewBrang) > 1)
-            return;
-            
-        if(id==wWind && Lwpns.idCount(wWind) > 1)
-            return;
+        // This weapon is usually out of its list by now, so don't rely on how many there are.
+        if(id==ewBrang || id==wWind)
+        {
+            sprite_list& list = id==ewBrang ? Ewpns : Lwpns;
+            for(int32_t i=0; i<list.Count(); i++)
+            {
+                weapon *w = (weapon*)list.spr(i);
+                if(w->id == id && w->getUID() != getUID())
+                    return;
+            }
+        }
     }
     
     // Check each Lwpn to see if this weapon's sound is also allocated by it.
