@@ -430,12 +430,7 @@ public:
 	void draw_darkness(BITMAP* dest, BITMAP* transdest);
     void draw(BITMAP *dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32_t screen,int32_t hl_layer);
     void draw_edge(BITMAP *dest,int32_t x,int32_t y,int32_t flags,int32_t map,int32_t scr,int32_t pos,int32_t cols,int32_t rows);
-    void drawrow(BITMAP *dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr);
-    void drawcolumn(BITMAP *dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr);
-    void drawblock(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr);
-    void drawstaticblock(BITMAP* dest,int32_t x,int32_t y);
-    void drawstaticrow(BITMAP* dest,int32_t x,int32_t y);
-    void drawstaticcolumn(BITMAP* dest,int32_t x,int32_t y);
+    void draw_static_edge(BITMAP *dest,int32_t x,int32_t y,int32_t cols,int32_t rows);
     void draw_template(BITMAP *dest,int32_t x,int32_t y);
     void draw_template2(BITMAP *dest,int32_t x,int32_t y);
     void draw_secret(BITMAP *dest, int32_t pos);

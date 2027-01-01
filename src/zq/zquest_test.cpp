@@ -617,9 +617,9 @@ struct BackgroundLayersFixture
 	// The preview of a screen past the edge of the current one: a row, a column, and a corner.
 	void check_edges(int color, int start_color = 0)
 	{
-		assertEqual(draw([&](BITMAP* bmp) { Map.drawrow(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
-		assertEqual(draw([&](BITMAP* bmp) { Map.drawcolumn(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
-		assertEqual(draw([&](BITMAP* bmp) { Map.drawblock(bmp, 0, 0, flags, 0, 0, 0); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.draw_edge(bmp, 0, 0, flags, 0, 0, 0, 16, 1); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.draw_edge(bmp, 0, 0, flags, 0, 0, 0, 1, 11); }, start_color), color);
+		assertEqual(draw([&](BITMAP* bmp) { Map.draw_edge(bmp, 0, 0, flags, 0, 0, 0, 1, 1); }, start_color), color);
 	}
 
 	// Draws each edge where it is on the whole screen, which it must match, and nothing past it.
@@ -630,18 +630,18 @@ struct BackgroundLayersFixture
 		clear_bitmap(screen_bmp);
 		Map.draw(screen_bmp, 0, 0, 0, 0, 0, -1);
 
-		auto check = [&](int pos, int w, int h, auto draw_fn)
+		auto check = [&](int pos, int cols, int rows)
 		{
 			int x = (pos % 16) * 16;
 			int y = (pos / 16) * 16;
 			clear_bitmap(bmp);
-			(Map.*draw_fn)(bmp, x, y, 0, pos, 0, 0);
+			Map.draw_edge(bmp, x, y, 0, 0, 0, pos, cols, rows);
 			int mismatches = 0;
 			for (int py = 0; py < bmp->h; ++py)
 			{
 				for (int px = 0; px < bmp->w; ++px)
 				{
-					bool inside = px >= x && px < x + w && py >= y && py < y + h;
+					bool inside = px >= x && px < x + cols * 16 && py >= y && py < y + rows * 16;
 					if (getpixel(bmp, px, py) != (inside ? getpixel(screen_bmp, px, py) : 0))
 						++mismatches;
 				}
@@ -649,11 +649,11 @@ struct BackgroundLayersFixture
 			assertEqual(mismatches, 0);
 		};
 		for (int pos : {0, 160})
-			check(pos, 256, 16, &zmap::drawrow);
+			check(pos, 16, 1);
 		for (int pos : {0, 15})
-			check(pos, 16, 176, &zmap::drawcolumn);
+			check(pos, 1, 11);
 		for (int pos : {0, 15, 160, 175})
-			check(pos, 16, 16, &zmap::drawblock);
+			check(pos, 1, 1);
 
 		destroy_bitmap(bmp);
 		destroy_bitmap(screen_bmp);

@@ -5040,6 +5040,48 @@ static bool is_ffc_on_current_layer(ffcdata const& ff)
 	return ff.layer >= CurrentLayer || CurrentLayer == 0 || (ff.flags&ffc_overlay);
 }
 
+// Draws the edges of the screens around a visible one, on the sides where no other screen is visible.
+// The visible screen is at (xoff, yoff) in `mapscreenbmp`.
+static void draw_map_screen_edges(int screen, int xoff, int yoff)
+{
+	int view_size = Map.getViewSize();
+	int scr_x = screen % 16;
+	int scr_y = screen / 16;
+	int view_x = scr_x - Map.getViewScr() % 16;
+	int view_y = scr_y - Map.getViewScr() / 16;
+	int right_col = view_size > 1 ? 256 : 272;
+	int bottom_row = view_size > 1 ? 176 : 192;
+
+	for (int dy = -1; dy <= 1; ++dy)
+	{
+		for (int dx = -1; dx <= 1; ++dx)
+		{
+			if (dx == 0 && dy == 0)
+				continue;
+			if ((dx < 0 && view_x != 0) || (dx > 0 && view_x != view_size - 1))
+				continue;
+			if ((dy < 0 && view_y != 0) || (dy > 0 && view_y != view_size - 1))
+				continue;
+
+			int x = dx == 0 ? xoff : dx < 0 ? 0 : right_col;
+			int y = dy == 0 ? yoff : dy < 0 ? 0 : bottom_row;
+			int cols = dx == 0 ? 16 : 1;
+			int rows = dy == 0 ? 11 : 1;
+			bool on_map = scr_x + dx >= 0 && scr_x + dx < 16 && scr_y + dy >= 0 && scr_y + dy < 8;
+			if (on_map && !NoScreenPreview)
+			{
+				// The edge that touches the visible screen.
+				int pos = (dx < 0 ? 15 : 0) + (dy < 0 ? 160 : 0);
+				Map.draw_edge(mapscreenbmp, x, y, Flags, -1, screen + dx + dy*16, pos, cols, rows);
+			}
+			else
+			{
+				Map.draw_static_edge(mapscreenbmp, x, y, cols, rows);
+			}
+		}
+	}
+}
+
 static void draw_screenunit_map_screen2(VisibleScreen visible_screen)
 {
 	BITMAP* screen_bitmap = screen;
@@ -5073,121 +5115,8 @@ static void draw_screenunit_map_screen2(VisibleScreen visible_screen)
 			yoff -= 16;
 	}
 
-	// TODO: should be better to move this out of draw_screenunit_map_screen.
 	if (showedges && screen < 128)
-	{
-		bool peek_above = scr_y == view_scr_y;
-		bool peek_below = scr_y == view_scr_y + num_screens_to_draw - 1;
-		bool peek_left = scr_x == view_scr_x;
-		bool peek_right = scr_x == view_scr_x + num_screens_to_draw - 1;
-
-		int right_col = 272 - (num_screens_to_draw > 1 ? 16 : 0);
-		int bottom_row = 192 - (num_screens_to_draw > 1 ? 16 : 0);
-
-		//not the first row of screens
-		if (peek_above)
-		{
-			if(screen>15 && !NoScreenPreview)
-			{
-				Map.drawrow(mapscreenbmp, edge_xoff, 0, Flags, 160, -1, screen-16);
-			}
-			else
-			{
-				Map.drawstaticrow(mapscreenbmp, edge_xoff, 0);
-			}
-		}
-		
-		//not the last row of screens
-		if (peek_below)
-		{
-			if(screen + 16 < 0x80 && !NoScreenPreview)
-			{
-				Map.drawrow(mapscreenbmp, edge_xoff, bottom_row, Flags, 0, -1, screen+16);
-			}
-			else
-			{
-				Map.drawstaticrow(mapscreenbmp, edge_xoff, bottom_row);
-			}
-		}
-		
-		//not the first column of screens
-		if (peek_left)
-		{
-			if(screen&0x0F && !NoScreenPreview)
-			{
-				Map.drawcolumn(mapscreenbmp, 0, edge_yoff, Flags, 15, -1, screen-1);
-			}
-			else
-			{
-				Map.drawstaticcolumn(mapscreenbmp, 0, edge_yoff);
-			}
-		}
-		
-		//not the last column of screens
-		if (peek_right)
-		{
-			if((screen&0x0F)<15 && !NoScreenPreview)
-			{
-				Map.drawcolumn(mapscreenbmp, right_col, edge_yoff, Flags, 0, -1, screen+1);
-			}
-			else
-			{
-				Map.drawstaticcolumn(mapscreenbmp, right_col, edge_yoff);
-			}
-		}
-		
-		//not the first row or first column of screens
-		if (peek_above && peek_left)
-		{
-			if((screen>15)&&(screen&0x0F) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, 0, 0, Flags, 175, -1, screen-17);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, 0, 0);
-			}
-		}
-		
-		//not the first row or last column of screens
-		if (peek_above && peek_right)
-		{
-			if((screen>15)&&((screen&0x0F)<15) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, right_col, 0, Flags, 160, -1, screen-15);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, right_col, 0);
-			}
-		}
-		
-		//not the last row or first column of screens
-		if (peek_below && peek_left)
-		{
-			if((screen<112)&&(screen&0x0F) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, 0, bottom_row, Flags, 15, -1, screen+15);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, 0, bottom_row);
-			}
-		}
-		
-		//not the last row or last column of screens
-		if (peek_below && peek_right)
-		{
-			if((screen<112)&&((screen&0x0F)<15) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, right_col, bottom_row, Flags, 0, -1, screen+17);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, right_col, bottom_row);
-			}
-		}
-	}
+		draw_map_screen_edges(screen, edge_xoff, edge_yoff);
 	
 	if (ShowSquares && Map.getViewSize() < 4)
 	{
@@ -5311,121 +5240,8 @@ static void draw_screenunit_map_screen(VisibleScreen visible_screen)
 	combotile_mul_x = 1;
 	combotile_mul_y = 1;
 
-	// TODO: should be better to move this out of draw_screenunit_map_screen.
 	if (showedges && screen < 128)
-	{
-		bool peek_above = scr_y == view_scr_y;
-		bool peek_below = scr_y == view_scr_y + num_screens_to_draw - 1;
-		bool peek_left = scr_x == view_scr_x;
-		bool peek_right = scr_x == view_scr_x + num_screens_to_draw - 1;
-
-		int right_col = 272 - (num_screens_to_draw > 1 ? 16 : 0);
-		int bottom_row = 192 - (num_screens_to_draw > 1 ? 16 : 0);
-
-		//not the first row of screens
-		if (peek_above)
-		{
-			if(screen>15 && !NoScreenPreview)
-			{
-				Map.drawrow(mapscreenbmp, edge_xoff, 0, Flags, 160, -1, screen-16);
-			}
-			else
-			{
-				Map.drawstaticrow(mapscreenbmp, edge_xoff, 0);
-			}
-		}
-		
-		//not the last row of screens
-		if (peek_below)
-		{
-			if(screen + 16 < 0x80 && !NoScreenPreview)
-			{
-				Map.drawrow(mapscreenbmp, edge_xoff, bottom_row, Flags, 0, -1, screen+16);
-			}
-			else
-			{
-				Map.drawstaticrow(mapscreenbmp, edge_xoff, bottom_row);
-			}
-		}
-		
-		//not the first column of screens
-		if (peek_left)
-		{
-			if(screen&0x0F && !NoScreenPreview)
-			{
-				Map.drawcolumn(mapscreenbmp, 0, edge_yoff, Flags, 15, -1, screen-1);
-			}
-			else
-			{
-				Map.drawstaticcolumn(mapscreenbmp, 0, edge_yoff);
-			}
-		}
-		
-		//not the last column of screens
-		if (peek_right)
-		{
-			if((screen&0x0F)<15 && !NoScreenPreview)
-			{
-				Map.drawcolumn(mapscreenbmp, right_col, edge_yoff, Flags, 0, -1, screen+1);
-			}
-			else
-			{
-				Map.drawstaticcolumn(mapscreenbmp, right_col, edge_yoff);
-			}
-		}
-		
-		//not the first row or first column of screens
-		if (peek_above && peek_left)
-		{
-			if((screen>15)&&(screen&0x0F) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, 0, 0, Flags, 175, -1, screen-17);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, 0, 0);
-			}
-		}
-		
-		//not the first row or last column of screens
-		if (peek_above && peek_right)
-		{
-			if((screen>15)&&((screen&0x0F)<15) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, right_col, 0, Flags, 160, -1, screen-15);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, right_col, 0);
-			}
-		}
-		
-		//not the last row or first column of screens
-		if (peek_below && peek_left)
-		{
-			if((screen<112)&&(screen&0x0F) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, 0, bottom_row, Flags, 15, -1, screen+15);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, 0, bottom_row);
-			}
-		}
-		
-		//not the last row or last column of screens
-		if (peek_below && peek_right)
-		{
-			if((screen<112)&&((screen&0x0F)<15) && !NoScreenPreview)
-			{
-				Map.drawblock(mapscreenbmp, right_col, bottom_row, Flags, 0, -1, screen+17);
-			}
-			else
-			{
-				Map.drawstaticblock(mapscreenbmp, right_col, bottom_row);
-			}
-		}
-	}
+		draw_map_screen_edges(screen, edge_xoff, edge_yoff);
 	
 	if (ShowSquares && Map.getViewSize() < 4)
 	{

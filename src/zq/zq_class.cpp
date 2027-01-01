@@ -2424,78 +2424,28 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 		check_alignments(dest, x-(pos&15)*16, y-(pos&0xF0), scr);
 }
 
-void zmap::drawrow(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr)
+// Draws an edge where there is no screen to show.
+void zmap::draw_static_edge(BITMAP* dest, int32_t x, int32_t y, int32_t cols, int32_t rows)
 {
-	draw_edge(dest, x, y, flags, map, scr, c, 16, 1);
-}
-
-void zmap::drawcolumn(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr)
-{
-	draw_edge(dest, x, y, flags, map, scr, c, 1, 11);
-}
-
-void zmap::drawblock(BITMAP* dest,int32_t x,int32_t y,int32_t flags,int32_t c,int32_t map,int32_t scr)
-{
-	draw_edge(dest, x, y, flags, map, scr, c, 1, 1);
-}
-
-void zmap::drawstaticblock(BITMAP* dest,int32_t x,int32_t y)
-{
-	if (InvalidBG == 2)
+	int w = cols*16;
+	int h = rows*16;
+	if(InvalidBG == 2)
 	{
-		draw_checkerboard(dest, x, y, 16);
+		for(int row = 0; row < rows; ++row)
+			for(int col = 0; col < cols; ++col)
+				draw_checkerboard(dest, x + col*16, y + row*16, 16);
 	}
 	else if(InvalidBG == 1)
-    {
-		draw_static(dest, x, y, 16, 16);
-    }
-    else
-    {
-        rectfill(dest, x, y, x+15, y+15, vc(0));
-        rect(dest, x, y, x+15, y+15, vc(15));
-        line(dest, x, y, x+15, y+15, vc(15));
-        line(dest, x, y+15, x+15, y, vc(15));
-    }
-}
-
-void zmap::drawstaticcolumn(BITMAP* dest,int32_t x,int32_t y)
-{
-	if (InvalidBG == 2)
 	{
-		for(int32_t q = 0; q < 11; ++q)
-			draw_checkerboard(dest, x, y + q * 16, 16);
+		draw_static(dest, x, y, w, h);
 	}
-    else if(InvalidBG == 1)
-    {
-		draw_static(dest, x, y, 16, 176);
-    }
-    else
-    {
-        rectfill(dest, x, y, x+15, y+175, vc(0));
-        rect(dest, x, y, x+15, y+175, vc(15));
-        line(dest, x, y, x+15, y+175, vc(15));
-        line(dest, x, y+175, x+15, y, vc(15));
-    }
-}
-
-void zmap::drawstaticrow(BITMAP* dest,int32_t x,int32_t y)
-{
-	if (InvalidBG == 2)
+	else
 	{
-		for (int32_t q = 0; q < 16; ++q)
-			draw_checkerboard(dest, x + q * 16, y, 16);
+		rectfill(dest, x, y, x+w-1, y+h-1, vc(0));
+		rect(dest, x, y, x+w-1, y+h-1, vc(15));
+		line(dest, x, y, x+w-1, y+h-1, vc(15));
+		line(dest, x, y+h-1, x+w-1, y, vc(15));
 	}
-    else if(InvalidBG == 1)
-    {
-		draw_static(dest, x, y, 256, 16);
-    }
-    else
-    {
-        rectfill(dest, x, y, x+255, y+15, vc(0));
-        rect(dest, x, y, x+255, y+15, vc(15));
-        line(dest, x, y, x+255, y+15, vc(15));
-        line(dest, x, y+15, x+255, y, vc(15));
-    }
 }
 
 void zmap::draw_template(BITMAP* dest,int32_t x,int32_t y)
