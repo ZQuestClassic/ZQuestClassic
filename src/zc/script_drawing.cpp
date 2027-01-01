@@ -4532,11 +4532,6 @@ static void bmp_do_spliner(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoff
                          xoffset + (sdci[8]/10000), yoffset + (sdci[9]/10000)
                     };
                     
-    if(sdci[11]/10000 < 128)   //translucent
-    {
-        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-    }
-    
     if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
     {
 	Z_scripterrlog("bitmap->Spline() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
@@ -4547,6 +4542,11 @@ static void bmp_do_spliner(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yoff
 	if ( refbmp == NULL ) return;
     
     if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
+    
+    if(sdci[11]/10000 < 128)   //translucent
+    {
+        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
+    }
     
     spline(refbmp, points, sdci[10]/10000);
     
@@ -4569,11 +4569,6 @@ static void bmp_do_putpixelr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yo
     int32_t y1=sdci[3]/10000;
     int32_t color=sdci[4]/10000;
     
-    if(sdci[8]/10000<=127) //translucent
-    {
-        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
-    }
-    
     if ( sdci[DRAWCMD_BMP_TARGET] <= 0 )
     {
 	Z_scripterrlog("bitmap->PutPixel() wanted to write to an invalid bitmap id: %d. Aborting.\n", sdci[DRAWCMD_BMP_TARGET]);
@@ -4584,6 +4579,11 @@ static void bmp_do_putpixelr(BITMAP*, int32_t *sdci, int32_t xoffset, int32_t yo
 	if ( refbmp == NULL ) return;
     
     if ( (sdci[DRAWCMD_BMP_TARGET]-10) != -2 && (sdci[DRAWCMD_BMP_TARGET]-10) != -1 ) yoffset = 0; //Don't crop. 
+    
+    if(sdci[8]/10000<=127) //translucent
+    {
+        drawing_mode(DRAW_MODE_TRANS, NULL, 0, 0);
+    }
     
     if(sdci[7]!=0) //rotation
     {
