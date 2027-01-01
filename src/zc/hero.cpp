@@ -24914,7 +24914,7 @@ bool HeroClass::dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t w
 			// reset enemy kill counts
 			for(int32_t i=0; i<128; i++)
 			{
-				int mi = mapind(cur_map, i);
+				auto mi = mapind(cur_map, i);
 				game->guys[mi] = 0;
 				game->maps[mi] &= ~mTMPNORET;
 			}

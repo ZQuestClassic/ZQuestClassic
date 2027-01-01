@@ -575,10 +575,10 @@ static int32_t read_saves(ReadMode read_mode, PACKFILE* f, std::vector<save_t>& 
 			{
 				if(!p_igetw(&tmpw,f))
 					return 36;
-				game.maps[j] = tmpw;
+				game.maps[screen_state_index_t{j}] = tmpw;
 			}
 			for(int32_t j=0; j<MAXSCRSNORMAL; ++j)
-				if(!p_getc(&(game.guys[j]),f))
+				if(!p_getc(&(game.guys[screen_state_index_t{j}]),f))
 					return 37;
 		}
 		else
@@ -592,7 +592,7 @@ static int32_t read_saves(ReadMode read_mode, PACKFILE* f, std::vector<save_t>& 
 					return 36;
 				game.maps.clear();
 				for(dword q = 0; q < tmpbvec.capacity(); ++q)
-					game.maps[q] = tmpbvec[q];
+					game.maps[screen_state_index_t(q)] = tmpbvec[q];
 			}
 			else
 			{
@@ -1010,7 +1010,7 @@ static int32_t read_saves(ReadMode read_mode, PACKFILE* f, std::vector<save_t>& 
 		else if(section_version >= 26)
 		{
 			for(int32_t j=0; j<MAXSCRSNORMAL; j++)
-				if(!p_igetl(&(game.xstates[j]),f))
+				if(!p_igetl(&(game.xstates[screen_state_index_t{j}]),f))
 					return 78;
 		}
 		

@@ -30,6 +30,17 @@ static bool gd_compare(const char* a, const char* b)
 	return strcmp(a, b) == 0;
 }
 
+template <typename T>
+static auto& element_at(T& container, int i)
+{
+	return container[i];
+}
+template <typename Container, typename Index>
+static auto& element_at(typed_index<Container, Index>& container, int i)
+{
+	return container[Index(i)];
+}
+
 TestResults test_saves([[maybe_unused]] bool verbose)
 {
 	TestResults tr{};
@@ -66,9 +77,9 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 	game->header.hp_per_heart_container = game->get_hp_per_heart();
 	game->OverrideItems[0] = 0;
 	game->OverrideItems[511] = 511;
-	game->pos_states[5][10] = 3;
-	game->pos_states[163][175] = 0x80;
-	game->ffcpos_states[200][2] = 0xFF;
+	game->pos_states[screen_state_index_t{5}][10] = 3;
+	game->pos_states[screen_state_index_t{163}][175] = 0x80;
+	game->ffcpos_states[screen_state_index_t{200}][2] = 0xFF;
 	// Scripts size these, so each entry has its own size: the shorter must not cut off the longer.
 	game->gen_data[0].resize(4);
 	game->gen_data[0][3] = 30000;
@@ -122,30 +133,30 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 	}
 
 	#define SAVE_TEST_VECTOR(field) tr.total++; for (int i = 0; i < game->field.size(); i++) {\
-		if (!gd_compare(game->field[i], save.game->field[i])) {\
+		if (!gd_compare(element_at(game->field, i), element_at(save.game->field, i))) {\
 			printf("game->%s[%d] != save.game->%s[%d]\n", #field, i, #field, i);\
-			printf("%s\n", fmt::format("{} != {}", game->field[i], save.game->field[i]).c_str());\
+			printf("%s\n", fmt::format("{} != {}", element_at(game->field, i), element_at(save.game->field, i)).c_str());\
 			tr.failed++;\
 		}\
 	}
 
 	#define SAVE_TEST_VECTOR_NOFMT(field) tr.total++; for (int i = 0; i < game->field.size(); i++) {\
-		if (!gd_compare(game->field[i], save.game->field[i])) {\
+		if (!gd_compare(element_at(game->field, i), element_at(save.game->field, i))) {\
 			printf("game->%s[%d] != save.game->%s[%d]\n", #field, i, #field, i);\
 			tr.failed++;\
 		}\
 	}
 	
 	#define SAVE_TEST_VECTOR_2D(field) tr.total++; for (int i = 0; i < game->field.size(); ++i) {\
-		if (game->field[i].size() != save.game->field[i].size()) {\
+		if (element_at(game->field, i).size() != element_at(save.game->field, i).size()) {\
 			printf("game->%s[%d].size() != save.game->%s[%d].size()\n", #field, i, #field, i);\
-			printf("%s\n", fmt::format("{} != {}", game->field[i].size(), save.game->field[i].size()).c_str());\
+			printf("%s\n", fmt::format("{} != {}", element_at(game->field, i).size(), element_at(save.game->field, i).size()).c_str());\
 			tr.failed++;\
 		}\
-		for(int j = 0; j < game->field[i].size(); ++j) {\
-			if (!gd_compare(game->field[i][j], save.game->field[i][j])) {\
+		for(int j = 0; j < element_at(game->field, i).size(); ++j) {\
+			if (!gd_compare(element_at(game->field, i)[j], element_at(save.game->field, i)[j])) {\
 				printf("game->%s[%d][%d] != save.game->%s[%d][%d]\n", #field, i, j, #field, i, j);\
-				printf("%s\n", fmt::format("{} != {}", game->field[i][j], save.game->field[i][j]).c_str());\
+				printf("%s\n", fmt::format("{} != {}", element_at(game->field, i)[j], element_at(save.game->field, i)[j]).c_str());\
 				tr.failed++;\
 			}\
 		}\
@@ -190,8 +201,8 @@ TestResults test_saves([[maybe_unused]] bool verbose)
 		printf("game->%s != save.game->%s\n", #field, #field);\
 		for (auto const& [i, inner] : game->field.inner()) {\
 			for (auto const& [j, v] : inner.inner()) {\
-				if (!gd_compare(v, save.game->field.get(i).get(j)))\
-					printf("%s\n", fmt::format("[{}][{}]: {} != {}", i, j, v, save.game->field.get(i).get(j)).c_str());\
+				if (!gd_compare(v, element_at(save.game->field, i).get(j)))\
+					printf("%s\n", fmt::format("[{}][{}]: {} != {}", i, j, v, element_at(save.game->field, i).get(j)).c_str());\
 			}\
 		}\
 		tr.failed++;\

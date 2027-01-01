@@ -18056,7 +18056,7 @@ static bool enemy_spawning_has_been_here;
 // visited. Otherwise records that it has now.
 static bool check_if_recently_visited(int screen)
 {
-	int mi = mapind(cur_map, cur_screen);
+	int mi = std::to_underlying(mapind(cur_map, cur_screen));
 
 	if (replay_compat_region_enemies_first_load_bug())
 	{
@@ -18137,7 +18137,7 @@ static void side_load_enemies(mapscr* scr)
 		sls.cnt = 0;
 		int32_t guycnt = 0;
 		
-		int mi = mapind(cur_map, screen);
+		auto mi = mapind(cur_map, screen);
 		bool reload=true;
 		bool unbeatablereload = true;
 		
@@ -18648,7 +18648,7 @@ void loadenemies()
 			return;
 
 		int32_t loadcnt = 10;
-		int16_t mi = mapind(cur_map, screen);
+		auto mi = mapind(cur_map, screen);
 		bool beenhere = check_if_recently_visited(screen);
 
 		//Okay so this basically checks the last 6 unique screen's you've been in and checks if the current screen is one of them.

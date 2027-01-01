@@ -83,8 +83,8 @@ bool force_ex_trigger(const combined_handle_t& handle, size_t idx, int8_t xstate
 bool force_ex_trigger_any(const combined_handle_t& handle, int8_t xstate = -1);
 bool force_ex_door_trigger(const combined_handle_t& handle, size_t idx, int dir = -1, uint ind = 0);
 bool force_ex_door_trigger_any(const combined_handle_t& handle, int dir = -1, uint ind = 0);
-bool force_combopos_trigger(const combined_handle_t& handle, size_t idx, int mi = -1);
-bool force_combopos_trigger_any(const combined_handle_t& handle, int mi = -1);
+bool force_combopos_trigger(const combined_handle_t& handle, size_t idx, std::optional<screen_state_index_t> mi = std::nullopt);
+bool force_combopos_trigger_any(const combined_handle_t& handle, std::optional<screen_state_index_t> mi = std::nullopt);
 bool do_trigger_combo(const combined_handle_t& comb_handle, size_t idx, int32_t special = 0, weapon* w = NULL);
 bool check_trig_conditions(const combined_handle_t& comb_handle, size_t idx);
 

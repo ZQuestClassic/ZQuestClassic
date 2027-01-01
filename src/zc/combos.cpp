@@ -2225,7 +2225,7 @@ bool force_ex_door_trigger_any(const combined_handle_t& handle, int dir, uint in
 	return ret;
 }
 
-bool force_combopos_trigger(const combined_handle_t& handle, size_t idx, int mi)
+bool force_combopos_trigger(const combined_handle_t& handle, size_t idx, std::optional<screen_state_index_t> mi)
 {
 	auto& cmb = handle.combo();
 	if (cmb.triggers.size() <= idx) return false;
@@ -2234,9 +2234,9 @@ bool force_combopos_trigger(const combined_handle_t& handle, size_t idx, int mi)
 		return false;
 	
 	auto& pos_states = handle.is_ffc() ? game->ffcpos_states : game->pos_states;
-	if (mi < 0)
+	if (!mi)
 		mi = mapind(handle.base_scr());
-	auto posstate = pos_states.get(mi).get(handle.local_id());
+	auto posstate = pos_states.get(*mi).get(handle.local_id());
 	if (posstate & (1 << trig.combopos_state))
 	{
 		do_ex_trigger(handle, idx);
@@ -2245,7 +2245,7 @@ bool force_combopos_trigger(const combined_handle_t& handle, size_t idx, int mi)
 	return false;
 }
 
-bool force_combopos_trigger_any(const combined_handle_t& handle, int mi)
+bool force_combopos_trigger_any(const combined_handle_t& handle, std::optional<screen_state_index_t> mi)
 {
 	auto cid = handle.data();
 	bool ret = false;

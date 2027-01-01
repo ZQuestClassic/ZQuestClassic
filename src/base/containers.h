@@ -434,6 +434,31 @@ private:
 	cont_t cont;
 };
 
+// A bounded container that can only be indexed with `Index` (an enum class), so that using some other
+// kind of index by mistake doesn't compile.
+template<typename Container,typename Index>
+class typed_index : public Container
+{
+public:
+	typedef typename Container::size_type size_type;
+	typedef typename Container::value_type value_type;
+
+	using Container::Container;
+
+	value_type& at(Index ind) {return Container::at(size_type(ind));}
+	value_type const& at(Index ind) const {return Container::at(size_type(ind));}
+	value_type const& get(Index ind) const {return Container::get(size_type(ind));}
+	value_type& operator[](Index ind) {return Container::at(size_type(ind));}
+	value_type const& operator[](Index ind) const {return Container::at(size_type(ind));}
+	bool contains(Index ind) const {return Container::contains(size_type(ind));}
+	bool erase(Index ind) {return Container::erase(size_type(ind));}
+private:
+	// Hidden anyway, but without these compilers warn that the overloads above hide virtual functions.
+	using Container::at;
+	using Container::get;
+	using Container::operator[];
+};
+
 class bitstring
 {
 public:

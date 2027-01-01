@@ -364,8 +364,8 @@ int32_t mapdata_get_register(int32_t reg)
 			ret = 0;
 			if (ResolveMapdataScr(GET_REF(mapdataref)))
 			{
-				int mi = get_mi(GET_REF(mapdataref));
-				if(mi < 0) break;
+				auto mi = get_mi(GET_REF(mapdataref));
+				if(!mi) break;
 				int dir = SH::read_stack(ri->sp+1) / 10000;
 				int ind = SH::read_stack(ri->sp+0) / 10000;
 				if(unsigned(dir) > 3)
@@ -375,7 +375,7 @@ int32_t mapdata_get_register(int32_t reg)
 				else
 				{
 					int bit = 1<<ind;
-					ret = (game->xdoors.get(mi)[dir]&bit) ? 10000 : 0;
+					ret = (game->xdoors.get(*mi)[dir]&bit) ? 10000 : 0;
 				}
 			}
 			break;
@@ -386,10 +386,10 @@ int32_t mapdata_get_register(int32_t reg)
 		{
 			if (ResolveMapdataScr(GET_REF(mapdataref)))
 			{
-				int mi = get_mi(GET_REF(mapdataref));
-				if(mi > -1)
+				auto mi = get_mi(GET_REF(mapdataref));
+				if(mi)
 				{
-					ret = game->guys.get(mi) * 10000;
+					ret = game->guys.get(*mi) * 10000;
 					break;
 				}
 			}
@@ -695,8 +695,8 @@ void mapdata_set_register(int32_t reg, int32_t value)
 		{
 			if (ResolveMapdataScr(GET_REF(mapdataref)))
 			{
-				int mi = get_mi(GET_REF(mapdataref));
-				if(mi < 0) break;
+				auto mi = get_mi(GET_REF(mapdataref));
+				if(!mi) break;
 				int dir = SH::read_stack(ri->sp+1) / 10000;
 				int ind = SH::read_stack(ri->sp+0) / 10000;
 				if(unsigned(dir) > 3)
@@ -704,7 +704,7 @@ void mapdata_set_register(int32_t reg, int32_t value)
 				else if(unsigned(ind) > 7)
 					Z_scripterrlog("Invalid index '%d' passed to 'mapdata->SetExDoor()'; must be 0-7\n", ind);
 				else
-					set_xdoorstate_mi(mi, dir, ind);
+					set_xdoorstate(*mi, dir, ind);
 			}
 			break;
 		}
@@ -714,10 +714,10 @@ void mapdata_set_register(int32_t reg, int32_t value)
 		{
 			if (ResolveMapdataScr(GET_REF(mapdataref)))
 			{
-				int mi = get_mi(GET_REF(mapdataref));
-				if(mi > -1)
+				auto mi = get_mi(GET_REF(mapdataref));
+				if(mi)
 				{
-					game->guys[mi] = vbound(value/10000,10,0);
+					game->guys[*mi] = vbound(value/10000,10,0);
 					break;
 				}
 			}
@@ -1242,21 +1242,21 @@ static ArrayRegistrar MAPDATASCREENSTATED_registrar(MAPDATASCREENSTATED, []{
 	static ScriptingArray_ObjectComputed<mapdata, bool> impl(
 		[](mapdata*){ return mMAXIND; },
 		[](mapdata* mapdata, int index) -> bool {
-			int mi = get_mi(*mapdata);
-			if (mi < 0)
+			auto mi = get_mi(*mapdata);
+			if (!mi)
 				return false;
 
-			return (game->maps.get(mi) >> index) & 1;
+			return (game->maps.get(*mi) >> index) & 1;
 		},
 		[](mapdata* mapdata, int index, bool value){
-			int mi = get_mi(*mapdata);
-			if (mi < 0)
+			auto mi = get_mi(*mapdata);
+			if (!mi)
 				return;
 			
 			if (value)
-				setmapflag_mi(mi, 1 << index);
+				setmapflag(*mi, 1 << index);
 			else
-				unsetmapflag_mi(mi, 1 << index);
+				unsetmapflag(*mi, 1 << index);
 		}
 	);
 	impl.setMul10000(true);
@@ -1272,7 +1272,7 @@ static ArrayRegistrar MAPDATACOMBOPOSSTATE_registrar(MAPDATACOMBOPOSSTATE, []{
 			auto rpos_handle = mapdata->resolve_pos(index);
 			if (!rpos_handle)
 				return 0;
-			int mi = mapind(rpos_handle.base_scr);
+			auto mi = mapind(rpos_handle.base_scr);
 
 			return game->pos_states.get(mi).get(index % 176);
 		},
@@ -1280,7 +1280,7 @@ static ArrayRegistrar MAPDATACOMBOPOSSTATE_registrar(MAPDATACOMBOPOSSTATE, []{
 			auto rpos_handle = mapdata->resolve_pos(index);
 			if (!rpos_handle)
 				return;
-			int mi = mapind(rpos_handle.base_scr);
+			auto mi = mapind(rpos_handle.base_scr);
 			
 			game->pos_states[mi][index % 176] = value;
 		}
@@ -1293,21 +1293,21 @@ static ArrayRegistrar MAPDATAEXSTATED_registrar(MAPDATAEXSTATED, []{
 	static ScriptingArray_ObjectComputed<mapdata, bool> impl(
 		[](mapdata*){ return 32; },
 		[](mapdata* mapdata, int index) -> bool {
-			int mi = get_mi(*mapdata);
-			if (mi < 0)
+			auto mi = get_mi(*mapdata);
+			if (!mi)
 				return false;
 
-			return (game->xstates.get(mi) >> index) & 1;
+			return (game->xstates.get(*mi) >> index) & 1;
 		},
 		[](mapdata* mapdata, int index, bool value){
-			int mi = get_mi(*mapdata);
-			if (mi < 0)
+			auto mi = get_mi(*mapdata);
+			if (!mi)
 				return;
 			
 			if (value)
-				setxmapflag_mi(mi, 1 << index);
+				setxmapflag(*mi, 1 << index);
 			else
-				unsetxmapflag_mi(mi, 1 << index);
+				unsetxmapflag(*mi, 1 << index);
 		}
 	);
 	impl.setMul10000(true);
@@ -1531,6 +1531,13 @@ static bool has_mapdata_d(const mapdata& mapdata)
 	return mapdata.scr->screen < MAPSCRSNORMAL;
 }
 
+// The index into `game->screen_d` of a mapdata's D[]. That is saved per dmap, so this is the D[] of the
+// dmap with the same number as the map.
+static int get_mapdata_d_index(const mapdata& mapdata)
+{
+	return std::to_underlying(mapind(mapdata.scr->map, mapdata.scr->screen));
+}
+
 static ArrayRegistrar MAPDATAMISCD_registrar(MAPDATAMISCD, []{
 	static ScriptingArray_ObjectComputed<mapdata, int> impl(
 		[](mapdata* mapdata){ return has_mapdata_d(*mapdata) ? 8 : 0; },
@@ -1538,7 +1545,7 @@ static ArrayRegistrar MAPDATAMISCD_registrar(MAPDATAMISCD, []{
 			if (!has_mapdata_d(*mapdata))
 				return 0;
 
-			return game->screen_d.get(mapind(mapdata->scr->map, mapdata->scr->screen)).get(index);
+			return game->screen_d.get(get_mapdata_d_index(*mapdata)).get(index);
 		},
 		[](mapdata* mapdata, int index, int value){
 			if (!has_mapdata_d(*mapdata))
@@ -1546,7 +1553,7 @@ static ArrayRegistrar MAPDATAMISCD_registrar(MAPDATAMISCD, []{
 
 			// This can't hold an object (it stores value/10000), but it shares storage with
 			// Screen->D[] (map M here is dmap M there), so it can overwrite one.
-			FFScript::set_screen_d(mapind(mapdata->scr->map, mapdata->scr->screen), index, value);
+			FFScript::set_screen_d(get_mapdata_d_index(*mapdata), index, value);
 		}
 	);
 	impl.compatSetDefaultValue(-10000);
@@ -1678,7 +1685,7 @@ static ArrayRegistrar MAPDATAFFCPOSSTATE_registrar(MAPDATAFFCPOSSTATE, []{
 			if (!ffc_handle)
 				return 0;
 			
-			int mi = mapind(ffc_handle.scr);
+			auto mi = mapind(ffc_handle.scr);
 			return game->ffcpos_states.get(mi).get(ffc_handle.i);
 		},
 		[](mapdata* mapdata, int index, int value){
@@ -1686,7 +1693,7 @@ static ArrayRegistrar MAPDATAFFCPOSSTATE_registrar(MAPDATAFFCPOSSTATE, []{
 			if (!ffc_handle)
 				return;
 			
-			int mi = mapind(ffc_handle.scr);
+			auto mi = mapind(ffc_handle.scr);
 			game->ffcpos_states[mi][ffc_handle.i] = value;
 		}
 	);

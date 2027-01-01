@@ -214,7 +214,7 @@ int32_t screendata_get_register(int32_t reg)
 		case SCREENDATAEXDOOR:
 		{
 			ret = 0;
-			int mi = mapind(scr);
+			auto mi = mapind(scr);
 			int dir = SH::read_stack(ri->sp+1) / 10000;
 			int ind = SH::read_stack(ri->sp+0) / 10000;
 			if(unsigned(dir) > 3)
@@ -444,7 +444,7 @@ void screendata_set_register(int32_t reg, int32_t value)
 		}
 		case SCREENDATAEXDOOR:
 		{
-			int mi = mapind(scr);
+			auto mi = mapind(scr);
 			int dir = SH::read_stack(ri->sp+1) / 10000;
 			int ind = SH::read_stack(ri->sp+0) / 10000;
 			if(unsigned(dir) > 3)
@@ -452,7 +452,7 @@ void screendata_set_register(int32_t reg, int32_t value)
 			else if(unsigned(ind) > 7)
 				Z_scripterrlog("Invalid index '%d' passed to 'Screen->SetExDoor()'; must be 0-7\n", ind);
 			else
-				set_xdoorstate_mi(mi, dir, ind);
+				set_xdoorstate(mi, dir, ind);
 			break;
 		}
 		case SCREENDATAEXITDIR: 		SET_SCREENDATA_VAR_BYTE(exitdir, "ExitDir"); break;	//b
@@ -1120,17 +1120,17 @@ static ArrayRegistrar SCREENSTATED_registrar(SCREENSTATED, []{
 	static ScriptingArray_ObjectComputed<screendata, bool> impl(
 		[](screendata*){ return mMAXIND; },
 		[](screendata* scr, int index) -> bool {
-			int mi = mapind(scr);
+			auto mi = mapind(scr);
 
 			return (game->maps.get(mi) >> index) & 1;
 		},
 		[](screendata* scr, int index, bool value){
-			int mi = mapind(scr);
+			auto mi = mapind(scr);
 			
 			if (value)
-				setmapflag_mi(mi, 1 << index);
+				setmapflag(mi, 1 << index);
 			else
-				unsetmapflag_mi(mi, 1 << index);
+				unsetmapflag(mi, 1 << index);
 		}
 	);
 	impl.setMul10000(true);
@@ -1146,7 +1146,7 @@ static ArrayRegistrar SCREENCOMBOPOSSTATE_registrar(SCREENCOMBOPOSSTATE, []{
 			if (!rpos_handle)
 				return 0;
 			
-			int mi = mapind(rpos_handle.base_scr);
+			auto mi = mapind(rpos_handle.base_scr);
 
 			return game->pos_states.get(mi).get(index % 176);
 		},
@@ -1156,7 +1156,7 @@ static ArrayRegistrar SCREENCOMBOPOSSTATE_registrar(SCREENCOMBOPOSSTATE, []{
 			if (!rpos_handle)
 				return false;
 			
-			int mi = mapind(rpos_handle.base_scr);
+			auto mi = mapind(rpos_handle.base_scr);
 			
 			game->pos_states[mi][index % 176] = value;
 			return true;
@@ -1170,17 +1170,17 @@ static ArrayRegistrar SCREENEXSTATED_registrar(SCREENEXSTATED, []{
 	static ScriptingArray_ObjectComputed<screendata, bool> impl(
 		[](screendata*){ return 32; },
 		[](screendata* scr, int index) -> bool {
-			int mi = mapind(scr);
+			auto mi = mapind(scr);
 
 			return (game->xstates.get(mi) >> index) & 1;
 		},
 		[](screendata* scr, int index, bool value){
-			int mi = mapind(scr);
+			auto mi = mapind(scr);
 			
 			if (value)
-				setxmapflag_mi(mi, 1 << index);
+				setxmapflag(mi, 1 << index);
 			else
-				unsetxmapflag_mi(mi, 1 << index);
+				unsetxmapflag(mi, 1 << index);
 		}
 	);
 	impl.setMul10000(true);

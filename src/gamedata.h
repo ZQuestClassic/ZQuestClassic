@@ -88,10 +88,10 @@ struct gamedata
 	bounded_vec<word,int32_t> _generic {genMAX, 0}; // Generic gamedata. See enum above this struct for indexes.
 	byte visited[MAXDMAPS];
 	bounded_vec<dword,byte> bmaps {MAX_MI, 0}; // the dungeon progress maps
-	bounded_vec<dword,uint32_t> maps {MAXSCRSNORMAL, 0}; // info on map changes, items taken, etc.
-	bounded_map<dword,bounded_map<byte,byte>> pos_states {MAXSCRSNORMAL, {176, 0}};
-	bounded_map<dword,bounded_map<byte,byte>> ffcpos_states {MAXSCRSNORMAL, {MAXFFCS, 0}};
-	bounded_vec<dword,byte> guys {MAXSCRSNORMAL, 0}; // guy counts (enemy kill progress)
+	typed_index<bounded_vec<dword,uint32_t>, screen_state_index_t> maps {MAXSCRSNORMAL, 0}; // info on map changes, items taken, etc.
+	typed_index<bounded_map<dword,bounded_map<byte,byte>>, screen_state_index_t> pos_states {MAXSCRSNORMAL, {176, 0}};
+	typed_index<bounded_map<dword,bounded_map<byte,byte>>, screen_state_index_t> ffcpos_states {MAXSCRSNORMAL, {MAXFFCS, 0}};
+	typed_index<bounded_vec<dword,byte>, screen_state_index_t> guys {MAXSCRSNORMAL, 0}; // guy counts (enemy kill progress)
 	bitstring item_messages_played;
 	// Script-controlled screen variables. Can hold objects: write only via
 	// engine_object_slot_set & co. (see engine_object_slot).
@@ -117,8 +117,8 @@ struct gamedata
 	bounded_map<word,uint32_t> gen_eventstate {NUMSCRIPTSGENERIC, 0};
 	bounded_map<word,bounded_map<dword,int32_t>> gen_data {NUMSCRIPTSGENERIC, {0, 0}};
 	
-	bounded_map<dword,uint32_t> xstates {MAXSCRSNORMAL, 0};
-	bounded_map<dword,std::array<byte,4>> xdoors {MAXSCRSNORMAL, {0}};
+	typed_index<bounded_map<dword,uint32_t>, screen_state_index_t> xstates {MAXSCRSNORMAL, 0};
+	typed_index<bounded_map<dword,std::array<byte,4>>, screen_state_index_t> xdoors {MAXSCRSNORMAL, {0}};
 	
 	bounded_map<word,int32_t> gswitch_timers {NUM_GSWITCHES, 0};
 	bounded_map<word,int16_t> OverrideItems {itype_max, -2};

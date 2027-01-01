@@ -1160,8 +1160,8 @@ void ornextflag(bool flag);
 void log_stack_overflow_error();
 void log_call_limit_error();
 
-int32_t get_mi(int32_t);
-int32_t get_mi(mapdata const&);
+std::optional<screen_state_index_t> get_mi(int32_t);
+std::optional<screen_state_index_t> get_mi(mapdata const&);
 int32_t get_total_mi();
 int get_mouse_state(int index);
 

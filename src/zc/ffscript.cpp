@@ -794,27 +794,27 @@ int32_t get_screeneflags(mapscr *m, int32_t flagset)
 	return flagval;
 }
 
-int32_t get_mi(mapdata const& ref)
+std::optional<screen_state_index_t> get_mi(mapdata const& ref)
 {
 	if (ref.canonical())
 	{
-		if (ref.screen >= MAPSCRSNORMAL) return -1;
+		if (ref.screen >= MAPSCRSNORMAL) return std::nullopt;
 		return mapind(ref.scr->map, ref.screen);
 	}
 	else if (ref.current())
 	{
-		if (ref.screen >= MAPSCRSNORMAL) return -1;
+		if (ref.screen >= MAPSCRSNORMAL) return std::nullopt;
 		return mapind(cur_map, ref.screen);
 	}
 	else if (ref.scrolling())
 	{
-		if (ref.screen >= MAPSCRSNORMAL) return -1;
+		if (ref.screen >= MAPSCRSNORMAL) return std::nullopt;
 		return mapind(scrolling_map, ref.screen);
 	}
 
-	return -1;
+	return std::nullopt;
 }
-int32_t get_mi(int32_t ref)
+std::optional<screen_state_index_t> get_mi(int32_t ref)
 {
 	return get_mi(decode_mapdata_ref(ref));
 }
@@ -7373,7 +7373,7 @@ bool FFScript::warp_player(int32_t warpType, int32_t dmap, int32_t screen, int32
 				// reset enemy kill counts
 				for(int32_t i=0; i<128; i++)
 				{
-					int mi = mapind(cur_map, i);
+					auto mi = mapind(cur_map, i);
 					game->guys[mi] = 0;
 					game->maps[mi] &= ~mTMPNORET;
 				}

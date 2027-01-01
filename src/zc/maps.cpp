@@ -1332,11 +1332,11 @@ std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(const region_t& region, rpos_t 
 	return {x, y};
 }
 
-int32_t mapind(int32_t map, int32_t screen)
+screen_state_index_t mapind(int32_t map, int32_t screen)
 {
 	DCHECK_RANGE_EXCLUSIVE(map, 0, MAXMAPS);
 	DCHECK_RANGE_EXCLUSIVE(screen, 0, MAPSCRSNORMAL);
-	return map * MAPSCRSNORMAL + screen;
+	return screen_state_index_t{map * MAPSCRSNORMAL + screen};
 }
 // Where the player came from, when that is known but `home_screen` is a special screen: a warp from
 // one special screen to another makes the first one the home screen.
@@ -1358,17 +1358,18 @@ void reset_last_normal_home_screen()
 	last_normal_home_screen = 0;
 }
 
-int32_t mapind(mapscr* scr)
+screen_state_index_t mapind(mapscr* scr)
 {
 	return mapind(scr->map, get_state_screen(scr->screen));
 }
-int get_state_mi(int screen)
+screen_state_index_t get_state_mi(int screen)
 {
 	return mapind(cur_map, get_state_screen(screen));
 }
-std::pair<int, int> from_mapind(int mi)
+std::pair<int, int> from_mapind(screen_state_index_t mi)
 {
-	return {mi / MAPSCRSNORMAL, mi % MAPSCRSNORMAL};
+	int index = std::to_underlying(mi);
+	return {index / MAPSCRSNORMAL, index % MAPSCRSNORMAL};
 }
 
 std::optional<int> get_screen_d_index(int screen)
@@ -1767,10 +1768,10 @@ static void apply_state_changes_to_screen_handles(const screen_handles_t& screen
 	// Special screens don't have a state of their own.
 	if (screen < 0x80)
 	{
-		int mi = mapind(map, screen);
-		clear_xdoors_mi(screen_handles, mi);
-		clear_xstatecombos_mi(screen_handles, mi);
-		clear_combopos_combos_mi(screen_handles, mi);
+		auto mi = mapind(map, screen);
+		clear_xdoors(screen_handles, mi);
+		clear_xstatecombos(screen_handles, mi);
+		clear_combopos_combos(screen_handles, mi);
 	}
 
 	handle_screen_load_trigger(screen_handles);
@@ -1901,7 +1902,7 @@ void eventlog_mapflags()
 {
 	std::ostringstream oss;
 	
-	int mi = get_state_mi(home_screen);
+	auto mi = get_state_mi(home_screen);
 	dword g = game->maps.get(mi);
     
 	oss << fmt::format("Screen ({}, {:02X})", cur_map+1, home_screen);
@@ -1970,22 +1971,22 @@ void eventlog_mapflags()
 void setmapflag(mapscr* scr, uint32_t flag)
 {
 	if (scr->screen >= 0x80) scr = special_warp_return_scr;
-	int mi = mapind(scr);
-	setmapflag_mi(scr, mi, flag);
+	auto mi = mapind(scr);
+	setmapflag(scr, mi, flag);
 }
 void setmapflag_homescr(uint32_t flag)
 {
-	int mi = get_state_mi(home_screen);
-    setmapflag_mi(origin_scr, mi, flag);
+	auto mi = get_state_mi(home_screen);
+    setmapflag(origin_scr, mi, flag);
 }
-void setmapflag_mi(int32_t mi, uint32_t flag)
+void setmapflag(screen_state_index_t mi, uint32_t flag)
 {
 	auto [cmap, cscr] = from_mapind(mi);
 	mapscr* scr = origin_scr;
 	if (is_in_current_region(cmap, cscr))
 		scr = get_scr(cmap, cscr);
 
-	setmapflag_mi(scr, mi, flag);
+	setmapflag(scr, mi, flag);
 }
 
 static void log_state_change(int map, int screen, std::string action)
@@ -2025,7 +2026,7 @@ static void for_each_carryover_screen(int map, int screen, Fn fn)
 }
 
 // Once a screen's light triggers are completed (or a script says so), they stay lit.
-static void clear_redo_light_triggers(int mi)
+static void clear_redo_light_triggers(screen_state_index_t mi)
 {
 	for (auto& [screen, state] : get_screen_states())
 	{
@@ -2034,7 +2035,7 @@ static void clear_redo_light_triggers(int mi)
 	}
 }
 
-void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag)
+void setmapflag(mapscr* scr, screen_state_index_t mi, uint32_t flag)
 {
     auto [cmap, cscr] = from_mapind(mi);
 
@@ -2076,21 +2077,21 @@ void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag)
 void unsetmapflag(mapscr* scr, uint32_t flag, bool anyflag)
 {
 	if (scr->screen >= 0x80) scr = special_warp_return_scr;
-	int mi = mapind(scr);
-	unsetmapflag_mi(scr, mi, flag, anyflag);
+	auto mi = mapind(scr);
+	unsetmapflag(scr, mi, flag, anyflag);
 }
 
-void unsetmapflag_mi(int32_t mi, uint32_t flag, bool anyflag)
+void unsetmapflag(screen_state_index_t mi, uint32_t flag, bool anyflag)
 {
 	auto [cmap, cscr] = from_mapind(mi);
 	mapscr* scr = origin_scr;
 	if (is_in_current_region(cmap, cscr))
 		scr = get_scr(cmap, cscr);
 
-	unsetmapflag_mi(scr, mi, flag, anyflag);
+	unsetmapflag(scr, mi, flag, anyflag);
 }
 
-void unsetmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag, bool anyflag)
+void unsetmapflag(mapscr* scr, screen_state_index_t mi, uint32_t flag, bool anyflag)
 {
     auto [cmap, cscr] = from_mapind(mi);
 
@@ -2121,21 +2122,21 @@ void unsetmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag, bool anyflag)
 
 bool getmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = get_state_mi(screen);
+	auto mi = get_state_mi(screen);
     return (game->maps.get(mi) & flag) != 0;
 }
 bool getmapflag(mapscr* scr, uint32_t flag)
 {
-	int mi = mapind(scr);
+	auto mi = mapind(scr);
 	return (game->maps.get(mi) & flag) != 0;
 }
 
 void setxmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = get_state_mi(screen);
-	setxmapflag_mi(mi, flag);
+	auto mi = get_state_mi(screen);
+	setxmapflag(mi, flag);
 }
-void setxmapflag_mi(int32_t mi, uint32_t flag)
+void setxmapflag(screen_state_index_t mi, uint32_t flag)
 {
 	if(game->xstates.get(mi) & flag) return;
 	auto [cmap, cscr] = from_mapind(mi);
@@ -2164,10 +2165,10 @@ void setxmapflag_mi(int32_t mi, uint32_t flag)
 }
 void unsetxmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = get_state_mi(screen);
-	unsetxmapflag_mi(mi, flag);
+	auto mi = get_state_mi(screen);
+	unsetxmapflag(mi, flag);
 }
-void unsetxmapflag_mi(int32_t mi, uint32_t flag)
+void unsetxmapflag(screen_state_index_t mi, uint32_t flag)
 {
 	if(!(game->xstates.get(mi) & flag)) return;
 	auto [cmap, cscr] = from_mapind(mi);
@@ -2192,23 +2193,23 @@ void unsetxmapflag_mi(int32_t mi, uint32_t flag)
 }
 bool getxmapflag(int32_t screen, uint32_t flag)
 {
-	int mi = get_state_mi(screen);
-	return getxmapflag_mi(mi, flag);
+	auto mi = get_state_mi(screen);
+	return getxmapflag(mi, flag);
 }
 bool getxmapflag(mapscr* scr, uint32_t flag)
 {
-	int mi = mapind(scr);
-	return getxmapflag_mi(mi, flag);
+	auto mi = mapind(scr);
+	return getxmapflag(mi, flag);
 }
-bool getxmapflag_mi(int32_t mi, uint32_t flag)
+bool getxmapflag(screen_state_index_t mi, uint32_t flag)
 {
 	return (game->xstates.get(mi) & flag) != 0;
 }
 
 
-void setxdoor_mi(uint mi, uint dir, uint ind, bool state)
+void setxdoor(screen_state_index_t mi, uint dir, uint ind, bool state)
 {
-	if(mi > game->xdoors.size() || dir > 3 || ind > 8)
+	if(dir > 3 || ind >= 8)
 		return;
 	if(!(game->xdoors.get(mi)[dir] & (1<<ind)) == !state)
 		return;
@@ -2221,30 +2222,30 @@ void setxdoor_mi(uint mi, uint dir, uint ind, bool state)
 	else
 		log_state_change(cmap, cscr, fmt::format("ExDoor[{}][{}] unset", dirstr[dir], ind));
 }
-bool getxdoor_mi(uint mi, uint dir, uint ind)
+bool getxdoor(screen_state_index_t mi, uint dir, uint ind)
 {
-	if(mi >= game->xdoors.size() || dir >= 4 || ind >= 8)
+	if(dir >= 4 || ind >= 8)
 		return false;
 	return (game->xdoors.get(mi)[dir] & (1<<ind));
 }
 bool getxdoor(int32_t screen, uint dir, uint ind)
 {
-	int mi = get_state_mi(screen);
-	return getxdoor_mi(mi,dir,ind);
+	auto mi = get_state_mi(screen);
+	return getxdoor(mi,dir,ind);
 }
 bool getxdoor(mapscr* scr, uint dir, uint ind)
 {
-	int mi = mapind(scr);
-	return getxdoor_mi(mi,dir,ind);
+	auto mi = mapind(scr);
+	return getxdoor(mi,dir,ind);
 }
 
-void set_doorstate_mi(uint mi, uint dir)
+void set_doorstate(screen_state_index_t mi, uint dir)
 {
 	if(dir >= 4)
 		return;
-	setmapflag_mi(mi, mDOOR_UP << dir);
-	if(auto di = nextscr_mi(mi, dir))
-		setmapflag_mi(*di, mDOOR_UP << oppositeDir[dir]);
+	setmapflag(mi, mDOOR_UP << dir);
+	if(auto di = nextscr(mi, dir))
+		setmapflag(*di, mDOOR_UP << oppositeDir[dir]);
 }
 void set_doorstate(uint screen, uint dir)
 {
@@ -2252,20 +2253,20 @@ void set_doorstate(uint screen, uint dir)
 	if (screen >= 0x80)
 		return;
 
-	int mi = mapind(cur_map, screen);
-	set_doorstate_mi(mi, dir);
+	auto mi = mapind(cur_map, screen);
+	set_doorstate(mi, dir);
 }
 
 // Where it is saved that a locked or boss door was opened. Special screens have no state of their own,
 // so they use that of a screen on the next map, as they always have. Otherwise their locked doors
 // would lock again on every visit. The two screens can open each other's locked doors.
-static std::optional<int> get_locked_door_state_index(int screen)
+static std::optional<screen_state_index_t> get_locked_door_state_index(int screen)
 {
 	int index = cur_map * MAPSCRSNORMAL + screen;
 	if (index >= MAXSCRSNORMAL)
 		return std::nullopt;
 
-	return index;
+	return screen_state_index_t{index};
 }
 
 static bool is_locked_door_opened(int screen, int dir)
@@ -2295,19 +2296,19 @@ void save_locked_door_opened(int screen, int dir)
 	game->maps[*mi] |= mDOOR_UP << dir;
 }
 
-void set_xdoorstate_mi(uint mi, uint dir, uint ind, bool state)
+void set_xdoorstate(screen_state_index_t mi, uint dir, uint ind, bool state)
 {
-	if(mi >= game->xdoors.size() || dir >= 4 || ind >= 8)
+	if(dir >= 4 || ind >= 8)
 		return;
-	setxdoor_mi(mi, dir, ind, state);
-	if(auto di = nextscr_mi(mi, dir))
-		setxdoor_mi(*di, oppositeDir[dir], ind, state);
+	setxdoor(mi, dir, ind, state);
+	if(auto di = nextscr(mi, dir))
+		setxdoor(*di, oppositeDir[dir], ind, state);
 }
 
 void set_xdoorstate(int32_t screen,uint dir, uint ind, bool state)
 {
-	int mi = get_state_mi(screen);
-	set_xdoorstate_mi(mi, dir, ind, state);
+	auto mi = get_state_mi(screen);
+	set_xdoorstate(mi, dir, ind, state);
 }
 
 int32_t WARPCODE(int32_t dmap,int32_t screen,int32_t dw)
@@ -2979,13 +2980,13 @@ bool remove_screenstatecombos2(const screen_handles_t& screen_handles, bool do_l
 bool remove_xstatecombos(const screen_handles_t& screen_handles, byte xflag, bool triggers)
 {
 	int screen = screen_handles[0].screen;
-	int mi = get_state_mi(screen);
-	return remove_xstatecombos_mi(screen_handles, mi, xflag, triggers);
+	auto mi = get_state_mi(screen);
+	return remove_xstatecombos(screen_handles, mi, xflag, triggers);
 }
-bool remove_xstatecombos_mi(const screen_handles_t& screen_handles, int32_t mi, byte xflag, bool triggers)
+bool remove_xstatecombos(const screen_handles_t& screen_handles, screen_state_index_t mi, byte xflag, bool triggers)
 {
 	bool didit=false;
-	if(!getxmapflag_mi(mi, 1<<xflag)) return false;
+	if(!getxmapflag(mi, 1<<xflag)) return false;
 
 	mapscr* s = screen_handles[0].base_scr;
 	int screen = s->screen;
@@ -3050,19 +3051,19 @@ bool remove_xstatecombos_mi(const screen_handles_t& screen_handles, int32_t mi, 
 void clear_xstatecombos(const screen_handles_t& screen_handles, bool triggers)
 {
 	int screen = screen_handles[0].screen;
-	int mi = get_state_mi(screen);
-	clear_xstatecombos_mi(screen_handles, mi, triggers);
+	auto mi = get_state_mi(screen);
+	clear_xstatecombos(screen_handles, mi, triggers);
 }
 
-void clear_xstatecombos_mi(const screen_handles_t& screen_handles, int32_t mi, bool triggers)
+void clear_xstatecombos(const screen_handles_t& screen_handles, screen_state_index_t mi, bool triggers)
 {
 	for (int q = 0; q < 32; ++q)
 	{
-		remove_xstatecombos_mi(screen_handles, mi, q, triggers);
+		remove_xstatecombos(screen_handles, mi, q, triggers);
 	}
 }
 
-void clear_combopos_combos_mi(const screen_handles_t& screen_handles, int mi)
+void clear_combopos_combos(const screen_handles_t& screen_handles, screen_state_index_t mi)
 {
 	if (game->pos_states.contains(mi) || game->ffcpos_states.contains(mi))
 	{
@@ -3074,13 +3075,13 @@ void clear_combopos_combos_mi(const screen_handles_t& screen_handles, int mi)
 void clear_combopos_combos(const screen_handles_t& screen_handles)
 {
 	auto mi = mapind(screen_handles[0].base_scr);
-	clear_combopos_combos_mi(screen_handles, mi);
+	clear_combopos_combos(screen_handles, mi);
 }
 
-bool remove_xdoors_mi(const screen_handles_t& screen_handles, int32_t mi, uint dir, uint ind, bool triggers)
+bool remove_xdoors(const screen_handles_t& screen_handles, screen_state_index_t mi, uint dir, uint ind, bool triggers)
 {
 	bool didit=false;
-	if (!getxdoor_mi(mi, dir, ind)) return false;
+	if (!getxdoor(mi, dir, ind)) return false;
 
 	mapscr* scr = screen_handles[0].base_scr;
 	int screen = scr->screen;
@@ -3111,15 +3112,15 @@ bool remove_xdoors_mi(const screen_handles_t& screen_handles, int32_t mi, uint d
 void clear_xdoors(const screen_handles_t& screen_handles, bool triggers)
 {
 	int screen = screen_handles[0].screen;
-	int mi = get_state_mi(screen);
-	return clear_xdoors_mi(screen_handles, mi, triggers);
+	auto mi = get_state_mi(screen);
+	return clear_xdoors(screen_handles, mi, triggers);
 }
 
-void clear_xdoors_mi(const screen_handles_t& screen_handles, int32_t mi, bool triggers)
+void clear_xdoors(const screen_handles_t& screen_handles, screen_state_index_t mi, bool triggers)
 {
 	for (int dir = 0; dir < 4; ++dir)
 		for (int q = 0; q < 8; ++q)
-			remove_xdoors_mi(screen_handles, mi, dir, q, triggers);
+			remove_xdoors(screen_handles, mi, dir, q, triggers);
 }
 
 bool remove_lockblocks(const screen_handles_t& screen_handles)
@@ -3993,7 +3994,7 @@ void update_freeform_combos()
 	}
 }
 
-optional<int> nextscr(int screen, int dir)
+optional<screen_state_index_t> nextscr(int screen, int dir)
 {
 	auto [m, s] = nextscr2(cur_map, screen, dir);
 	if (m == -1) return nullopt;
@@ -4055,7 +4056,7 @@ nowarp:
     return {map, screen};
 }
 
-optional<int> nextscr_mi(int mi, int dir)
+optional<screen_state_index_t> nextscr(screen_state_index_t mi, int dir)
 {
 	auto [map, screen] = from_mapind(mi);
 	auto [m, s] = nextscr2(map, screen, dir);
@@ -4083,8 +4084,8 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(screen, up))
         {
-            setmapflag_mi(*v, mDOOR_DOWN);
-            markBmap(-1,*v-(get_currdmap()<<7));
+            setmapflag(*v, mDOOR_DOWN);
+            markBmap(-1,std::to_underlying(*v)-(get_currdmap()<<7));
         }
     }
     
@@ -4097,8 +4098,8 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(rpos_handle.screen, down))
         {
-            setmapflag_mi(*v, mDOOR_UP);
-            markBmap(-1,*v-(get_currdmap()<<7));
+            setmapflag(*v, mDOOR_UP);
+            markBmap(-1,std::to_underlying(*v)-(get_currdmap()<<7));
         }
     }
     
@@ -4111,8 +4112,8 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(rpos_handle.screen, left))
         {
-            setmapflag_mi(*v, mDOOR_RIGHT);
-            markBmap(-1,*v-(get_currdmap()<<7));
+            setmapflag(*v, mDOOR_RIGHT);
+            markBmap(-1,std::to_underlying(*v)-(get_currdmap()<<7));
         }
     }
     
@@ -4125,8 +4126,8 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(rpos_handle.screen, right))
         {
-            setmapflag_mi(*v, mDOOR_LEFT);
-            markBmap(-1,*v-(get_currdmap()<<7));
+            setmapflag(*v, mDOOR_LEFT);
+            markBmap(-1,std::to_underlying(*v)-(get_currdmap()<<7));
         }
     }
 }
@@ -6631,10 +6632,10 @@ static void load_a_screen_and_layers_post(int dmap, int screen, int ldir)
 		if (has_state(mBOSSCHEST))
 			remove_bosschests(screen_handles);
 		
-		int mi = mapind(cur_map, screen);
-		clear_xdoors_mi(screen_handles, mi, true);
-		clear_xstatecombos_mi(screen_handles, mi, true);
-		clear_combopos_combos_mi(screen_handles, mi);
+		auto mi = mapind(cur_map, screen);
+		clear_xdoors(screen_handles, mi, true);
+		clear_xstatecombos(screen_handles, mi, true);
+		clear_combopos_combos(screen_handles, mi);
 	}
 
 	// check doors
@@ -7204,7 +7205,7 @@ std::array<mapscr, 7> loadscr2(int32_t screen)
 	for (int i = 0; i < 7; i++)
 		screen_handles[i] = {scr, scrs[i].is_valid() ? &scrs[i] : nullptr, screen, i};
 
-	int mi = mapind(cur_map, screen);
+	auto mi = mapind(cur_map, screen);
 	uint32_t flags = game->maps.get(mi);
 
 	g_is_map_view = true;
@@ -8177,7 +8178,7 @@ bool g_is_map_view = false;
 bool displayOnMap(int32_t x, int32_t y)
 {
     int32_t s = (y<<4) + x;
-	int mi = mapind(cur_map, s);
+	auto mi = mapind(cur_map, s);
     if (!(game->maps.get(mi)&mVISITED))
         return false;
 

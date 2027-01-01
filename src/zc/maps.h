@@ -118,7 +118,7 @@ ZC_FORCE_INLINE int32_t RPOS_TO_POS(rpos_t rpos)
 ZC_FORCE_INLINE rpos_t POS_TO_RPOS(int32_t pos, int32_t scr_dx, int32_t scr_dy)
 {
 	// Ignore this invariant when drawing the map, for now.
-	// See replay: enigma_of_basilischi_island_basilse_2_of_2.zplay frame 48860 (remove_xstatecombos_mi)
+	// See replay: enigma_of_basilischi_island_basilse_2_of_2.zplay frame 48860 (remove_xstatecombos)
 	DCHECK(ViewingMap || (scr_dx >= 0 && scr_dy >= 0 && scr_dx < cur_region.width && scr_dy < cur_region.height));
 	DCHECK_RANGE_EXCLUSIVE(pos, 0, 176);
 	return static_cast<rpos_t>((scr_dx + scr_dy * cur_region.screen_width)*176 + pos);
@@ -159,12 +159,12 @@ std::pair<int32_t, int32_t> COMBOXY_REGION_INDEX(const region_t& region, rpos_t 
 // be that of a screen of the next map. The overload below uses the screen the player came from.
 //
 // Not for `TheMaps`, which has more screens per map. See `map_screen_index`.
-int32_t mapind(int32_t map, int32_t screen);
-int32_t mapind(mapscr* scr);
+screen_state_index_t mapind(int32_t map, int32_t screen);
+screen_state_index_t mapind(mapscr* scr);
 // Same, for a screen of the current map.
-int get_state_mi(int screen);
+screen_state_index_t get_state_mi(int screen);
 // The {map, screen} of an index from `mapind`.
-std::pair<int, int> from_mapind(int mi);
+std::pair<int, int> from_mapind(screen_state_index_t mi);
 // Forgets the screen that the player entered a special screen from.
 void reset_last_normal_home_screen();
 // The index into `game->screen_d` of the D[] of a screen, which is saved per dmap. Special screens, and
@@ -390,32 +390,32 @@ void eventlog_mapflags();
 
 void setmapflag(mapscr* scr, uint32_t flag);
 void setmapflag_homescr(uint32_t flag);
-void setmapflag_mi(int32_t mi, uint32_t flag);
-void setmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag);
-void unsetmapflag_mi(mapscr* scr, int32_t mi, uint32_t flag, bool anyflag=false);
-void unsetmapflag_mi(int32_t mi, uint32_t flag, bool anyflag=false);
+void setmapflag(screen_state_index_t mi, uint32_t flag);
+void setmapflag(mapscr* scr, screen_state_index_t mi, uint32_t flag);
+void unsetmapflag(mapscr* scr, screen_state_index_t mi, uint32_t flag, bool anyflag=false);
+void unsetmapflag(screen_state_index_t mi, uint32_t flag, bool anyflag=false);
 void unsetmapflag(mapscr* scr, uint32_t flag, bool anyflag = false);
 bool getmapflag(int32_t screen, uint32_t flag);
 bool getmapflag(mapscr* scr, uint32_t flag);
 
 void setxmapflag(int32_t screen, uint32_t flag);
-void setxmapflag_mi(int32_t mi, uint32_t flag);
+void setxmapflag(screen_state_index_t mi, uint32_t flag);
 void unsetxmapflag(int32_t screen, uint32_t flag);
-void unsetxmapflag_mi(int32_t mi, uint32_t flag);
+void unsetxmapflag(screen_state_index_t mi, uint32_t flag);
 bool getxmapflag(int32_t screen, uint32_t flag);
 bool getxmapflag(mapscr* scr, uint32_t flag);
-bool getxmapflag_mi(int32_t mi, uint32_t flag);
+bool getxmapflag(screen_state_index_t mi, uint32_t flag);
 
-void setxdoor_mi(uint mi, uint dir, uint ind, bool state = true);
-bool getxdoor_mi(uint mi, uint dir, uint ind);
+void setxdoor(screen_state_index_t mi, uint dir, uint ind, bool state = true);
+bool getxdoor(screen_state_index_t mi, uint dir, uint ind);
 bool getxdoor(int32_t screen, uint dir, uint ind);
 bool getxdoor(mapscr* scr, uint dir, uint ind);
 
-void set_doorstate_mi(uint mi,uint dir);
+void set_doorstate(screen_state_index_t mi,uint dir);
 void set_doorstate(uint screen, uint dir);
 // Saves that a locked or boss door was opened. Unlike other doors, this also works for special screens.
 void save_locked_door_opened(int screen, int dir);
-void set_xdoorstate_mi(uint mi,uint dir, uint ind, bool state = true);
+void set_xdoorstate(screen_state_index_t mi,uint dir, uint ind, bool state = true);
 void set_xdoorstate(int32_t screen,uint dir, uint ind, bool state = true);
 
 int32_t WARPCODE(int32_t dmap,int32_t screen,int32_t dw);
@@ -457,16 +457,16 @@ bool ishookshottable(int32_t bx, int32_t by);
 bool reveal_hidden_stairs(mapscr *s, int32_t screen, bool redraw);
 
 bool remove_xstatecombos(const std::array<screen_handle_t, 7>& screen_handles, byte xflag, bool triggers = false);
-bool remove_xstatecombos_mi(const std::array<screen_handle_t, 7>& screen_handles, int32_t mi, byte xflag, bool triggers);
+bool remove_xstatecombos(const std::array<screen_handle_t, 7>& screen_handles, screen_state_index_t mi, byte xflag, bool triggers);
 void clear_xstatecombos(const std::array<screen_handle_t, 7>& screen_handles, bool triggers = false);
-void clear_xstatecombos_mi(const std::array<screen_handle_t, 7>& screen_handles, int32_t mi, bool triggers = false);
+void clear_xstatecombos(const std::array<screen_handle_t, 7>& screen_handles, screen_state_index_t mi, bool triggers = false);
 
-void clear_combopos_combos_mi(const screen_handles_t& screen_handles, int mi);
+void clear_combopos_combos(const screen_handles_t& screen_handles, screen_state_index_t mi);
 void clear_combopos_combos(const screen_handles_t& screen_handles);
 
-bool remove_xdoors_mi(const std::array<screen_handle_t, 7>& screen_handles, int32_t mi, uint dir, uint ind, bool triggers);
+bool remove_xdoors(const std::array<screen_handle_t, 7>& screen_handles, screen_state_index_t mi, uint dir, uint ind, bool triggers);
 void clear_xdoors(const std::array<screen_handle_t, 7>& screen_handles, bool triggers = false);
-void clear_xdoors_mi(const std::array<screen_handle_t, 7>& screen_handles, int32_t mi, bool triggers = false);
+void clear_xdoors(const std::array<screen_handle_t, 7>& screen_handles, screen_state_index_t mi, bool triggers = false);
 
 std::array<screen_handle_t, 7> create_screen_handles_one(mapscr* base_scr);
 std::array<screen_handle_t, 7> create_screen_handles(mapscr* base_scr);
@@ -502,8 +502,8 @@ void update_slopes();
 bool has_bridge_at(int x, int y, int layer);
 bool has_bridge_above(int x, int y, int target_layer);
 bool trigger_secrets_if_flag(int32_t x, int32_t y, int32_t flag, bool setflag);
-optional<int> nextscr(int screen, int dir);
-optional<int> nextscr_mi(int mi, int dir);
+optional<screen_state_index_t> nextscr(int screen, int dir);
+optional<screen_state_index_t> nextscr(screen_state_index_t mi, int dir);
 std::pair<int32_t, int32_t> nextscr2(int32_t dir);
 // Follows the scrolling sidewarps of `warp_scr` (default: the hero's screen).
 std::pair<int32_t, int32_t> nextscr2(int m, int s, int32_t dir, const mapscr* warp_scr = nullptr);

@@ -345,7 +345,7 @@ bool next_line()
 }
 
 // The index of the saved state of a screen given to a string code. `map` counts from 1.
-static std::optional<int> get_screen_state_index(int map, int screen)
+static std::optional<screen_state_index_t> get_screen_state_index(int map, int screen)
 {
 	// This rule uses the map after the one given, which doesn't exist for the last possible map.
 	bool broken_map = get_qr(qr_BROKEN_SCC_MAP_ARGS);
@@ -823,7 +823,7 @@ bool parsemsgcode(const StringCommand& command)
 			if (!mi)
 				return true;
 
-			bool state = getxmapflag_mi(*mi, 1<<flag);
+			bool state = getxmapflag(*mi, 1<<flag);
 			if (state == value)
 			{
 				last_arg = 4;
@@ -1211,9 +1211,9 @@ bool parsemsgcode(const StringCommand& command)
 			}
 			bool state = args[3];
 			if(state)
-				setmapflag_mi(scr, *mi, 1<<flag);
+				setmapflag(scr, *mi, 1<<flag);
 			else
-				unsetmapflag_mi(scr, *mi, 1<<flag, true);
+				unsetmapflag(scr, *mi, 1<<flag, true);
 			return true;
 		}
 
@@ -1235,9 +1235,9 @@ bool parsemsgcode(const StringCommand& command)
 
 			bool state = args[3];
 			if(state)
-				setxmapflag_mi(*mi, 1<<flag);
+				setxmapflag(*mi, 1<<flag);
 			else
-				unsetxmapflag_mi(*mi, 1<<flag);
+				unsetxmapflag(*mi, 1<<flag);
 			return true;
 		}
 

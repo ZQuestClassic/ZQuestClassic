@@ -392,7 +392,7 @@ static auto ResolveGameScreens(const char* context)
 //
 // `index` is map * MAPSCRS + screen, which the bindings compute. So a screen of MAPSCRS or more can't be
 // told apart from one of the next map.
-static std::optional<int> get_screen_state_index(int index)
+static std::optional<screen_state_index_t> get_screen_state_index(int index)
 {
 	int map = index < 0 ? -1 : index / MAPSCRS;
 	if (BC::checkMapID(map) != SH::_NoError)
@@ -961,9 +961,9 @@ void game_set_register(int32_t reg, int32_t value)
 			if (auto mi = get_screen_state_index(GET_D(rINDEX) / 10000))
 			{
 				if (value)
-					setmapflag_mi(*mi, 1<<(GET_D(rINDEX2)/10000));
+					setmapflag(*mi, 1<<(GET_D(rINDEX2)/10000));
 				else
-					unsetmapflag_mi(*mi, 1 << (GET_D(rINDEX2) / 10000), true);
+					unsetmapflag(*mi, 1 << (GET_D(rINDEX2) / 10000), true);
 			}
 		}
 		break;
@@ -1581,11 +1581,11 @@ static ArrayRegistrar GAMEGUYCOUNT_registrar(GAMEGUYCOUNT, []{
 	static ScriptingArray_GlobalComputed<int> impl(
 		[](int) { return MAPSCRSNORMAL; },
 		[](int, int index) -> int { // index is screen number for current map
-			int mi = mapind(cur_map, index);
+			auto mi = mapind(cur_map, index);
 			return game->guys.get(mi);
 		},
 		[](int, int index, int value) {
-			int mi = mapind(cur_map, index);
+			auto mi = mapind(cur_map, index);
 			game->guys[mi] = value;
 			return true;
 		}

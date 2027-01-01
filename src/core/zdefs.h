@@ -66,6 +66,11 @@ enum class rpos_t : int32_t {
 	None = -1,
 };
 
+// The index of a screen's saved state (`game->maps`, `xstates`, ...). See `mapind`.
+//
+// This is its own type so that it can't be mixed up with a screen, or with an index into `TheMaps`.
+enum class screen_state_index_t : int32_t {};
+
 // These version fields are deprecated, and no longer update. Replaced by base/version.h
 #define ZELDA_VERSION       0x0255                         //version of the program
 #define ZC_VERSION_ID 25500 //Version ID for ZScript Game->Version
