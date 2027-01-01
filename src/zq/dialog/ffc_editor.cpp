@@ -306,7 +306,8 @@ std::shared_ptr<GUI::Widget> FFCDialog::view()
 								ffc.layer = val;
 							}),
 						INFOBTN("The layer (-7 to 7) the ffc will be drawn on. Ignored if 'Draw Over' is checked."
-							" Will draw above the combos AND script draws on the specified layer."),
+							" Will draw above the combos AND script draws on the specified layer."
+							" Layers -1 and -4 to -7 are not drawn if the quest rule 'Old Layer Draw Order' is on."),
 						//
 						Label(text = "Link to:", hAlign = 1.0),
 						TextField(

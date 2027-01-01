@@ -17,6 +17,7 @@ generic script bug_ffc_drawn_twice
 	int read_color(ffc f, int layer)
 	{
 		f->Layer = layer;
+		Test::AssertEqual(f->Layer, layer, "Layer");
 		grab->ClearToColor(7, 0xEE);
 		// Unmasked, so that color 0 is copied too.
 		Game->LoadBitmapID(RT_SCREEN)->Blit(7, grab, 0, 0, 256, 176, 0, 0, 256, 176, 0, 0, 0, 0, 0, false);

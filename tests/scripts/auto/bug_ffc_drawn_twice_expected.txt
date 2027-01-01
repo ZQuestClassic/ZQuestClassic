@@ -19,7 +19,7 @@ stdout:
   "metadata": {
     "currentFileSymbols": 15,
     "symbols": 58,
-    "identifiers": 131,
+    "identifiers": 135,
     "elided": true
   }
 }
@@ -83,17 +83,17 @@ SETR D2 GENDATARUNNING
 COMPAREV D2 0
 GOTOCMP 62 ==; Test 'while'
 PUSHR D4; while() Body Start
-CALLFUNC 0.0577; UsrFunc[void DrawLabel()] Call
+CALLFUNC 0.0589; UsrFunc[void DrawLabel()] Call
 POP D4
 WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
 GOTO 51; while() End
-CALLFUNC 0.0407; UsrFunc[void End()] Call AND [Opt:NeverRet]
+CALLFUNC 0.0419; UsrFunc[void End()] Call AND [Opt:NeverRet]
 REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
 PUSHV 0; void run() Body Start
 SETR D4 SP2
 PUSHR D4
 PUSHV 0; UsrFunc[void Init(int)] Params
-CALLFUNC 0.0385; UsrFunc[void Init(int)] Call
+CALLFUNC 0.0397; UsrFunc[void Init(int)] Call
 POP D4
 PUSHV 256; InlineFunc[bitmap bitmap::bitmap(int, int)] Params Start
 SETV D1 176; InlineFunc[bitmap bitmap::bitmap(int, int)] Params End
@@ -105,7 +105,7 @@ PUSHR D2
 PUSHR D4
 PUSHV 2001; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0481; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0493; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 POP D3
 PUSHR D2
@@ -116,7 +116,7 @@ SETR COMBODTILE D2
 PUSHR D4
 PUSHV 2002; UsrFunc[combodata setupCombo(int, int)] Params Start
 PUSHV 0; UsrFunc[combodata setupCombo(int, int)] Params End
-CALLFUNC 0.0481; UsrFunc[combodata setupCombo(int, int)] Call
+CALLFUNC 0.0493; UsrFunc[combodata setupCombo(int, int)] Call
 POP D4
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
 SETV D2 1; InlineFunc[void hero::Warp(int, int)] Params End
@@ -214,14 +214,14 @@ PUSHR D4
 LOAD D2 0; UsrFunc[void check(ffc, bool)] Params Start
 PUSHR D2
 PUSHV 1; UsrFunc[void check(ffc, bool)] Params End
-CALLFUNC 0.0238; UsrFunc[void check(ffc, bool)] Call
+CALLFUNC 0.0250; UsrFunc[void check(ffc, bool)] Call
 PEEK D4
 LOAD D2 0; UsrFunc[void check(ffc, bool)] Params Start
 PUSHR D2
 PUSHV 0; UsrFunc[void check(ffc, bool)] Params End
-CALLFUNC 0.0238; UsrFunc[void check(ffc, bool)] Call
+CALLFUNC 0.0250; UsrFunc[void check(ffc, bool)] Call
 POP D4
-CALLFUNC 0.0407; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+CALLFUNC 0.0419; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
 SETR D4 SP2; Func[int read_color(ffc, int)] Body Start
 LOAD D2 0
 PUSHR D2
@@ -232,6 +232,18 @@ PUSHR D3
 POP D2
 POP REFFFC
 SETR FFCLAYER D2
+PUSHR D4
+LOAD D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFFFC
+PUSHR FFCLAYER
+LOAD D2 0
+PUSHR D2
+ALLOCATEMEMV D2 6 0
+WRITEPODSTRING D2 "Layer"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0426; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
 SETR D2 GD3; InlineFunc[void bitmap::ClearToColor(int, int)] Params Start
 PUSHR D2
 PUSHV 7
@@ -296,14 +308,14 @@ PUSHR D2
 ALLOCATEMEMV D2 24 0
 WRITEPODSTRING D2 "the FFC must be visible"
 PUSHR D2; UsrFunc[void Assert(bool, char32[])] Params End
-CALLFUNC 0.0442; UsrFunc[void Assert(bool, char32[])] Call
+CALLFUNC 0.0454; UsrFunc[void Assert(bool, char32[])] Call
 POP D4
 STOREV 1 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 6
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 298 ==; for() TestFail?
+GOTOCMP 310 ==; for() TestFail?
 PUSHARGSR D4 0.0002; for() Body Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 LOAD D2 0.0003; UsrFunc[int read_color(ffc, int)] Params Start
 PUSHR D2
@@ -317,12 +329,12 @@ PUSHR D2
 ALLOCATEMEMV D2 10 0
 WRITEPODSTRING D2 "FFC layer"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0426; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 274; for() End
+GOTO 286; for() End
 NOP
 SETV D2 1
 PUSHR D2
@@ -343,7 +355,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 3
 SETCMP D2 I<=
 COMPAREV D2 0
-GOTOCMP 338 ==; for() TestFail?
+GOTOCMP 350 ==; for() TestFail?
 PUSHARGSR D4 0.0002; for() Body Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 LOAD D2 0.0003; UsrFunc[int read_color(ffc, int)] Params Start
 PUSHR D2
@@ -357,12 +369,12 @@ PUSHR D2
 ALLOCATEMEMV D2 21 0
 WRITEPODSTRING D2 "FFC background layer"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0426; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 314; for() End
+GOTO 326; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -380,13 +392,13 @@ POP D2
 SETR SCREEN_FLAG D2
 LOAD D2 0.0002; unless() Test
 COMPAREV D2 0
-GOTOCMP 382 !=; Test 'unless'
+GOTOCMP 394 !=; Test 'unless'
 STOREV -7 0; for() setup AND unless() Body Start
 LOAD D2 0; for() LoopTest
 COMPAREV D2 0
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 381 ==; for() TestFail?
+GOTOCMP 393 ==; for() TestFail?
 PUSHARGSR D4 0.0002; for() Body Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
 LOAD D2 0.0003; UsrFunc[int read_color(ffc, int)] Params Start
 PUSHR D2
@@ -400,12 +412,12 @@ PUSHR D2
 ALLOCATEMEMV D2 19 0
 WRITEPODSTRING D2 "negative FFC layer"
 PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
-CALLFUNC 0.0414; UsrFunc[void AssertEqual(int, int, char32[])] Call
+CALLFUNC 0.0426; UsrFunc[void AssertEqual(int, int, char32[])] Call
 POP D4; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 357; for() End
+GOTO 369; for() End
 NOP; unless() Body End
 NOP
 POPARGS D5 0.0004
@@ -423,7 +435,7 @@ LOAD D2 0; if() Test
 COMPAREV D2 0
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 404 ==; Test 'if'
+GOTOCMP 416 ==; Test 'if'
 PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
 LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
 POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
@@ -449,7 +461,7 @@ POP D3
 COMPARER D3 D2
 SETCMP D2 I!=
 COMPAREV D2 0
-GOTOCMP 438 ==; Test 'if'
+GOTOCMP 450 ==; Test 'if'
 ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
 PUSHR D2
@@ -472,10 +484,10 @@ MARK_TYPE_STACK 0.0009 0
 REF_INC 0
 LOAD D2 0.0001; unless() Test
 COMPAREV D2 0
-GOTOCMP 451 !=; Test 'unless'
+GOTOCMP 463 !=; Test 'unless'
 LOAD D2 0; UsrFunc[void Fail(char32[])] Params Start AND unless() Body Start
 PUSHR D2; UsrFunc[void Fail(char32[])] Params End
-CALLFUNC 0.0455; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
+CALLFUNC 0.0467; UsrFunc[void Fail(char32[])] Call AND [Opt:NeverRet] AND unless() Body End
 NOP
 REF_REMOVE 0
 POPARGS D5 0.0002
@@ -489,7 +501,7 @@ STRINGLENGTH D2 D3; InlineFunc[int strlen(char32[])] Body
 COMPAREV D2 0
 SETCMP D2 I>
 COMPAREV D2 0
-GOTOCMP 474 ==; Test 'if'
+GOTOCMP 486 ==; Test 'if'
 ALLOCATEMEMV D2 24 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
 WRITEPODSTRING D2 "[Test] failed test: %s\n"
 PUSHR D2
@@ -498,7 +510,7 @@ PUSHVARGR D2
 MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
 PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
 POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
-GOTO 479; if() Body End
+GOTO 491; if() Body End
 ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Else Start
 WRITEPODSTRING D2 "[Test] failed test\n"
 PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
@@ -549,7 +561,7 @@ LOAD D2 0; for() LoopTest
 COMPAREV D2 16
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 541 ==; for() TestFail?
+GOTOCMP 553 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -565,14 +577,14 @@ SETR COMBODUSRFLAGARR D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 520; for() End
+GOTO 532; for() End
 NOP
 STOREV 0 0; for() setup
 LOAD D2 0; for() LoopTest
 COMPAREV D2 24
 SETCMP D2 I<
 COMPAREV D2 0
-GOTOCMP 564 ==; for() TestFail?
+GOTOCMP 576 ==; for() TestFail?
 SETV D2 0; for() Body Start
 PUSHR D2
 LOAD D2 0.0001
@@ -588,7 +600,7 @@ SETR COMBODATTRIBUTES D2; for() Body End
 LOAD D2 0; for() LoopIncrement
 ADDV D2 1
 STORE D2 0
-GOTO 543; for() End
+GOTO 555; for() End
 NOP
 SETV D2 0
 PUSHR D2
@@ -605,7 +617,7 @@ RETURNFUNC; Func[combodata setupCombo(int, int)] Body End
 SETR D4 SP2; Func[void DrawLabel()] Body Start
 SETR D2 GD1; unless() Test
 COMPAREV D2 0
-GOTOCMP 610 ==; Test 'unless' AND return (Void) AND unless() Body
+GOTOCMP 622 ==; Test 'unless' AND return (Void) AND unless() Body
 NOP
 SETV D2 0.0001
 PUSHR D2
@@ -622,7 +634,7 @@ DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int
 POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
 SETR D2 GD2; if() Test
 COMPAREV D2 0
-GOTOCMP 609 ==; Test 'if'
+GOTOCMP 621 ==; Test 'if'
 PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
 PUSHV 2
 PUSHV 10

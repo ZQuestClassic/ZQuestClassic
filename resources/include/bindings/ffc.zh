@@ -88,6 +88,9 @@ class ffc {
 
 	// The layer the FFC draws on. Unused if [FFCF_OVERLAY] is set.
 	//
+	// Layers -1 and -4 to -7 are not drawn if [qr_OLD_LAYER_DRAW_ORDER] is on.
+	//
+	// @value -7 to 7
 	// @versionadded 3.0
 	// @zasm_var FFCLAYER
 	internal int Layer;

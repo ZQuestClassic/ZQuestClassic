@@ -126,7 +126,7 @@ void ffc_set_register(int32_t reg, int32_t value)
 			ffc->changer_y=vbound(zslongToFix(value).getInt(),-32768, 32767);
 			break;
 		case FFCLAYER:
-			ffc->layer = vbound(value/10000, 0, 7);
+			ffc->layer = vbound(value/10000, -7, 7);
 			break;
 		case FFCWIDTH:
 			ffc->hit_width = (value/10000);

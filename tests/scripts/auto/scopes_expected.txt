@@ -2407,10 +2407,10 @@ RETURNFUNC; Func[int Graphics::GetTilePixel(int, int, int, int)] Body End       
 SETTILEPIXEL; Func[void Graphics::SetTilePixel(int, int, int, int)] Body Start  | 2378 resources/include/bindings/graphics.zh:163
 POPARGS D5 0.0004                                                               | 2379 resources/include/bindings/graphics.zh:163
 RETURNFUNC; Func[void Graphics::SetTilePixel(int, int, int, int)] Body End      | 2380 resources/include/bindings/graphics.zh:163
-POP D2; Func[bool ffc::Trigger(int)] Body Start                                 | 2381 resources/include/bindings/ffc.zh:188
-POP REFFFC                                                                      | 2382 resources/include/bindings/ffc.zh:188
-FFCTRIGGER D2                                                                   | 2383 resources/include/bindings/ffc.zh:188
-RETURNFUNC; Func[bool ffc::Trigger(int)] Body End                               | 2384 resources/include/bindings/ffc.zh:188
+POP D2; Func[bool ffc::Trigger(int)] Body Start                                 | 2381 resources/include/bindings/ffc.zh:191
+POP REFFFC                                                                      | 2382 resources/include/bindings/ffc.zh:191
+FFCTRIGGER D2                                                                   | 2383 resources/include/bindings/ffc.zh:191
+RETURNFUNC; Func[bool ffc::Trigger(int)] Body End                               | 2384 resources/include/bindings/ffc.zh:191
 POP D2; Func[void ZInfo::GetItemType(char32[], int)] Body Start                 | 2385 resources/include/bindings/zinfo.zh:17
 POP D3                                                                          | 2386 resources/include/bindings/zinfo.zh:17
 MODULEGETIC D3 D2                                                               | 2387 resources/include/bindings/zinfo.zh:17
