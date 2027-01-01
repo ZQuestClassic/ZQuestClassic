@@ -909,6 +909,28 @@ void test_edge_preview_view_as_background()
 	}
 }
 
+// Doors are drawn from the door combo set, even if the combos of the screen differ.
+void test_edge_preview_doors()
+{
+	BackgroundLayersFixture f;
+	Map.setCurrMap(0);
+	f.fill(0x00, 1);
+	f.screen().door_combo_set = 0;
+	auto& set = DoorComboSets[0];
+	set = {};
+	for (word& combo : set.doorcombo_u[dt_lock])
+		combo = f.BLANK + 4;
+	for (word& combo : set.doorcombo_d[dt_lock])
+		combo = f.BLANK + 5;
+	for (word& combo : set.doorcombo_l[dt_lock])
+		combo = f.BLANK + 6;
+	for (word& combo : set.doorcombo_r[dt_lock])
+		combo = f.BLANK + 7;
+	for (byte& door : f.screen().door)
+		door = dLOCKED;
+	f.check_edges_match_screen();
+}
+
 // Combo flags only show for the layer that is being edited.
 void test_edge_preview_combo_flags()
 {
@@ -1213,6 +1235,7 @@ TestResults test_zquest(bool verbose)
 		{ "edge_preview_walkability_missing_layer", test_edge_preview_walkability_missing_layer },
 		{ "edge_preview_missing_background_layer", test_edge_preview_missing_background_layer },
 		{ "edge_preview_view_as_background", test_edge_preview_view_as_background },
+		{ "edge_preview_doors", test_edge_preview_doors },
 		{ "edge_preview_combo_flags", test_edge_preview_combo_flags },
 		{ "edge_preview_walkability", test_edge_preview_walkability },
 		{ "walkability_ladder_top", test_walkability_ladder_top },

@@ -2376,11 +2376,15 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 	if(!layer2_bg)
 		draw_layer(2);
 	
-	// Only a whole row or column has room for a door.
+	// Only a whole row or column has room for a door. The half of the door that is past the edge
+	// must not show.
+	int cl, ct, cr, cb;
+	get_clip_rect(dest, &cl, &ct, &cr, &cb);
+	add_clip_rect(dest, x, y, x+cols*16-1, y+rows*16-1);
 	if(cols == 16)
 	{
 		if(pos < 16)
-			put_door(dest, 7, up, _get_door_type(basescr->door[up]), x, y+176, true, scr);
+			put_door(dest, 7, up, _get_door_type(basescr->door[up]), x, y, true, scr);
 		else
 			put_door(dest, 151, down, _get_door_type(basescr->door[down]), x, y-16, true, scr);
 	}
@@ -2391,6 +2395,7 @@ void zmap::draw_edge(BITMAP* dest, int32_t x, int32_t y, int32_t flags, int32_t 
 		else
 			put_door(dest, 78, right, _get_door_type(basescr->door[right]), x-16, y, true, scr);
 	}
+	set_clip_rect(dest, cl, ct, cr, cb);
 	
 	if(!layer3_bg)
 		draw_layer(3);
