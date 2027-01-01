@@ -824,7 +824,7 @@ bool parsemsgcode(const StringCommand& command)
 			if (!get_qr(qr_BROKEN_SCC_MAP_ARGS))
 				--map; // 0-index
 
-			bool state = getxmapflag(mapind(map, screen), 1<<flag);
+			bool state = getxmapflag_mi(mapind(map, screen), 1<<flag);
 			if (state == value)
 			{
 				last_arg = 4;
@@ -1257,9 +1257,9 @@ bool parsemsgcode(const StringCommand& command)
 			bool state = args[3];
 			auto mi = mapind(map, screen);
 			if(state)
-				setxmapflag(mi, 1<<flag);
+				setxmapflag_mi(mi, 1<<flag);
 			else
-				unsetxmapflag(mi, 1<<flag);
+				unsetxmapflag_mi(mi, 1<<flag);
 			return true;
 		}
 
