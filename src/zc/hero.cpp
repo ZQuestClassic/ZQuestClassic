@@ -4278,33 +4278,103 @@ bool HeroClass::checkstab()
 	return true;
 }
 
-void HeroClass::check_slash_block_layer(int32_t bx, int32_t by, int32_t layer)
+// Picks the item (possibly none) that a cut combo drops, and the dropset it is from (or -1).
+static std::pair<int, int> select_cut_combo_drop(newcombo const& cmb)
 {
-    if(!(get_qr(qr_BUSHESONLAYERS1AND2))) 
-    {
-	    return;
-    }
-    //keep things inside the screen boundaries
-    bx=vbound(bx, 0, world_w-1);
-    by=vbound(by, 0, world_h-1);
-    int32_t fx=bx;
-    int32_t fy=by;
-    //first things first
-    if(attack!=wSword)
-        return;
-        
-    if(z>8||fakez>8 || attackclk==SWORDCHARGEFRAME  // is not charging>0, as tapping a wall reduces attackclk but retains charging
-            || (attackclk>SWORDTAPFRAME && tapping))
-        return;
-        
-    //find out which combo row/column the coordinates are in
-    bx = TRUNCATE_TILE(bx);
-    by = TRUNCATE_TILE(by);
-   
-    int32_t flag = MAPFLAGL(layer,bx,by);
-    int32_t flag2 = MAPCOMBOFLAGL(layer,bx,by);
-    int32_t cid = MAPCOMBOL(layer,bx,by);
-    int32_t type = combobuf[cid].type;
+	int dropset = 12;
+	if (cmb.usrflags&cflag2) // specific dropset or item
+	{
+		dropset = cmb.c_attributes[9].getTrunc();
+		if (cmb.usrflags&cflag11)
+			return {dropset, -1};
+	}
+
+	return {select_dropitem(dropset), dropset};
+}
+
+static void drop_cut_combo_item(newcombo const& cmb, int x, int y)
+{
+	auto [it, dropset] = select_cut_combo_drop(cmb);
+	if (!valid_item_id(it))
+		return;
+
+	item* itm = new item((zfix)x, (zfix)y, (zfix)0, it, ipBIGRANGE + ipTIMER, 0);
+	itm->from_dropset = dropset;
+	items.add(itm);
+}
+
+static void play_cut_combo_sfx(newcombo const& cmb, int type, int x)
+{
+	if (!get_qr(qr_MORESOUNDS))
+		return;
+
+	if (cmb.usrflags&cflag3)
+		sfx(cmb.c_attributes[10].getTrunc(), pan(x));
+	else if (isBushType(type) || isFlowersType(type) || isGrassType(type))
+		sfx(QMisc.miscsfx[sfxBUSHGRASS], pan(x));
+}
+
+// Replaces a combo that was cut with the next combo or the undercombo.
+static void replace_cut_combo(mapscr* s, int pos, int type)
+{
+	if (isCuttableNextType(type))
+	{
+		s->data[pos]++;
+	}
+	else
+	{
+		s->data[pos] = s->undercombo;
+		s->cset[pos] = s->undercset;
+		s->sflag[pos] = 0;
+	}
+}
+
+// Triggers what `flag` does when the combo at `pos` is hit by a sword. Returns false if it does
+// nothing.
+static bool trigger_slash_flag(mapscr* s, int pos, int bx, int by, int flag, int sword_level)
+{
+	if (flag >= mfSECRETS01 && flag <= mfSECRETS16)
+	{
+		int index = s->sflag[pos] - mfSECRETS01 + 4;
+		s->data[pos] = s->secretcombo[index];
+		s->cset[pos] = s->secretcset[index];
+		s->sflag[pos] = s->secretflag[index];
+		return true;
+	}
+
+	if (flag == mfARMOS_SECRET)
+	{
+		s->data[pos] = s->secretcombo[sSTAIRS];
+		s->cset[pos] = s->secretcset[sSTAIRS];
+		s->sflag[pos] = s->secretflag[sSTAIRS];
+		sfx(s->secretsfx);
+		return true;
+	}
+
+	if ((flag >= mfSWORD && flag <= mfXSWORD) || flag == mfSTRIKE)
+	{
+		for (int i = 0; i <= zc_min(sword_level - 1, 3); i++)
+			trigger_secrets_if_flag(bx, by, mfSWORD + i, true);
+
+		trigger_secrets_if_flag(bx, by, mfSTRIKE, true);
+		return true;
+	}
+
+	return false;
+}
+
+// Cuts the combo at (`fx`, `fy`) on a layer above 0. `hit_grid` has the positions that the sword or
+// weapon already hit.
+static void slash_combo_layer(int fx, int fy, int layer, byte* hit_grid)
+{
+	//find out which combo row/column the coordinates are in
+	int bx = TRUNCATE_TILE(fx);
+	int by = TRUNCATE_TILE(fy);
+
+	int32_t flag = MAPFLAGL(layer,bx,by);
+	int32_t flag2 = MAPCOMBOFLAGL(layer,bx,by);
+	int32_t cid = MAPCOMBOL(layer,bx,by);
+	int32_t type = combobuf[cid].type;
 	if(combobuf[cid].only_gentrig)
 		type = cNONE;
 
@@ -4312,27 +4382,14 @@ void HeroClass::check_slash_block_layer(int32_t bx, int32_t by, int32_t layer)
 	int screen = rpos_handle.screen;
 	mapscr* s = rpos_handle.scr;
 	int i = rpos_handle.pos;
-        
-    bool ignorescreen=false;
 
-    if((get_bit(screengrid_layer[layer-1], i) != 0) || (!isCuttableType(type)))
+	if((get_bit(hit_grid, i) != 0) || (!isCuttableType(type)))
 		return;
 	if (!get_qr(qr_OLD_BRIDGE_COMBO_COVER) && has_bridge_above(fx, fy, layer))
 		return;
 
-    int32_t sworditem = (valid_item_id(directWpn) && itemsbuf.get(directWpn).type == itype_sword) ? itemsbuf.get(directWpn).level : current_item(itype_sword);
-	
-	if(!isTouchyType(type) && !get_qr(qr_CONT_SWORD_TRIGGERS)) set_bit(screengrid_layer[layer-1],i,1);
-	if(isCuttableNextType(type))
-	{
-		s->data[i]++;
-	}
-	else
-	{
-		s->data[i] = s->undercombo;
-		s->cset[i] = s->undercset;
-		s->sflag[i] = 0;
-	}
+	if(!isTouchyType(type) && !get_qr(qr_CONT_SWORD_TRIGGERS)) set_bit(hit_grid,i,1);
+	replace_cut_combo(s, i, type);
 	if((flag==mfARMOS_ITEM||flag2==mfARMOS_ITEM) && (!getmapflag(screen, (screen < 128 && get_qr(qr_ITEMPICKUPSETSBELOW)) ? mITEM : mSPECIALITEM) || (s->flags9&fBELOWRETURN)))
 	{
 		items.add(new item((zfix)bx, (zfix)by,(zfix)0, s->catchall, ipONETIME2 + ipBIGRANGE + ipHOLDUP | ((s->flags8&fITEMSECRET) ? ipSECRETS : 0), 0));
@@ -4340,56 +4397,157 @@ void HeroClass::check_slash_block_layer(int32_t bx, int32_t by, int32_t layer)
 	}
 	else if(isCuttableItemType(type))
 	{
-		int32_t it = -1;
-		int32_t thedropset = -1;
-		
-		//select_dropitem( (combobuf[MAPCOMBO(bx,by)-1].usrflags&cflag2) ? combobuf[MAPCOMBO(bx,by)-1].c_attributes[1].getTrunc() : 12, bx, by);
-		if ( (combobuf[cid].usrflags&cflag2) )
+		drop_cut_combo_item(combobuf[cid], bx, by);
+	}
+
+	putcombo(scrollbuf,bx - viewport.x,by - viewport.y,rpos_handle.data(),rpos_handle.cset());
+
+	play_cut_combo_sfx(combobuf[cid], type, bx);
+
+	spawn_decoration_xy(combobuf[cid], type, fx, fy, bx+8, by+8);
+}
+
+// Cuts the layer 0 combo and the FFC at (`fx`, `fy`), unless ignored. The types may differ from those
+// of the combos. `hit_grid` has the positions that the sword or weapon already hit.
+static void slash_combos(int fx, int fy, int type, int type2, bool ignorescreen, bool ignoreffc, byte* hit_grid)
+{
+	int bx = TRUNCATE_TILE(fx);
+	int by = TRUNCATE_TILE(fy);
+
+	auto rpos_handle = get_rpos_handle_for_world_xy(bx, by, 0);
+	int i = rpos_handle.pos;
+	auto current_ffc_handle = getFFCAt(fx, fy);
+	newcombo const& cmb = combobuf[MAPCOMBO(bx, by)];
+	newcombo const& cmb_ff = combobuf[current_ffc_handle ? current_ffc_handle->data() : 0];
+	int flag = MAPFLAG(bx, by);
+	int flag2 = cmb.flag;
+	int flag3 = cmb_ff.flag;
+
+	mapscr *s = cur_screen >= 128 ? special_warp_return_scr : rpos_handle.scr;
+
+	int32_t sworditem = (valid_item_id(directWpn) && itemsbuf.get(directWpn).type == itype_sword) ? itemsbuf.get(directWpn).level : current_item(itype_sword);
+	byte skipsecrets = 0;
+
+	if ( isNextType(type) ) //->Next combos should not trigger secrets. Their child combo, may want to do that! -Z 17th December, 2019
+	{
+		if (get_qr(qr_OLD_SLASHNEXT_SECRETS))
 		{
-			auto id = combobuf[cid].c_attributes[9].getTrunc();
-			if(combobuf[cid].usrflags&cflag11)
-				it = id;
+			skipsecrets = 0;
+		}
+		else skipsecrets = 1;
+	}
+
+	if(!ignorescreen)
+	{
+		bool triggered = false;
+		if (!skipsecrets || !get_qr(qr_BUGGY_BUGGY_SLASH_TRIGGERS))
+		{
+			// Only the placed flag is affected by `skipsecrets`, not the flag of the combo.
+			bool skip_flag = skipsecrets && flag >= mfSECRETS01 && flag <= mfSECRETS16;
+			triggered = (!skip_flag && trigger_slash_flag(s, i, bx, by, flag, sworditem))
+				|| trigger_slash_flag(s, i, bx, by, flag2, sworditem);
+		}
+		if (!triggered)
+			replace_cut_combo(s, i, type);
+	}
+
+	if(((flag3>=mfSWORD&&flag3<=mfXSWORD)||(flag3==mfSTRIKE)) && !ignoreffc)
+	{
+		for(int32_t i2=0; i2<=zc_min(sworditem-1,3); i2++)
+		{
+			trigger_secrets_if_flag(bx,by,mfSWORD+i2,true);
+		}
+
+		trigger_secrets_if_flag(fx,fy,mfSTRIKE,true);
+	}
+	else if(!ignoreffc)
+	{
+		if(isCuttableNextType(type2))
+		{
+			current_ffc_handle->increment_data();
+		}
+		else
+		{
+			current_ffc_handle->set_data(s->undercombo);
+			current_ffc_handle->ffc->cset = s->undercset;
+		}
+	}
+
+	if(!ignorescreen)
+	{
+		if(!isTouchyType(type) && !get_qr(qr_CONT_SWORD_TRIGGERS)) set_bit(hit_grid,i,1);
+
+		if((flag==mfARMOS_ITEM||flag2==mfARMOS_ITEM) && (!getmapflag(s, (cur_screen < 128 && get_qr(qr_ITEMPICKUPSETSBELOW)) ? mITEM : mSPECIALITEM) || (s->flags9&fBELOWRETURN)))
+		{
+			items.add(new item((zfix)bx, (zfix)by,(zfix)0, s->catchall, ipONETIME2 + ipBIGRANGE + ipHOLDUP | ((s->flags8&fITEMSECRET) ? ipSECRETS : 0), 0));
+			sfx(s->secretsfx);
+		}
+		else if(isCuttableItemType(type))
+		{
+			drop_cut_combo_item(cmb, bx, by);
+		}
+
+		putcombo(scrollbuf, bx - viewport.x, by - viewport.y, s->data[i], s->cset[i]);
+
+		play_cut_combo_sfx(cmb, type, bx);
+
+		spawn_decoration_xy(cmb, type, fx, fy, bx+8, by+8);
+	}
+
+	if(!ignoreffc)
+	{
+		if(!isTouchyType(type2) && !get_qr(qr_CONT_SWORD_TRIGGERS))
+		{
+			current_ffc_handle->ffc->recently_hit = true;
+		}
+
+		if(isCuttableItemType(type2))
+		{
+			int32_t it=-1;
+			int32_t thedropset=-1;
+			if (!(cmb_ff.usrflags&cflag2) && get_qr(qr_HARDCODED_FFC_BUSH_DROPS))
+			{
+				int32_t r=zc_oldrand()%100;
+
+				if(r<15)
+					it=iHeart; // 15%
+				else if(r<35)
+					it=iRupy; // 20%
+			}
 			else
 			{
-				it = select_dropitem(id); 
-				thedropset = id; 
+				std::tie(it, thedropset) = select_cut_combo_drop(cmb_ff);
 			}
-		}
-		else
-		{
-			it = select_dropitem(12);
-			thedropset = 12;
-		}
-		if(valid_item_id(it))
-		{
-			item* itm = (new item((zfix)bx, (zfix)by,(zfix)0, it, ipBIGRANGE + ipTIMER, 0));
-			itm->from_dropset = thedropset;
-			items.add(itm);
-		}
-	}
-	
-	putcombo(scrollbuf,bx - viewport.x,by - viewport.y,rpos_handle.data(),rpos_handle.cset());
-	
-	if(get_qr(qr_MORESOUNDS))
-	{
-		if (!isBushType(type) && !isFlowersType(type) && !isGrassType(type))
-		{
-			if (combobuf[cid].usrflags&cflag3)
+
+			if(valid_item_id(it) && itemsbuf.get(it).type != itype_misc) // Don't drop non-gameplay items
 			{
-				sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
+				item* itm = (new item((zfix)fx, (zfix)fy,(zfix)0, it, ipBIGRANGE + ipTIMER, 0));
+				itm->from_dropset = thedropset;
+				items.add(itm);
 			}
 		}
-		else
-		{
-			if (combobuf[cid].usrflags&cflag3)
-			{
-				sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
-			}
-			else sfx(QMisc.miscsfx[sfxBUSHGRASS],pan(bx));
-		}
+
+		play_cut_combo_sfx(cmb_ff, type2, bx);
+
+		auto& ffc = *current_ffc_handle->ffc;
+		spawn_decoration_xy(cmb_ff, type2, fx, fy, ffc.x+(ffc.hit_width / 2), ffc.y+(ffc.hit_height / 2));
 	}
-	
-	spawn_decoration_xy(combobuf[cid], fx, fy, bx+8, by+8);
+}
+
+void HeroClass::check_slash_block_layer(int32_t bx, int32_t by, int32_t layer)
+{
+	if (!get_qr(qr_BUSHESONLAYERS1AND2))
+		return;
+	if(attack!=wSword)
+		return;
+	if(z>8||fakez>8 || attackclk==SWORDCHARGEFRAME  // is not charging>0, as tapping a wall reduces attackclk but retains charging
+			|| (attackclk>SWORDTAPFRAME && tapping))
+		return;
+
+	// keep things inside the screen boundaries
+	bx=vbound(bx, 0, world_w-1);
+	by=vbound(by, 0, world_h-1);
+	slash_combo_layer(bx, by, layer, screengrid_layer[layer-1]);
 }
 
 void HeroClass::check_slash_block(int32_t bx, int32_t by)
@@ -4454,251 +4612,8 @@ void HeroClass::check_slash_block(int32_t bx, int32_t by)
 	{
 		ignoreffc = true;
 	}
-	
-	mapscr *s = cur_screen >= 128 ? special_warp_return_scr : rpos_handle.scr;
-	
-	int32_t sworditem = (valid_item_id(directWpn) && itemsbuf.get(directWpn).type == itype_sword) ? itemsbuf.get(directWpn).level : current_item(itype_sword);
-	byte skipsecrets = 0;
-	
-	if ( isNextType(type) ) //->Next combos should not trigger secrets. Their child combo, may want to do that! -Z 17th December, 2019
-	{
-		if (get_qr(qr_OLD_SLASHNEXT_SECRETS))
-		{
-			skipsecrets = 0;
-		}
-		else skipsecrets = 1;
-	}
-	
-	if(!ignorescreen && (!skipsecrets || !get_qr(qr_BUGGY_BUGGY_SLASH_TRIGGERS)))
-	{
-		if((flag >= 16)&&(flag <= 31) && !skipsecrets)
-		{  
-			s->data[i] = s->secretcombo[(s->sflag[i])-16+4];
-			s->cset[i] = s->secretcset[(s->sflag[i])-16+4];
-			s->sflag[i] = s->secretflag[(s->sflag[i])-16+4];
-		}
-		else if(flag == mfARMOS_SECRET)
-		{
-			s->data[i] = s->secretcombo[sSTAIRS];
-			s->cset[i] = s->secretcset[sSTAIRS];
-			s->sflag[i] = s->secretflag[sSTAIRS];
-			sfx(s->secretsfx);
-		}
-		else if(((flag>=mfSWORD&&flag<=mfXSWORD)||(flag==mfSTRIKE)))
-		{
-			for(int32_t i2=0; i2<=zc_min(sworditem-1,3); i2++)
-			{
-				trigger_secrets_if_flag(bx,by,mfSWORD+i2,true);
-			}
-			
-			trigger_secrets_if_flag(bx,by,mfSTRIKE,true);
-		}
-		else if(((flag2 >= 16)&&(flag2 <= 31)))
-		{ 
-			s->data[i] = s->secretcombo[(s->sflag[i])-16+4];
-			s->cset[i] = s->secretcset[(s->sflag[i])-16+4];
-			s->sflag[i] = s->secretflag[(s->sflag[i])-16+4];
-		}
-		else if(flag2 == mfARMOS_SECRET)
-		{
-			s->data[i] = s->secretcombo[sSTAIRS];
-			s->cset[i] = s->secretcset[sSTAIRS];
-			s->sflag[i] = s->secretflag[sSTAIRS];
-			sfx(s->secretsfx);
-		}
-		else if(((flag2>=mfSWORD&&flag2<=mfXSWORD)||(flag2==mfSTRIKE)))
-		{
-			for(int32_t i2=0; i2<=zc_min(sworditem-1,3); i2++)
-			{
-				trigger_secrets_if_flag(bx,by,mfSWORD+i2,true);
-			}
-			
-			trigger_secrets_if_flag(bx,by,mfSTRIKE,true);
-		}
-		else
-		{
-			if(isCuttableNextType(type))
-			{
-				s->data[i]++;
-			}
-			else
-			{
-				s->data[i] = s->undercombo;
-				s->cset[i] = s->undercset;
-				s->sflag[i] = 0;
-			}
-		}
-	}
-	else if(!ignorescreen && skipsecrets)
-	{
-		if(isCuttableNextType(type))
-		{
-			s->data[i]++;
-		}
-		else
-		{
-			s->data[i] = s->undercombo;
-			s->cset[i] = s->undercset;
-			s->sflag[i] = 0;
-		}
-	}
-	
-	if(((flag3>=mfSWORD&&flag3<=mfXSWORD)||(flag3==mfSTRIKE)) && !ignoreffc)
-	{
-		for(int32_t i2=0; i2<=zc_min(sworditem-1,3); i2++)
-		{
-			trigger_secrets_if_flag(bx,by,mfSWORD+i2,true);
-		}
-		
-		trigger_secrets_if_flag(fx,fy,mfSTRIKE,true);
-	}
-	else if(!ignoreffc)
-	{
-		if(isCuttableNextType(type2))
-		{
-			current_ffc_handle->increment_data();
-		}
-		else
-		{
-			current_ffc_handle->set_data(s->undercombo);
-			current_ffc_handle->ffc->cset = s->undercset;
-		}
-	}
-	
-	if(!ignorescreen)
-	{
-		if(!isTouchyType(type) && !get_qr(qr_CONT_SWORD_TRIGGERS)) set_bit(screengrid,i,1);
-		
-		if((flag==mfARMOS_ITEM||flag2==mfARMOS_ITEM) && (!getmapflag(s, (cur_screen < 128 && get_qr(qr_ITEMPICKUPSETSBELOW)) ? mITEM : mSPECIALITEM) || (s->flags9&fBELOWRETURN)))
-		{
-			items.add(new item((zfix)bx, (zfix)by,(zfix)0, s->catchall, ipONETIME2 + ipBIGRANGE + ipHOLDUP | ((s->flags8&fITEMSECRET) ? ipSECRETS : 0), 0));
-			sfx(s->secretsfx);
-		}
-		else if(isCuttableItemType(type))
-		{
-			int32_t it = -1;
-			int32_t thedropset = -1;
-			if ( (cmb.usrflags&cflag2) ) //specific dropset or item
-			{
-				auto id = cmb.c_attributes[9].getTrunc();
-				if ( cmb.usrflags&cflag11 ) 
-				{
-					it = id;
-				}
-				else
-				{
-					it = select_dropitem(id);
-					thedropset = id;
-				}
-			}
-			else
-			{
-				it = select_dropitem(12);
-				thedropset = 12;
-			}
-			
-			if(it!=-1)
-			{
-				item* itm = (new item((zfix)bx, (zfix)by,(zfix)0, it, ipBIGRANGE + ipTIMER, 0));
-				itm->from_dropset = thedropset;
-				items.add(itm);
-			}
-		}
 
-		putcombo(scrollbuf, bx - viewport.x, by - viewport.y, s->data[i], s->cset[i]);
-		
-		if(get_qr(qr_MORESOUNDS))
-		{
-			if (!isBushType(type) && !isFlowersType(type) && !isGrassType(type))
-			{
-				if (cmb.usrflags&cflag3)
-				{
-					sfx(cmb.c_attributes[10].getTrunc(),pan(bx));
-				}
-			}
-			else
-			{
-				if (cmb.usrflags&cflag3)
-				{
-					sfx(cmb.c_attributes[10].getTrunc(),pan(bx));
-				}
-				else sfx(QMisc.miscsfx[sfxBUSHGRASS],pan(bx));
-			}
-		}
-		
-		spawn_decoration_xy(cmb, fx, fy, bx+8, by+8);
-	}
-	
-	if(!ignoreffc)
-	{
-		if(!isTouchyType(type2) && !get_qr(qr_CONT_SWORD_TRIGGERS))
-		{
-			current_ffc_handle->ffc->recently_hit = true;
-		}
-		
-		if(isCuttableItemType(type2))
-		{
-			int32_t it=-1;
-			int32_t thedropset=-1;
-			if ( (cmb_ff.usrflags&cflag2) )
-			{
-				auto id = cmb_ff.c_attributes[9].getTrunc();
-				if(cmb_ff.usrflags&cflag11)
-					it = id;
-				else
-				{
-					it = select_dropitem(id); 
-					thedropset = id; 
-				}
-			}
-			else
-			{
-				if(get_qr(qr_HARDCODED_FFC_BUSH_DROPS))
-				{
-					int32_t r=zc_oldrand()%100;
-					
-					if(r<15)
-						it=iHeart; // 15%
-					else if(r<35)
-						it=iRupy; // 20%
-				}
-				else
-				{
-					it = select_dropitem(12);
-					thedropset = 12;
-				}
-			}
-			
-			if(valid_item_id(it) && itemsbuf.get(it).type != itype_misc) // Don't drop non-gameplay items
-			{
-				item* itm = (new item((zfix)fx, (zfix)fy,(zfix)0, it, ipBIGRANGE + ipTIMER, 0));
-				itm->from_dropset = thedropset;
-				items.add(itm);
-			}
-		}
-		
-		if(get_qr(qr_MORESOUNDS))
-		{
-			if (!isBushType(type2) && !isFlowersType(type2) && !isGrassType(type2))
-			{
-				if (cmb_ff.usrflags&cflag3)
-				{
-					sfx(cmb_ff.c_attributes[10].getTrunc(),pan(bx));
-				}
-			}
-			else
-			{
-				if (cmb_ff.usrflags&cflag3)
-				{
-					sfx(cmb_ff.c_attributes[10].getTrunc(),pan(bx));
-				}
-				else sfx(QMisc.miscsfx[sfxBUSHGRASS],pan(bx));
-			}
-		}
-
-		auto& ffc = *current_ffc_handle->ffc;
-		spawn_decoration_xy(cmb_ff, fx, fy, ffc.x+(ffc.hit_width / 2), ffc.y+(ffc.hit_height / 2));
-	}
+	slash_combos(fx, fy, type, type2, ignorescreen, ignoreffc, screengrid);
 }
 
 void HeroClass::check_wpn_triggers(int32_t bx, int32_t by, weapon *w)
@@ -4811,453 +4726,71 @@ void HeroClass::check_wpn_triggers(int32_t bx, int32_t by, weapon *w)
 
 void HeroClass::check_slash_block_layer2(int32_t bx, int32_t by, weapon *w, int32_t layer)
 {
-    if(!(get_qr(qr_BUSHESONLAYERS1AND2))) 
-    {
-	    return;
-    }
-    //keep things inside the screen boundaries
-    bx=vbound(bx, 0, world_w-1);
-    by=vbound(by, 0, world_h-1);
-    int32_t fx=bx;
-    int32_t fy=by;
-    //first things first
-    if(w->useweapon != wSword)
-        return;
-        
-    //find out which combo row/column the coordinates are in
-	bx = TRUNCATE_TILE(bx);
-	by = TRUNCATE_TILE(by);
-    
-   
-    int32_t flag = MAPFLAGL(layer,bx,by);
-    int32_t flag2 = MAPCOMBOFLAGL(layer,bx,by);
-    int32_t cid = MAPCOMBOL(layer,bx,by);
-    int32_t type = combobuf[cid].type;
-	if(combobuf[cid].only_gentrig)
-		type = cNONE;
-	
-	auto rpos_handle = get_rpos_handle_for_world_xy(bx, by, layer);
-    int32_t i = rpos_handle.pos;
-    
-	// bool checked = w->rposes_checked.contains({rpos_handle.layer, rpos_handle.rpos});
-    if((get_bit(w->wscreengrid_layer[layer-1], i) != 0) || (!isCuttableType(type)))
-    {
-	return; 
-    }
-
-	if (!get_qr(qr_OLD_BRIDGE_COMBO_COVER) && has_bridge_above(fx, fy, layer))
+	if (!get_qr(qr_BUSHESONLAYERS1AND2))
+		return;
+	if(w->useweapon != wSword)
 		return;
 
-	mapscr* s = rpos_handle.scr;
-    
-    int32_t sworditem = (valid_item_id(directWpn) && itemsbuf.get(directWpn).type == itype_sword) ? itemsbuf.get(directWpn).level : current_item(itype_sword);
-    
-    {
-	    if(!isTouchyType(type) && !get_qr(qr_CONT_SWORD_TRIGGERS)) set_bit(w->wscreengrid_layer[layer-1],i,1);
-            if(isCuttableNextType(type) || isCuttableNextType(type))
-            {
-                s->data[i]++;
-            }
-            else
-            {
-                s->data[i] = s->undercombo;
-                s->cset[i] = s->undercset;
-                s->sflag[i] = 0;
-            }
-	if((flag==mfARMOS_ITEM||flag2==mfARMOS_ITEM) && (!getmapflag(s, (cur_screen < 128 && get_qr(qr_ITEMPICKUPSETSBELOW)) ? mITEM : mSPECIALITEM) || (s->flags9&fBELOWRETURN)))
-        {
-            items.add(new item((zfix)bx, (zfix)by,(zfix)0, s->catchall, ipONETIME2 + ipBIGRANGE + ipHOLDUP | ((s->flags8&fITEMSECRET) ? ipSECRETS : 0), 0));
-            sfx(s->secretsfx);
-        }
-        else if(isCuttableItemType(type))
-        {
-            int32_t it = -1;
-            int32_t thedropset = -1;
-		
-			if ( (combobuf[cid].usrflags&cflag2) )
-			{
-				auto id = combobuf[cid].c_attributes[9].getTrunc();
-				if(combobuf[cid].usrflags&cflag11)
-					it = id;
-				else
-				{
-					it = select_dropitem(id); 
-					thedropset = id;
-				}
-			}
-			else
-			{
-				it = select_dropitem(12);
-				thedropset = 12;
-			}
-			
-            if(it!=-1)
-            {
-                item* itm = (new item((zfix)bx, (zfix)by,(zfix)0, it, ipBIGRANGE + ipTIMER, 0));
-				itm->from_dropset = thedropset;
-				items.add(itm);
-			}
-        }
-        
-        putcombo(scrollbuf,bx - viewport.x, by - viewport.y,rpos_handle.data(),rpos_handle.cset());
-        
-        if(get_qr(qr_MORESOUNDS))
-		{
-			if (!isBushType(type) && !isFlowersType(type) && !isGrassType(type))
-			{
-				if (combobuf[cid].usrflags&cflag3)
-				{
-					sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
-				}
-			}
-			else
-			{
-				if (combobuf[cid].usrflags&cflag3)
-				{
-					sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
-				}
-				else sfx(QMisc.miscsfx[sfxBUSHGRASS],pan(bx));
-			}
-		}
-		
-		int16_t decotype = (combobuf[cid].usrflags & cflag1) ? ((combobuf[cid].usrflags & cflag10) ? (combobuf[cid].c_attributes[8].getTrunc()) : (-1)) : (0);
-		if(decotype > 3) decotype = 0;
-		if(!decotype) decotype = (isBushType(type) ? 1 : (isFlowersType(type) ? 2 : (isGrassType(type) ? 3 : ((combobuf[cid].usrflags & cflag1) ? -1 : -2))));
-		switch(decotype)
-		{
-			case -2: break; //nothing
-			case -1:
-				decorations.add(new comboSprite((zfix)fx, (zfix)fy, dCOMBOSPRITE, 0, combobuf[cid].c_attributes[8].getTrunc()));
-				break;
-			case 1: decorations.add(new dBushLeaves((zfix)fx, (zfix)fy, dBUSHLEAVES, 0, 0)); break;
-			case 2: decorations.add(new dFlowerClippings((zfix)fx, (zfix)fy, dFLOWERCLIPPINGS, 0, 0)); break;
-			case 3: decorations.add(new dGrassClippings((zfix)fx, (zfix)fy, dGRASSCLIPPINGS, 0, 0)); break;
-		}
-            
-    }
-    
+	// keep things inside the screen boundaries
+	bx=vbound(bx, 0, world_w-1);
+	by=vbound(by, 0, world_h-1);
+	slash_combo_layer(bx, by, layer, w->wscreengrid_layer[layer-1]);
 }
 
 void HeroClass::check_slash_block2(int32_t bx, int32_t by, weapon *w)
 {
-    //keep things inside the screen boundaries
-    bx=vbound(bx, 0, world_w-1);
-    by=vbound(by, 0, world_h-1);
-    int32_t fx=bx;
-    int32_t fy=by;
-    int32_t cid = MAPCOMBO(bx,by);
-        
-    //find out which combo row/column the coordinates are in
-    bx = TRUNCATE_TILE(bx);
-    by = TRUNCATE_TILE(by);
-    
-    int32_t type = COMBOTYPE(bx,by);
-    int32_t type2 = FFCOMBOTYPE(fx,fy);
-    int32_t flag = MAPFLAG(bx,by);
-    int32_t flag2 = MAPCOMBOFLAG(bx,by);
-    int32_t flag3 = MAPFFCOMBOFLAG(fx,fy);
+	//keep things inside the screen boundaries
+	bx=vbound(bx, 0, world_w-1);
+	by=vbound(by, 0, world_h-1);
+	int32_t fx=bx;
+	int32_t fy=by;
+	int32_t cid = MAPCOMBO(bx,by);
+		
+	//find out which combo row/column the coordinates are in
+	bx = TRUNCATE_TILE(bx);
+	by = TRUNCATE_TILE(by);
+	
+	int32_t type = COMBOTYPE(bx,by);
+	int32_t type2 = FFCOMBOTYPE(fx,fy);
+	int32_t flag = MAPFLAG(bx,by);
+	int32_t flag2 = MAPCOMBOFLAG(bx,by);
+	int32_t flag3 = MAPFFCOMBOFLAG(fx,fy);
 	if(combobuf[cid].only_gentrig)
 		type = cNONE;
 	if(w->useweapon != wSword) return;
 
-    auto rpos_handle = get_rpos_handle_for_world_xy(bx, by, 0);
-    int32_t i = rpos_handle.pos;
+	auto rpos_handle = get_rpos_handle_for_world_xy(bx, by, 0);
+	int32_t i = rpos_handle.pos;
 
 	if (get_bit(w->wscreengrid,i)) return;
-        
-    bool ignorescreen=false;
-    bool ignoreffc=false;
-    
-    if(get_bit(w->wscreengrid, i) != 0)
-    {
-        ignorescreen = true;
-    }
-    
-    auto current_ffc_handle = getFFCAt(fx,fy);
-    
-    if (!current_ffc_handle || current_ffc_handle->ffc->recently_hit)
-    {
-        ignoreffc = true;
-    }
-    else if(combobuf[current_ffc_handle->data()].only_gentrig)
+
+	bool ignorescreen=false;
+	bool ignoreffc=false;
+
+	auto current_ffc_handle = getFFCAt(fx,fy);
+	
+	if (!current_ffc_handle || current_ffc_handle->ffc->recently_hit)
+	{
+		ignoreffc = true;
+	}
+	else if(combobuf[current_ffc_handle->data()].only_gentrig)
 		type2 = cNONE;
-    if(!isCuttableType(type) &&
-            (flag<mfSWORD || flag>mfXSWORD) &&  flag!=mfSTRIKE && (flag2<mfSWORD || flag2>mfXSWORD) && flag2!=mfSTRIKE)
-    {
-        ignorescreen = true;
-    }
-    
-    if(!isCuttableType(type2) &&
-            (flag3<mfSWORD || flag3>mfXSWORD) && flag3!=mfSTRIKE)
-    {
-        ignoreffc = true;
-    }
-    
+	if(!isCuttableType(type) &&
+			(flag<mfSWORD || flag>mfXSWORD) &&  flag!=mfSTRIKE && (flag2<mfSWORD || flag2>mfXSWORD) && flag2!=mfSTRIKE)
+	{
+		ignorescreen = true;
+	}
+	
+	if(!isCuttableType(type2) &&
+			(flag3<mfSWORD || flag3>mfXSWORD) && flag3!=mfSTRIKE)
+	{
+		ignoreffc = true;
+	}
+	
 	if (!ignorescreen && !get_qr(qr_OLD_BRIDGE_COMBO_COVER) && has_bridge_above(fx, fy, 0))
 		ignorescreen = true;
-	
-    mapscr *s = cur_screen >= 128 ? special_warp_return_scr : rpos_handle.scr;
-    
-    int32_t sworditem = (valid_item_id(directWpn) && itemsbuf.get(directWpn).type == itype_sword) ? itemsbuf.get(directWpn).level : current_item(itype_sword);
-    byte skipsecrets = 0;
-    if ( isNextType(type) ) //->Next combos should not trigger secrets. Their child combo, may want to do that! -Z 17th December, 2019
-    {
-		if (get_qr(qr_OLD_SLASHNEXT_SECRETS))
-		{
-			skipsecrets = 0;
-		}
-		else skipsecrets = 1; 
-    }
-    if((!skipsecrets || !get_qr(qr_BUGGY_BUGGY_SLASH_TRIGGERS)) && !ignorescreen)
-    {
-        if((flag >= 16)&&(flag <= 31)&&!skipsecrets)
-        { 
-            s->data[i] = s->secretcombo[(s->sflag[i])-16+4];
-            s->cset[i] = s->secretcset[(s->sflag[i])-16+4];
-            s->sflag[i] = s->secretflag[(s->sflag[i])-16+4];
-        }
-        else if(flag == mfARMOS_SECRET)
-        {
-            s->data[i] = s->secretcombo[sSTAIRS];
-            s->cset[i] = s->secretcset[sSTAIRS];
-            s->sflag[i] = s->secretflag[sSTAIRS];
-            sfx(s->secretsfx);
-        }
-        else if(((flag>=mfSWORD&&flag<=mfXSWORD)||(flag==mfSTRIKE)))
-        {
-            for(int32_t i2=0; i2<=zc_min(sworditem-1,3); i2++)
-            {
-                trigger_secrets_if_flag(bx,by,mfSWORD+i2,true);
-            }
-            
-            trigger_secrets_if_flag(bx,by,mfSTRIKE,true);
-        }
-        else if(((flag2 >= 16)&&(flag2 <= 31)))
-        {
-            s->data[i] = s->secretcombo[(s->sflag[i])-16+4];
-            s->cset[i] = s->secretcset[(s->sflag[i])-16+4];
-            s->sflag[i] = s->secretflag[(s->sflag[i])-16+4];
-        }
-        else if(flag2 == mfARMOS_SECRET)
-        {
-            s->data[i] = s->secretcombo[sSTAIRS];
-            s->cset[i] = s->secretcset[sSTAIRS];
-            s->sflag[i] = s->secretflag[sSTAIRS];
-            sfx(s->secretsfx);
-        }
-        else if(((flag2>=mfSWORD&&flag2<=mfXSWORD)||(flag2==mfSTRIKE)))
-        {
-            for(int32_t i2=0; i2<=zc_min(sworditem-1,3); i2++)
-            {
-                trigger_secrets_if_flag(bx,by,mfSWORD+i2,true);
-            }
-            
-            trigger_secrets_if_flag(bx,by,mfSTRIKE,true);
-        }
-        else
-        {
-            if(isCuttableNextType(type))
-            {
-                s->data[i]++;
-            }
-            else
-            {
-                s->data[i] = s->undercombo;
-                s->cset[i] = s->undercset;
-                s->sflag[i] = 0;
-            }
-        }
-    }
-    else if(skipsecrets && !ignorescreen)
-    {
-	    if(isCuttableNextType(type))
-		{
-			s->data[i]++;
-		}
-		else
-		{
-			s->data[i] = s->undercombo;
-			s->cset[i] = s->undercset;
-			s->sflag[i] = 0;
-		}
-    }
-    
-    if(((flag3>=mfSWORD&&flag3<=mfXSWORD)||(flag3==mfSTRIKE)) && !ignoreffc)
-    {
-        for(int32_t i2=0; i2<=zc_min(sworditem-1,3); i2++)
-        {
-            trigger_secrets_if_flag(bx,by,mfSWORD+i2,true);
-        }
-        
-        trigger_secrets_if_flag(fx,fy,mfSTRIKE,true);
-    }
-    else if(!ignoreffc)
-    {
-        if(isCuttableNextType(type2))
-        {
-            current_ffc_handle->increment_data();
-        }
-        else
-        {
-            current_ffc_handle->set_data(s->undercombo);
-            current_ffc_handle->ffc->cset = s->undercset;
-        }
-    }
-    
-    if(!ignorescreen)
-    {
-        if(!isTouchyType(type) && !get_qr(qr_CONT_SWORD_TRIGGERS)) set_bit(w->wscreengrid,i,1);
-        
-        if((flag==mfARMOS_ITEM||flag2==mfARMOS_ITEM) && (!getmapflag(s, (cur_screen < 128 && get_qr(qr_ITEMPICKUPSETSBELOW)) ? mITEM : mSPECIALITEM) || (s->flags9&fBELOWRETURN)))
-        {
-            items.add(new item((zfix)bx, (zfix)by,(zfix)0, s->catchall, ipONETIME2 + ipBIGRANGE + ipHOLDUP | ((s->flags8&fITEMSECRET) ? ipSECRETS : 0), 0));
-            sfx(s->secretsfx);
-        }
-		else if(isCuttableItemType(type))
-        {
-			int32_t it = -1;
-			int32_t thedropset = -1;
-			if ( (combobuf[cid].usrflags&cflag2) ) //specific dropset or item
-			{
-				auto id = combobuf[cid].c_attributes[9].getTrunc();
-				if ( combobuf[cid].usrflags&cflag11 ) 
-				{
-					it = id;
-				}
-				else
-				{
-					it = select_dropitem(id);
-					thedropset = id;
-				}
-			}
-			else
-			{
-				it = select_dropitem(12);
-				thedropset = 12;
-			}
-			
-			if(it!=-1)
-			{
-				item* itm = (new item((zfix)bx, (zfix)by,(zfix)0, it, ipBIGRANGE + ipTIMER, 0));
-				itm->from_dropset = thedropset;
-				items.add(itm);
-			}
-        }
-        
-        
-        putcombo(scrollbuf,bx-viewport.x,by-viewport.y,s->data[i],s->cset[i]);
-        
-        if(get_qr(qr_MORESOUNDS))
-		{
-			if (!isBushType(type) && !isFlowersType(type) && !isGrassType(type))
-			{
-				if (combobuf[cid].usrflags&cflag3)
-				{
-					sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
-				}
-			}
-			else
-			{
-				if (combobuf[cid].usrflags&cflag3)
-				{
-					sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
-				}
-				else sfx(QMisc.miscsfx[sfxBUSHGRASS],pan(bx));
-			}
-		}
-		
-		int16_t decotype = (combobuf[cid].usrflags & cflag1) ? ((combobuf[cid].usrflags & cflag10) ? (combobuf[cid].c_attributes[8].getTrunc()) : (-1)) : (0);
-		if(decotype > 3) decotype = 0;
-		if(!decotype) decotype = (isBushType(type) ? 1 : (isFlowersType(type) ? 2 : (isGrassType(type) ? 3 : ((combobuf[cid].usrflags & cflag1) ? -1 : -2))));
-		switch(decotype)
-		{
-			case -2: break; //nothing
-			case -1:
-				decorations.add(new comboSprite((zfix)fx, (zfix)fy, dCOMBOSPRITE, 0, combobuf[cid].c_attributes[8].getTrunc()));
-				break;
-			case 1: decorations.add(new dBushLeaves((zfix)fx, (zfix)fy, dBUSHLEAVES, 0, 0)); break;
-			case 2: decorations.add(new dFlowerClippings((zfix)fx, (zfix)fy, dFLOWERCLIPPINGS, 0, 0)); break;
-			case 3: decorations.add(new dGrassClippings((zfix)fx, (zfix)fy, dGRASSCLIPPINGS, 0, 0)); break;
-		}
-    }
-    
-    if(!ignoreffc)
-    {
-        if(!isTouchyType(type2) && !get_qr(qr_CONT_SWORD_TRIGGERS))
-		{
-			current_ffc_handle->ffc->recently_hit = true;
-		}
-        
-        if(isCuttableItemType(type2))
-        {
-            int32_t it=-1;
-            int32_t thedropset=-1;
-			if ( (combobuf[cid].usrflags&cflag2) )
-			{
-				auto id = combobuf[cid].c_attributes[9].getTrunc();
-				if(combobuf[cid].usrflags&cflag11)
-					it = id;
-				else
-				{
-					it = select_dropitem(id); 
-					thedropset = id;
-				}
-			}
-			else
-			{
-				int32_t r=zc_oldrand()%100;
-				
-				if(r<15)
-				{
-					it=iHeart;                                // 15%
-				}
-				else if(r<35)
-				{
-					it=iRupy;                                 // 20%
-				}
-			}
-            
-            if(valid_item_id(it) && itemsbuf.get(it).type != itype_misc) // Don't drop non-gameplay items
-            {
-                item* itm = (new item((zfix)fx, (zfix)fy,(zfix)0, it, ipBIGRANGE + ipTIMER, 0));
-				itm->from_dropset = thedropset;
-				items.add(itm);
-			}
-        }
-        
-        if(get_qr(qr_MORESOUNDS))
-		{
-			if (!isBushType(type2) && !isFlowersType(type2) && !isGrassType(type2))
-			{
-				if (combobuf[cid].usrflags&cflag3)
-				{
-					sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
-				}
-			}
-			else
-			{
-				if (combobuf[cid].usrflags&cflag3)
-				{
-					sfx(combobuf[cid].c_attributes[10].getTrunc(),pan(bx));
-				}
-				else sfx(QMisc.miscsfx[sfxBUSHGRASS],pan(bx));
-			}
-		}
-		
-		int16_t decotype = (combobuf[cid].usrflags & cflag1) ? ((combobuf[cid].usrflags & cflag10) ? (combobuf[cid].c_attributes[8].getTrunc()) : (-1)) : (0);
-		if(decotype > 3) decotype = 0;
-		if(!decotype) decotype = (isBushType(type2) ? 1 : (isFlowersType(type2) ? 2 : (isGrassType(type2) ? 3 : ((combobuf[cid].usrflags & cflag1) ? -1 : -2))));
-		switch(decotype)
-		{
-			case -2: break; //nothing
-			case -1:
-				decorations.add(new comboSprite((zfix)fx, (zfix)fy, dCOMBOSPRITE, 0, combobuf[cid].c_attributes[8].getTrunc()));
-				break;
-			case 1: decorations.add(new dBushLeaves((zfix)fx, (zfix)fy, dBUSHLEAVES, 0, 0)); break;
-			case 2: decorations.add(new dFlowerClippings((zfix)fx, (zfix)fy, dFLOWERCLIPPINGS, 0, 0)); break;
-			case 3: decorations.add(new dGrassClippings((zfix)fx, (zfix)fy, dGRASSCLIPPINGS, 0, 0)); break;
-		}
-    }
+
+	slash_combos(fx, fy, type, type2, ignorescreen, ignoreffc, w->wscreengrid);
 }
 
 void HeroClass::check_wand_block2(int32_t bx, int32_t by, weapon *w)

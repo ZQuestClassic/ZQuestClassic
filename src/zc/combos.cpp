@@ -682,13 +682,13 @@ static void trigger_cswitch_block(const combined_handle_t& handle)
 	}
 }
 
-void spawn_decoration_xy(newcombo const& cmb, zfix x, zfix y, zfix combo_x, zfix combo_y)
+void spawn_decoration_xy(newcombo const& cmb, int type, zfix x, zfix y, zfix combo_x, zfix combo_y)
 {
 	int32_t decotype = (cmb.usrflags & cflag1) ? ((cmb.usrflags & cflag10) ? (cmb.c_attributes[8].getTrunc()) : (-1)) : (0);
 	if(decotype > 3) decotype = 0;
-	if(!decotype) decotype = (isBushType(cmb.type) ? 1 :
-		(isFlowersType(cmb.type) ? 2 :
-		(isGrassType(cmb.type) ? 3 :
+	if(!decotype) decotype = (isBushType(type) ? 1 :
+		(isFlowersType(type) ? 2 :
+		(isGrassType(type) ? 3 :
 		((cmb.usrflags & cflag1) ? -1 : -2))));
 	switch(decotype)
 	{
@@ -713,7 +713,7 @@ void spawn_decoration(newcombo const& cmb, const combined_handle_t& handle)
 		cx = cx.getInt();
 		cy = cy.getInt();
 	}
-	spawn_decoration_xy(cmb, x, y, cx, cy);
+	spawn_decoration_xy(cmb, cmb.type, x, y, cx, cy);
 }
 
 void trigger_cuttable(const combined_handle_t& handle)

@@ -57,7 +57,8 @@ bool do_cswitch_combo(newcombo const& cmb, weapon* w = NULL);
 void do_generic_combo_ffc2(const ffc_handle_t& ffc_handle, int32_t cid, int32_t ft);
 
 void spawn_decoration(newcombo const& cmb, const combined_handle_t& handle);
-void spawn_decoration_xy(newcombo const& cmb, zfix x, zfix y, zfix cx, zfix cy);
+// `type` is usually that of the combo.
+void spawn_decoration_xy(newcombo const& cmb, int type, zfix x, zfix y, zfix cx, zfix cy);
 
 bool can_locked_combo(newcombo const& cmb);
 bool try_locked_combo(newcombo const& cmb);
