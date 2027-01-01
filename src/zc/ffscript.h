@@ -579,6 +579,10 @@ void handle_trace(const std::string& s, bool is_error = false, bool no_prefix = 
 // repeat counts of script errors that have stopped repeating. With force, it instead reports
 // every hidden count and forgets all tracked errors, without advancing the frame count.
 void flush_repeated_script_errors(bool force = false);
+// Returns true the first time it is called in a game for this use of a wrong screen. Scripts can do
+// this for every combo of a screen, every frame, so only the first is worth logging. `group` is the
+// map or dmap.
+bool is_first_wrong_screen_use(const char* function, int group, int screen);
 // The stack trace of the currently executing script, ri.
 std::optional<StackTrace> create_stack_trace(const refInfo* ri);
 // The stack trace of any script, given the return stack it runs with (ScriptEngineData::ret_stack).

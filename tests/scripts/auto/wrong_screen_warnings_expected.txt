@@ -1,0 +1,531 @@
+stderr:
+
+Compiling 'wrong_screen_warnings.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+wrong_screen_warnings.zs Line 25 @ Columns 4-22 - Warning S094: Function 'Game::SetComboData(int, int, int, int)' is deprecated, and should not be used.
+
+23                Test::AssertEqual(Game->GetScreenD(0x82, 1), 6, "GetScreenD");
+24    
+25                Game->SetComboData(map, -1, 5, 10);
+                  ^~~~~~~~~~~~~~~~~~
+
+
+INFO: Use [mapdata::ComboD] instead!
+wrong_screen_warnings.zs Line 26 @ Columns 22-40 - Warning S094: Function 'Game::GetComboData(int, int, int)' is deprecated, and should not be used.
+
+24    
+25                Game->SetComboData(map, -1, 5, 10);
+26                Test::AssertEqual(Game->GetComboData(map - 1, 0x87, 5), 10, "SetComboData");
+                                    ^~~~~~~~~~~~~~~~~~
+
+
+INFO: Use [mapdata::ComboD]' instead!
+wrong_screen_warnings.zs Line 27 @ Columns 22-40 - Warning S094: Function 'Game::GetComboData(int, int, int)' is deprecated, and should not be used.
+
+25    Game->SetComboData(map, -1, 5, 10);
+26    Test::AssertEqual(Game->GetComboData(map - 1, 0x87, 5), 10, "SetComboData");
+27    Test::AssertEqual(Game->GetComboData(map, -1, 5), 10, "GetComboData");
+                        ^~~~~~~~~~~~~~~~~~
+
+
+INFO: Use [mapdata::ComboD]' instead!
+wrong_screen_warnings.zs Line 35 @ Columns 3-21 - Warning S094: Function 'Game::SetComboType(int, int, int, int)' is deprecated, and should not be used.
+
+33            Test::AssertEqual(Game->GetDMapScreenD(dmap - 1, 0x7F, 1), 7, "SetDMapScreenD with a negative screen");
+34    
+35            Game->SetComboType(map, -1, 5, CT_NONE);
+              ^~~~~~~~~~~~~~~~~~
+
+
+INFO: Use [mapdata::ComboT] instead!
+wrong_screen_warnings.zs Line 36 @ Columns 3-29 - Warning S094: Function 'Game::SetComboInherentFlag(int, int, int, int)' is deprecated, and should not be used.
+
+34    
+35            Game->SetComboType(map, -1, 5, CT_NONE);
+36            Game->SetComboInherentFlag(map, -1, 5, CF_NONE);
+              ^~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+INFO: Use [mapdata::ComboI] instead!
+wrong_screen_warnings.zs Line 37 @ Columns 3-22 - Warning S094: Function 'Game::SetComboSolid(int, int, int, int)' is deprecated, and should not be used.
+
+35    Game->SetComboType(map, -1, 5, CT_NONE);
+36    Game->SetComboInherentFlag(map, -1, 5, CF_NONE);
+37    Game->SetComboSolid(map, -1, 5, 0);
+      ^~~~~~~~~~~~~~~~~~~
+
+
+INFO: Use [mapdata::ComboS] instead!
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 24,
+          "character": 3
+        },
+        "end": {
+          "line": 24,
+          "character": 21
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::SetComboData(int, int, int, int)' is deprecated, and should not be used.\nUse [mapdata::ComboD] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 25,
+          "character": 21
+        },
+        "end": {
+          "line": 25,
+          "character": 39
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::GetComboData(int, int, int)' is deprecated, and should not be used.\nUse [mapdata::ComboD]' instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 26,
+          "character": 21
+        },
+        "end": {
+          "line": 26,
+          "character": 39
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::GetComboData(int, int, int)' is deprecated, and should not be used.\nUse [mapdata::ComboD]' instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 34,
+          "character": 2
+        },
+        "end": {
+          "line": 34,
+          "character": 20
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::SetComboType(int, int, int, int)' is deprecated, and should not be used.\nUse [mapdata::ComboT] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 35,
+          "character": 2
+        },
+        "end": {
+          "line": 35,
+          "character": 28
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::SetComboInherentFlag(int, int, int, int)' is deprecated, and should not be used.\nUse [mapdata::ComboI] instead!"
+    },
+    {
+      "range": {
+        "start": {
+          "line": 36,
+          "character": 2
+        },
+        "end": {
+          "line": 36,
+          "character": 21
+        }
+      },
+      "severity": 2,
+      "message": "S094: Function 'Game::SetComboSolid(int, int, int, int)' is deprecated, and should not be used.\nUse [mapdata::ComboS] instead!"
+    }
+  ],
+  "metadata": {
+    "currentFileSymbols": 5,
+    "symbols": 27,
+    "identifiers": 67,
+    "elided": true
+  }
+}
+
+zasm:
+
+MARK_TYPE_REG GD1 0.0009; void run() Body Start
+SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
+QUIT; void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 100 0
+STORE_OBJECT D2 0.0002
+LOAD D2 0.0002; InlineFunc[void Game::GetSaveName(char32[])] Params
+GETSAVENAME D2; InlineFunc[void Game::GetSaveName(char32[])] Body
+ALLOCATEMEMV D2 19 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] Running %s\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0.0002; InlineFunc[int Game::GetGenericScript(char32[])] Params
+GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 -1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 34 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+LOAD D2 0.0001; InlineFunc[genericdata Game::LoadGenericData(int)] Params
+LOADGENERICDATA D2; InlineFunc[genericdata Game::LoadGenericData(int)] Body Start
+SETR D2 REFGENERICDATA; InlineFunc[genericdata Game::LoadGenericData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFGENERICDATA
+SETR GENDATARUNNING D2
+LOAD D2 0; while() Test
+PUSHR D2
+POP REFGENERICDATA
+SETR D2 GENDATARUNNING
+COMPAREV D2 0
+GOTOCMP 60 ==; Test 'while'
+PUSHR D4; while() Body Start
+CALLFUNC 0.0331; UsrFunc[void DrawLabel()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
+GOTO 49; while() End
+CALLFUNC 0.0268; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 0; UsrFunc[void Init(int)] Params
+CALLFUNC 0.0246; UsrFunc[void Init(int)] Call
+POP D4
+STOREV 5 0.0002
+LOAD D2 0.0002; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+PUSHR D2
+POP REFDMAPDATA
+SETR D2 DMAPDATAMAP
+ADDV D2 1
+STORE D2 0.0001
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 3
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 193 ==; for() TestFail?
+LOAD D2 0.0002; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Params Start AND for() Body Start
+PUSHR D2
+PUSHV 129
+PUSHV 1
+SETV D6 5; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Params End
+POP D2; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Body Start
+POP D1
+POP D0
+SETR SDDDD D6; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Body End
+PUSHR D4
+LOAD D2 0.0002; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params Start AND UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+ADDV D2 1
+PUSHR D2
+PUSHV 1
+SETV D2 1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params End
+POP D1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Body Start
+POP D0
+PUSHR SDDDD
+PUSHV 5
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "SetDMapScreenD"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.0275; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+PEEK D4
+LOAD D2 0.0002; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params Start AND UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+PUSHR D2
+PUSHV 129
+SETV D2 1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params End
+POP D1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Body Start
+POP D0
+PUSHR SDDDD
+PUSHV 5
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "GetDMapScreenD"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.0275; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+POP D4
+PUSHV 130; InlineFunc[void Game::SetScreenD(int, int, untyped)] Params Start
+PUSHV 1
+SETV D6 6; InlineFunc[void Game::SetScreenD(int, int, untyped)] Params End
+POP D1; InlineFunc[void Game::SetScreenD(int, int, untyped)] Body Start
+POP D0
+SETR SDDD D6; InlineFunc[void Game::SetScreenD(int, int, untyped)] Body End
+PUSHR D4
+LOAD D2 0.0002; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params Start AND UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+ADDV D2 1
+PUSHR D2
+PUSHV 2
+SETV D2 1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params End
+POP D1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Body Start
+POP D0
+PUSHR SDDDD
+PUSHV 6
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "SetScreenD"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.0275; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+PEEK D4
+PUSHV 130; InlineFunc[untyped Game::GetScreenD(int, int)] Params Start AND UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+SETV D1 1; InlineFunc[untyped Game::GetScreenD(int, int)] Params End
+POP D0; InlineFunc[untyped Game::GetScreenD(int, int)] Body Start
+PUSHR SDDD
+PUSHV 6
+ALLOCATEMEMV D2 11 0
+WRITEPODSTRING D2 "GetScreenD"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.0275; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+POP D4
+LOAD D2 0.0001; InlineFunc[void Game::SetComboData(int, int, int, int)] Params Start
+PUSHR D2
+PUSHV -1
+PUSHV 5
+SETV D3 10; InlineFunc[void Game::SetComboData(int, int, int, int)] Params End
+POP D0; InlineFunc[void Game::SetComboData(int, int, int, int)] Body Start
+POP D2
+POP D1
+SETR COMBODDM D3; InlineFunc[void Game::SetComboData(int, int, int, int)] Body End
+PUSHR D4
+LOAD D2 0.0001; InlineFunc[int Game::GetComboData(int, int, int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+SUBV D2 1
+PUSHR D2
+PUSHV 135
+SETV D0 5; InlineFunc[int Game::GetComboData(int, int, int)] Params End
+POP D2; InlineFunc[int Game::GetComboData(int, int, int)] Body Start
+POP D1
+PUSHR COMBODDM
+PUSHV 10
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "SetComboData"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0303; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+LOAD D2 0.0001; InlineFunc[int Game::GetComboData(int, int, int)] Params Start AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+PUSHV -1
+SETV D0 5; InlineFunc[int Game::GetComboData(int, int, int)] Params End
+POP D2; InlineFunc[int Game::GetComboData(int, int, int)] Body Start
+POP D1
+PUSHR COMBODDM
+PUSHV 10
+ALLOCATEMEMV D2 13 0
+WRITEPODSTRING D2 "GetComboData"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0303; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 78; for() End
+NOP
+LOAD D2 0.0002; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Params Start
+PUSHR D2
+PUSHV -1
+PUSHV 1
+SETV D6 7; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Params End
+POP D2; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Body Start
+POP D1
+POP D0
+SETR SDDDD D6; InlineFunc[void Game::SetDMapScreenD(int, int, int, untyped)] Body End
+PUSHR D4
+LOAD D2 0.0002; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params Start AND UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params Start
+SUBV D2 1
+PUSHR D2
+PUSHV 127
+SETV D2 1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Params End
+POP D1; InlineFunc[untyped Game::GetDMapScreenD(int, int, int)] Body Start
+POP D0
+PUSHR SDDDD
+PUSHV 7
+ALLOCATEMEMV D2 38 0
+WRITEPODSTRING D2 "SetDMapScreenD with a negative screen"
+PUSHR D2; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Params End
+CALLFUNC 0.0275; UsrFunc[void AssertEqual(untyped, untyped, char32[])] Call
+POP D4
+LOAD D2 0.0001; InlineFunc[void Game::SetComboType(int, int, int, int)] Params Start
+PUSHR D2
+PUSHV -1
+PUSHV 5
+SETV D3 0; InlineFunc[void Game::SetComboType(int, int, int, int)] Params End
+POP D0; InlineFunc[void Game::SetComboType(int, int, int, int)] Body Start
+POP D2
+POP D1
+SETR COMBOTDM D3; InlineFunc[void Game::SetComboType(int, int, int, int)] Body End
+LOAD D2 0.0001; InlineFunc[void Game::SetComboInherentFlag(int, int, int, int)] Params Start
+PUSHR D2
+PUSHV -1
+PUSHV 5
+SETV D3 0; InlineFunc[void Game::SetComboInherentFlag(int, int, int, int)] Params End
+POP D0; InlineFunc[void Game::SetComboInherentFlag(int, int, int, int)] Body Start
+POP D2
+POP D1
+SETR COMBOIDM D3; InlineFunc[void Game::SetComboInherentFlag(int, int, int, int)] Body End
+LOAD D2 0.0001; InlineFunc[void Game::SetComboSolid(int, int, int, int)] Params Start
+PUSHR D2
+PUSHV -1
+PUSHV 5
+SETV D3 0; InlineFunc[void Game::SetComboSolid(int, int, int, int)] Params End
+POP D0; InlineFunc[void Game::SetComboSolid(int, int, int, int)] Body Start
+POP D2
+POP D1
+SETR COMBOSDM D3; InlineFunc[void Game::SetComboSolid(int, int, int, int)] Body End
+CALLFUNC 0.0268; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; Func[void Init(int)] Body Start
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
+PUSHR D2
+PUSHVARGV 5
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 265 ==; Test 'if'
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
+LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End
+NOP
+POP D5
+RETURNFUNC; Func[void Init(int)] Body End
+SETR D4 SP2; Func[void End()] Body Start
+ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] done\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void End()] Body End
+SETR D4 SP2; Func[void AssertEqual(untyped, untyped, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 299 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(untyped, untyped, char32[])] Body End
+SETR D4 SP2; Func[void AssertEqual(int, int, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 327 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End
+SETR D4 SP2; Func[void DrawLabel()] Body Start
+SETR D2 GD1; unless() Test
+COMPAREV D2 0
+GOTOCMP 364 ==; Test 'unless' AND return (Void) AND unless() Body
+NOP
+SETV D2 0.0001
+PUSHR D2
+POP D2
+SETR SCREEN_DRAW_ORIGIN D2
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+PUSHARGSV 2 0.0003
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD1
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 363 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
+RETURNFUNC; Func[void DrawLabel()] Body End

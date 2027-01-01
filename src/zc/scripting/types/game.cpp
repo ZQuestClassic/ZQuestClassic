@@ -257,6 +257,43 @@ void do_setdmapintro(const bool v)
 
 } // end namespace
 
+// Warns if a script gives a screen that `map` (from 1) doesn't have. Some quests do this, so it isn't
+// rejected. `index` is the index into `TheMaps` of the screen that is used instead.
+static void warn_wrong_map_screen(const char* function, int map, int screen, int index)
+{
+	if (screen >= 0 && screen < MAPSCRS)
+		return;
+
+	if (!FFCore.is_first_wrong_screen_use(function, map, screen))
+		return;
+
+	current_zasm_context = function;
+	scripting_log_error_with_context("Warning: map {} has no screen {}. Using screen {} of map {} instead.",
+		map, screen, index % MAPSCRS, index / MAPSCRS + 1);
+	current_zasm_context = "";
+}
+
+// Warns if a script gives a screen that `dmap` has no D[] for, which uses that of another dmap. Some
+// quests do this, so it isn't rejected.
+static void warn_wrong_dmap_screen(const char* function, int dmap, int screen)
+{
+	if (screen >= 0 && screen < MAPSCRSNORMAL)
+		return;
+
+	// This is an error already.
+	int index = dmap * MAPSCRSNORMAL + screen;
+	if (index < 0 || index >= game->screen_d.size())
+		return;
+
+	if (!FFCore.is_first_wrong_screen_use(function, dmap, screen))
+		return;
+
+	current_zasm_context = function;
+	scripting_log_error_with_context("Warning: screen {} of dmap {} has no D[]. Using screen {} of dmap {} instead.",
+		screen, dmap, index % MAPSCRSNORMAL, index / MAPSCRSNORMAL);
+	current_zasm_context = "";
+}
+
 // This is for the deprecated Game->GetComboData functions (and friends).
 static int HandleGameScreenGetter(std::function<int(mapscr*, int)> cb, const char* context)
 {
@@ -285,6 +322,8 @@ static int HandleGameScreenGetter(std::function<int(mapscr*, int)> cb, const cha
 	else if (map < 0) return 0; // No layer present. [2025 note: weird...]
 	else
 	{
+		warn_wrong_map_screen(context, map + 1, screen, index);
+
 		// Since this is deprecated, we only support looking at the temporary for the origin screen.
 		if (map == cur_map && screen == cur_screen)
 			return cb(origin_scr, pos);
@@ -327,6 +366,8 @@ static auto ResolveGameScreens(const char* context)
 		Z_scripterrlog("Invalid Map (%d) passed to %s", map, context);
 		return result;
 	}
+
+	warn_wrong_map_screen(context, map + 1, screen, index);
 
 	result.canonical_rpos_handle = {&TheMaps[index], &TheMaps[index], screen, 0, (rpos_t)pos, pos};
 
@@ -641,9 +682,11 @@ int32_t game_get_register(int32_t reg)
 			break;
 		}
 		case SDDD:
+			warn_wrong_dmap_screen("Game->GetScreenD", get_currdmap(), GET_D(rINDEX) / 10000);
 			ret=FFScript::get_screen_d((GET_D(rINDEX))/10000 + ((get_currdmap())<<7), GET_D(rINDEX2) / 10000);
 			break;
 		case SDDDD:
+			warn_wrong_dmap_screen("Game->GetDMapScreenD", GET_D(rINDEX) / 10000, GET_D(rINDEX2) / 10000);
 			ret=FFScript::get_screen_d(GET_D(rINDEX2) / 10000 + ((GET_D(rINDEX)/10000)<<7), GET_D(rEXP1) / 10000);
 			break;
 		case SPRITEMAXLWPN:
@@ -839,6 +882,7 @@ void game_set_register(int32_t reg, int32_t value)
 				break;
 			}
 
+			warn_wrong_map_screen("Game->SetComboType", m + 1, sc, screen);
 			int32_t cdata = TheMaps[screen].data[pos];
 			screen_combo_modify_pre(cdata);
 			combobuf[cdata].type=value/10000;
@@ -874,6 +918,7 @@ void game_set_register(int32_t reg, int32_t value)
 				break;
 			}
 			
+			warn_wrong_map_screen("Game->SetComboInherentFlag", m + 1, sc, screen);
 			int cid = TheMaps[screen].data[pos];
 			screen_combo_modify_pre(cid);
 			combobuf[cid].flag=value/10000;
@@ -900,6 +945,8 @@ void game_set_register(int32_t reg, int32_t value)
 				Z_scripterrlog("Invalid MapScreen ID (%d) passed to GetSolid", screen);
 				break;
 			}
+			// This counts maps from 0.
+			warn_wrong_map_screen("Game->SetComboSolid", GET_D(rINDEX2) / 10000 + 1, GET_D(rEXP1) / 10000, screen);
 			auto cid = TheMaps[screen].data[pos];
 			auto& cmb = combobuf[cid];
 			screen_combo_modify_pre(cid);
@@ -944,12 +991,14 @@ void game_set_register(int32_t reg, int32_t value)
 		case SDDD:
 		{
 			int32_t di = (GET_D(rINDEX))/10000 + ((get_currdmap())<<7);
+			warn_wrong_dmap_screen("Game->SetScreenD", get_currdmap(), GET_D(rINDEX) / 10000);
 			FFScript::set_screen_d(di, GET_D(rINDEX2)/10000, value);
 			break;
 		}
 		case SDDDD:
 		{
 			int32_t di = GET_D(rINDEX2)/10000 + ((GET_D(rINDEX)/10000)<<7);
+			warn_wrong_dmap_screen("Game->SetDMapScreenD", GET_D(rINDEX) / 10000, GET_D(rINDEX2) / 10000);
 			FFScript::set_screen_d(di, GET_D(rEXP1)/10000, value);
 			break;
 		}

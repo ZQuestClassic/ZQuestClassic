@@ -12536,6 +12536,13 @@ static std::unordered_map<std::string, RepeatedScriptError> repeated_script_erro
 static int repeated_script_errors_pending;
 static bool repeated_script_errors_explained;
 
+static std::set<std::tuple<std::string_view, int, int>> wrong_screen_uses;
+
+bool FFScript::is_first_wrong_screen_use(const char* function, int group, int screen)
+{
+	return wrong_screen_uses.emplace(function, group, screen).second;
+}
+
 static void print_trace_note(const std::string& s)
 {
 	if (trace_mid_line)
@@ -12557,7 +12564,9 @@ void FFScript::flush_repeated_script_errors(bool force)
 	// Errors that differ every time (say, by an id in the message) are never hidden, but
 	// are still tracked - so once prune_size errors are tracked, drop the stale ones.
 	constexpr size_t prune_size = 256;
-	if (!force)
+	if (force)
+		wrong_screen_uses.clear();
+	else
 		repeated_script_error_frame++;
 	if (!force && !repeated_script_errors_pending && repeated_script_errors.size() < prune_size)
 		return;
