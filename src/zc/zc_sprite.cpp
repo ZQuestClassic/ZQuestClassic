@@ -329,76 +329,9 @@ void movingblock::set(int32_t X, int32_t Y, int32_t combo, int32_t cset, int32_t
 	solid_update(false);
 }
 
-void movingblock::push(zfix bx,zfix by,int32_t d2,int32_t f)
+void movingblock::start_push(zfix bx, zfix by, int d2, int f, zfix spd, bool is_new)
 {
-	new_block = false;
-	step = 0.5;
-	grav_falling = false;
-	trigger=false;
-	x=bx;
-	y=by;
-	dir=d2;
-	xofs = 0;
-	yofs = playing_field_offset;
-    oldflag=f;
-	rpos_t rpos = COMBOPOS_REGION(x.getInt(), y.getInt());
-	size_t combopos = RPOS_TO_POS(rpos);
-	auto rpos_handle = get_rpos_handle(rpos, blockLayer);
-	mapscr *m = rpos_handle.scr;
-    bcombo =  m->data[combopos];
-    oldcset = m->cset[combopos];
-    cs     = (isdungeon(m->screen) && !get_qr(qr_PUSHBLOCKCSETFIX)) ? 9 : oldcset;
-    tile = combobuf[bcombo].tile;
-    flip = combobuf[bcombo].flip;
-	bool antigrav = get_gravity() < 0;
-	switch(dir)
-	{
-		case up:
-			endx = x;
-			endy = y;
-			if (antigrav && check_side_fall(antigrav))
-				grav_falling = true;
-			endy = y-16;
-			break;
-		case down:
-			endx = x;
-			endy = y;
-			if (!antigrav && check_side_fall(antigrav))
-				grav_falling = true;
-			endy = y+16;
-			yofs = playing_field_offset - 0.5;
-			break;
-		case left:
-			endx = x-16;
-			endy = y;
-			break;
-		case right:
-			endx = x+16;
-			endy = y;
-			xofs = -0.5;
-			break;
-		default:
-			endx = x;
-			endy = y;
-	}
-	// TODO(replays): remove in future bulk replay update. These are just visual changes.
-	if (replay_version_check(0, 37))
-	{
-		xofs = 0;
-		yofs = playing_field_offset;
-	}
-    //   cs = ((*di)&0x700)>>8;
-    m->data[combopos] = m->undercombo;
-    m->cset[combopos] = m->undercset;
-	FFCore.clear_combo_script(rpos_handle);
-    clk=32;
-	if(!get_qr(qr_MOVINGBLOCK_FAKE_SOLID))
-		setSolid(true);
-	solid_update(false);
-}
-void movingblock::push_new(zfix bx,zfix by,int d2,int f,zfix spd)
-{
-	new_block = true;
+	new_block = is_new;
 	step = spd;
 	grav_falling = false;
 	trigger=false;
@@ -462,6 +395,14 @@ void movingblock::push_new(zfix bx,zfix by,int d2,int f,zfix spd)
 	if(!get_qr(qr_MOVINGBLOCK_FAKE_SOLID))
 		setSolid(true);
 	solid_update(false);
+}
+void movingblock::push(zfix bx,zfix by,int32_t d2,int32_t f)
+{
+	start_push(bx, by, d2, f, 0.5_zf, false);
+}
+void movingblock::push_new(zfix bx,zfix by,int d2,int f,zfix spd)
+{
+	start_push(bx, by, d2, f, spd, true);
 }
 
 bool movingblock::check_hole() const

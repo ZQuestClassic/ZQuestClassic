@@ -362,6 +362,8 @@ public:
 	virtual bool animate(int32_t index) override;
 	virtual void draw(BITMAP *dest) override;
 	bool draw(BITMAP *dest, int layer);
+private:
+	void start_push(zfix bx, zfix by, int d2, int f, zfix spd, bool is_new);
 };
 
 class portal : public sprite
