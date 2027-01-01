@@ -3265,10 +3265,7 @@ void bombdoor(int32_t x,int32_t y)
         markBmap(-1);
         
         if(auto v = nextscr(up, true))
-        {
             setmapflag(*v, mDOOR_DOWN);
-            markBmap(-1,*v-(get_currdmap()<<7));
-        }
     }
     
     if(tmpscr->door[1]==dBOMB && isinRect(x,y,100,112,139,176))
@@ -3279,10 +3276,7 @@ void bombdoor(int32_t x,int32_t y)
         markBmap(-1);
         
         if(auto v = nextscr(down, true))
-        {
             setmapflag(*v, mDOOR_UP);
-            markBmap(-1,*v-(get_currdmap()<<7));
-        }
     }
     
     if(tmpscr->door[2]==dBOMB && isinRect(x,y,0,60,48,98))
@@ -3293,10 +3287,7 @@ void bombdoor(int32_t x,int32_t y)
         markBmap(-1);
         
         if(auto v = nextscr(left, true))
-        {
             setmapflag(*v, mDOOR_RIGHT);
-            markBmap(-1,*v-(get_currdmap()<<7));
-        }
     }
     
     if(tmpscr->door[3]==dBOMB && isinRect(x,y,192,60,240,98))
@@ -3307,10 +3298,7 @@ void bombdoor(int32_t x,int32_t y)
         markBmap(-1);
         
         if(auto v = nextscr(right, true))
-        {
             setmapflag(*v, mDOOR_LEFT);
-            markBmap(-1,*v-(get_currdmap()<<7));
-        }
     }
 }
 
