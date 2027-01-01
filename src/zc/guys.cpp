@@ -2971,7 +2971,9 @@ int32_t enemy::defendNew(int32_t wpnId, int32_t *power, int32_t edef, byte unblo
 				default:
 					hp = -1000; break;
 			}
-			++game->guys[(currmap*MAPSCRSNORMAL)+currscr];
+			// The enemy count of special screens isn't saved.
+			if (currscr < 0x80)
+				++game->guys[(currmap*MAPSCRSNORMAL)+currscr];
 			return 1;
 			
 		}

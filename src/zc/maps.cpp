@@ -986,7 +986,7 @@ void set_xdoorstate(uint mi, uint dir, uint ind)
 }
 void set_xdoorstate(uint dir, uint ind)
 {
-	set_xdoorstate((currmap*MAPSCRSNORMAL) + currscr, dir, ind);
+	set_xdoorstate((currmap*MAPSCRSNORMAL) + homescr, dir, ind);
 }
 
 int32_t WARPCODE(int32_t dmap,int32_t scr,int32_t dw)

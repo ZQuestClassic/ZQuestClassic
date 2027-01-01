@@ -10450,7 +10450,8 @@ heroanimate_skip_liftwpn:;
 			if(dtype==dWALK)
 			{
 				sfx(tmpscr->secretsfx);
-				if(!get_qr(qr_WALKTHROUGHWALL_NO_DOORSTATE))
+				// For special screens, this would open a door of a screen on the next map.
+				if(currscr < 0x80 && !get_qr(qr_WALKTHROUGHWALL_NO_DOORSTATE))
 					set_doorstate(dir);
 			}
 			
