@@ -168,9 +168,8 @@ std::pair<int, int> from_mapind(int mi);
 // Forgets the screen that the player entered a special screen from.
 void reset_last_normal_home_screen();
 // The index into `game->screen_d` of the D[] of a screen, which is saved per dmap. Special screens, and
-// screens outside of the dmap, get the D[] of another dmap. Quests may rely on that, so this doesn't
-// check the screen.
-int get_screen_d_index(int screen);
+// screens before the dmap's first one, have no D[].
+std::optional<int> get_screen_d_index(int screen);
 bool ffcIsAt(const ffc_handle_t& ffc_handle, int32_t x, int32_t y);
 
 extern int32_t view_map_show_mode;

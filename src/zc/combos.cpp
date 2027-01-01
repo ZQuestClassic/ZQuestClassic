@@ -980,8 +980,8 @@ bool play_combo_string(int str, optional<int> screen)
 			str = scr->catchall;
 			break;
 		case -10: case -11: case -12: case -13: case -14: case -15: case -16: case -17: //Special case: Screen->D[]
-			int32_t di = get_screen_d_index(*screen);
-			str = game->screen_d.get(di).get(abs(str)-10) / 10000L;
+			auto di = get_screen_d_index(*screen);
+			str = di ? game->screen_d.get(*di).get(abs(str)-10) / 10000L : 0;
 			break;
 	}
 	if(!str || unsigned(str) >= MAXMSGS)
@@ -1163,8 +1163,8 @@ bool trigger_chest(const combined_handle_t& handle)
 			case -10: case -11: case -12: case -13:
 			case -14: case -15: case -16: case -17:
 			{
-				int32_t di = get_screen_d_index(screen);
-				itid = game->screen_d.get(di).get(abs(itid)-10) / 10000L;
+				auto di = get_screen_d_index(screen);
+				itid = di ? game->screen_d.get(*di).get(abs(itid)-10) / 10000L : 0;
 				break;
 			}
 			case -1:

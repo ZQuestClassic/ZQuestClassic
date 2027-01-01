@@ -482,6 +482,10 @@ class screendata {
 	// These are the values for this screen (see [Index]) on the current DMap. Use
 	// [Game->GetDMapScreenD] and [Game->SetDMapScreenD] for other screens or DMaps.
 	//
+	// Special screens (0x80 and up), and screens before the DMap's
+	// [dmapdata::Offset] if it isn't an overworld, have no D[]: it is empty.
+	//
+	// @versionchanged 3.0 Those screens used to share the D[] of a screen of another DMap.
 	// @zasm_var SDD
 	internal untyped D[];
 	

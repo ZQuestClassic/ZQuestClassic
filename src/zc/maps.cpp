@@ -1371,9 +1371,13 @@ std::pair<int, int> from_mapind(int mi)
 	return {mi / MAPSCRSNORMAL, mi % MAPSCRSNORMAL};
 }
 
-int get_screen_d_index(int screen)
+std::optional<int> get_screen_d_index(int screen)
 {
-	return cur_dmap * MAPSCRSNORMAL + screen - (DMaps[cur_dmap].type == dmOVERW ? 0 : DMaps[cur_dmap].xoff);
+	int dmap_screen = screen - (DMaps[cur_dmap].type == dmOVERW ? 0 : DMaps[cur_dmap].xoff);
+	if (screen >= MAPSCRSNORMAL || dmap_screen < 0 || dmap_screen >= MAPSCRSNORMAL)
+		return std::nullopt;
+
+	return cur_dmap * MAPSCRSNORMAL + dmap_screen;
 }
 
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;

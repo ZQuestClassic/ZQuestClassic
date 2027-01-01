@@ -1250,26 +1250,22 @@ static ArrayRegistrar SCREENSCRDATA_registrar(SCREENSCRDATA, []{
 static ArrayRegistrar SDD_registrar(SDD, []{
 	static ScriptingArray_GlobalComputed<int> impl(
 		[](int ref){
-			int32_t di = get_screen_d_index(ref);
-			if (di < 0 || di >= game->screen_d.size())
-				return 0;
-
-			return 8;
+			return get_screen_d_index(ref) ? 8 : 0;
 		},
 		[](int ref, int index){
-			return FFScript::get_screen_d(get_screen_d_index(ref), index);
+			return FFScript::get_screen_d(get_screen_d_index(ref).value_or(-1), index);
 		},
 		[](int ref, int index, int value){
-			return FFScript::set_screen_d(get_screen_d_index(ref), index, value);
+			return FFScript::set_screen_d(get_screen_d_index(ref).value_or(-1), index, value);
 		}
 	);
 	impl.setMul10000(false);
 	impl.setObjectSlots([](int ref) -> std::optional<IScriptingArray::ObjectSlots> {
-		int32_t di = get_screen_d_index(ref);
-		if (di < 0 || di >= game->screen_d.size())
+		auto di = get_screen_d_index(ref);
+		if (!di)
 			return std::nullopt;
 
-		return IScriptingArray::ObjectSlots{engine_object_storage::screen_d, (uint32_t)di, 8};
+		return IScriptingArray::ObjectSlots{engine_object_storage::screen_d, (uint32_t)*di, 8};
 	});
 	return &impl;
 }());

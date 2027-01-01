@@ -532,11 +532,10 @@ bool parsemsgcode(const StringCommand& command)
 		}
 		case MSGC_SETCURRENTSCREEND:
 		{
-			int32_t dmap =    cur_dmap;
-			int32_t screen =  cur_screen;
 			int32_t reg =     args[0];
 			int32_t val =     args[1].getZLong();
-			FFCore.set_screen_d(screen + dmap*128, reg, val);
+			if (auto s = get_screen_d_index(scr->screen))
+				FFCore.set_screen_d(*s, reg, val);
 			return true;
 		}
 		case MSGC_TAKEITEM:
@@ -686,10 +685,10 @@ bool parsemsgcode(const StringCommand& command)
 		{
 			int32_t arg = args[0];
 			int32_t d = zc_min(7,arg);
-			int32_t s = get_screen_d_index(scr->screen);
+			auto s = get_screen_d_index(scr->screen);
 			arg = args[1].getZLong();
 
-			if(game->screen_d.get(s).get(d) >= arg)
+			if((s ? game->screen_d.get(*s).get(d) : 0) >= arg)
 			{
 				last_arg = 2;
 				goto switched;
