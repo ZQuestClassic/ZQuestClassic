@@ -3408,6 +3408,27 @@ static bool is_dmapdata_register(int32_t arg)
 	return false;
 }
 
+// The index into `game->maps` for Game->GetScreenState and Game->SetScreenState, or nullopt if there is
+// no such state. Special screens have none.
+//
+// `index` is map * MAPSCRS + screen, which the compiler computes. So a screen of MAPSCRS or more can't be
+// told apart from one of the next map.
+static std::optional<int32_t> get_screen_state_index(int32_t index, const char* context)
+{
+	int32_t map = index < 0 ? -1 : index / MAPSCRS;
+	if (BC::checkMapID(map, context) != SH::_NoError)
+		return std::nullopt;
+
+	int32_t screen = index % MAPSCRS;
+	if (screen >= MAPSCRSNORMAL)
+	{
+		Z_scripterrlog("Invalid screen (%d) passed to '%s': special screens have no state\n", screen, context);
+		return std::nullopt;
+	}
+
+	return mapind(map, screen);
+}
+
 int32_t get_register_slow(const int32_t arg)
 {
 	int32_t ret = 0;
@@ -8497,14 +8518,8 @@ int32_t get_register_slow(const int32_t arg)
 		
 		case SCREENSTATEDD:
 		{
-			// Gah! >:(  Screen state is stored in game->maps, which uses 128 screens per map,
-			// but the compiler multiplies the map number by 136, so it has to be corrected here.
-			// Yeah, the compiler could be fixed, but that wouldn't cover existing quests...
-			int32_t mi = ri->d[rINDEX] / 10000;
-			mi -= 8*((ri->d[rINDEX] / 10000) / MAPSCRS);
-			
-			if(BC::checkMapID(mi>>7, "Game->GetScreenState") == SH::_NoError)
-				ret=(game->maps[mi] >> (ri->d[rINDEX2] / 10000) & 1) ? 10000 : 0;
+			if (auto mi = get_screen_state_index(ri->d[rINDEX] / 10000, "Game->GetScreenState"))
+				ret=(game->maps[*mi] >> (ri->d[rINDEX2] / 10000) & 1) ? 10000 : 0;
 			else
 				ret=0;
 				
@@ -21701,11 +21716,8 @@ void set_register_slow(int32_t arg, int32_t value)
 		
 		case SCREENSTATEDD:
 		{
-			int32_t mi2 = ri->d[rINDEX]/10000;
-			mi2 -= 8*(mi2/MAPSCRS);
-			
-			if(BC::checkMapID(mi2>>7, "Game->SetScreenState") == SH::_NoError)
-				(value)?setmapflag(mi2, 1<<(ri->d[rINDEX2]/10000)) : unsetmapflag(mi2, 1 << (ri->d[rINDEX2] / 10000), true);
+			if (auto mi = get_screen_state_index(ri->d[rINDEX] / 10000, "Game->SetScreenState"))
+				(value)?setmapflag(*mi, 1<<(ri->d[rINDEX2]/10000)) : unsetmapflag(*mi, 1 << (ri->d[rINDEX2] / 10000), true);
 		}
 		break;
 		
@@ -30504,13 +30516,14 @@ void do_mapdataissolid_layer()
 					{
 						// layermap holds the map number + 1 (0 for no layer), and its first entry is
 						// layer 1.
-						int index = (m->layermap[layer - 1] - 1) * MAPSCRS + m->layerscreen[layer - 1];
-						if(m->layermap[layer - 1] == 0 || (unsigned)index >= TheMaps.size())
+						int layer_map = m->layermap[layer - 1] - 1;
+						int layer_screen = m->layerscreen[layer - 1];
+						if (layer_map < 0 || layer_map >= map_count || layer_screen >= MAPSCRS)
 						{
 							set_register(sarg1,10000);
 							break;
 						}
-						m = &TheMaps[index];
+						m = &TheMaps[layer_map * MAPSCRS + layer_screen];
 					}
 					set_register(sarg1, (_walkflag_layer(x, y, 1, m) ? 10000 : 0));
 					break;
