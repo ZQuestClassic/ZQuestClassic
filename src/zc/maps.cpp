@@ -1371,6 +1371,11 @@ std::pair<int, int> from_mapind(int mi)
 	return {mi / MAPSCRSNORMAL, mi % MAPSCRSNORMAL};
 }
 
+int get_screen_d_index(int screen)
+{
+	return cur_dmap * MAPSCRSNORMAL + screen - (DMaps[cur_dmap].type == dmOVERW ? 0 : DMaps[cur_dmap].xoff);
+}
+
 extern sprite_list  guys, items, Ewpns, Lwpns, chainlinks, decorations;
 extern movingblock mblock2;                                 //mblock[4]?
 
