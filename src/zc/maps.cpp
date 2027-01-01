@@ -5435,6 +5435,8 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 	// check doors
 	if(isdungeon(destdmap,scr))
 	{
+		// Unlike its other state, locked doors of a cave use its own index: see `set_doorstate`.
+		int32_t lock_state = game->maps[(currmap*MAPSCRSNORMAL)+scr];
 		for(int32_t i=0; i<4; i++)
 		{
 			int32_t door=tmpscr[tmp].door[i];
@@ -5454,7 +5456,7 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 				break;
 				
 			case dLOCKED:
-				if(state&(1<<i))
+				if(lock_state&(1<<i))
 				{
 					tmpscr[tmp].door[i]=dUNLOCKED;
 					//		  putit=false;
@@ -5463,7 +5465,7 @@ void loadscr(int32_t tmp,int32_t destdmap, int32_t scr,int32_t ldir,bool overlay
 				break;
 				
 			case dBOSS:
-				if(state&(1<<i))
+				if(lock_state&(1<<i))
 				{
 					tmpscr[tmp].door[i]=dOPENBOSS;
 					//		  putit=false;
