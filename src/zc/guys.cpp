@@ -16575,450 +16575,8 @@ int32_t addchild(int32_t screen, int32_t x,int32_t y,int32_t id,int32_t clk, spr
 	return addchild_z(screen,x,y,0,id,clk, parent);
 }
 
-int32_t addchild_z(int32_t screen, int32_t x,int32_t y,int32_t z,int32_t id,int32_t clk, sprite* parent)
-{
-	if(id <= 0 || (id&0xFFF) >= MAXGUYS) return 0;
-	
-	int32_t ret = 0;
-	sprite *e=NULL;
-	
-	switch(guysbuf[id&0xFFF].type)
-	{
-		//Fixme: possible enemy memory leak. (minor)
-	case eeWALK:
-		e = new eStalfos((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeLEV:
-		e = new eLeever((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeTEK:
-		e = new eTektite((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eePEAHAT:
-		e = new ePeahat((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeZORA:
-		e = new eZora((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeGHINI:
-		e = new eGhini((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeKEESE:
-		e = new eKeese((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeWIZZ:
-		e = new eWizzrobe((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eePROJECTILE:
-		e = new eProjectile((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeWALLM:
-		e = new eWallM((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeAQUA:
-		e = new eAquamentus((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeMOLD:
-		e = new eMoldorm((zfix)x,(zfix)y,id,zc_max(1,zc_min(254,guysbuf[id&0xFFF].attributes[0])));
-		break;
-		
-	case eeMANHAN:
-		e = new eManhandla((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeGLEEOK:
-		e = new eGleeok((zfix)x,(zfix)y,id,zc_max(1,zc_min(254,guysbuf[id&0xFFF].attributes[0])));
-		break;
-		
-	case eeGHOMA:
-		e = new eGohma((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeLANM:
-		e = new eLanmola((zfix)x,(zfix)y,id,zc_max(1,zc_min(253,guysbuf[id&0xFFF].attributes[0])));
-		break;
-		
-	case eeGANON:
-		e = new eGanon((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeFAIRY:
-		e = new eItemFairy((zfix)x,(zfix)y,id+0x1000*clk,clk);
-		break;
-		
-	case eeFIRE:
-		e = new eFire((zfix)x,(zfix)y,id,clk);
-		break;
-		
-	case eeOTHER: 
-		e = new eOther((zfix)x,(zfix)y,id,clk);
-		break;
-	
-	
-		case eeSCRIPT01: 
-	case eeSCRIPT02: 
-	case eeSCRIPT03: 
-	case eeSCRIPT04: 
-	case eeSCRIPT05: 
-	case eeSCRIPT06: 
-	case eeSCRIPT07: 
-	case eeSCRIPT08: 
-	case eeSCRIPT09: 
-	case eeSCRIPT10: 
-	case eeSCRIPT11: 
-	case eeSCRIPT12: 
-	case eeSCRIPT13: 
-	case eeSCRIPT14: 
-	case eeSCRIPT15: 
-	case eeSCRIPT16: 
-	case eeSCRIPT17: 
-	case eeSCRIPT18: 
-	case eeSCRIPT19: 
-	case eeSCRIPT20: 
-	{
-		if ( !get_qr(qr_SCRIPT_FRIENDLY_ENEMY_TYPES) )
-		{
-			e = new eScript((zfix)x,(zfix)y,id,clk);
-			break;
-		}
-		else return 0;
-	}
-				
-	case eeFFRIENDLY01:
-	case eeFFRIENDLY02:
-	case eeFFRIENDLY03:
-	case eeFFRIENDLY04:
-	case eeFFRIENDLY05:
-	case eeFFRIENDLY06:
-	case eeFFRIENDLY07:
-	case eeFFRIENDLY08:
-	case eeFFRIENDLY09:
-	case eeFFRIENDLY10:
-	{
-		if ( !get_qr(qr_SCRIPT_FRIENDLY_ENEMY_TYPES) )
-		{
-			e = new eFriendly((zfix)x,(zfix)y,id,clk); break;
-		}
-		else return 0;
-				
-	}	
-		
-	case eeSPINTILE:
-		e = new eSpinTile((zfix)x,(zfix)y,id,clk);
-		break;
-		
-		// and these enemies use the misc10/misc2 value
-	case eeROCK:
-	{
-		switch(guysbuf[id&0xFFF].attributes[9])
-		{
-		case 1:
-			e = new eBoulder((zfix)x,(zfix)y,id,clk);
-			break;
-			
-		case 0:
-		default:
-			e = new eRock((zfix)x,(zfix)y,id,clk);
-			break;
-		}
-		
-		break;
-	}
-	
-	case eeTRAP:
-	{
-		switch(guysbuf[id&0xFFF].attributes[1])
-		{
-		case 1:
-			e = new eTrap2((zfix)x,(zfix)y,id,clk);
-			break;
-			
-		case 0:
-		default:
-			e = new eTrap((zfix)x,(zfix)y,id,clk);
-			break;
-		}
-		
-		break;
-	}
-	
-	case eeDONGO:
-	{
-		switch(guysbuf[id&0xFFF].attributes[9])
-		{
-		case 1:
-			e = new eDodongo2((zfix)x,(zfix)y,id,clk);
-			break;
-			
-		case 0:
-		default:
-			e = new eDodongo((zfix)x,(zfix)y,id,clk);
-			break;
-		}
-		
-		break;
-	}
-	
-	case eeDIG:
-	{
-		switch(guysbuf[id&0xFFF].attributes[9])
-		{
-		case 1:
-			e = new eLilDig((zfix)x,(zfix)y,id,clk);
-			break;
-			
-		case 0:
-		default:
-			e = new eBigDig((zfix)x,(zfix)y,id,clk);
-			break;
-		}
-		
-		break;
-	}
-	
-	case eePATRA:
-	{
-		switch(guysbuf[id&0xFFF].attributes[9])
-		{
-		case 1:
-			if (get_qr(qr_HARDCODED_BS_PATRA))
-			{
-				e = new ePatraBS((zfix)x,(zfix)y,id,clk);
-				break;
-			}
-			[[fallthrough]];
-		case 0:
-		default:
-			e = new ePatra((zfix)x,(zfix)y,id,clk);
-			break;
-		}
-		
-		break;
-	}
-	
-	case eeGUY:
-	{
-		switch(guysbuf[id&0xFFF].attributes[9])
-		{
-		case 1:
-			e = new eTrigger((zfix)x,(zfix)y,id,clk);
-			break;
-			
-		case 0:
-		default:
-			e = new eNPC((zfix)x,(zfix)y,id,clk);
-			break;
-		}
-		
-		break;
-	}
-	
-	case eeNONE:
-		if(guysbuf[id&0xFFF].attributes[9] ==1)
-		{
-			e = new eTrigger((zfix)x,(zfix)y,id,clk);
-			break;
-			break;
-		}
-		[[fallthrough]];
-	default:
-	
-		return 0;
-	}
-	
-	ret++; // Made one enemy.
-	
-	if(z && canfall(id))
-	{
-		 e->z = (zfix)z;
-	}
-	
-	((enemy*)e)->ceiling = (z && canfall(id));
-	e->setParent(parent);
-	
-	if(!guys.add(e))
-	{
-		return 0;
-	}
-	
-	// add segments of segmented enemies
-	int32_t c=0;
-	
-	switch(guysbuf[id&0xFFF].type)
-	{
-	case eeMOLD:
-	{
-		byte is=((enemy*)guys.spr(guys.Count()-1))->item_set;
-		id &= 0xFFF;
-		
-		for(int32_t i=0; i<zc_max(1,zc_min(254,guysbuf[id].attributes[0])); i++)
-		{
-			//christ this is messy -DD
-			int32_t segclk = -i*((int32_t)(8.0/(zslongToFix(guysbuf[id&0xFFF].step*100))));
-			
-			if(!guys.add(new esMoldorm((zfix)x,(zfix)y,id+0x1000,segclk)))
-			{
-				al_trace("Moldorm segment %d could not be created!\n",i+1);
-				
-				for(int32_t j=0; j<i+1; j++)
-					guys.del(guys.Count()-1);
-					
-				return 0;
-			}
-			
-			if(i>0)
-				((enemy*)guys.spr(guys.Count()-1))->item_set=is;
-				
-			ret++;
-		}
-		
-		break;
-	}
-	
-	case eeLANM:
-	{
-		id &= 0xFFF;
-		int32_t shft = guysbuf[id].attributes[1];
-		byte is=((enemy*)guys.spr(guys.Count()-1))->item_set;
-		
-		if(!guys.add(new esLanmola((zfix)x,(zfix)y,id+0x1000,0)))
-		{
-			al_trace("Lanmola segment 1 could not be created!\n");
-			guys.del(guys.Count()-1);
-			return 0;
-		}
-		
-		ret++;
-		
-		for(int32_t i=1; i<zc_max(1,zc_min(253,guysbuf[id&0xFFF].attributes[0])); i++)
-		{
-			if(!guys.add(new esLanmola((zfix)x,(zfix)y,id+0x2000,-(i<<shft))))
-			{
-				al_trace("Lanmola segment %d could not be created!\n",i+1);
-				
-				for(int32_t j=0; j<i+1; j++)
-					guys.del(guys.Count()-1);
-					
-				return 0;
-			}
-			
-			((enemy*)guys.spr(guys.Count()-1))->item_set=is;
-			ret++;
-		}
-	}
-	break;
-	
-	case eeMANHAN:
-		id &= 0xFFF;
-		
-		for(int32_t i=0; i<((!(guysbuf[id].attributes[1]))?4:8); i++)
-		{
-			if(!guys.add(new esManhandla((zfix)x,(zfix)y,id+0x1000,i)))
-			{
-				al_trace("Manhandla head %d could not be created!\n",i+1);
-				
-				for(int32_t j=0; j<i+1; j++)
-				{
-					guys.del(guys.Count()-1);
-				}
-				
-				return 0;
-			}
-			
-			ret++;
-			((enemy*)guys.spr(guys.Count()-1))->frate=guysbuf[id].attributes[0];
-		}
-		
-		break;
-		
-	case eeGLEEOK:
-	{
-		id &= 0xFFF;
-		
-		for(int32_t i=0; i<zc_max(1,zc_min(254,guysbuf[id&0xFFF].attributes[0])); i++)
-		{
-			if(!guys.add(new esGleeok((zfix)x,(zfix)y,id+0x1000,c, e)))
-			{
-				al_trace("Gleeok head %d could not be created!\n",i+1);
-				
-				for(int32_t j=0; j<i+1; j++)
-				{
-					guys.del(guys.Count()-1);
-				}
-				
-				return false;
-			}
-			
-			c-=guysbuf[id].attributes[3];
-			ret++;
-		}
-	}
-	break;
-	
-	
-	case eePATRA:
-	{
-		id &= 0xFFF;
-		int32_t outeyes = 0;
-		
-		for(int32_t i=0; i<zc_min(254,guysbuf[id&0xFFF].attributes[0]); i++)
-		{
-			if(!((guysbuf[id].attributes[9] &&get_qr(qr_HARDCODED_BS_PATRA))?guys.add(new esPatraBS((zfix)x,(zfix)y,id+0x1000,i,e)):guys.add(new esPatra((zfix)x,(zfix)y,id+0x1000,i,e))))
-			{
-				al_trace("Patra outer eye %d could not be created!\n",i+1);
-				
-				for(int32_t j=0; j<i+1; j++)
-					guys.del(guys.Count()-1);
-					
-				return 0;
-			}
-			else
-				outeyes++;
-				
-			ret++;
-		}
-		
-		for(int32_t i=0; i<zc_min(254,guysbuf[id&0xFFF].attributes[1]); i++)
-		{
-			if(!guys.add(new esPatra((zfix)x,(zfix)y,id+0x1000,i,e)))
-			{
-				al_trace("Patra inner eye %d could not be created!\n",i+1);
-				
-				for(int32_t j=0; j<i+1+zc_min(254,outeyes); j++)
-					guys.del(guys.Count()-1);
-					
-				return 0;
-			}
-			
-			ret++;
-		}
-		
-		break;
-	}
-	}
-
-	for (int i = 0; i < ret; i++)
-	{
-		enemy* e = (enemy*)guys.spr(guys.Count() - 1 - i);
-		e->screen_spawned = screen;
-	}
-
-	return ret;
-}
-
-// Returns number of enemies/segments created
-int32_t addenemy_z(int32_t screen,int32_t x,int32_t y,int32_t z,int32_t id,int32_t clk)
+// Returns number of enemies/segments created. `parent` can be null.
+static int32_t add_enemy(int32_t screen, int32_t x, int32_t y, int32_t z, int32_t id, int32_t clk, sprite* parent)
 {
 	int32_t realid = id&0xFFF;
 	if( realid >= MAXGUYS )
@@ -17292,6 +16850,8 @@ int32_t addenemy_z(int32_t screen,int32_t x,int32_t y,int32_t z,int32_t id,int32
 	}
 	
 	((enemy*)e)->ceiling = (z && canfall(id));
+	if (parent)
+		e->setParent(parent);
 	
 	if(!guys.add(e))
 	{
@@ -17391,7 +16951,7 @@ int32_t addenemy_z(int32_t screen,int32_t x,int32_t y,int32_t z,int32_t id,int32
 	case eeGLEEOK:
 	{
 		id &= 0xFFF;
-		eGleeok* parent = (eGleeok*)e;
+		eGleeok* gleeok = (eGleeok*)e;
 
 		for(int32_t i=0; i<zc_max(1,zc_min(254,guysbuf[id&0xFFF].attributes[0])); i++)
 		{
@@ -17408,17 +16968,17 @@ int32_t addenemy_z(int32_t screen,int32_t x,int32_t y,int32_t z,int32_t id,int32
 				return false;
 			}
 			
-			head->necktile=parent->necktile;
-			head->dummy_int[1]=parent->necktile;
+			head->necktile=gleeok->necktile;
+			head->dummy_int[1]=gleeok->necktile;
 			if(get_qr(qr_NEWENEMYTILES))
 			{
-				head->dummy_int[2]=parent->o_tile+parent->dmisc8; //connected head tile
-				head->dummy_int[3]=parent->o_tile+parent->dmisc9; //flying head tile
+				head->dummy_int[2]=gleeok->o_tile+gleeok->dmisc8; //connected head tile
+				head->dummy_int[3]=gleeok->o_tile+gleeok->dmisc9; //flying head tile
 			}
 			else
 			{
-				head->dummy_int[2]=parent->necktile+1; //connected head tile
-				head->dummy_int[3]=parent->necktile+2; //flying head tile
+				head->dummy_int[2]=gleeok->necktile+1; //connected head tile
+				head->dummy_int[3]=gleeok->necktile+2; //flying head tile
 			}
 			head->tile = head->dummy_int[2];
 
@@ -17477,6 +17037,16 @@ int32_t addenemy_z(int32_t screen,int32_t x,int32_t y,int32_t z,int32_t id,int32
 	}
 	
 	return ret;
+}
+
+int32_t addenemy_z(int32_t screen,int32_t x,int32_t y,int32_t z,int32_t id,int32_t clk)
+{
+	return add_enemy(screen, x, y, z, id, clk, nullptr);
+}
+
+int32_t addchild_z(int32_t screen, int32_t x,int32_t y,int32_t z,int32_t id,int32_t clk, sprite* parent)
+{
+	return add_enemy(screen, x, y, z, id, clk, parent);
 }
 
 bool isjumper(int32_t id)
