@@ -4605,7 +4605,7 @@ void HeroClass::check_slash_block_layer2(int32_t bx, int32_t by, weapon *w, int3
 		{
 			case -2: break; //nothing
 			case -1:
-				decorations.add(new comboSprite((zfix)fx, (zfix)fy, dCOMBOSPRITE, 0, combobuf[cid].attribytes[0]));
+				decorations.add(new comboSprite((zfix)bx, (zfix)by, dCOMBOSPRITE, 0, combobuf[cid].attribytes[0]));
 				break;
 			case 1: decorations.add(new dBushLeaves((zfix)fx, (zfix)fy, dBUSHLEAVES, 0, 0)); break;
 			case 2: decorations.add(new dFlowerClippings((zfix)fx, (zfix)fy, dFLOWERCLIPPINGS, 0, 0)); break;
@@ -4680,6 +4680,7 @@ void HeroClass::check_slash_block2(int32_t bx, int32_t by, weapon *w)
         ignoreffc = true;
     }
     
+	newcombo const& cmb_ff = combobuf[current_ffcombo == -1 ? 0 : tmpscr->ffcs[current_ffcombo].data];
     mapscr *s = tmpscr + ((currscr>=128) ? 1 : 0);
     
     int32_t sworditem = (directWpn>-1 && itemsbuf[directWpn].family==itype_sword) ? itemsbuf[directWpn].fam_type : current_item(itype_sword);
@@ -4858,7 +4859,7 @@ void HeroClass::check_slash_block2(int32_t bx, int32_t by, weapon *w)
 		{
 			case -2: break; //nothing
 			case -1:
-				decorations.add(new comboSprite((zfix)fx, (zfix)fy, dCOMBOSPRITE, 0, combobuf[cid].attribytes[0]));
+				decorations.add(new comboSprite((zfix)bx, (zfix)by, dCOMBOSPRITE, 0, combobuf[cid].attribytes[0]));
 				break;
 			case 1: decorations.add(new dBushLeaves((zfix)fx, (zfix)fy, dBUSHLEAVES, 0, 0)); break;
 			case 2: decorations.add(new dFlowerClippings((zfix)fx, (zfix)fy, dFLOWERCLIPPINGS, 0, 0)); break;
@@ -4874,27 +4875,31 @@ void HeroClass::check_slash_block2(int32_t bx, int32_t by, weapon *w)
         {
             int32_t it=-1;
             int32_t thedropset=-1;
-			if ( (combobuf[cid].usrflags&cflag2) )
+			if ( (cmb_ff.usrflags&cflag2) )
 			{
-				if(combobuf[cid].usrflags&cflag11)
-					it = combobuf[cid].attribytes[1];
+				if(cmb_ff.usrflags&cflag11)
+					it = cmb_ff.attribytes[1];
 				else
 				{
-					it = select_dropitem(combobuf[cid].attribytes[1]); 
-					thedropset = combobuf[cid].attribytes[1];
+					it = select_dropitem(cmb_ff.attribytes[1]); 
+					thedropset = cmb_ff.attribytes[1];
 				}
 			}
 			else
 			{
-				int32_t r=zc_oldrand()%100;
-				
-				if(r<15)
+				if(get_qr(qr_HARDCODED_FFC_BUSH_DROPS))
 				{
-					it=iHeart;                                // 15%
+					int32_t r=zc_oldrand()%100;
+					
+					if(r<15)
+						it=iHeart; // 15%
+					else if(r<35)
+						it=iRupy; // 20%
 				}
-				else if(r<35)
+				else
 				{
-					it=iRupy;                                 // 20%
+					it = select_dropitem(12);
+					thedropset = 12;
 				}
 			}
             
@@ -4910,30 +4915,33 @@ void HeroClass::check_slash_block2(int32_t bx, int32_t by, weapon *w)
 		{
 			if (!isBushType(type2) && !isFlowersType(type2) && !isGrassType(type2))
 			{
-				if (combobuf[cid].usrflags&cflag3)
+				if (cmb_ff.usrflags&cflag3)
 				{
-					sfx(combobuf[cid].attribytes[2],int32_t(bx));
+					sfx(cmb_ff.attribytes[2],int32_t(bx));
 				}
 			}
 			else
 			{
-				if (combobuf[cid].usrflags&cflag3)
+				if (cmb_ff.usrflags&cflag3)
 				{
-					sfx(combobuf[cid].attribytes[2],int32_t(bx));
+					sfx(cmb_ff.attribytes[2],int32_t(bx));
 				}
 				else sfx(QMisc.miscsfx[sfxBUSHGRASS],int32_t(bx));
 			}
 		}
 		
-		int16_t decotype = (combobuf[cid].usrflags & cflag1) ? ((combobuf[cid].usrflags & cflag10) ? (combobuf[cid].attribytes[0]) : (-1)) : (0);
+		int16_t decotype = (cmb_ff.usrflags & cflag1) ? ((cmb_ff.usrflags & cflag10) ? (cmb_ff.attribytes[0]) : (-1)) : (0);
 		if(decotype > 3) decotype = 0;
-		if(!decotype) decotype = (isBushType(type2) ? 1 : (isFlowersType(type2) ? 2 : (isGrassType(type2) ? 3 : ((combobuf[cid].usrflags & cflag1) ? -1 : -2))));
+		if(!decotype) decotype = (isBushType(type2) ? 1 : (isFlowersType(type2) ? 2 : (isGrassType(type2) ? 3 : ((cmb_ff.usrflags & cflag1) ? -1 : -2))));
 		switch(decotype)
 		{
 			case -2: break; //nothing
 			case -1:
-				decorations.add(new comboSprite((zfix)fx, (zfix)fy, dCOMBOSPRITE, 0, combobuf[cid].attribytes[0]));
+			{
+				ffcdata& ffc = tmpscr->ffcs[current_ffcombo];
+				decorations.add(new comboSprite(ffc.x+(ffc.hit_width / 2)-8, ffc.y+(ffc.hit_height / 2)-8, dCOMBOSPRITE, 0, cmb_ff.attribytes[0]));
 				break;
+			}
 			case 1: decorations.add(new dBushLeaves((zfix)fx, (zfix)fy, dBUSHLEAVES, 0, 0)); break;
 			case 2: decorations.add(new dFlowerClippings((zfix)fx, (zfix)fy, dFLOWERCLIPPINGS, 0, 0)); break;
 			case 3: decorations.add(new dGrassClippings((zfix)fx, (zfix)fy, dGRASSCLIPPINGS, 0, 0)); break;
