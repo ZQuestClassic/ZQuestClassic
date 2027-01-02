@@ -21865,17 +21865,7 @@ void HeroClass::checklocked()
 				save_locked_door_opened(current_screen, d);
 				sfx(WAV_DOOR);
 				markBmap();
-
-				// set_doorstate updates the door state of the opposite screen too, but it doesn't
-				// update anything for the current region. Do that here.
-				if (mapscr* opp_scr = get_scr_current_region_dir(current_screen, (direction)d))
-				{
-					if (opp_scr->door[d^1] == dLOCKED)
-					{
-						opp_scr->door[d^1] = dUNLOCKED;
-						putdoor(opp_scr, scrollbuf, d^1, dUNLOCKED);
-					}
-				}
+				open_opposite_door_in_region(current_screen, (direction)d, dLOCKED, dUNLOCKED);
 			}
 			else return;
 		}
@@ -21888,17 +21878,7 @@ void HeroClass::checklocked()
 				save_locked_door_opened(current_screen, d);
 				sfx(WAV_DOOR);
 				markBmap();
-
-				// set_doorstate updates the door state of the opposite screen too, but it doesn't
-				// update anything for the current region. Do that here.
-				if (mapscr* opp_scr = get_scr_current_region_dir(current_screen, (direction)d))
-				{
-					if (opp_scr->door[d^1] == dBOSS)
-					{
-						opp_scr->door[d^1] = dOPENBOSS;
-						putdoor(opp_scr, scrollbuf, d^1, dOPENBOSS);
-					}
-				}
+				open_opposite_door_in_region(current_screen, (direction)d, dBOSS, dOPENBOSS);
 
 				run_first_script_of_type(itype_bosskey);
 			}

@@ -4064,6 +4064,19 @@ optional<screen_state_index_t> nextscr(screen_state_index_t mi, int dir)
 	return mapind(m, s);
 }
 
+// Opens the other side of a door that just opened, if that screen is loaded too (in a scrolling
+// region). Saving the state of the door only affects the other side the next time it loads.
+void open_opposite_door_in_region(int screen, direction dir, int closed_door, int open_door)
+{
+	mapscr* scr = get_scr_current_region_dir(screen, dir);
+	int side = oppositeDir[dir];
+	if (!scr || scr->door[side] != closed_door)
+		return;
+
+	scr->door[side] = open_door;
+	putdoor(scr, scrollbuf, side, open_door);
+}
+
 void bombdoor(int32_t x,int32_t y)
 {
 	if (!is_in_world_bounds(x, y))
@@ -4084,6 +4097,7 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(screen, up))
             setmapflag(*v, mDOOR_DOWN);
+        open_opposite_door_in_region(screen, up, dBOMB, dBOMBED);
     }
     
     if(scr->door[1]==dBOMB && CHECK_RECT(x,y,100,112,139,176))
@@ -4095,6 +4109,7 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(rpos_handle.screen, down))
             setmapflag(*v, mDOOR_UP);
+        open_opposite_door_in_region(screen, down, dBOMB, dBOMBED);
     }
     
     if(scr->door[2]==dBOMB && CHECK_RECT(x,y,0,60,48,98))
@@ -4106,6 +4121,7 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(rpos_handle.screen, left))
             setmapflag(*v, mDOOR_RIGHT);
+        open_opposite_door_in_region(screen, left, dBOMB, dBOMBED);
     }
     
     if(scr->door[3]==dBOMB && CHECK_RECT(x,y,192,60,240,98))
@@ -4117,6 +4133,7 @@ void bombdoor(int32_t x,int32_t y)
         
         if(auto v = nextscr(rpos_handle.screen, right))
             setmapflag(*v, mDOOR_LEFT);
+        open_opposite_door_in_region(screen, right, dBOMB, dBOMBED);
     }
 }
 

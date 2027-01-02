@@ -507,6 +507,7 @@ optional<screen_state_index_t> nextscr(screen_state_index_t mi, int dir);
 std::pair<int32_t, int32_t> nextscr2(int32_t dir);
 // Follows the scrolling sidewarps of `warp_scr` (default: the hero's screen).
 std::pair<int32_t, int32_t> nextscr2(int m, int s, int32_t dir, const mapscr* warp_scr = nullptr);
+void open_opposite_door_in_region(int screen, direction dir, int closed_door, int open_door);
 void bombdoor(int32_t x,int32_t y);
 bool lenscheck(mapscr* scr, int layer);
 void do_ffc_layer(BITMAP* bmp, int32_t layer, const screen_handle_t& screen_handle, int32_t x, int32_t y);
