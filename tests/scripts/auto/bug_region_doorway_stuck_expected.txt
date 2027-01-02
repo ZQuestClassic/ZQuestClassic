@@ -1,0 +1,1114 @@
+stderr:
+
+Compiling 'bug_region_doorway_stuck.zs'
+Pass 1: Parsing
+Pass 2: Preprocessing
+Pass 3: Registration
+Pass 4: Analyzing Code
+Pass 5: Checking code paths
+Pass 6: Generating object code
+Pass 7: Assembling
+Success!
+Compile finished with exit code '0' (success)
+
+stdout:
+
+{
+  "success": true,
+  "diagnostics": [],
+  "metadata": {
+    "currentFileSymbols": 34,
+    "symbols": 118,
+    "identifiers": 345,
+    "elided": true
+  }
+}
+
+zasm:
+
+MARK_TYPE_REG GD1 0.0009; void run() Body Start
+SETV GD1 0
+MARK_TYPE_REG GD2 0.0009
+SETV GD2 0
+QUIT; void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 100 0
+STORE_OBJECT D2 0.0002
+LOAD D2 0.0002; InlineFunc[void Game::GetSaveName(char32[])] Params
+GETSAVENAME D2; InlineFunc[void Game::GetSaveName(char32[])] Body
+ALLOCATEMEMV D2 19 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] Running %s\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0.0002; InlineFunc[int Game::GetGenericScript(char32[])] Params
+GETGENERICSCRIPT D2; InlineFunc[int Game::GetGenericScript(char32[])] Body
+STORE D2 0.0001
+LOAD D2 0.0001; if() Test
+COMPAREV D2 -1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 34 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed to start - could not find test script\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+LOAD D2 0.0001; InlineFunc[genericdata Game::LoadGenericData(int)] Params
+LOADGENERICDATA D2; InlineFunc[genericdata Game::LoadGenericData(int)] Body Start
+SETR D2 REFGENERICDATA; InlineFunc[genericdata Game::LoadGenericData(int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+CASTBOOLI D2
+POP REFGENERICDATA
+SETR GENDATARUNNING D2
+LOAD D2 0; while() Test
+PUSHR D2
+POP REFGENERICDATA
+SETR D2 GENDATARUNNING
+COMPAREV D2 0
+GOTOCMP 60 ==; Test 'while'
+PUSHR D4; while() Body Start
+CALLFUNC 0.0374; UsrFunc[void DrawLabel()] Call
+POP D4
+WAITFRAME; InlineFunc[void Waitframe()] Body AND while() Body End
+GOTO 49; while() End
+CALLFUNC 0.0261; UsrFunc[void End()] Call AND [Opt:NeverRet]
+REF_REMOVE 0.0002; [Opt:NeverRet] AND void run() Body End
+PUSHARGSV 0 0.0003; void run() Body Start
+SETR D4 SP2
+PUSHR D4
+PUSHV 0; UsrFunc[void Init(int)] Params
+CALLFUNC 0.0239; UsrFunc[void Init(int)] Call
+PEEK D4
+SETV D2 1; InlineFunc[combodata Game::LoadComboData(int)] Params AND UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+LOADCOMBODATAR D2; InlineFunc[combodata Game::LoadComboData(int)] Body Start
+SETR D2 REFCOMBODATA; InlineFunc[combodata Game::LoadComboData(int)] Body End
+PUSHR D2
+POP REFCOMBODATA
+SETR D2 COMBODWALK
+ANDV D2 15
+PUSHR D2
+PUSHV 15
+ALLOCATEMEMV D2 15 0
+WRITEPODSTRING D2 "combo is solid"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0268; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 2; InlineFunc[combodata Game::LoadComboData(int)] Params
+LOADCOMBODATAR D2; InlineFunc[combodata Game::LoadComboData(int)] Body Start
+SETR D2 REFCOMBODATA; InlineFunc[combodata Game::LoadComboData(int)] Body End
+STORE D2 0.0002
+SETV D2 13
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODTYPE D2
+SETV D2 15
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFCOMBODATA
+SETR COMBODWALK D2
+SETV D2 0
+PUSHR D2
+SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFDMAPDATA
+SETR DMAPDATATYPE D2
+ALLOCATEMEMV D2 8 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "bombed\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+PUSHARGSV 7 0.0002; UsrFunc[void loadDoors(int, int, int)] Params Start
+PUSHV 1; UsrFunc[void loadDoors(int, int, int)] Params End
+CALLFUNC 0.0438; UsrFunc[void loadDoors(int, int, int)] Call
+PEEK D4
+PUSHV 32; UsrFunc[void testMovements(int, bool)] Params Start
+PUSHV 1; UsrFunc[void testMovements(int, bool)] Params End
+CALLFUNC 0.0637; UsrFunc[void testMovements(int, bool)] Call
+PEEK D4
+CALLFUNC 0.0805; UsrFunc[void testCharging()] Call
+POP D4
+ALLOCATEMEMV D2 14 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "walk-through\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+PUSHARGSV 8 0.0002; UsrFunc[void loadDoors(int, int, int)] Params Start
+PUSHV 1; UsrFunc[void loadDoors(int, int, int)] Params End
+CALLFUNC 0.0438; UsrFunc[void loadDoors(int, int, int)] Call
+PEEK D4
+PUSHV 32; UsrFunc[void testDirections(int)] Params
+CALLFUNC 0.0711; UsrFunc[void testDirections(int)] Call
+POP D4
+ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "walk-through, slow\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+PUSHARGSV 8 0.0002; UsrFunc[void loadDoors(int, int, int)] Params Start
+PUSHV 2; UsrFunc[void loadDoors(int, int, int)] Params End
+CALLFUNC 0.0438; UsrFunc[void loadDoors(int, int, int)] Call
+PEEK D4
+PUSHV 32; UsrFunc[void testMovements(int, bool)] Params Start
+PUSHV 0; UsrFunc[void testMovements(int, bool)] Params End
+CALLFUNC 0.0637; UsrFunc[void testMovements(int, bool)] Call
+POP D4
+ALLOCATEMEMV D2 16 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "bombed to open\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+PUSHV 7; UsrFunc[void loadDoors(int, int, int)] Params Start
+PUSHV 1
+PUSHV 0; UsrFunc[void loadDoors(int, int, int)] Params End
+CALLFUNC 0.0438; UsrFunc[void loadDoors(int, int, int)] Call
+PEEK D4
+PUSHV 16; UsrFunc[void testDirections(int)] Params
+CALLFUNC 0.0711; UsrFunc[void testDirections(int)] Call
+POP D4
+ALLOCATEMEMV D2 16 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "bombed to none\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+PUSHV 7; UsrFunc[void loadDoors(int, int, int)] Params Start
+PUSHV 16
+PUSHV 0; UsrFunc[void loadDoors(int, int, int)] Params End
+CALLFUNC 0.0438; UsrFunc[void loadDoors(int, int, int)] Call
+PEEK D4
+PUSHV 0; UsrFunc[void testDirections(int)] Params
+CALLFUNC 0.0711; UsrFunc[void testDirections(int)] Call
+POP D4
+ALLOCATEMEMV D2 20 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "bombed to interior\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+PUSHR D2
+POP REFDMAPDATA
+SETR D2 DMAPDATAMAP
+STORE D2 0.0001
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 4
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 229 ==; for() TestFail?
+SETV D2 1; for() Body Start
+PUSHR D2
+LOAD D2 0.0001; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start
+PUSHR D2
+PUSHR D4
+LOAD D2 0; UsrFunc[int screenInDir(int)] Params Start
+PUSHR D2; UsrFunc[int screenInDir(int)] Params End
+CALLFUNC 0.0583; UsrFunc[int screenInDir(int)] Call
+POP D4
+SETR D1 D2; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+SETR D2 LOADMAPDATA; InlineFunc[mapdata Game::LoadMapData(int, int)] Body End
+POP D3
+PUSHR D2
+PUSHR D3
+SETV D2 40
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATA_FLAG D2; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 199; for() End
+NOP
+PUSHR D4
+PUSHV 7; UsrFunc[void loadDoors(int, int, int)] Params Start
+PUSHARGSV 0 0.0002; UsrFunc[void loadDoors(int, int, int)] Params End
+CALLFUNC 0.0438; UsrFunc[void loadDoors(int, int, int)] Call
+PEEK D4
+PUSHV 0; UsrFunc[void testDirections(int)] Params
+CALLFUNC 0.0711; UsrFunc[void testDirections(int)] Call
+POP D4
+CALLFUNC 0.0261; UsrFunc[void End()] Call AND [Opt:NeverRet] AND [Opt:NeverRet] AND void run() Body End
+SETR D4 SP2; Func[void Init(int)] Body Start
+ALLOCATEMEMV D2 35 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] started: dmap %d screen %d\n"
+PUSHR D2
+PUSHVARGV 5
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+LOAD D2 0; if() Test
+COMPAREV D2 0
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 258 ==; Test 'if'
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start AND if() Body Start
+LOAD D2 0; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body AND if() Body End
+NOP
+POP D5
+RETURNFUNC; Func[void Init(int)] Body End
+SETR D4 SP2; Func[void End()] Body Start
+ALLOCATEMEMV D2 13 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "[Test] done\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND [Opt:NeverRet] AND Func[void End()] Body End
+SETR D4 SP2; Func[void AssertEqual(int, int, char32[])] Body Start
+MARK_TYPE_STACK 0.0009 0
+REF_INC 0
+LOAD D2 0.0001; if() Test
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+COMPARER D3 D2
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 292 ==; Test 'if'
+ALLOCATEMEMV D2 53 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start AND if() Body Start
+WRITEPODSTRING D2 "[Test] failed assertion: expected %d but got %d. %s\n"
+PUSHR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2
+MARK_TYPE_VARG 0.0009; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+GAMEEXIT; InlineFunc[void Game::Exit()] Body AND if() Body End
+NOP
+REF_REMOVE 0
+POPARGS D5 0.0003
+RETURNFUNC; Func[void AssertEqual(int, int, char32[])] Body End
+PUSHARGSV 0 0.0004; Func[void loadRegion(int, int)] Body Start
+SETR D4 SP2
+SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+PUSHR D2
+POP REFDMAPDATA
+SETR D2 DMAPDATAMAP
+STORE D2 0.0003
+STOREV 0 0.0002; for() setup
+LOAD D2 0.0002; for() LoopTest
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+COMPARER D3 D2
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 366 ==; for() TestFail?
+STOREV 0 0.0001; for() setup AND for() Body Start
+LOAD D2 0.0001; for() LoopTest
+PUSHR D2
+LOAD D2 0.0004
+POP D3
+COMPARER D3 D2
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 361 ==; for() TestFail?
+LOAD D2 0.0003; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start AND for() Body Start
+PUSHR D2
+LOAD D2 0.0005
+PUSHR D2
+LOAD D2 0.0002
+POP D3
+ADDR D2 D3
+PUSHR D2
+LOAD D2 0.0001
+MULTV D2 16
+POP D3
+ADDR D2 D3
+SETR D1 D2; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+SETR D2 LOADMAPDATA; InlineFunc[mapdata Game::LoadMapData(int, int)] Body End
+STORE D2 0
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFMAPDATA
+SETR MAPDATAVALID D2
+SETV D2 1
+PUSHR D2
+LOAD D2 0
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFMAPDATA
+SETR MAPDATAREGIONID D2; for() Body End
+LOAD D2 0.0001; for() LoopIncrement
+ADDV D2 1
+STORE D2 0.0001
+GOTO 315; for() End
+NOP; for() Body End
+LOAD D2 0.0002; for() LoopIncrement
+ADDV D2 1
+STORE D2 0.0002
+GOTO 306; for() End
+NOP
+PUSHV 5; InlineFunc[void hero::Warp(int, int)] Params Start
+LOAD D2 0.0005; InlineFunc[void hero::Warp(int, int)] Params End
+POP D3; InlineFunc[void hero::Warp(int, int)] Body Start
+WARPR D3 D2; InlineFunc[void hero::Warp(int, int)] Body End
+WAITFRAME; InlineFunc[void Waitframe()] Body
+POPARGS D5 0.0006
+RETURNFUNC; Func[void loadRegion(int, int)] Body End
+SETR D4 SP2; Func[void DrawLabel()] Body Start
+SETR D2 GD1; unless() Test
+COMPAREV D2 0
+GOTOCMP 407 ==; Test 'unless' AND return (Void) AND unless() Body
+NOP
+SETV D2 0.0001
+PUSHR D2
+POP D2
+SETR SCREEN_DRAW_ORIGIN D2
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start
+PUSHARGSV 2 0.0003
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD1
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End
+SETR D2 GD2; if() Test
+COMPAREV D2 0
+GOTOCMP 406 ==; Test 'if'
+PUSHV 7; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params Start AND if() Body Start
+PUSHV 2
+PUSHV 10
+PUSHV 2
+PUSHV 1
+PUSHV 15
+PUSHV 0
+PUSHR GD2
+PUSHV 128; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Params End
+DRAWSTRINGR; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void screendata::DrawString(int, int, int, int, int, int, int, char32[], int)] Body End AND if() Body End
+NOP
+RETURNFUNC; Func[void DrawLabel()] Body End
+SETR D4 SP2; Func[int OppositeDir(int)] Body Start
+LOAD D2 0; if() Test
+COMPAREV D2 7
+GOTOCMP 417 <=
+LOAD D2 0
+COMPAREV D2 16
+GOTOCMP 417 >=
+SETV D2 1
+GOTO 418
+SETV D2 0
+COMPAREV D2 0
+GOTOCMP 425 ==; Test 'if'
+LOAD D2 0; return Start AND if() Body Start
+ADDV D2 4
+MODV D2 8
+ADDV D2 8
+GOTO 436; return End AND if() Body End
+NOP
+LOAD D2 0; return Start
+COMPAREV D2 4
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 434 ==
+LOAD D2 0
+XORV D2 1
+GOTO 436
+LOAD D2 0
+XORV D2 3
+POP D5; return End
+RETURNFUNC; Func[int OppositeDir(int)] Body End
+PUSHARGSV 0 0.0002; Func[void loadDoors(int, int, int)] Body Start
+SETR D4 SP2
+SETV D2 5; InlineFunc[dmapdata Game::LoadDMapData(int)] Params
+LOADDMAPDATAR D2; InlineFunc[dmapdata Game::LoadDMapData(int)] Body Start
+SETR D2 REFDMAPDATA; InlineFunc[dmapdata Game::LoadDMapData(int)] Body End
+PUSHR D2
+POP REFDMAPDATA
+SETR D2 DMAPDATAMAP
+STORE D2 0.0001
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 4
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 493 ==; for() TestFail?
+PUSHR D4; for() Body Start
+LOAD D2 0.0001; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start AND UsrFunc[void setDoor(mapdata, int, int, int)] Params Start
+PUSHR D2
+SETV D1 17; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+PUSHR LOADMAPDATA
+LOAD D2 0
+PUSHR D2
+LOAD D2 0.0004
+PUSHR D2
+LOAD D2 0.0002
+PUSHR D2; UsrFunc[void setDoor(mapdata, int, int, int)] Params End
+CALLFUNC 0.0513; UsrFunc[void setDoor(mapdata, int, int, int)] Call
+PEEK D4
+LOAD D2 0.0001; InlineFunc[mapdata Game::LoadMapData(int, int)] Params Start AND UsrFunc[void setDoor(mapdata, int, int, int)] Params Start
+PUSHR D2
+PUSHR D4
+LOAD D2 0; UsrFunc[int screenInDir(int)] Params Start
+PUSHR D2; UsrFunc[int screenInDir(int)] Params End
+CALLFUNC 0.0583; UsrFunc[int screenInDir(int)] Call
+POP D4
+SETR D1 D2; InlineFunc[mapdata Game::LoadMapData(int, int)] Params End
+POP D0; InlineFunc[mapdata Game::LoadMapData(int, int)] Body Start
+PUSHR LOADMAPDATA
+PUSHR D4
+LOAD D2 0; UsrFunc[int OppositeDir(int)] Params Start
+PUSHR D2; UsrFunc[int OppositeDir(int)] Params End
+CALLFUNC 0.0408; UsrFunc[int OppositeDir(int)] Call
+POP D4
+PUSHR D2
+LOAD D2 0.0003
+PUSHR D2
+LOAD D2 0.0002
+PUSHR D2; UsrFunc[void setDoor(mapdata, int, int, int)] Params End
+CALLFUNC 0.0513; UsrFunc[void setDoor(mapdata, int, int, int)] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 448; for() End
+NOP
+PUSHV 4; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Params Start
+PUSHV 5
+PUSHV 119
+PUSHV 120
+PUSHV 80
+PUSHARGSV 0 0.0002
+PUSHV 128
+PUSHV -1; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Params End
+WARPEX 9; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Body Start
+POPARGS D5 0.0009; InlineFunc[void hero::WarpEx(WarpType, int, int, int, int, WarpEffect, int, WarpBitflags, int)] Body End
+SETV D2 3; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+PUSHV 0; UsrFunc[void loadRegion(int, int)] Params Start
+PUSHV 3; UsrFunc[void loadRegion(int, int)] Params End
+CALLFUNC 0.0296; UsrFunc[void loadRegion(int, int)] Call
+POP D4
+POPARGS D5 0.0005
+RETURNFUNC; Func[void loadDoors(int, int, int)] Body End
+PUSHARGSV 0 0.0002; Func[void setDoor(mapdata, int, int, int)] Body Start
+SETR D4 SP2
+LOAD D2 0.0003
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+LOAD D2 0.0004
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATADOOR D2
+LOAD D2 0.0002; unless() Test
+COMPAREV D2 0
+GOTOCMP 532 !=; Test 'unless'
+REF_REMOVE 0.0001; unless() Body Start
+GOTO 581; return (Void) AND unless() Body End
+NOP
+ALLOCATEMEMV D2 24 0
+PUSHR D2
+WRITEPODARRAY D2 {7,8,23,24,0,0,151,152,167,168,0,0,64,65,80,81,96,97,78,79,94,95,110,111}
+POP D2
+STORE_OBJECT D2 0.0001
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+PUSHR D2
+LOAD D2 0.0004
+COMPAREV D2 2
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 548 ==
+SETV D2 4
+GOTO 549
+SETV D2 6
+POP D3
+COMPARER D3 D2
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 579 ==; for() TestFail?
+LOAD D2 0.0002; for() Body Start
+PUSHR D2
+LOAD D2 0.0005
+POP D3
+PUSHR D2
+PUSHR D3
+LOAD D2 0.0001
+PUSHR D2
+LOAD D2 0.0004
+MULTV D2 6
+PUSHR D2
+LOAD D2 0
+POP D3
+ADDR D2 D3
+POP D0
+READPODARRAYR D2 D2
+PUSHR D2
+POP D0
+POP D2
+POP REFMAPDATA
+SETR MAPDATACOMBODD D2; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 539; for() End
+NOP
+REF_REMOVE 0.0001
+POPARGS D5 0.0006
+RETURNFUNC; Func[void setDoor(mapdata, int, int, int)] Body End
+SETR D4 SP2; Func[int screenInDir(int)] Body Start
+LOAD D2 0; switch() Key
+SETR SWITCHKEY D2; Store key
+COMPAREV SWITCHKEY 0
+GOTOCMP 593 ==; case '0'
+COMPAREV SWITCHKEY 1
+GOTOCMP 595 ==; case '10000'
+COMPAREV SWITCHKEY 2
+GOTOCMP 597 ==; case '20000'
+GOTO 599; switch() NoMatch
+SETV D2 1; Case block AND return Start
+GOTO 600; return End
+SETV D2 33; Case block AND return Start
+GOTO 600; return End
+SETV D2 16; Case block AND return Start
+GOTO 600; return End
+SETV D2 18; return Start
+POP D5; return End
+RETURNFUNC; Func[int screenInDir(int)] Body End
+SETR D4 SP2; Func[void setMovement(bool, bool, bool)] Body Start
+LOAD D2 0.0002
+PUSHR D2
+SETV D2 81
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+LOAD D2 0.0001
+PUSHR D2
+SETV D2 199
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+LOAD D2 0
+PUSHR D2
+SETV D2 406
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+ALLOCATEMEMV D2 31 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "diagonal %d, new %d, newer %d\n"
+PUSHR D2
+LOAD D2 0.0002
+PUSHVARGR D2
+LOAD D2 0.0001
+PUSHVARGR D2
+LOAD D2 0
+PUSHVARGR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+POPARGS D5 0.0003
+RETURNFUNC; Func[void setMovement(bool, bool, bool)] Body End
+PUSHARGSV 0 0.0002; Func[void testMovements(int, bool)] Body Start
+SETR D4 SP2
+STOREV 0 0.0001; for() setup
+LOAD D2 0.0001; for() LoopTest
+COMPAREV D2 7
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 701 ==; for() TestFail?
+LOAD D2 0.0001; for() Body Start
+COMPAREV D2 3
+GOTOCMP 653 <
+LOAD D2 0.0001
+COMPAREV D2 6
+GOTOCMP 653 >=
+SETV D2 1
+GOTO 654
+SETV D2 0
+STORE D2 0
+PUSHR D4
+LOAD D2 0; UsrFunc[void setMovement(bool, bool, bool)] Params Start
+PUSHR D2
+LOAD D2 0.0001
+MODV D2 3
+COMPAREV D2 1
+SETCMP D2 I==
+PUSHR D2
+LOAD D2 0.0001
+MODV D2 3
+COMPAREV D2 2
+SETCMP D2 I==
+PUSHR D2; UsrFunc[void setMovement(bool, bool, bool)] Params End
+CALLFUNC 0.0602; UsrFunc[void setMovement(bool, bool, bool)] Call
+POP D4
+LOAD D2 0.0001
+COMPAREV D2 6
+SETCMP D2 I==
+PUSHR D2
+SETV D2 200
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+LOAD D2 0.0002; if() Test
+COMPAREV D2 0
+GOTOCMP 688 ==; Test 'if'
+PUSHR D4; if() Body Start
+LOAD D2 0.0003; UsrFunc[void testDirections(int)] Params Start
+PUSHR D2; UsrFunc[void testDirections(int)] Params End
+CALLFUNC 0.0711; UsrFunc[void testDirections(int)] Call
+POP D4
+GOTO 696; if() Body End
+PUSHR D4; if() Else Start
+LOAD D2 0.0001; UsrFunc[void testDirection(int, int)] Params Start
+MODV D2 4
+PUSHR D2
+LOAD D2 0.0003
+PUSHR D2; UsrFunc[void testDirection(int, int)] Params End
+CALLFUNC 0.0733; UsrFunc[void testDirection(int, int)] Call
+POP D4; if() Else End
+NOP; for() Body End
+LOAD D2 0.0001; for() LoopIncrement
+ADDV D2 1
+STORE D2 0.0001
+GOTO 640; for() End
+NOP
+SETV D2 0
+PUSHR D2
+SETV D2 200
+PUSHR D2
+POP D0
+POP D2
+SETR FFRULE D2
+POPARGS D5 0.0004
+RETURNFUNC; Func[void testMovements(int, bool)] Body End
+PUSHV 0; Func[void testDirections(int)] Body Start
+SETR D4 SP2
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 4
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 730 ==; for() TestFail?
+PUSHR D4; for() Body Start
+LOAD D2 0; UsrFunc[void testDirection(int, int)] Params Start
+PUSHR D2
+LOAD D2 0.0001
+PUSHR D2; UsrFunc[void testDirection(int, int)] Params End
+CALLFUNC 0.0733; UsrFunc[void testDirection(int, int)] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 714; for() End
+NOP
+POPARGS D5 0.0002
+RETURNFUNC; Func[void testDirections(int)] Body End
+PUSHARGSV 0 0.0002; Func[void testDirection(int, int)] Body Start
+SETR D4 SP2
+PUSHR D4
+LOAD D2 0.0003; UsrFunc[void placeInFrontOf(int)] Params Start
+PUSHR D2; UsrFunc[void placeInFrontOf(int)] Params End
+CALLFUNC 0.0920; UsrFunc[void placeInFrontOf(int)] Call
+PEEK D4
+LOAD D2 0.0003; UsrFunc[void goThrough(int, bool)] Params Start
+PUSHR D2
+PUSHV 0; UsrFunc[void goThrough(int, bool)] Params End
+CALLFUNC 0.0973; UsrFunc[void goThrough(int, bool)] Call
+POP D4
+STOREV 376 0.0001
+STOREV 256 0
+LOAD D2 0.0003; switch() Key
+SETR SWITCHKEY D2; Store key
+GOTOTABLE SWITCHKEY {0,0.0765,0.075,0.0754,0.0758,0.0762}; switch() jump table [0..3]
+LOAD D2 0.0002; Case block
+SUBV2 160 D2
+STORE D2 0
+GOTO 765; break 1;
+LOAD D2 0.0002; Case block
+ADDV D2 352
+STORE D2 0
+GOTO 765; break 1;
+LOAD D2 0.0002; Case block
+SUBV2 240 D2
+STORE D2 0.0001
+GOTO 765; break 1;
+LOAD D2 0.0002; Case block
+ADDV D2 512
+STORE D2 0.0001
+ALLOCATEMEMV D2 15 0; break 1; AND InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "dir %d: %d,%d\n"
+PUSHR D2
+LOAD D2 0.0003
+PUSHVARGR D2
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+PUSHVARGR SPRITE_X
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+PUSHVARGR SPRITE_Y; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+PUSHR D4
+SETV D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_X
+LOAD D2 0.0001
+PUSHR D2
+ALLOCATEMEMV D2 17 0
+WRITEPODSTRING D2 "x after the door"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0268; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+SETV D2 0.0001; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D2
+POP REFSPRITE
+PUSHR SPRITE_Y
+LOAD D2 0
+PUSHR D2
+ALLOCATEMEMV D2 17 0
+WRITEPODSTRING D2 "y after the door"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0268; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+POPARGS D5 0.0004
+RETURNFUNC; Func[void testDirection(int, int)] Body End
+PUSHV 0; Func[void testCharging()] Body Start
+SETR D4 SP2
+ALLOCATEMEMV D2 10 0; InlineFunc[void printf(char32[], ...untyped[])] Params Start
+WRITEPODSTRING D2 "charging\n"
+PUSHR D2; InlineFunc[void printf(char32[], ...untyped[])] Params End
+PRINTFVARG; InlineFunc[void printf(char32[], ...untyped[])] Body Start
+POP D5; InlineFunc[void printf(char32[], ...untyped[])] Body End
+SETV D2 1
+PUSHR D2
+SETV D2 5
+PUSHR D2
+POP D0
+POP D2
+SETR LINKITEMD D2
+SETV D2 1
+PUSHR D2
+SETV D2 94
+PUSHR D2
+POP D0
+POP D2
+SETR LINKITEMD D2
+SETV D2 5
+PUSHR D2
+POP D2
+SETR LINKITEMB D2
+PUSHR D4
+PUSHV 0; UsrFunc[void placeInFrontOf(int)] Params
+CALLFUNC 0.0920; UsrFunc[void placeInFrontOf(int)] Call
+POP D4
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+ADDV D2 48
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 100
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 866 ==; for() TestFail?
+PUSHR D4; for() Body Start
+PUSHV -1; UsrFunc[void hold(int, bool, bool)] Params Start
+PUSHV 1
+LOAD D2 0
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2; UsrFunc[void hold(int, bool, bool)] Params End
+CALLFUNC 0.1052; UsrFunc[void hold(int, bool, bool)] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 848; for() End
+NOP
+PUSHR D4
+PUSHR LINKACTION; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 22
+ALLOCATEMEMV D2 19 0
+WRITEPODSTRING D2 "charging the sword"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0268; UsrFunc[void AssertEqual(int, int, char32[])] Call
+PEEK D4
+PUSHV 0; UsrFunc[void goThrough(int, bool)] Params Start
+PUSHV 1; UsrFunc[void goThrough(int, bool)] Params End
+CALLFUNC 0.0973; UsrFunc[void goThrough(int, bool)] Call
+POP D4
+SETV D2 30; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 5
+SETCMP D2 I<
+COMPAREV D2 0
+GOTOCMP 900 ==; for() TestFail?
+PUSHR D4; for() Body Start
+PUSHV -1; UsrFunc[void hold(int, bool, bool)] Params Start
+PUSHV 1
+LOAD D2 0
+COMPAREV D2 0
+SETCMP D2 I==
+PUSHR D2; UsrFunc[void hold(int, bool, bool)] Params End
+CALLFUNC 0.1052; UsrFunc[void hold(int, bool, bool)] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 882; for() End
+NOP
+PUSHR D4
+PUSHR LINKACTION; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHV 2
+ALLOCATEMEMV D2 22 0
+WRITEPODSTRING D2 "the sword still works"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0268; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+SETV D2 30; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+SETV D2 0
+PUSHR D2
+SETV D2 94
+PUSHR D2
+POP D0
+POP D2
+SETR LINKITEMD D2
+POP D5
+RETURNFUNC; Func[void testCharging()] Body End
+SETR D4 SP2; Func[void placeInFrontOf(int)] Body Start
+LOAD D2 0
+COMPAREV D2 2
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 928 ==
+SETV D2 32
+GOTO 936
+LOAD D2 0
+COMPAREV D2 3
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 935 ==
+SETV D2 208
+GOTO 936
+SETV D2 120
+ADDV D2 256
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_X D2
+LOAD D2 0
+COMPAREV D2 0
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 952 ==
+SETV D2 32
+GOTO 960
+LOAD D2 0
+COMPAREV D2 1
+SETCMP D2 I==
+COMPAREV D2 0
+GOTOCMP 959 ==
+SETV D2 128
+GOTO 960
+SETV D2 80
+ADDV D2 176
+PUSHR D2
+SETV D2 0.0001
+POP D3
+PUSHR D2
+PUSHR D3
+POP D2
+POP REFSPRITE
+SETR SPRITE_Y D2
+SETV D2 2; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+POP D5
+RETURNFUNC; Func[void placeInFrontOf(int)] Body End
+PUSHV 0; Func[void goThrough(int, bool)] Body Start
+SETR D4 SP2
+STOREV 0 0; for() setup
+LOAD D2 0; for() LoopTest
+COMPAREV D2 180
+GOTOCMP 986 >=
+PUSHR D4
+CALLFUNC 0.1019; UsrFunc[bool isOnMiddleScreen()] Call
+POP D4
+COMPAREV D2 0
+GOTOCMP 986 ==
+SETV D2 1
+GOTO 987
+SETV D2 0
+COMPAREV D2 0
+GOTOCMP 1001 ==; for() TestFail?
+PUSHR D4; for() Body Start
+LOAD D2 0.0002; UsrFunc[void hold(int, bool, bool)] Params Start
+PUSHR D2
+LOAD D2 0.0001
+PUSHR D2
+PUSHV 0; UsrFunc[void hold(int, bool, bool)] Params End
+CALLFUNC 0.1052; UsrFunc[void hold(int, bool, bool)] Call
+POP D4; for() Body End
+LOAD D2 0; for() LoopIncrement
+ADDV D2 1
+STORE D2 0
+GOTO 976; for() End
+NOP
+SETV D2 5; InlineFunc[void Waitframes(int)] Params
+WAITFRAMESR D2; InlineFunc[void Waitframes(int)] Body
+PUSHR D4
+PUSHR HERO_SCREEN; UsrFunc[void AssertEqual(int, int, char32[])] Params Start
+PUSHR D4
+LOAD D2 0.0002; UsrFunc[int screenInDir(int)] Params Start
+PUSHR D2; UsrFunc[int screenInDir(int)] Params End
+CALLFUNC 0.0583; UsrFunc[int screenInDir(int)] Call
+POP D4
+PUSHR D2
+ALLOCATEMEMV D2 30 0
+WRITEPODSTRING D2 "player is on the other screen"
+PUSHR D2; UsrFunc[void AssertEqual(int, int, char32[])] Params End
+CALLFUNC 0.0268; UsrFunc[void AssertEqual(int, int, char32[])] Call
+POP D4
+POPARGS D5 0.0003
+RETURNFUNC; Func[void goThrough(int, bool)] Body End
+PUSHARGSV 0 0.0002; Func[bool isOnMiddleScreen()] Body Start
+SETR D4 SP2
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_X
+ADDV D2 8
+SUBV D2 256
+STORE D2 0.0001
+SETV D2 0.0001
+PUSHR D2
+POP REFSPRITE
+SETR D2 SPRITE_Y
+ADDV D2 8
+SUBV D2 176
+STORE D2 0
+LOAD D2 0.0001; return Start
+COMPAREV D2 0
+GOTOCMP 1049 <
+LOAD D2 0.0001
+COMPAREV D2 256
+GOTOCMP 1049 >=
+LOAD D2 0
+COMPAREV D2 0
+GOTOCMP 1049 <
+LOAD D2 0
+COMPAREV D2 176
+GOTOCMP 1049 >=
+SETV D2 1
+GOTO 1050
+SETV D2 0
+POPARGS D5 0.0002; return End
+RETURNFUNC; Func[bool isOnMiddleScreen()] Body End
+SETR D4 SP2; Func[void hold(int, bool, bool)] Body Start
+PUSHV 2; InlineFunc[void WaitTo(ScriptTiming, bool)] Params Start
+SETV D3 0; InlineFunc[void WaitTo(ScriptTiming, bool)] Params End
+POP D2; InlineFunc[void WaitTo(ScriptTiming, bool)] Body Start
+WAITTO D2 D3; InlineFunc[void WaitTo(ScriptTiming, bool)] Body End
+LOAD D2 0.0002; if() Test
+COMPAREV D2 -1
+SETCMP D2 I!=
+COMPAREV D2 0
+GOTOCMP 1069 ==; Test 'if'
+SETV D2 1; if() Body Start
+PUSHR D2
+LOAD D2 0.0002
+PUSHR D2
+POP D0
+POP D2
+SETR BUTTONINPUT D2; if() Body End
+NOP
+LOAD D2 0.0001
+PUSHR D2
+SETV D2 5
+PUSHR D2
+POP D0
+POP D2
+SETR BUTTONINPUT D2
+LOAD D2 0
+PUSHR D2
+SETV D2 5
+PUSHR D2
+POP D0
+POP D2
+SETR BUTTONPRESS D2
+WAITFRAME; InlineFunc[void Waitframe()] Body
+POPARGS D5 0.0003
+RETURNFUNC; Func[void hold(int, bool, bool)] Body End

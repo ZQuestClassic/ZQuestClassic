@@ -9639,8 +9639,9 @@ heroanimate_skip_liftwpn:;
 		
 		if(isdungeon() && action!=freeze && action != sideswimfreeze && loaded_guys && !inlikelike && !diveclk && action!=rafting && !lstunclock && !is_conveyor_stunned && !is_autowalking())
 		{
-			int x0 = x.getInt() % 256;
-			int y0 = y.getInt() % 176;
+			auto [offx, offy] = translate_screen_coordinates_to_world(current_screen);
+			int x0 = x.getInt() - offx;
+			int y0 = y.getInt() - offy;
 
 			if (((dtype == dBOMBED) ? getInput(btnUp, INPUT_DRUNK | INPUT_HERO_ACTION) : dir == up) && ((diagonalMovement || NO_GRIDLOCK) ? x0 > 112 && x0 < 128:x0 == 120) && y0 <= 32 && hero_scr->door[0] == dtype)
 			{
@@ -9673,7 +9674,9 @@ heroanimate_skip_liftwpn:;
 		if(walk)
 		{
 			hclk=0;
-			drawguys=false;
+			const mapscr* next_scr = get_scr_current_region_dir(current_screen, (direction)dir);
+			if (!next_scr)
+				drawguys=false;
 			
 			if(dtype==dWALK)
 			{
@@ -9684,8 +9687,24 @@ heroanimate_skip_liftwpn:;
 			
 			action=none; FFCore.setHeroAction(none);
 			attackclk = 0;
-			stepforward(29, true);
-			action=scrolling; FFCore.setHeroAction(scrolling);
+			if (next_scr)
+			{
+				reset_swordcharge();
+				// Put away whatever was being swung. Weapons are drawn during the walk but don't
+				// update, and a sword that isn't in use draws like the shards of a sword beam.
+				for (int q = Lwpns.Count() - 1; q >= 0; --q)
+				{
+					int id = Lwpns.spr(q)->id;
+					if (id == wSword || id == wWand || id == wHammer || id == wBugNet)
+						Lwpns.del(q);
+				}
+				walk_through_region_doorway((direction)dir, next_scr);
+			}
+			else
+			{
+				stepforward(29, true);
+				action=scrolling; FFCore.setHeroAction(scrolling);
+			}
 			pushing=false;
 		}
 	}
@@ -25697,7 +25716,50 @@ void HeroClass::exitcave()
 }
 
 
-void HeroClass::stepforward(int32_t steps, bool adjust)
+// Walks through the door on side `door_dir` of the current screen, and out of the door on the other
+// side of it in `next_scr`, which must be in the current region. Without a region, scrolling to the
+// next screen is what takes the player from one door to the other. This ends at the same place.
+void HeroClass::walk_through_region_doorway(direction door_dir, const mapscr* next_scr)
+{
+	int depth = 0;
+	if (isdungeon(next_scr->screen))
+	{
+		switch (next_scr->door[oppositeDir[door_dir]])
+		{
+			case dNONE:
+				break;
+			case dOPEN:
+			case dUNLOCKED:
+			case dOPENBOSS:
+				depth = 16;
+				break;
+			default:
+				depth = 32;
+				break;
+		}
+	}
+
+	auto [next_x, next_y] = translate_screen_coordinates_to_world(next_scr->screen);
+	switch (door_dir)
+	{
+		case up:
+			stepforward(0, true, next_y + 160 - depth);
+			break;
+		case down:
+			stepforward(0, true, next_y + depth);
+			break;
+		case left:
+			stepforward(0, true, next_x + 240 - depth);
+			break;
+		case right:
+			stepforward(0, true, next_x + depth);
+			break;
+	}
+}
+
+// If given a `target`, walks to exactly that coordinate (x or y, depending on the direction),
+// however many steps that takes.
+void HeroClass::stepforward(int32_t steps, bool adjust, std::optional<int> target)
 {
 	if ( FFCore.nostepforward ) return;
 	if ( FFCore.temp_no_stepforward ) { FFCore.temp_no_stepforward = 0; return; }
@@ -25761,8 +25823,20 @@ void HeroClass::stepforward(int32_t steps, bool adjust)
     
 	x = x.getInt();
 	y = y.getInt();
-    while(s>=0)
+	auto target_distance = [&]() -> zfix {
+		switch (dir)
+		{
+			case up: return y - *target;
+			case down: return *target - y;
+			case left: return x - *target;
+			case right: return *target - x;
+		}
+		return 0;
+	};
+	int stalled_steps = 0;
+    while(target ? target_distance() > 0 : s>=0)
     {
+		zfix prev_x = x, prev_y = y;
         if(diagonalMovement)
         {
             if((dir<left?x.getInt()&7:y.getInt()&7)&&adjust==true)
@@ -25852,7 +25926,17 @@ void HeroClass::stepforward(int32_t steps, bool adjust)
 			}
         }
         
-        if(s<0)
+		if (target)
+		{
+			if (target_distance() < 0)
+				(dir < left ? y : x) = *target;
+
+			// Slow movement skips some steps. If it's many in a row, the player can't move at all.
+			stalled_steps = x == prev_x && y == prev_y ? stalled_steps + 1 : 0;
+			if (stalled_steps == 8)
+				break;
+		}
+        else if(s<0)
         {
             // Not quite sure how this is actually supposed to work.
             // There have to be two cases for each direction or Hero

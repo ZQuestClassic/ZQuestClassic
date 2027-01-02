@@ -570,7 +570,8 @@ public:
 	bool dowarp(const mapscr* scr, int32_t type, int32_t index, int32_t warpsfx=0);
 	
 	void herostep();
-	void stepforward(int32_t steps, bool adjust);
+	void walk_through_region_doorway(direction door_dir, const mapscr* next_scr);
+	void stepforward(int32_t steps, bool adjust, std::optional<int> target = std::nullopt);
 	void draw_under(BITMAP* dest);
 	void check_slash_block(int32_t bx, int32_t by);
 	void check_wpn_triggers(int32_t bx, int32_t by, weapon *w);
